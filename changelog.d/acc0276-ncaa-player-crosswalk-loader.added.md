@@ -1,0 +1,1 @@
+- **`load_ncaa_mfb_player_crosswalk()`** joins stats.ncaa.org football players to their ESPN athlete ids, one row per player, school and season, 2013 to 2026. `match_method` says how each pair was found and `unmatched_reason` why a player has no ESPN id: ESPN lists no roster for many smaller schools, and in 2013 only about a third of the players have one. (#2287)

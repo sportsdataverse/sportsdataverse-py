@@ -23071,6 +23071,29 @@ load_ncaa_mfb_pbp_cfbfastr:
   type: Float64
 - name: away_wp_after
   type: Float64
+load_ncaa_mfb_player_crosswalk:
+- name: ncaa_team_id
+  type: String
+- name: team_name
+  type: String
+- name: ncaa_player_id
+  type: String
+- name: player_name
+  type: String
+- name: jersey
+  type: String
+- name: position
+  type: String
+- name: espn_team_id
+  type: Int64
+- name: espn_athlete_id
+  type: Int64
+- name: match_method
+  type: String
+- name: unmatched_reason
+  type: String
+- name: season
+  type: Int64
 load_ncaa_mfb_player_defense:
 - name: contest_id
   type: String

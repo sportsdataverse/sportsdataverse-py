@@ -124,7 +124,7 @@ pl.DataFrame or pandas.DataFrame: One row per player and move, by date. The date
 | `move` | String | Kind of move, from the list above. |
 | `team_id` | Int64 | ESPN id of the club that made the move; of a trade or claim, the new club. Null if unclear. |
 | `from_team_id` | Int64 | ESPN id of the club a traded or claimed player left, where a feed names it. |
-| `player_name` | String | Player's name. |
+| `player_name` | String | Name as Yahoo gives it, else as ESPN's entry does. |
 | `position` | String | Position as the feed gives it. |
 | `gsis_id` | String | nflverse player id; null when the name fits no player or several. |
 | `yahoo_player_id` | String | Yahoo player id (Yahoo only). |

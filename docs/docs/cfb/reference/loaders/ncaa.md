@@ -370,6 +370,34 @@ No conference column: for conference membership by season use load_cfb_team_grou
 load_ncaa_mfb_teams(seasons=2024)
 ```
 
+## load_ncaa_mfb_player_crosswalk
+
+Release: [ncaa_mfb_player_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_player_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_player_crosswalk/ncaa_mfb_player_crosswalk_{season}.parquet`
+
+:::caution[Coverage]
+One row per player on a stats.ncaa.org roster. A player no ESPN roster has keeps an empty espn_athlete_id, and unmatched_reason says why.
+:::
+
+### Returns {#load_ncaa_mfb_player_crosswalk-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `ncaa_team_id` | String | stats.ncaa.org team id, issued per season like the player's. |
+| `team_name` | String | School name as stats.ncaa.org lists it. |
+| `ncaa_player_id` | String | stats.ncaa.org player id. It is issued per season, so a player's id changes from year to year. |
+| `player_name` | String | Name on the stats.ncaa.org roster. |
+| `jersey` | String | Jersey number on the stats.ncaa.org roster. |
+| `position` | String | Position on the stats.ncaa.org roster. |
+| `espn_team_id` | Int64 | ESPN id of the player's school. |
+| `espn_athlete_id` | Int64 | ESPN athlete id of the same player; empty when none was found (see `unmatched_reason`). |
+| `match_method` | String | How the two rosters were matched: `name_jersey` (name and number), `name`, `last_jersey` (surname and number) or `jaro_winkler` (a close spelling); empty without a match. |
+| `unmatched_reason` | String | Why there is no ESPN id: `no_espn_players` (ESPN has no roster for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match. |
+| `season` | Int64 | Season as a 4-digit starting year (integer). |
+
+```python
+load_ncaa_mfb_player_crosswalk(seasons=2024)
+```
+
 ## load_ncaa_mfb_team_stats
 
 Release: [ncaa_mfb_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mfb_team_stats) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mfb_team_stats/ncaa_mfb_team_stats_{season}.parquet`

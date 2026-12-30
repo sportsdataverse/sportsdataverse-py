@@ -53974,6 +53974,18 @@ load_ncaa_mfb_pbp_cfbfastr:
   away_wp_before: Away team win probability at the snap.
   home_wp_after: Home team win probability after the play.
   away_wp_after: Away team win probability after the play.
+load_ncaa_mfb_player_crosswalk:
+  espn_athlete_id: ESPN athlete id of the same player; empty when none was found (see `unmatched_reason`).
+  espn_team_id: ESPN id of the player's school.
+  jersey: Jersey number on the stats.ncaa.org roster.
+  match_method: "How the two rosters were matched: `name_jersey` (name and number), `name`, `last_jersey` (surname and number) or `jaro_winkler` (a close spelling); empty without a match."
+  ncaa_player_id: stats.ncaa.org player id. It is issued per season, so a player's id changes from year to year.
+  ncaa_team_id: stats.ncaa.org team id, issued per season like the player's.
+  player_name: Name on the stats.ncaa.org roster.
+  position: Position on the stats.ncaa.org roster.
+  season: Season as a 4-digit starting year (integer).
+  team_name: School name as stats.ncaa.org lists it.
+  unmatched_reason: "Why there is no ESPN id: `no_espn_players` (ESPN has no roster for the school that season), `no_candidate`, `ambiguous` (several players fit) or `no_espn_team`; empty with a match."
 load_ncaa_mfb_player_defense:
   contest_id: stats.ncaa.org contest id, as text.
   team: Team the player was defending for, as the page's drive titles name it.
