@@ -710,6 +710,16 @@ def _secondary_steals(named: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame
     )
 
 
+def _ncaa_at_bat() -> pl.Expr:
+    """Count an at bat from the normalized play description and sacrifice type."""
+    kind, sac = c("play_type"), c("sac_type").fill_null("").str.strip_chars()
+    text = c("description").fill_null("")
+    # the parser leaves this one an "out"; a bare "out at first" stays out too, since it is as often a runner's
+    interference = (kind == "out") & text.str.contains(r"\bout on batter's interference\b")
+    pa = kind.is_in(list(_NCAA_PA)) | interference
+    return pa & ~kind.is_in(["walk", "hit_by_pitch"]) & (sac == "")
+
+
 def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Team and batter box from an ``ncaa_baseball_pbp`` release frame.
 
@@ -727,11 +737,8 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     p = p.with_columns(description=_runner_text())
     kind, sac = c("play_type"), c("sac_type").fill_null("").str.strip_chars()
     text = c("description").fill_null("")
-    # the parser leaves this one an "out"; a bare "out at first" stays out too, since it is as often a runner's
-    interference = (kind == "out") & text.str.contains(r"\bout on batter's interference\b")
-    pa = kind.is_in(list(_NCAA_PA)) | interference
     count = {
-        "ab": _n(pa & ~kind.is_in(["walk", "hit_by_pitch"]) & (sac == "")),
+        "ab": _n(_ncaa_at_bat()),
         "h": _n(kind.is_in(["single", "double", "triple", "home_run"])),
         "2b": _n(kind == "double"),
         "3b": _n(kind == "triple"),
