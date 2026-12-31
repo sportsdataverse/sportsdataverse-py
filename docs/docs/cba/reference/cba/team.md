@@ -108,30 +108,30 @@ Squad of one team for one season: names, birth date, height, weight, nationality
 | col_name | type | description |
 |---|---|---|
 | `age` | Int64 | Age in years as the site gives it; 0 in a few rows. Not checked against birth_date. |
-| `birth_date` | String | Date of birth 'YYYY-MM-DD'. A public player bio field of the roster (kept; officials' and coaches' dates would be redacted by the capture). |
+| `birth_date` | String | Date of birth as text, 'YYYY-MM-DD'. |
 | `body_data` | String | JSON string of physical-testing results as the league stores it (wingspan, standing reach, vertical reach, hand size); null when there is no record. Many records hold only the player's name and ids. |
 | `cn_alias` | String | Player short name (Chinese). |
 | `cn_alias_show` | String | Display name (Chinese); '---' for a placeholder row. |
 | `cn_name` | String | Player full name (Chinese; may include a first-name form for foreigners). |
 | `first_name` | String | Name in Latin letters as registered: the full name on nearly every row, where last_name is empty. |
-| `has_jpg` | String | Always null in every saved squad; meaning unverified. |
+| `has_jpg` | String | Always null in the seasons checked; meaning unverified. |
 | `height` | Int64 | Height in cm (integer); 0 in a few rows means unknown. |
 | `id` | Int64 | Internal row id of the (player, team, season) registration, a 19-digit integer beyond 2^53: read it as a string/int64, never as a JS number. Not the playerId. |
 | `is_captain` | Boolean | Team captain flag; true in few rows, so most squads have none marked. |
-| `is_injury` | Boolean | Injury flag; false in every saved row but one, so it is not maintained. |
+| `is_injury` | Boolean | Injury flag; almost always false, so it is not maintained. |
 | `is_three` | Int64 | Flag, 2 in nearly every row and 1 in the others; meaning unverified. |
 | `last_name` | String | Family name in Latin letters; empty on nearly every row, see first_name. |
 | `match_type_id` | Int64 | Match type id (1 = regular season) of the registration. |
-| `nationality` | String | Nationality (Chinese country name; see the nationality code table for every value seen and its English name). Chinese country names seen: 中国 = China; 美国 = United States; 加拿大 = Canada; 法国 = France; 中国台湾 = Chinese Taipei; 伊朗 = Iran; 尼日利亚 = Nigeria; 约旦 = Jordan. |
+| `nationality` | String | Nationality as a Chinese country name (中国 = China, 美国 = United States, 加拿大 = Canada, 尼日利亚 = Nigeria and about 40 more); an empty string when not given. |
 | `number` | String | Jersey number as a string. |
-| `player_cba_id` | Int64 | A registration id from the league's own system (e.g. 502672); 0 when unset (27 of 101 sampled rows). Not the playerId (unverified beyond that). |
+| `player_cba_id` | Int64 | A registration id from the league's own system; 0 when unset (about one row in five). Not the player_id. |
 | `player_id` | Int64 | playerId (key space: CBA persons, stable across seasons and clubs; 3-9 digits, older players have short ids (393433) and newer ones 100xxxxxx). Joins the player box routes, the season player lists and getPlayersByScheduleId. Not a team id. |
 | `player_pic` | String | Absolute URL of the player's photo; null when there is none. |
 | `position` | String | Playing position, nearly always the Chinese label (控球后卫 = point guard, 得分后卫 = shooting guard, 小前锋 = small forward, 大前锋 = power forward, 中锋 = center, 前锋 = forward, 后卫 = guard; pairs joined with '/'). |
 | `position_description` | String | Playing position a second time: the Chinese label in two rows of three, a Latin code (PG, SG, SF, PF, C or a pair such as PG/SG) in the others. |
 | `position_string` | Int64 | Position number, 0 to 5; 0 is rare. Meaning unverified beyond that. |
 | `season` | Int64 | Season START year (2025 = the 2025-26 season). The sdv season key is the END year = season + 1; map at the boundary. |
-| `season_id` | Int64 | Season start year of the registration; an older season than the season column in two saved rows. |
+| `season_id` | Int64 | Season start year of the registration; on rare rows an older season than the season column. |
 | `season_name` | String | Unobserved: null in every sample. |
 | `season_year` | String | Unobserved: null in every sample. |
 | `team_cba_id` | String | The team's id in the league's own register, as text: mostly the number of team_id, else a code (Te or NTe with digits) or another number. |
@@ -140,7 +140,7 @@ Squad of one team for one season: names, birth date, height, weight, nationality
 | `team_en_alias` | String | Team code or English city name as registered: a three-letter code on recent rows ('ZGL', 'SBW'), an English city name on older ones ('Guangdong', 'Sichuan'), '' when none. |
 | `team_en_name` | String | Team English name as the league registers it (the sample reads 'GUANG SHA'). |
 | `team_id` | Int64 | teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing clubs, 9 digits for newer ones (100074683 = Ningbo); stable across seasons and club renames, but the display name changes with the sponsor: 29128 = 浙江广厦 'Zhejiang Guangsha' under many sponsor names, 浙江浙商证券 in 2025-26). Joins getTeam / teamList and the team and player routes. Not a player or schedule id. |
-| `weight` | Int64 | Weight in kg (integer); 0 in a few rows means unknown. |
+| `weight` | Int64 | Weight in kg (integer); 0 in a few rows means unknown, and a rare one is a typing error (857). |
 
 **`return_parsed=False`** — the raw DECRYPTED JSON (`list` or `dict`); a game route that answers an object also carries `_request` (the game id), and play-by-play is merged over every period into `{records, total}`.
 

@@ -1427,7 +1427,7 @@ def bleague_player(
     """Profile of one player as the site shows it today: names, position, birth date, height, weight, nationality, birthplace, school and clubs.
 
     Endpoint: ``GET https://www.bleague.jp/roster_detail/``
-    Example URL: https://www.bleague.jp/roster_detail/?player_id=10260
+    Example URL: https://www.bleague.jp/roster_detail/?PlayerID=10260
 
     Args:
         player_id: Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id`` in bleague_player_box. One id is one person, across seasons and divisions.
@@ -1465,7 +1465,7 @@ def bleague_player(
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
-        "player_id": player_id,
+        "PlayerID": player_id,
     }
     _params.update(_caller_params)
     raw = _get(

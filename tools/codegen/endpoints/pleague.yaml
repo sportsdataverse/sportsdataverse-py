@@ -36,9 +36,9 @@ docstring:
     the one asked for (a page or body for another game, an unfinished game, a body
     that does not match its game page, layout drift, a play-by-play phrase outside
     the observed vocabulary).'
-  raw_doc: 'the raw record (``dict``): the page record (the refs capture shape), the
-    box body as the site sends it, or the parsed play-by-play record, plus ``_request``
-    (kind and the season, stage, game or player asked for)'
+  raw_doc: 'the raw record (``dict``): the page record, the box body as the site sends
+    it, or the parsed play-by-play record, plus ``_request`` (kind and the season,
+    stage, game or player asked for)'
   see_also:
   - name: P. LEAGUE+
     note: the league site whose pages and PHP routes these wrappers read

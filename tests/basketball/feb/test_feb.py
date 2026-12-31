@@ -1000,3 +1000,7 @@ def test_squad_wrapper_and_its_errors(site, waits):
     for bad in (None, {}, [], {"players": "x"}, {"players": [1]}):
         assert dict(P.parse_feb_team_roster(bad).schema) == P.SPECS["team_roster"]
         assert P.parse_feb_team_roster(bad).height == 0
+    hand_made = {"team_id": "900001", "players": [{"player_id": "1", "jersey": 0}, {"player_id": "x"}, {}]}
+    df = P.parse_feb_team_roster(hand_made)
+    assert dict(df.schema) == P.SPECS["team_roster"]
+    assert df.select("team_id", "player_id", "jersey").rows() == [(900001, 1, "0")]

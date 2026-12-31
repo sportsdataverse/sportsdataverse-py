@@ -47,7 +47,7 @@ One player's profile: names, club, jersey, position, height, weight and birthpla
 | `status_zh` | String | Player status (身份): 洋將 = import (foreign player), 本土 = local (Taiwanese) player. |
 | `education` | String | Education lines (學歷) as printed, joined with '; '. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_player-raises}
 
@@ -89,11 +89,11 @@ Every player registered since 2020-21: names, last club, jersey, position, heigh
 | `height_cm` | Float64 | Height in centimeters as the list shows it now, not that of a season. |
 | `weight_kg` | Float64 | Weight in kilograms as the list shows it now, not that of a season. |
 | `status_zh` | String | Whether the player is registered now: 現役 (active) or 非現役 (not active). |
-| `seasons_played` | Int64 | Number of seasons in the league as the list counts them; null when not given. |
+| `seasons_played` | Int64 | Seasons since the first one, the season under way included, as the list counts them. It keeps growing for players who have left the league, so it is not the number of seasons played; null when not given. |
 | `first_season` | Int64 | Season END year of the first season in the league (2021 = 2020-21); null when not given. |
 | `remark_zh` | String | The list's remark, e.g. 退役 (retired); null on almost every row. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_players-raises}
 
@@ -151,7 +151,7 @@ One player's season totals and per-game averages, league and East Asia Super Lea
 | `ft_att` | Float64 | Free-throw attempts (total / per game). |
 | `ft_pct` | Float64 | Free-throw percentage 0-100. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_player_seasons-raises}
 

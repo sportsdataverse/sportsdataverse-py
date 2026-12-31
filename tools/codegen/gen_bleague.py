@@ -285,7 +285,7 @@ ENDPOINTS: Dict[str, Entry] = {
             "extra_params": [
                 {
                     "name": "player_id",
-                    "query_key": "player_id",
+                    "query_key": "PlayerID",
                     "type": "str",
                     "required": True,
                     "description": "Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id`` in "

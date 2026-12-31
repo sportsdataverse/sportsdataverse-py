@@ -293,7 +293,7 @@ ENDPOINTS: Dict[str, Entry] = {
         P.parse_aba_team_roster,
         _capture("team__teamId"),
         (),
-        "The squad of one club for one season and league: position, height, birth date and nationality of every player.",
+        "The squad of one club for one season and league: position, height, birth date and nationality of every person listed.",
         _team_fields(),
     ),
 }
@@ -415,8 +415,8 @@ LOCAL_BY["team_roster"] = {
     "player_id": "ABA player id (global), from the player link; the player_id of aba_box_players.",
     "jersey": "Jersey number as text; mostly filled in the season under way, nearly always empty before it.",
     "name": "Player name, 'First Last' (the box score prints 'Last F.'). Join on player_id, never on the name.",
-    "position": "Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach' for the few coaches in the list; null "
-    "when empty.",
+    "position": "Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach' on the row of the "
+    "club's coach, which only the season under way has; null when empty.",
     "height_cm": "Height in centimeters as the page prints it; null when empty or 0. A few are typing errors of the site.",
     "birth_date": "Date of birth; null when the page has none.",
     "nationality": "Nationality, a three-letter code ('SRB') or a pair of them ('USA/SRB'); null when empty.",

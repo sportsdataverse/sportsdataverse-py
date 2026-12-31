@@ -37,8 +37,8 @@
    "name": "Fourth Example",
    "position": "Coach",
    "height_cm": null,
-   "birth_date": "1970-08-17",
-   "nationality": "CRO"
+   "birth_date": null,
+   "nationality": null
   }
  ]
 }

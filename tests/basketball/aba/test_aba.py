@@ -420,9 +420,16 @@ def test_team_roster_of_a_made_up_club():
         (2026, "aba", 900, "Example Club, Example City")
     ]
     assert df["jersey"].to_list() == [None, "7", None, None] and df["height_cm"].to_list() == [185, 206, None, None]
-    assert [str(b) for b in df["birth_date"]] == ["1999-03-05", "2001-12-31", "None", "1970-08-17"]
+    assert [str(b) for b in df["birth_date"]] == ["1999-03-05", "2001-12-31", "None", "None"]
     assert df["position"].to_list() == ["Guard", "Power Forward", None, "Coach"]
-    assert df["nationality"].to_list() == ["SLO", "SRB", None, "CRO"]
+    assert df["nationality"].to_list() == ["SLO", "SRB", None, None]
+
+
+def test_team_roster_casts_a_hand_made_record_and_skips_rows_without_an_id():
+    rows = [{"player_id": "7", "jersey": 0, "height_cm": "201", "birth_date": 5}, {"player_id": "x"}, {}]
+    df = P.parse_aba_team_roster({"team_id": "22", "sez": 25, "lea": 1, "players": rows})
+    assert dict(df.schema) == P.SPECS["team_roster"]
+    assert df.select("team_id", "player_id", "jersey", "height_cm", "birth_date").rows() == [(22, 7, "0", 201, None)]
 
 
 @pytest.mark.parametrize(
@@ -1120,6 +1127,14 @@ def test_team_roster_of_a_club_that_is_not_in_the_season_is_no_data(site):
     with pytest.raises(NoDataError, match="no club 9 in this season"):  # 90 and 900 are other clubs
         aba_pkg.aba_team_roster(team_id=9, season=2026)
     assert len(a.calls) == 1
+
+
+def test_a_club_address_in_another_format_is_not_an_unknown_club(site):
+    old = _html("standings_25_1.html").replace("</body>", '<a href="/team/900/25/1/0/b.c.-example/">x</a></body>')
+    site(_pages({"/standings/25/1/": old}))
+    with pytest.raises(AssetFetchError, match="in another format") as err:
+        aba_pkg.aba_team_roster(team_id=900, season=2026)
+    assert not isinstance(err.value, NoDataError)
 
 
 def test_team_roster_of_another_season_is_refused(site):

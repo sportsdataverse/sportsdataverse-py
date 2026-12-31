@@ -458,7 +458,8 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         "height_cm": "Height in centimeters as the list shows it now, not that of a season.",
         "weight_kg": "Weight in kilograms as the list shows it now, not that of a season.",
         "status_zh": "Whether the player is registered now: 現役 (active) or 非現役 (not active).",
-        "seasons_played": "Number of seasons in the league as the list counts them; null when not given.",
+        "seasons_played": "Seasons since the first one, the season under way included, as the list counts them. It keeps growing "
+        "for players who have left the league, so it is not the number of seasons played; null when not given.",
         "first_season": "Season END year of the first season in the league (2021 = 2020-21); null when not given.",
         "remark_zh": "The list's remark, e.g. 退役 (retired); null on almost every row.",
     },
@@ -945,7 +946,7 @@ def main() -> None:
         SITE,
         P.SPECS,
         SITE_NOTES,
-        "the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the "
+        "the raw record (``dict``): the page record, the box body as the site sends it, or the "
         "parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for)",
         [
             {

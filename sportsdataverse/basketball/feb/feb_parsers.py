@@ -578,7 +578,9 @@ def _log_dt(v: Any) -> datetime | None:
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
+def _frame(
+    rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool, *, strict: bool = True
+) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -586,7 +588,7 @@ def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None
     full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
-    df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
+    df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full, strict=strict)
     return _as_pandas(df) if as_pandas else df
 
 
@@ -1528,7 +1530,7 @@ def parse_feb_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: 
 
             from sportsdataverse.basketball.feb import feb_team_roster, parse_feb_team_roster
 
-            raw = feb_team_roster(team_id=981228, return_parsed=False)
+            raw = feb_team_roster(team_id=979989, return_parsed=False)
             squad = parse_feb_team_roster(raw)
     """
     rec = raw if isinstance(raw, dict) else {}
@@ -1542,9 +1544,9 @@ def parse_feb_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: 
             "trained_in_spain": {"SI": True, "NO": False}.get(str(p.get("trained_in_spain"))),
         }
         for p in (players if isinstance(players, list) else [])
-        if isinstance(p, dict)
+        if isinstance(p, dict) and _i(p.get("player_id")) is not None
     ]
-    return _frame(rows, _ROSTER_SPEC, columns, return_as_pandas)
+    return _frame(rows, _ROSTER_SPEC, columns, return_as_pandas, strict=False)
 
 
 #: Each parser's column dtypes, for the generator and the tests.

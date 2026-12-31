@@ -228,6 +228,8 @@ def _team_url(host: str, want: Dict[str, int]) -> str:
             if exc.empty:
                 raise NoDataError(f"{_rt._where(url)}: {exc}") from None
             raise _fail(f"{_rt._where(url)}: {exc}") from None
+        if f"/team/{want['team_id']}/{sez}/{lea}/" in text:
+            raise _fail(f"{_rt._where(url)}: the address of club {want['team_id']} is in another format")
         raise NoDataError(f"{_rt._where(url)}: no club {want['team_id']} in this season and league")
     return f"{host}/team/{want['team_id']}/{sez}/{lea}/0/{slug}/"
 

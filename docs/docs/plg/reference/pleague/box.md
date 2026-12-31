@@ -79,7 +79,7 @@ Player box score of one finished game: minutes, points, shooting splits, rebound
 | `opp_pts_off_turnover` | Int64 | Opponent points off turnovers while the player was on court (2022-23 on). Null on did-not-play rows. |
 | `opp_pts_paint` | Int64 | Opponent points in the paint while the player was on court (2022-23 on). Null on did-not-play rows. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_box_players-raises}
 
@@ -137,7 +137,7 @@ Team totals of one finished game: the box score's total row, home then away.
 | `pf` | Int64 | Team personal fouls. |
 | `plus_minus` | Int64 | Sum of the players' plus/minus (2020-21 and 2021-22 only; null from 2022-23). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_box_teams-raises}
 

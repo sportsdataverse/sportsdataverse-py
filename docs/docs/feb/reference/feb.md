@@ -543,11 +543,11 @@ Squad of one team of one season: birth date, birthplace, nationality, position, 
 
 **Endpoint URL:** `GET https://baloncestoenvivo.feb.es/equipo/{team_id}`
 
-**Valid URL:** [https://baloncestoenvivo.feb.es/equipo/981228](https://baloncestoenvivo.feb.es/equipo/981228)
+**Valid URL:** [https://baloncestoenvivo.feb.es/equipo/979989](https://baloncestoenvivo.feb.es/equipo/979989)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `team_id` | `team_id` |  | `Y` |  | Required. FEB team id (integer): one club in one season, e.g. 981228; ``team_id`` in feb_game_info, feb_player_box and feb_schedule. |
+| `team_id` | `team_id` |  | `Y` |  | Required. FEB team id (integer): one club in one season, e.g. 979989; ``team_id`` in feb_game_info, feb_player_box and feb_schedule. |
 
 ### Returns {#feb_team_roster-returns}
 
@@ -563,12 +563,12 @@ Squad of one team of one season: birth date, birthplace, nationality, position, 
 | `player` | String | Player's full name as registered, in capitals. |
 | `position` | String | Position in Spanish as typed by the club, spelling not uniform: Base, Escolta, Alero, Ala-Pívot / A-Pívot, Pívot; null when not given. |
 | `jersey` | String | Jersey number as text ('00' and '0' differ); null when not given. |
-| `birth_date` | Date | Player's date of birth as registered with the federation. |
+| `birth_date` | Date | Player's date of birth as registered with the federation; a rare one is a typing error. |
 | `birth_place` | String | Birthplace as printed after the birth date, e.g. 'Ciudad (País)'; null on about two thirds of rows. |
 | `nationality` | String | Country of nationality in Spanish capitals, e.g. 'ESPAÑA', 'ESTADOS UNIDOS'. |
 | `trained_in_spain` | Boolean | The page's Formación flag: true (SI) when the player counts as trained in the country, else false. |
-| `height_cm` | Int64 | Height in centimeters as printed; null when the page has a dash. |
-| `weight_kg` | Int64 | Weight in kilograms; the page almost always has a dash, so it is nearly always null. |
+| `height_cm` | Int64 | Height in centimeters as printed; null when the page has a dash. A few are typing errors of the site (3 or 8). |
+| `weight_kg` | Int64 | Weight in kilograms; the page almost always has a dash, so it is nearly always null. Sometimes the height was typed here. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
@@ -583,7 +583,7 @@ Squad of one team of one season: birth date, birthplace, nationality, position, 
 ### Example {#feb_team_roster-example}
 
 ```python
-feb_team_roster(team_id=981228)
+feb_team_roster(team_id=979989)
 ```
 
 ## feb_results

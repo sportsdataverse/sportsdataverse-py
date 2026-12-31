@@ -460,7 +460,7 @@ endpoints:
   returns_schema: native/aba/team_roster
   short: team_roster
   summary: 'The squad of one club for one season and league: position, height, birth
-    date and nationality of every player.'
+    date and nationality of every person listed.'
 getter_module: sportsdataverse.basketball.aba.aba_runtime
 host: https://www.aba-liga.com
 module: aba

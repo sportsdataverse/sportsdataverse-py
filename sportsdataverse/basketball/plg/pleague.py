@@ -348,12 +348,12 @@ def pleague_schedule(
     Args:
         season: Required. Season END year (2025 = the site's slug '2024-25'). ``pleague_runtime`` sends the slug ``f'{season - 1}-{season % 100:02d}'``. The first season is 2020-21 (``season=2021``); earlier slugs redirect.
         stage: Stage: pre-season (熱身賽, exhibition games), regular-season (例行賽), playoffs (季後賽) or finals (總冠軍賽). A stage a season does not have (2025-26 pre-season) answers NoDataError.
-        return_parsed: parse the payload through parse_pleague_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -411,12 +411,12 @@ def pleague_game(
 
     Args:
         gid: Required. P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (197 = the 2022-23 opener, 662 = the 2025-26 opener), e.g. 197; ``gid`` in pleague_schedule. Only finished games are served.
-        return_parsed: parse the payload through parse_pleague_game -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_game -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -470,12 +470,12 @@ def pleague_periods(
 
     Args:
         gid: Required. P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (197 = the 2022-23 opener, 662 = the 2025-26 opener), e.g. 197; ``gid`` in pleague_schedule. Only finished games are served.
-        return_parsed: parse the payload through parse_pleague_periods -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_periods -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -529,12 +529,12 @@ def pleague_officials(
 
     Args:
         gid: Required. P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (197 = the 2022-23 opener, 662 = the 2025-26 opener), e.g. 197; ``gid`` in pleague_schedule. Only finished games are served.
-        return_parsed: parse the payload through parse_pleague_officials -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_officials -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -588,12 +588,12 @@ def pleague_box_players(
 
     Args:
         gid: Required. P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (197 = the 2022-23 opener, 662 = the 2025-26 opener), e.g. 197; ``gid`` in pleague_schedule. Only finished games are served.
-        return_parsed: parse the payload through parse_pleague_box_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_box_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -649,12 +649,12 @@ def pleague_box_teams(
 
     Args:
         gid: Required. P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (197 = the 2022-23 opener, 662 = the 2025-26 opener), e.g. 197; ``gid`` in pleague_schedule. Only finished games are served.
-        return_parsed: parse the payload through parse_pleague_box_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_box_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -710,12 +710,12 @@ def pleague_pbp(
 
     Args:
         gid: Required. P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (197 = the 2022-23 opener, 662 = the 2025-26 opener), e.g. 197; ``gid`` in pleague_schedule. Only finished games are served.
-        return_parsed: parse the payload through parse_pleague_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -771,12 +771,12 @@ def pleague_standings(
 
     Args:
         season: Required. Season END year (2025 = the site's slug '2024-25'). ``pleague_runtime`` sends the slug ``f'{season - 1}-{season % 100:02d}'``. The first season is 2020-21 (``season=2021``); earlier slugs redirect.
-        return_parsed: parse the payload through parse_pleague_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -832,12 +832,12 @@ def pleague_stat_player(
     Args:
         season: Required. Season END year (2025 = the site's slug '2024-25'). ``pleague_runtime`` sends the slug ``f'{season - 1}-{season % 100:02d}'``. The first season is 2020-21 (``season=2021``); earlier slugs redirect.
         stage_sn: Required. Stage select value of the player table: 2 = regular season, 3 = playoffs, 4 = finals.
-        return_parsed: parse the payload through parse_pleague_stat_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_stat_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -891,12 +891,12 @@ def pleague_player(
 
     Args:
         player_page_id: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Lai Ting-En); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before).
-        return_parsed: parse the payload through parse_pleague_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -948,12 +948,12 @@ def pleague_players(
     Example URL: https://pleagueofficial.com/all-players
 
     Args:
-        return_parsed: parse the payload through parse_pleague_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).
@@ -1007,12 +1007,12 @@ def pleague_player_seasons(
 
     Args:
         player_page_id: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Lai Ting-En); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before).
-        return_parsed: parse the payload through parse_pleague_player_seasons -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
+        return_parsed: parse the payload through parse_pleague_player_seasons -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist. The source has nothing for the request (an unknown game, a stage the season does not have, a game with no play-by-play or vendor data).

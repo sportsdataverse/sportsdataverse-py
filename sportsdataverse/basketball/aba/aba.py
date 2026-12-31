@@ -1150,7 +1150,7 @@ def aba_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The squad of one club for one season and league: position, height, birth date and nationality of every player.
+    """The squad of one club for one season and league: position, height, birth date and nationality of every person listed.
 
     Endpoint: ``GET https://www.aba-liga.com/team/{team_id}/{season}/``
     Example URL: https://www.aba-liga.com/team/22/2026/?league=aba

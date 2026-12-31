@@ -430,8 +430,9 @@ pleague_players:
   position: 'Position of the last registration: PG, SG, SF, PF, C, G or F, or two
     joined by ''/''; null when not given.'
   remark_zh: The list's remark, e.g. 退役 (retired); null on almost every row.
-  seasons_played: Number of seasons in the league as the list counts them; null when
-    not given.
+  seasons_played: Seasons since the first one, the season under way included, as the
+    list counts them. It keeps growing for players who have left the league, so it
+    is not the number of seasons played; null when not given.
   status_zh: 'Whether the player is registered now: 現役 (active) or 非現役 (not active).'
   team_zh: Club of the player's last registration, short name in Traditional Chinese;
     null when none is given.

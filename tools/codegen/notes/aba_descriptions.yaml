@@ -448,7 +448,8 @@ aba_team_roster:
     null when empty.
   player_id: ABA player id (global), from the player link; the player_id of aba_box_players.
   position: Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach'
-    for the few coaches in the list; null when empty.
+    on the row of the club's coach, which only the season under way has; null when
+    empty.
   season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus
     2001.'
   team_id: 'ABA club id (global: one club keeps one id across seasons and both leagues),

@@ -56,7 +56,7 @@ Schedule and results of one season and stage (pre-season, regular season, playof
 | `home_logo` | String | Home team logo url as printed by the page: protocol-relative ('//d36fypkbmmogz6.cloudfront.net/upload/p_team/logo_{team}_{epoch}.png'); some game pages print a malformed 'https:////d36...'. The trailing number is the upload time. |
 | `home_score` | Int64 | Home team's final points (0 on a future game). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_schedule-raises}
 
@@ -108,7 +108,7 @@ Header of one finished game: date, venue, both clubs with their score and the Pr
 | `home_score` | Int64 | Home team's final points (0 on a future game). |
 | `overtimes` | Int64 | Number of overtime periods played (overtime cells with points on the page). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_game-raises}
 
@@ -148,7 +148,7 @@ Points each team scored in each quarter and overtime of one finished game.
 | `home_points` | Int64 | Home points scored IN the period (not cumulative). |
 | `away_points` | Int64 | Away points scored IN the period (not cumulative). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_periods-raises}
 
@@ -188,7 +188,7 @@ The referee and the two umpires printed under the header of one finished game (n
 | `role_zh` | String | Official's role as printed: 主裁判 = referee, 第一檢查員 = first umpire, 第二檢查員 = second umpire. |
 | `name_zh` | String | Official's name in Traditional Chinese. Names only: the page carries no ids or contact data. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_officials-raises}
 
@@ -249,7 +249,7 @@ Play-by-play of one finished game (2022-23 on) in game order, with shot x / y an
 | `tryspot_player_id` | Int64 | Player id in the clip vendor's key space (an integer such as 59476); NOT the box player_id. |
 | `video_created_at` | String | When the clip was created, UTC ISO 8601 with milliseconds. |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_pbp-raises}
 
@@ -304,7 +304,7 @@ Regular-season standings of one season: record, scoring averages, home / away an
 | `last_n` | Int64 | Games in the 'last games' column (近10場比賽 = the last 10), read from the header. |
 | `last_n_record` | String | Record 'W-L' over the last last_n games (近N場比賽). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_standings-raises}
 
@@ -384,7 +384,7 @@ Player season averages and totals of one season and stage: shooting, rebounds, a
 | `fg3_pct` | Float64 | 3-point percentage 0-100 (三分命中率; same value as average and total). |
 | `ft_pct` | Float64 | Free-throw percentage 0-100 (罰球命中率; same value as average and total). |
 
-**`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape), the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
+**`return_parsed=False`** — the raw record (`dict`): the page record, the box body as the site sends it, or the parsed play-by-play record, plus `_request` (kind and the season, stage, game or player asked for).
 
 ### Raises {#pleague_stat_player-raises}
 

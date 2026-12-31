@@ -996,8 +996,8 @@ def test_player_list():
     df = P.parse_pleague_players(P.record_for("players", _html("all_players.html")))
     assert dict(df.schema) == P.SPECS["players"]
     assert df.rows() == [
-        ("Demo0001", "範例一", "FAN-LI YI", "範例一隊", "7", "F", 199.5, 95.0, "現役", 6, 2021, None),
-        ("Demo0002", "範例二", "EXAMPLE TWO", "範例二隊", "00", None, 188.0, 82.5, "非現役", 1, 2023, "退役"),
+        ("Demo0001", "範例一", "FAN-LI YI", "範例一隊", "7", "F", 199.5, 95.0, "現役", 7, 2021, None),
+        ("Demo0002", "範例二", "EXAMPLE TWO", "範例二隊", "00", None, 188.0, 82.5, "非現役", 5, 2023, "退役"),
         ("Demo0003", "範例三", None, None, "11", "PG", 180.0, 75.0, "非現役", None, None, None),
     ]
     for bad in (None, {}, [], {"players": "x"}, {"players": [1]}):
@@ -1015,7 +1015,7 @@ def test_player_list_wrapper_and_changed_pages(site):
         ("main-table", "other"),
         ("<td>199.5</td>", "<td>199.5 cm</td>"),
         ("<td>95.0</td>", "<td>95 kg</td>"),
-        ('title="首季 2020-21">6<', 'title="首季 2020-21">6 季<'),
+        ('title="首季 2020-21">7<', 'title="首季 2020-21">7 季<'),
     ):
         assert page.count(old) == 1
         site(_pages({"/all-players": page.replace(old, new)}))

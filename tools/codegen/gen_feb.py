@@ -231,11 +231,11 @@ ENDPOINTS: Dict[str, Entry] = {
                     "name": "team_id",
                     "type": "int",
                     "required": True,
-                    "description": "Required. FEB team id (integer): one club in one season, e.g. 981228; ``team_id`` in "
+                    "description": "Required. FEB team id (integer): one club in one season, e.g. 979989; ``team_id`` in "
                     "feb_game_info, feb_player_box and feb_schedule.",
                 }
             ],
-            "example_args": {"team_id": 981228},
+            "example_args": {"team_id": 979989},
         },
     ),
     "results": (
@@ -306,12 +306,13 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "position": "Position in Spanish as typed by the club, spelling not uniform: Base, Escolta, Alero, Ala-Pívot / "
         "A-Pívot, Pívot; null when not given.",
         "jersey": "Jersey number as text ('00' and '0' differ); null when not given.",
-        "birth_date": "Player's date of birth as registered with the federation.",
+        "birth_date": "Player's date of birth as registered with the federation; a rare one is a typing error.",
         "birth_place": "Birthplace as printed after the birth date, e.g. 'Ciudad (País)'; null on about two thirds of rows.",
         "nationality": "Country of nationality in Spanish capitals, e.g. 'ESPAÑA', 'ESTADOS UNIDOS'.",
         "trained_in_spain": "The page's Formación flag: true (SI) when the player counts as trained in the country, else false.",
-        "height_cm": "Height in centimeters as printed; null when the page has a dash.",
-        "weight_kg": "Weight in kilograms; the page almost always has a dash, so it is nearly always null.",
+        "height_cm": "Height in centimeters as printed; null when the page has a dash. A few are typing errors of the site (3 or 8).",
+        "weight_kg": "Weight in kilograms; the page almost always has a dash, so it is nearly always null. "
+        "Sometimes the height was typed here.",
     },
     "game_info": {
         "group_label": "The game's group (grupo) label, trimmed: 'Único' = the single group, '\"A\"' = group A. It is "

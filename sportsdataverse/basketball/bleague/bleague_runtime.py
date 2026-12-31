@@ -272,7 +272,7 @@ def _standings(q: dict[str, Any]) -> dict[str, Any]:
 
 
 def _player(q: dict[str, Any]) -> dict[str, Any]:
-    pid = str(_int_arg(q.get("player_id"), "player_id"))
+    pid = str(_int_arg(q.get("PlayerID"), "player_id"))
     html = _text(f"{SITE}/roster_detail/", {"PlayerID": pid}, kind="html")
     try:
         return _page_record(_player_record(html, pid), "roster_detail")
@@ -289,7 +289,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, An
         url: the URL a generated wrapper built: ``.../web_json/contexts/{schedule_key}`` (game wrappers; optional
             ``params["season"]`` guard), ``www.bleague.jp/schedule/`` (``season``, ``tab``, ``month``, ``day``,
             optional ``event``), ``www.bleague.jp/standings/`` (``season``, ``tab``) or
-            ``www.bleague.jp/roster_detail/`` (``player_id``).
+            ``www.bleague.jp/roster_detail/`` (``PlayerID``).
         params: query parameters; ``None`` values are dropped.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 

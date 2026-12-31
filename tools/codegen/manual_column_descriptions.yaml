@@ -26078,7 +26078,8 @@ aba_team_roster:
     null when empty.
   player_id: ABA player id (global), from the player link; the player_id of aba_box_players.
   position: Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach'
-    for the few coaches in the list; null when empty.
+    on the row of the club's coach, which only the season under way has; null when
+    empty.
   season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus
     2001.'
   team_id: 'ABA club id (global: one club keeps one id across seasons and both leagues),
@@ -29679,8 +29680,7 @@ cba_team_overview:
   win_rate: Win rate. A FRACTION 0-1 (the API sends a percent string such as '39.4%').
 cba_team_roster:
   age: Age in years as the site gives it; 0 in a few rows. Not checked against birth_date.
-  birth_date: Date of birth 'YYYY-MM-DD'. A public player bio field of the roster
-    (kept; officials' and coaches' dates would be redacted by the capture).
+  birth_date: Date of birth as text, 'YYYY-MM-DD'.
   body_data: JSON string of physical-testing results as the league stores it (wingspan,
     standing reach, vertical reach, hand size); null when there is no record. Many
     records hold only the player's name and ids.
@@ -29689,22 +29689,20 @@ cba_team_roster:
   cn_name: Player full name (Chinese; may include a first-name form for foreigners).
   first_name: 'Name in Latin letters as registered: the full name on nearly every
     row, where last_name is empty.'
-  has_jpg: Always null in every saved squad; meaning unverified.
+  has_jpg: Always null in the seasons checked; meaning unverified.
   height: Height in cm (integer); 0 in a few rows means unknown.
   id: 'Internal row id of the (player, team, season) registration, a 19-digit integer
     beyond 2^53: read it as a string/int64, never as a JS number. Not the playerId.'
   is_captain: Team captain flag; true in few rows, so most squads have none marked.
-  is_injury: Injury flag; false in every saved row but one, so it is not maintained.
+  is_injury: Injury flag; almost always false, so it is not maintained.
   is_three: Flag, 2 in nearly every row and 1 in the others; meaning unverified.
   last_name: Family name in Latin letters; empty on nearly every row, see first_name.
   match_type_id: Match type id (1 = regular season) of the registration.
-  nationality: 'Nationality (Chinese country name; see the nationality code table
-    for every value seen and its English name). Chinese country names seen: 中国 = China;
-    美国 = United States; 加拿大 = Canada; 法国 = France; 中国台湾 = Chinese Taipei; 伊朗 = Iran;
-    尼日利亚 = Nigeria; 约旦 = Jordan.'
+  nationality: Nationality as a Chinese country name (中国 = China, 美国 = United States,
+    加拿大 = Canada, 尼日利亚 = Nigeria and about 40 more); an empty string when not given.
   number: Jersey number as a string.
-  player_cba_id: A registration id from the league's own system (e.g. 502672); 0 when
-    unset (27 of 101 sampled rows). Not the playerId (unverified beyond that).
+  player_cba_id: A registration id from the league's own system; 0 when unset (about
+    one row in five). Not the player_id.
   player_id: 'playerId (key space: CBA persons, stable across seasons and clubs; 3-9
     digits, older players have short ids (393433) and newer ones 100xxxxxx). Joins
     the player box routes, the season player lists and getPlayersByScheduleId. Not
@@ -29719,8 +29717,8 @@ cba_team_roster:
   position_string: Position number, 0 to 5; 0 is rare. Meaning unverified beyond that.
   season: Season START year (2025 = the 2025-26 season). The sdv season key is the
     END year = season + 1; map at the boundary.
-  season_id: Season start year of the registration; an older season than the season
-    column in two saved rows.
+  season_id: Season start year of the registration; on rare rows an older season than
+    the season column.
   season_name: 'Unobserved: null in every sample.'
   season_year: 'Unobserved: null in every sample.'
   team_cba_id: 'The team''s id in the league''s own register, as text: mostly the
@@ -29738,7 +29736,8 @@ cba_team_roster:
     club renames, but the display name changes with the sponsor: 29128 = 浙江广厦 ''Zhejiang
     Guangsha'' under many sponsor names, 浙江浙商证券 in 2025-26). Joins getTeam / teamList
     and the team and player routes. Not a player or schedule id.'
-  weight: Weight in kg (integer); 0 in a few rows means unknown.
+  weight: Weight in kg (integer); 0 in a few rows means unknown, and a rare one is
+    a typing error (857).
 cba_team_shots:
   bout_no_points_sort: 'Unobserved: null in every sample (numeric value behind 百回合失分 points allowed per 100 possessions).
     Typed Float64 like the family''s other routes.'
@@ -33236,12 +33235,14 @@ feb_standings:
   win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead.
   won: Games won (PG); null in the final classification.
 feb_team_roster:
-  birth_date: Player's date of birth as registered with the federation.
+  birth_date: Player's date of birth as registered with the federation; a rare one
+    is a typing error.
   birth_place: Birthplace as printed after the birth date, e.g. 'Ciudad (País)'; null
     on about two thirds of rows.
   competition: Competition as the page title names it, e.g. 'SEGUNDA FEB'; a cup when
     that was the team's last one.
-  height_cm: Height in centimeters as printed; null when the page has a dash.
+  height_cm: Height in centimeters as printed; null when the page has a dash. A few
+    are typing errors of the site (3 or 8).
   jersey: Jersey number as text ('00' and '0' differ); null when not given.
   nationality: Country of nationality in Spanish capitals, e.g. 'ESPAÑA', 'ESTADOS
     UNIDOS'.
@@ -33257,7 +33258,7 @@ feb_team_roster:
   trained_in_spain: 'The page''s Formación flag: true (SI) when the player counts
     as trained in the country, else false.'
   weight_kg: Weight in kilograms; the page almost always has a dash, so it is nearly
-    always null.
+    always null. Sometimes the height was typed here.
 feb_team_stats:
   assist: Assists (asistencias; integer as a string).
   bench: 'Bench points. Null on every sampled game: the federation''s stat crews do not fill it.'
@@ -39506,8 +39507,9 @@ pleague_players:
   position: 'Position of the last registration: PG, SG, SF, PF, C, G or F, or two
     joined by ''/''; null when not given.'
   remark_zh: The list's remark, e.g. 退役 (retired); null on almost every row.
-  seasons_played: Number of seasons in the league as the list counts them; null when
-    not given.
+  seasons_played: Seasons since the first one, the season under way included, as the
+    list counts them. It keeps growing for players who have left the league, so it
+    is not the number of seasons played; null when not given.
   status_zh: 'Whether the player is registered now: 現役 (active) or 非現役 (not active).'
   team_zh: Club of the player's last registration, short name in Traditional Chinese;
     null when none is given.

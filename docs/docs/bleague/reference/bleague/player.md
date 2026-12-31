@@ -105,11 +105,11 @@ Profile of one player as the site shows it today: names, position, birth date, h
 
 **Endpoint URL:** `GET https://www.bleague.jp/roster_detail/`
 
-**Valid URL:** [https://www.bleague.jp/roster_detail/?player_id=10260](https://www.bleague.jp/roster_detail/?player_id=10260)
+**Valid URL:** [https://www.bleague.jp/roster_detail/?PlayerID=10260](https://www.bleague.jp/roster_detail/?PlayerID=10260)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id`` in bleague_player_box. One id is one person, across seasons and divisions. |
+| `PlayerID` | `player_id` |  | `Y` |  | Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id`` in bleague_player_box. One id is one person, across seasons and divisions. |
 
 ### Returns {#bleague_player-returns}
 

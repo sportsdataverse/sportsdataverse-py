@@ -700,7 +700,7 @@ aba_player_games(player_id=4807, season=2026)
 
 ## aba_team_roster
 
-The squad of one club for one season and league: position, height, birth date and nationality of every player.
+The squad of one club for one season and league: position, height, birth date and nationality of every person listed.
 
 **Endpoint URL:** `GET https://www.aba-liga.com/team/{team_id}/{season}/`
 
@@ -726,7 +726,7 @@ The squad of one club for one season and league: position, height, birth date an
 | `player_id` | Int64 | ABA player id (global), from the player link; the player_id of aba_box_players. |
 | `jersey` | String | Jersey number as text; mostly filled in the season under way, nearly always empty before it. |
 | `name` | String | Player name, 'First Last' (the box score prints 'Last F.'). Join on player_id, never on the name. |
-| `position` | String | Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach' for the few coaches in the list; null when empty. |
+| `position` | String | Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach' on the row of the club's coach, which only the season under way has; null when empty. |
 | `height_cm` | Int64 | Height in centimeters as the page prints it; null when empty or 0. A few are typing errors of the site. |
 | `birth_date` | Date | Date of birth; null when the page has none. |
 | `nationality` | String | Nationality, a three-letter code ('SRB') or a pair of them ('USA/SRB'); null when empty. |

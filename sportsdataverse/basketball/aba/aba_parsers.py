@@ -1241,7 +1241,9 @@ def helper_scope_error(kind: str, body: Any, match: dict[str, Any]) -> str | Non
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
+def _frame(
+    rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool, *, strict: bool = True
+) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -1249,7 +1251,7 @@ def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None
     full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
-    df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
+    df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full, strict=strict)
     return _as_pandas(df) if as_pandas else df
 
 
@@ -1979,7 +1981,8 @@ def parse_aba_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: 
     Returns:
         One row per person keyed by (``team_id``, ``player_id``, ``season``, ``league_id``). ``player_id`` is the
         global id of the box score. ``jersey`` is mostly null: the site leaves the column empty for past seasons. In
-        the table is now and then a coach (``position`` ``Coach``). The page has no weight.
+        the season under way the page also lists the club's coach (``position`` ``Coach``); filter that row out to
+        keep only players. The page has no weight.
         Zero rows for an empty or malformed input.
 
     Raises:
@@ -1995,8 +1998,12 @@ def parse_aba_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: 
     """
     t = _record(raw) or {}
     ctx = {**_ctx_row(t.get("sez"), t.get("lea"), team_id=t.get("team_id")), "club": t.get("club")}
-    rows = [{**ctx, **p, "birth_date": _date_or_none(p.get("birth_date"))} for p in _lists(t, "players")]
-    return _frame(rows, _TEAM_ROSTER_SPEC, columns, return_as_pandas)
+    rows = [
+        {**ctx, **p, "birth_date": _date_or_none(p.get("birth_date"))}
+        for p in _lists(t, "players")
+        if _int_text(str(p.get("player_id"))) is not None
+    ]
+    return _frame(rows, _TEAM_ROSTER_SPEC, columns, return_as_pandas, strict=False)
 
 
 #: Each parser's column dtypes, keyed by wrapper short, for the generator and the tests.

@@ -799,7 +799,7 @@ ROUTE_LOCAL: Dict[Tuple[str, str], str] = {
         "per-game average)."
         for short in ("player_offensive", "player_defensive", "player_shots")
     },
-    ("team_roster", "has_jpg"): "Always null in every saved squad; meaning unverified.",
+    ("team_roster", "has_jpg"): "Always null in the seasons checked; meaning unverified.",
     (
         "team_roster",
         "position",
@@ -819,7 +819,7 @@ ROUTE_LOCAL: Dict[Tuple[str, str], str] = {
         "age",
     ): "Age in years as the site gives it; 0 in a few rows. Not checked against birth_date.",
     ("team_roster", "is_captain"): "Team captain flag; true in few rows, so most squads have none marked.",
-    ("team_roster", "is_injury"): "Injury flag; false in every saved row but one, so it is not maintained.",
+    ("team_roster", "is_injury"): "Injury flag; almost always false, so it is not maintained.",
     ("team_roster", "is_three"): "Flag, 2 in nearly every row and 1 in the others; meaning unverified.",
     ("team_roster", "last_name"): "Family name in Latin letters; empty on nearly every row, see first_name.",
     (
@@ -829,7 +829,7 @@ ROUTE_LOCAL: Dict[Tuple[str, str], str] = {
     (
         "team_roster",
         "season_id",
-    ): "Season start year of the registration; an older season than the season column in two saved rows.",
+    ): "Season start year of the registration; on rare rows an older season than the season column.",
     (
         "team_roster",
         "team_cba_id",
@@ -841,7 +841,20 @@ ROUTE_LOCAL: Dict[Tuple[str, str], str] = {
     ): "JSON string of physical-testing results as the league stores it (wingspan, standing reach, vertical "
     "reach, hand size); null when there is no record. Many records hold only the player's name and ids.",
     ("team_roster", "height"): "Height in cm (integer); 0 in a few rows means unknown.",
-    ("team_roster", "weight"): "Weight in kg (integer); 0 in a few rows means unknown.",
+    (
+        "team_roster",
+        "weight",
+    ): "Weight in kg (integer); 0 in a few rows means unknown, and a rare one is a typing error (857).",
+    ("team_roster", "birth_date"): "Date of birth as text, 'YYYY-MM-DD'.",
+    (
+        "team_roster",
+        "nationality",
+    ): "Nationality as a Chinese country name (中国 = China, 美国 = United States, 加拿大 = "
+    "Canada, 尼日利亚 = Nigeria and about 40 more); an empty string when not given.",
+    (
+        "team_roster",
+        "player_cba_id",
+    ): "A registration id from the league's own system; 0 when unset (about one row in five). Not the player_id.",
     ("rosters", "team_cba_id"): "teamId again as an integer (29128); meaning unverified beyond equaling team_id in "
     "the sample.",
 }

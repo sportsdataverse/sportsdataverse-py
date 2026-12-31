@@ -875,10 +875,10 @@ def feb_team_roster(
     """Squad of one team of one season: birth date, birthplace, nationality, position, height and jersey number.
 
     Endpoint: ``GET https://baloncestoenvivo.feb.es/equipo/{team_id}``
-    Example URL: https://baloncestoenvivo.feb.es/equipo/981228
+    Example URL: https://baloncestoenvivo.feb.es/equipo/979989
 
     Args:
-        team_id: Required. FEB team id (integer): one club in one season, e.g. 981228; ``team_id`` in feb_game_info, feb_player_box and feb_schedule.
+        team_id: Required. FEB team id (integer): one club in one season, e.g. 979989; ``team_id`` in feb_game_info, feb_player_box and feb_schedule.
         return_parsed: parse the payload through parse_feb_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus ``_request`` (the game id, the team id, or the group, season, phase and round asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -895,7 +895,7 @@ def feb_team_roster(
         Quick start::
 
             from sportsdataverse.basketball.feb import feb_team_roster
-            feb_team_roster(team_id=981228)
+            feb_team_roster(team_id=979989)
 
         See Also:
             * `Baloncesto en vivo`_ - the FEB site whose pages and widget API these wrappers read

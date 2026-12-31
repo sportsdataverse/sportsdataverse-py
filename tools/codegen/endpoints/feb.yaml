@@ -182,12 +182,12 @@ endpoints:
   summary: 'Full schedule of one group (phase) of a competition season: every round,
     game, result and team-season id.'
 - example_args:
-    team_id: 981228
+    team_id: 979989
   host: https://baloncestoenvivo.feb.es
   parser: parse_feb_team_roster
   path: /equipo/{team_id}
   path_params:
-  - description: 'Required. FEB team id (integer): one club in one season, e.g. 981228;
+  - description: 'Required. FEB team id (integer): one club in one season, e.g. 979989;
       ``team_id`` in feb_game_info, feb_player_box and feb_schedule.'
     name: team_id
     required: true

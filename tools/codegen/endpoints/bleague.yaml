@@ -451,7 +451,7 @@ endpoints:
   - description: Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id``
       in bleague_player_box. One id is one person, across seasons and divisions.
     name: player_id
-    query_key: player_id
+    query_key: PlayerID
     required: true
     type: str
   host: https://www.bleague.jp
