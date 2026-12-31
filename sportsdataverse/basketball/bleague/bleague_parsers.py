@@ -1141,7 +1141,7 @@ def _club(name: str | None, by_name: Mapping[str, str]) -> str | None:
     """
     if not name:
         return None
-    for known in (name, _OLD_NAMES.get(name)):
+    for known in (name, _OLD_NAMES.get(name, name)):
         if known in by_name:
             return by_name[known]
     near = {i for n, i in by_name.items() if n.startswith(name) or name.startswith(n)}
