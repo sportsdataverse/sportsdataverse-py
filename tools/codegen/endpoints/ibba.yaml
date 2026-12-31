@@ -10,7 +10,7 @@ docstring:
   - 'Season and ids. ``season`` is the END year and the host''s own ``cYear`` (2026
     = 2025-26): no mapping. ``team_id`` and ``player_id`` are per-SEASON registrations
     (Maccabi Tel Aviv = team 1109 in 2025-26, 2111 in 2026-27; the ASMX host has no
-    cross-season person id: the stable key is the Segev player id in ``ibba_segev_*``).
+    cross-season person id: the Segev player id in ``ibba_segev_*`` lasts longer, but was numbered anew in 2025-26).
     ``team_uid`` is the stable club id (Maccabi = 10). ``ibba_games.segev_game_id``
     joins ``ibba_segev_*`` ``game_id`` from 2020-21.'
   - 'Coverage: league box scores from 2004-05 (``season=2005``); ``segev_game_id``
@@ -178,8 +178,7 @@ endpoints:
     player_id: 21912
     season: 2026
   extra_params:
-  - description: 'Required. Player-season id (new every season; John Doe = 11111
-      in 2025-26): ``player_id`` in ibba_players.'
+  - description: 'Required. Player-season id (new every season): ``player_id`` in ibba_players.'
     name: player_id
     query_key: player_id
     required: true
@@ -250,8 +249,7 @@ endpoints:
     player_id: 21912
     season: 2026
   extra_params:
-  - description: 'Required. Player-season id (new every season; John Doe = 11111
-      in 2025-26): ``player_id`` in ibba_players.'
+  - description: 'Required. Player-season id (new every season): ``player_id`` in ibba_players.'
     name: player_id
     query_key: player_id
     required: true

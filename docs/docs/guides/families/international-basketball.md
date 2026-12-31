@@ -73,7 +73,8 @@ have no list of games, so you need a match id you already know; the
 Most homes have a schedule or results, standings, box scores and play-by-play;
 many add shot charts, leaders and player pages. The exceptions: `cebl` and `cibacopa`
 have no box scores or plays of their own (their games carry a Genius match id that opens
-them in `genius`), and `genius`, `ibba` and `cba` have no standings. Each home also exports its parsers,
+them in `genius`), `bnxt` has no play-by-play (`sportpress_game_slider` has the `genius_id`
+that opens a game in `genius`), and `genius`, `ibba` and `cba` have no standings. Each home also exports its parsers,
 named for the function prefix (`parse_cebl_*`, `parse_sportpress_*`).
 
 The league pages list every function with its parameters and Returns table:
@@ -87,12 +88,17 @@ Basketball in the sidebar.
   winter league; a summer league's season is its calendar year), with two exceptions.
   EuroLeague and EuroCup take a code with the START year: `E2025` or `U2025` is 2025-26.
   FIBA events, the Intercontinental Cup for clubs too, use the year of the event.
-- **Check the id before you join seasons.** Player ids do not last in `ibba_*` (use the
-  `ibba_segev_*` ids, which last longer) or `kls`, and Genius games have none (`pno`
-  is a number inside one game): match on name, team and shirt number. In `plg`, use
-  `player_id`, not `random_id`. Team ids are new each season in `ibba_*`, `kls`, `feb`,
-  `bnxt`, `kzs`, `laliganacional`, `acb` and `lba`; join seasons on `club_id`,
-  which `lba_teams` has for `lba`. The column's description in the Returns table says what it is.
+- **Check the id before you join seasons.** The column's description in the Returns table
+  says what an id is.
+  - *Players.* Ids do not last in `ibba_*` or `kls`, and Genius games have none (`pno` is a
+    number inside one game): match on name, team and shirt number. The `ibba_segev_*` ids last
+    longer, but the site numbered players and teams anew in 2025-26 and gave old numbers to
+    others, so never join across that break on them. In `plg`, use `player_id`, not `random_id`.
+  - *Teams.* Team ids are new each season in `acb`, `bnxt`, `feb`, `ibba_*`, `kls`, `kzs`,
+    `laliganacional` and `lba`. Join seasons on `club_id` in `acb`, `kzs`, `laliganacional` and
+    `lba` (`lba_teams` has it), on `team_uid` in `ibba_*` (`ibba_teams` has it), and on
+    `uu_team_id` in `bnxt`, where `club_id` is the country. `feb` and `kls` have no club id
+    that is known to last: use the club's name.
 - **Times are not all in one zone.** EuroLeague, ACB and NBL give UTC. Genius gives local
   time and does not say which zone. Read the column's description before you sort games
   across leagues.

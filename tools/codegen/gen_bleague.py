@@ -313,7 +313,7 @@ TEAM_ID = (
 )
 PLAYER_ID = (
     "B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = "
-    "'8589'). A string on v2, an integer on v1; both are text here. Null where the row names no player."
+    "'1234'). A string on v2, an integer on v1; both are text here. Null where the row names no player."
 )
 COMMON: Dict[str, str] = {
     "schedule_key": KEYS,
@@ -327,7 +327,7 @@ COMMON: Dict[str, str] = {
     "player_id": PLAYER_ID,
     "player_no": "Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows.",
     "player_name_j": "Player name in Japanese (katakana for foreign players); null on team and game-level rows.",
-    "period": "Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).",
+    "period": "Period number: 1-4 regulation; 5 and up overtimes.",
     "period_category": "Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.",
     "x": "Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Meters "
     "(x / 100 x 28) are an inference. 2022-23 onward on v2 only.",

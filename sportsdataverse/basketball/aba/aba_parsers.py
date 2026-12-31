@@ -35,7 +35,7 @@ so ``season = 2001 + sez``; ``aba_runtime`` maps it and the page's own echo is c
 * ``player_id``: the person, **global** across seasons and both leagues (e.g. 4807). An integer in
   every frame; the shot chart sends it as the STRING ``"4807"`` and the parser casts it at the boundary
   (``"0"`` = shooter not recorded = null). Join the shot chart to the box score and play-by-play on
-  ``player_id``, never on a name: the box prints ``Jones C.``, the play-by-play ``DOE J`` and the shot chart ``John Doe``.
+  ``player_id``, never on a name: the box prints ``Doe J.``, the play-by-play ``DOE J`` and the shot chart ``John Doe``.
 
 **Dtypes** are pinned by column name, never sampled. Percentages are ``Float64`` (0-100, one decimal), minutes
 are ``mm:ss`` text, shot ``x`` / ``y`` are ``Float64`` (the site sends x as a string in one half of a game and a

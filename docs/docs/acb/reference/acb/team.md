@@ -261,7 +261,7 @@ A club's statistical leaders for an edition and all-time.
 | `competition_id` | Int64 | Competition of the selected edition. |
 | `edition_id` | Int64 | Season id (editionId) = season START year - 1935 (91 = 2026-27). The wrappers take the END year, `season`. |
 | `season` | Int64 | Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take. |
-| `scope` | String | all_time = club record holders (the API's leaders); edition = the selected season (seasonLeaders). The assignment is inferred from the values (689 games for J.C. Navarro is a career figure). |
+| `scope` | String | all_time = club record holders (the API's leaders); edition = the selected season (seasonLeaders). The assignment is inferred from the values (689 games in one row is a career figure). |
 | `metric` | String | Category in snake_case; avg_* are per-game averages, the rest totals. |
 | `rank` | Int64 | Place in the category list, 1 = the leader, in the order the feed lists them. |
 | `value` | Float64 | The player's value in the category (a total or an average depending on the metric). |

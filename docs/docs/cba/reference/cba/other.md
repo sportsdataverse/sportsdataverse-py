@@ -351,7 +351,7 @@ Registered rosters of both sides with player bio fields (the season registration
 | `cn_alias_show` | String | Display name (Chinese); '---' for a placeholder row. |
 | `cn_name` | String | Player full name (Chinese; may include a first-name form for foreigners). |
 | `created_date` | String | Audit field: row creation time 'YYYY-MM-DD HH:MM:SS'. |
-| `first_name` | String | Given name in Latin letters as registered, in capitals (e.g. 'CAI S.L.S.'). |
+| `first_name` | String | Given name in Latin letters as registered, in capitals (some with initials only). |
 | `height` | Int64 | Height in cm (integer). |
 | `id` | Int64 | Internal row id of the (player, team, season) registration, a 19-digit integer beyond 2^53: read it as a string/int64, never as a JS number. Not the playerId. |
 | `is_captain` | Boolean | Team captain flag (false on every sampled row). |

@@ -232,8 +232,7 @@ bleague_pbp:
   game_end: True on the game-end row on v1 and the embed; false on EVERY v2 row, the
     game-end row (81) included, so use action instead.
   home_score: Home running score after the event, split from score.
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime
-    sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   period_end: True on the closing row of a period (ActionCD1 83).
   play_text: 'Play description in Japanese: ''#{shirt} {surname} {action} ({running
     count})''. ○ = made, × = missed, フリースロー = free throw, ブロック = block, ディフェンス / オフェンスリバウンド
@@ -289,8 +288,7 @@ bleague_period_scores:
   feed: 'Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1
     (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed).
     The feeds differ in id types, dates and some codes.'
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime
-    sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   points: Points the team scored IN this period (not cumulative); from the header's
     score slots.
   schedule_key: 'B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer
@@ -489,8 +487,7 @@ bleague_score_track:
     (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed).
     The feeds differ in id types, dates and some codes.'
   home_points: Home running total after the event.
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime
-    sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   schedule_key: 'B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer
     sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper
     takes and the schedule page''s list-item id.'
@@ -516,8 +513,7 @@ bleague_shots:
     and on the B3 feed, whose 2PT codes do not split by paint.
   made: True when the shot was made (ActionCD1 odd for threes and 3 / 4), false when
     missed.
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime
-    sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   player_id: 'Primary actor PlayerID as text (key space: B.LEAGUE persons). On a v1
     substitution it is the player going out. Null on team rows and game-level rows.'
   player_name_j: Player name in Japanese (katakana for foreign players); null on team

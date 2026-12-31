@@ -410,7 +410,7 @@ LOCAL: Dict[str, str] = {
     "made": "Shots made in the zone, parsed from num.",
     "attempts": "Shots attempted in the zone, parsed from num.",
     "stat_type": "Statistic of the row: avg (per game), max (single-game high) or sum (total).",
-    "club_id": "Club id of the team-season; the key that follows a club across seasons (stability unverified).",
+    "club_id": "Club id of the team-season; the key that follows a club across seasons (the same for 179 of 180 club names, 1974-75 to 2026-27).",
     "club_code": "Club code of the team-season (three letters, e.g. TVB).",
 }
 

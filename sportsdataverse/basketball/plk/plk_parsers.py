@@ -705,7 +705,7 @@ _CANCELS: list[tuple[re.Pattern[str], re.Pattern[str]]] = [
         (r"zbiórki drużyny", r"^zbiórka drużyny"),
     )
 ]
-#: "K. Adams"; never the end of one name and the next part ("Wall. Zmiana - ...", "Wall. D. Kulig - ...").
+#: "J. Nowak"; never the end of one name and the next part ("Nowak. Zmiana - ...", "Nowak. J. Kowal - ...").
 _PLAYER = r"(?:[^\s.]{1,4}\.)+(?! ?(?:Zmiana - |[^\s.]{1,3}\. )) ?[^()]{2,40}?"
 _NEXT_PART = re.compile(rf"\. +(?=Zespół - |Zmiana - |Faulowany: |Przyznano |\d+ rzut|{_PLAYER} - )")
 _PART = re.compile(rf"(Zespół|{_PLAYER}) - (.*)")

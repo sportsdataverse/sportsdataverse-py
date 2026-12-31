@@ -47,7 +47,7 @@ IDS = (
     "Winner Cup, women's, Leumit, youth, school and pre-season games share it, so read ``competition`` from "
     "``ibba_segev_game_info`` (team names do not separate men from women reliably). There is no game list: league "
     "game ids come from ``ibba_games.segev_game_id`` (filled from 2020-21), the women's league and Leumit from a scan or "
-    "Genius Sports org IBBA. Segev team and player ids are stable across seasons (player 1000 is one person in games 50 and 419), unlike the IBBA season registrations, and are not IBBA ids."
+    "Genius Sports org IBBA. Segev team and player ids last from 2020-21 to 2024-25 and again from 2025-26: both were numbered anew in between and old numbers went to others, so never join across that break on them. They are not IBBA ids."
 )
 CAVEATS = (
     "Play-by-play: actions name the player by Segev id and by JERSEY number, ``score`` reads away-home, and shot "
@@ -130,12 +130,12 @@ LOCAL: Dict[str, str] = {
     "from the IBBA tip_off by minutes).",
     "competition": "Competition name ('Winner League', 'Winner Cup', 'Women', 'Leumit', 'Noar', 'School', 'Preparation "
     "Games'): the reliable men's / women's discriminator.",
-    "home_team_id": "Home Segev team id (key space: Segev teams, stable across seasons and competitions; Maccabi Tel "
+    "home_team_id": "Home Segev team id (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons and competitions; Maccabi Tel "
     "Aviv = 2). Not an IBBA team-season id.",
     "home_team": "Home team name in English, upper case; some women's teams end in ' (W)', not all.",
     "home_team_local": "Home team name in Hebrew (Latin sponsor words kept).",
     "home_short_name": "Home team short name in English, upper case.",
-    "away_team_id": "Away Segev team id (key space: Segev teams, stable across seasons and competitions).",
+    "away_team_id": "Away Segev team id (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons and competitions).",
     "away_team": "Away team name in English, upper case.",
     "away_team_local": "Away team name in Hebrew (Latin sponsor words kept).",
     "away_short_name": "Away team short name in English, upper case.",
@@ -144,9 +144,9 @@ LOCAL: Dict[str, str] = {
     "current_period": "Current period, the last one played for a finished game (5+ means overtime).",
     "clock": "Game clock remaining as 'mm:ss' ('00:00' for a finished game's header; a play's clock in pbp).",
     "team_side": _SIDE,
-    "team_id": "Segev team id of the side (key space: Segev teams, stable across seasons). Not an IBBA team-season id; "
+    "team_id": "Segev team id of the side (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons). Not an IBBA team-season id; "
     "null on game-level actions.",
-    "player_id": "Segev player id (key space: Segev players, stable across seasons: 1000 is one person in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id.",
+    "player_id": "Segev player id (key space: Segev players, numbered anew in 2025-26, otherwise stable across seasons); null on team lines and on actions without a player. Not an IBBA player-season id.",
     "jersey_number": "Jersey number as an integer.",
     "first_name": "First name in English, upper case.",
     "last_name": "Last name in English, upper case.",
@@ -245,10 +245,12 @@ LOCAL: Dict[str, str] = {
 LOCAL_BY: Dict[str, Dict[str, str]] = {
     "pbp": {
         "game_id": LOCAL["game_id"],
-        "team_id": "Segev team id of the acting side (stable across seasons); null on game-level actions.",
+        "team_id": "Segev team id of the acting side (numbered anew in 2025-26, otherwise stable across seasons); null on game-level actions.",
         "clock": "Game clock remaining in the period as 'mm:ss', counting down from 10:00.",
     },
-    "rosters": {"team_id": "Segev team id of the roster's side (stable across seasons)."},
+    "rosters": {
+        "team_id": "Segev team id of the roster's side (numbered anew in 2025-26, otherwise stable across seasons)."
+    },
     "game_info": {"clock": "Game clock remaining as 'mm:ss' ('00:00' for a finished game)."},
 }
 # the ASMX box vocabulary is reused by name where the meaning is identical

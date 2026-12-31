@@ -417,8 +417,7 @@ tbf_player_box:
     game wrapper; the routes echo it as a string or null, the runtime stamps the integer
     asked for.'
   off_rebounds: Offensive rebounds (hücum ribaundu).
-  player_id: 'TBF person id (key space: TBF persons, stable across seasons and clubs:
-    196413). The same value as person_id in the player and team tables and the player_id
+  player_id: 'TBF person id (key space: TBF persons, stable across seasons and clubs). The same value as person_id in the player and team tables and the player_id
     argument of tbf_player_career.'
   player_name: Player name as TBF prints it for that route (title case, Turkish letters
     kept).
@@ -724,11 +723,11 @@ tbf_team_roster:
   competition: 'TBF league the row belongs to: bsl, tbl or kbsl (the request''s competition,
     or the league prefix the API reports).'
   efficiency_per_game: Efficiency rating per game (verimlilikPuani).
-  first_name: Given name as registered with TBF, mixed case ('Yiğitcan').
+  first_name: Given name as registered with TBF, mixed case ('Ahmet').
   games: Games played (macSayisi = game count).
   height_cm: Height in centimeters; null when TBF has none.
   jersey_number: Shirt number as a string, so '0' and '00' stay distinct.
-  last_name: Family name as registered with TBF, mixed case ('Saybir').
+  last_name: Family name as registered with TBF, mixed case ('Yılmaz').
   nationality: Nationality as a TURKISH country name (country); there is no code on
     this route.
   person_id: 'TBF person id (personId; key space: TBF persons).'
@@ -740,8 +739,8 @@ tbf_team_roster:
 tbf_team_staff:
   competition: 'TBF league the row belongs to: bsl, tbl or kbsl (the request''s competition,
     or the league prefix the API reports).'
-  first_name: Given name(s) as registered with TBF, uppercase ('MEVLÜT TULGA').
-  last_name: Family name as registered with TBF, uppercase ('ÖNGÖREN').
+  first_name: Given name(s) as registered with TBF, uppercase ('AHMET CAN').
+  last_name: Family name as registered with TBF, uppercase ('YILMAZ').
   person_id: TBF person id of the staff member (code; staff are TBF persons too).
   role: Staff role in Turkish as sent (job), e.g. Antrenor = head coach.
   role_code: Staff sub-role code (subRolesCode).

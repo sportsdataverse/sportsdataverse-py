@@ -984,7 +984,7 @@ def parse_wjbl_staff(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.wjbl import parse_wjbl_staff
-            parse_wjbl_staff({"league_id": 45, "team_id": 13, "staffs": [{"staff_name": "清野 英二", "position": "ゼネラルマネージャー"}]})
+            parse_wjbl_staff({"league_id": 45, "team_id": 13, "staffs": [{"staff_name": "山田 太郎", "position": "ゼネラルマネージャー"}]})
     """
     head = _roster_head(raw)
     rows = [{**head, **s} for s in _list(_obj(raw).get("staffs"))]

@@ -461,6 +461,9 @@ LOCAL: Dict[str, str] = {
 #: Route-specific descriptions (keyed by wrapper short) that replace a returns-md row which is side-specific or only
 #: restates the column.
 ROUTE: Dict[str, Dict[str, str]] = {
+    "players": {
+        "player_name_en": "Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동')."
+    },
     "game_leaders": {
         "side": "Side of the leader: home or away.",
         "pcode": "KBL player code (six-digit string) of the team's leader in the category.",
@@ -523,11 +526,13 @@ ROUTE: Dict[str, Dict[str, str]] = {
     },
     "playoff_seeds": {"seed": "Final regular-season standing, i.e. the playoff seed (1-6)."},
     "round_mvps": {
+        "player_name_en": "Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').",
         "pcode": "KBL player code (six-digit string) of the round MVP (the wire's playerNo).",
         "player_name": "Round MVP's name in Korean (kname).",
         "round": "Round number of the season (the KBL plays six rounds).",
     },
     "season_leaders": {
+        "player_name_en": "Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').",
         "part": "Leader category code: score, rb, ast, bs, stl, fgt, threep, ftR, fgtR, threepR or dk.",
         "rank": "Rank in the category.",
         "value": "The player's value in the category: a per-game average, or a percentage for the *R categories.",
@@ -557,6 +562,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "season": "Season END year (2026 = 2025-26), derived from season_code through the crosswalk (kbl_codes.SEASONS).",
     },
     "player_box": {
+        "player_name_en": "Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').",
         "margin_cn": "Plus-minus: the point margin while the player was on court. This game. 999 means that there is no value.",
     },
 }

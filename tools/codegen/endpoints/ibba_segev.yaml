@@ -11,9 +11,7 @@ docstring:
     games share it, so read ``competition`` from ``ibba_segev_game_info`` (team names
     do not separate men from women reliably). There is no game list: league game ids
     come from ``ibba_games.segev_game_id`` (filled from 2020-21), the women''s league
-    and Leumit from a scan or Genius Sports org IBBA. Segev team and player ids are
-    stable across seasons (player 1000 is one person in games 50 and 419), unlike
-    the IBBA season registrations, and are not IBBA ids.'
+    and Leumit from a scan or Genius Sports org IBBA. Segev team and player ids last from 2020-21 to 2024-25 and again from 2025-26: both were numbered anew in between and old numbers went to others, so never join across that break on them. They are not IBBA ids.'
   - 'Play-by-play: actions name the player by Segev id and by JERSEY number, ``score``
     reads away-home, and shot ``x`` / ``y`` are one half-court frame (x 0-1470 across,
     basket near 735; y out from the baseline, rim near 112-140); which sideline is

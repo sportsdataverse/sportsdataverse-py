@@ -256,8 +256,7 @@ pleague_pbp:
     tov_offensive_goaltending = turnover: offensive goaltending [offensiveGoalTending
     失誤, 4]; tov_other = turnover: other [其他失誤, 50]; tov_out_of_bounds = turnover:
     ball out of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation
-    [shotClock 失誤, 485]; tov_travel = turnover: travelling [帶球走步, 728]; unlabelled
-    = row has a player and shot coordinates but no action text: usually a missed shot
+    [shotClock 失誤, 485]; tov_travel = turnover: travelling [帶球走步, 728]; unlabelled = row has a player and shot coordinates but no action text: usually a missed shot
     (inferred), and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside
     the observed table.

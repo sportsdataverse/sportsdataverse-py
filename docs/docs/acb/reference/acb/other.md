@@ -154,8 +154,8 @@ Play-by-play of a game (2016-17 onward): every shot, rebound, foul, turnover, su
 | `run_blocks` | Int64 | The acting player's running blocks AFTER this event (cumulative in the game). |
 | `run_personal_fouls` | Int64 | The acting player's running personal fouls AFTER this event (cumulative in the game). |
 | `run_fouls_drawn` | Int64 | The acting player's running fouls drawn AFTER this event (cumulative in the game). |
-| `series_wins` | Int64 | Regular-season wins of the team that won the game, one more than its real total in most games. Only on the END_OF_GAME event. |
-| `series_losses` | Int64 | Regular-season losses of the team that won the game. Only on the END_OF_GAME event; see series_wins. |
+| `series_wins` | Int64 | Regular-season wins of the team that won the game, one more than its real total in most games. Only on the END_OF_GAME event; no value in playoff games. |
+| `series_losses` | Int64 | Regular-season losses of the team that won the game. Only on the END_OF_GAME event, no value in playoff games; see series_wins. |
 
 **`return_parsed=False`** — the raw body (`dict`): the route's JSON plus `_request` (the ids asked for, in snake_case, with `season` the END year).
 

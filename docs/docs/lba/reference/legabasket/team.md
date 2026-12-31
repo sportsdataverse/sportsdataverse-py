@@ -101,7 +101,7 @@ Teams of a season, one row per team-season with the stable club id.
 | `team_id` | Int64 | Team id (one team-season). |
 | `name` | String | Team name of that season (sponsor name). |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. |
-| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons is unverified. |
+| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27). |
 | `club_code` | String | Club code (`TVB`, `TS`); whether it is stable across seasons is unverified. |
 | `updated_at` | String | Timestamp, ISO-8601 with the Italian offset. |
 | `logo_key` | String | Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large` (the site's getApiImageUrl). |
@@ -142,7 +142,7 @@ Season totals of each player of a team-season.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | Team-season id (re-issued every season); join lba_teams for the stable club_id. |
-| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons is unverified. |
+| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27). |
 | `club_code` | String | Club code (`TVB`, `TS`); whether it is stable across seasons is unverified. |
 | `season` | Int64 | Season END year (2027 = 2026-27): the row's START year + 1. |
 | `player_id` | Int64 | Player id (global, one per career). |

@@ -18,9 +18,9 @@ also get ``seconds_played``.
 * ``game_id``: the Segev game. One flat space across seasons AND competitions (men's Winner League, Winner Cup,
   women's, Leumit, youth, school, pre-season); ``competition`` says which. For a league game from 2020-21 it is
   ``ibba_games.external_id`` (``segev_game_id``).
-* ``team_id``: a Segev team, stable across seasons and competitions (Maccabi Tel Aviv = 2). Not an IBBA
+* ``team_id``: a Segev team, numbered anew in 2025-26, otherwise stable across seasons and competitions (Maccabi Tel Aviv = 2). Not an IBBA
   team-season id.
-* ``player_id``: a Segev player, stable across seasons (1000 is one person in games 50 and 419): the only
+* ``player_id``: a Segev player, numbered anew in 2025-26, otherwise stable across seasons: the only
   cross-season player key of the Israeli sources. Linking it to the IBBA player-season id needs a name or jersey
   match inside one game.
 * ``action_id``: a play-by-play action, unique and increasing within one game (500001 ... for game 50).

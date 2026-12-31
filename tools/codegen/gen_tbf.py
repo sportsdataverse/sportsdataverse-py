@@ -462,9 +462,8 @@ LOCAL: Dict[str, str] = {
     "argument of the team wrappers; not the stable club_id.",
     "club_id": "Stable club id (takimID / teamId of the team lists; key space: TBF clubs, the same across seasons and "
     "leagues: Tofas = 13). Not the team-season id (team_process_id).",
-    "person_id": "TBF person id (kisi = person; key space: TBF persons, stable across seasons and clubs: Yigitcan "
-    "Saybir = 196413). Equals the player_id of the box scores and the player_id of tbf_player_career.",
-    "player_id": "TBF person id (key space: TBF persons, stable across seasons and clubs: 196413). The same value as "
+    "person_id": "TBF person id (kisi = person; key space: TBF persons, stable across seasons and clubs). Equals the player_id of the box scores and the player_id of tbf_player_career.",
+    "player_id": "TBF person id (key space: TBF persons, stable across seasons and clubs). The same value as "
     "person_id in the player and team tables and the player_id argument of tbf_player_career.",
     "player_name": "Player name as TBF prints it for that route (title case, Turkish letters kept).",
     "jersey_number": "Shirt number as a string, so '0' and '00' stay distinct.",

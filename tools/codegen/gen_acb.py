@@ -873,8 +873,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "player_id": "ACB license number of the player; null on team and clock events.",
         "player_name": "Player display name; null on team and clock events.",
         "shirt_number": "Shirt number as a string; null on starting-lineup rows and on team events.",
-        "series_wins": "Regular-season wins of the team that won the game, one more than its real total in most games. Only on the END_OF_GAME event.",
-        "series_losses": "Regular-season losses of the team that won the game. Only on the END_OF_GAME event; see series_wins.",
+        "series_wins": "Regular-season wins of the team that won the game, one more than its real total in most games. Only on the END_OF_GAME event; no value in playoff games.",
+        "series_losses": "Regular-season losses of the team that won the game. Only on the END_OF_GAME event, no value in playoff games; see series_wins.",
         **{
             f"run_{c}": f"The acting player's running {c.replace('_', ' ')} AFTER this event (cumulative in the game)."
             for c, _ in P._RUN_STATS
@@ -1168,7 +1168,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "club_id": "Stable club id asked for.",
         "competition_id": "Competition of the selected edition.",
         "scope": "all_time = club record holders (the API's leaders); edition = the selected season (seasonLeaders). "
-        "The assignment is inferred from the values (689 games for J.C. Navarro is a career figure).",
+        "The assignment is inferred from the values (689 games in one row is a career figure).",
         "metric": "Category in snake_case; avg_* are per-game averages, the rest totals.",
         "value": "The player's value in the category (a total or an average depending on the metric).",
         "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",

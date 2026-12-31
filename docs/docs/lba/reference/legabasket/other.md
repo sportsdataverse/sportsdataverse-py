@@ -573,7 +573,7 @@ Players of one team-season with bio, number and role.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | Team-season id (re-issued every season); join lba_teams for the stable club_id. |
-| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons is unverified. |
+| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27). |
 | `club_code` | String | Club code (`TVB`, `TS`); whether it is stable across seasons is unverified. |
 | `season` | Int64 | Season END year (2027 = 2026-27): the row's START year + 1. |
 | `player_id` | Int64 | Player id (global). |
@@ -631,7 +631,7 @@ Head coach of one team-season.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | Team-season id (re-issued every season); join lba_teams for the stable club_id. |
-| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons is unverified. |
+| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27). |
 | `club_code` | String | Club code (`TVB`, `TS`); whether it is stable across seasons is unverified. |
 | `season` | Int64 | Season END year (2027 = 2026-27): the row's START year + 1. |
 | `coach_id` | Int64 | Coach id (global coach key space; joins the game header `home_coach_id` / `visitor_coach_id`). |

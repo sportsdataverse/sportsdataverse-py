@@ -615,7 +615,7 @@ lba_roster:
   birth_date: Birth date, Date `YYYY-MM-DD`.
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
   club_id: 'Club id: the cross-season join key for team ids (only here and in the
-    `team` headers); stability across seasons is unverified.'
+    `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   code: Player code `SURNAME3-NAME3-YY`.
   country: Nationality, ISO alpha-3.
   end_date: Contract end with the team, Date `YYYY-MM-DD`.
@@ -647,7 +647,7 @@ lba_roster_coach:
   birth_date: Birth date, Date `YYYY-MM-DD`.
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
   club_id: 'Club id: the cross-season join key for team ids (only here and in the
-    `team` headers); stability across seasons is unverified.'
+    `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   coach_id: Coach id (global coach key space; joins the game header `home_coach_id`
     / `visitor_coach_id`).
   coach_picture_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb`
@@ -796,7 +796,7 @@ lba_team_players_stats:
   ball_stop_received_sum: Season total of own shots blocked.
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
   club_id: 'Club id: the cross-season join key for team ids (only here and in the
-    `team` headers); stability across seasons is unverified.'
+    `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   defensive_rebound_sum: Season total of defensive rebounds.
   done_fouls_sum: Season total of fouls committed.
   free_throws_perc_sum: Season free-throw percentage, 0-100 (a rate despite `_sum`).
@@ -835,7 +835,7 @@ lba_team_players_stats:
 lba_teams:
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
   club_id: 'Club id: the cross-season join key for team ids (only here and in the
-    `team` headers); stability across seasons is unverified.'
+    `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb`
     or `/large` (the site''s getApiImageUrl).'
   name: Team name of that season (sponsor name).
