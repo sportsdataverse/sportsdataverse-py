@@ -37,7 +37,13 @@ and ``gate`` refuses later ones until a rule for them is written.
 first fits one walk-forward combiner a season from 2003 (``combiners/``, pickles this tool wrote itself), then the
 box-prior models on the combined lines (``box_prior_models_combine.json``); ``priors`` adds its priors beside the
 other two versions', which must exist; ``gate`` scores all three and compares it with each (``gate_combine_*``).
-2026-27 is read from 2027-01-01 on, once, after the season: the rule is in the same README.
+2026-27 is read from 2027-01-01 on, once, after the season: the rule is in the same README. The combiners take each
+season's own ages and heights, never a later file's.
+
+What was built together is scored together. The combiners and each version's priors record the files they came from
+(``combiners/inputs.json``, ``<version>/built_from.json``), and a stage or ``gate`` that finds one changed stops: start
+a new ``OUT``. ``gate`` also stops unless every version holds the same possessions, and on a season from 2026-27 on
+unless all 1,230 games are played and have possessions, or when that season has a score already.
 
 Usage::
 
@@ -54,10 +60,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import importlib.util
 import json
 import multiprocessing as mp
 import pickle
+import shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -108,6 +116,7 @@ SCORED = {"nba": "2026-12-22", "wnba": "2026-12-26"}
 FORWARD = dt.date(2026, 12, 22)  # the forward check of 2026-27 reads dates from the day the version was frozen
 FORWARD_COMBINE = dt.date(2027, 1, 1)  # the same for the combining step, written down on 2026-12-31
 EARLY_DAYS, BOOT = 28, 10_000
+SEASON_GAMES = 1230  # 30 teams, 82 games each
 MEMORY = {"nba": NBA_STAT_MEMORY, "wnba": WNBA_STAT_MEMORY}
 PARAMS = {
     "nba": {"published": CurrentImpactParams(), "stat": NBA_STAT_MEMORY_PARAMS, "combine": NBA_STAT_MEMORY_PARAMS},
@@ -149,6 +158,29 @@ def load_models(path: Path) -> dict[int, BoxPriorModel]:
             feature_names=r["feature_names"], season=s, train_seasons=[int(t) for t in r["train_seasons"]], **arrays
         )
     return out
+
+
+def bind(stamp: Path, files: list[Path]) -> None:
+    """Record what an output was built from, or stop when it was built from something else."""
+    now = {str(f.relative_to(stamp.parents[1])): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+    if stamp.exists():
+        was = json.loads(stamp.read_text(encoding="utf-8"))
+        if changed := sorted(k for k in was.keys() | now.keys() if was.get(k) != now.get(k)):
+            raise SystemExit(f"{stamp.parent} was built from other files ({', '.join(changed[:3])}): start a new OUT")
+    elif any(stamp.parent.glob("*[0-9].p*")):
+        raise SystemExit(f"{stamp.parent} does not say what it was built from: start a new OUT")
+    else:
+        stamp.parent.mkdir(exist_ok=True)
+        stamp.write_text(json.dumps(now, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def _sources(out: Path, version: str, last: int) -> list[Path]:
+    """The files in ``out`` a version's priors come from."""
+    own = [out / f"games_{last}.parquet", out / MODEL_FILES[version]]
+    if version != "combine":
+        return own
+    fitted = [out / "combiners" / f"{s}.pkl" for s in range(FIRST_SEASON + MIN_SEASONS, last + 1)]
+    return [*own, out / "combine_bio.parquet", *fitted]
 
 
 def _games(out: Path, last: int, poss_dir: str | None, raw: str) -> pl.DataFrame:
@@ -210,14 +242,24 @@ def _bio_rows(out: Path) -> pl.DataFrame:
     return pl.read_parquet(out / "combine_bio.parquet")
 
 
-def combiners(out: Path, d38: Path, poss_dir: str | None, raw: str, last: int, workers: int) -> None:
+def season_people(season: int, raw: str) -> pl.DataFrame:
+    """The age and height the league listed for each player of a season, in that season's own file."""
+    f = nba_raw_store_season_frame("leaguedashplayerbiostats", season, "regular-season_totals", raw_store_dir=raw)
+    if f is None:
+        raise SystemExit(f"{season} leaguedashplayerbiostats is not in the raw store {raw}")
+    return f.select(
+        pl.col("player_id").cast(pl.Int64),
+        pl.lit(season, pl.Int64).alias("season"),
+        pl.col("age").cast(pl.Float64),
+        pl.col("player_height_inches").cast(pl.Float64, strict=False).alias("height_in"),
+    ).unique("player_id", keep="first", maintain_order=True)
+
+
+def combiners(out: Path, poss_dir: str | None, raw: str, last: int, workers: int) -> None:
     """One combiner per season from the first that has three seasons to learn from; one on disk is skipped."""
     _games(out, last - 1, poss_dir, raw)
-    ages, static = pl.read_parquet(d38 / "ages.parquet"), pl.read_parquet(d38 / "static.parquet")
-    ages.join(static, on="player_id", how="left").select("player_id", "season", "age", "height_in").write_parquet(
-        out / "combine_bio.parquet"
-    )
-    (out / "combiners").mkdir(exist_ok=True)
+    pl.concat([season_people(s, raw) for s in range(FIRST, last + 1)]).write_parquet(out / "combine_bio.parquet")
+    bind(out / "combiners" / "inputs.json", [out / f"games_{last - 1}.parquet", out / "combine_bio.parquet"])
     todo = [s for s in range(FIRST_SEASON + MIN_SEASONS, last + 1) if not (out / "combiners" / f"{s}.pkl").exists()]
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
         # the latest seasons have the most rows to learn from, so they go first
@@ -298,6 +340,12 @@ def priors(
     out: Path, published: Path | None, poss_dir: str | None, raw: str, last: int, workers: int, version: str = "stat"
 ) -> None:
     _games(out, last, poss_dir, raw)
+    files = {version: _sources(out, version, last)}
+    if version == "stat":
+        shutil.copyfile(published, out / "box_prior_published.json")
+        files["published"] = [out / f"games_{last}.parquet", out / "box_prior_published.json"]
+    for v, f in files.items():
+        bind(out / v / "built_from.json", f)
     todo = [s for s in range(START, last + 1) if not (out / version / f"priors_{s}.parquet").exists()]
     with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
         jobs = [(_d38.LG.name, s, out, last, published, poss_dir, raw, version) for s in todo]
@@ -423,6 +471,25 @@ def judge(scores: pl.DataFrame, old: str = "published", new: str = "stat") -> di
     return {"groups": res, "rules": rules, "pass": all(rules.values())}
 
 
+def check_corpus(out: Path, versions: list[str], seasons: range, raw: str) -> None:
+    """Stop unless every version's priors are of the build on disk and all read the same, complete possessions."""
+    for v in versions:
+        stamp = out / v / "built_from.json"
+        if not stamp.exists():
+            raise SystemExit(f"{out / v} does not say what it was built from: start a new OUT")
+        bind(stamp, [out / f for f in json.loads(stamp.read_text(encoding="utf-8"))])
+    for s in range(START, max(seasons) + 1):
+        first, *others = (pl.read_parquet(out / v / f"poss_{s}.parquet") for v in versions)
+        if not all(first.equals(o) for o in others):
+            raise SystemExit(f"the versions hold different {s} possessions: start a new OUT")
+        if s in seasons and s > max(SPENT):
+            played = set(_d38._logs(s, raw)[0]["game_id"])
+            if len(played) != SEASON_GAMES:
+                raise SystemExit(f"{s} has {len(played):,} of {SEASON_GAMES:,} games: score it after the last one")
+            if gone := played - set(first["game_id"]):
+                raise SystemExit(f"{len(gone)} games of {s} have no possessions, such as {min(gone)}")
+
+
 def gate(out: Path, raw: str, seasons: range, since: dt.date | None, version: str = "stat") -> dict:
     league = _d38.LG.name
     start = FORWARD_COMBINE if version == "combine" else FORWARD
@@ -433,6 +500,10 @@ def gate(out: Path, raw: str, seasons: range, since: dt.date | None, version: st
     if 2027 in seasons and (since is None or since < start):
         raise SystemExit(f"2026-27 is scored from {start} on: pass --since {start}")
     versions = ["published", "stat"] + (["combine"] if version == "combine" else [])
+    f = out / f"gate_{'combine_' if version == 'combine' else ''}{seasons[0]}_{seasons[-1]}.json"
+    if max(seasons) > max(SPENT) and f.exists():
+        raise SystemExit(f"{f} holds the one score of {seasons[-1]}: keep it")
+    check_corpus(out, versions, seasons, raw)
     with ProcessPoolExecutor(len(versions), mp_context=mp.get_context("spawn")) as ex:
         scores = pl.concat(ex.map(_score, [(league, v, out, seasons, since, raw) for v in versions]))
     body: dict = {"seasons": [seasons[0], seasons[-1]], "since": since and str(since)}
@@ -443,7 +514,6 @@ def gate(out: Path, raw: str, seasons: range, since: dt.date | None, version: st
         against = {o: judge(scores.filter(pl.col("version").is_in([o, version])), o, version) for o in versions[:2]}
         body |= {"against": against, "pass": all(a["pass"] for a in against.values())}
         shown = {o: [a["groups"]["all"]["gain_bp"], a["groups"]["all"]["ci95_bp"]] for o, a in against.items()}
-    f = out / f"gate_{'combine_' if version == 'combine' else ''}{seasons[0]}_{seasons[-1]}.json"
     scores.write_parquet(f.with_suffix(".parquet"))
     f.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(shown | {"pass": body["pass"]}), flush=True)
@@ -478,7 +548,7 @@ def main(argv: list[str] | None = None) -> None:
         if a.d38 is None:
             ap.error("models needs --d38")
         if a.version == "combine":
-            combiners(a.out, a.d38, a.poss_dir, a.raw, a.last, a.workers)
+            combiners(a.out, a.poss_dir, a.raw, a.last, a.workers)
         models(a.out, a.d38, a.poss_dir, a.raw, a.last, a.version)
     elif a.stage == "priors":
         if a.published is None and a.version == "stat":

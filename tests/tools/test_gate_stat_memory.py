@@ -142,6 +142,92 @@ def test_a_combiner_that_read_its_own_season_is_refused(tmp_path) -> None:
             gate.load_combiner(tmp_path, 2013)
 
 
+def test_a_combiners_people_are_the_seasons_own(tmp_path) -> None:
+    """Age and height come from the season's own file, not from the latest one."""
+    page = json.loads((_ROOT / "tests/fixtures/nba_stats/endpoints/leaguedashplayerbiostats.json").read_text())
+    table = page["resultSets"][0]
+    who, height = (table["headers"].index(c) for c in ("PLAYER_ID", "PLAYER_HEIGHT_INCHES"))
+    for season, extra in ((2012, 0), (2013, 1)):
+        folder = tmp_path / "leaguedashplayerbiostats" / str(season)
+        folder.mkdir(parents=True)
+        rows = [[v + extra if i == height else v for i, v in enumerate(r)] for r in table["rowSet"]]
+        body = page | {"resultSets": [table | {"rowSet": rows}]}
+        (folder / "regular-season_totals.json").write_text(json.dumps(body))
+    was, now = (gate.season_people(s, str(tmp_path)) for s in (2012, 2013))
+    assert was.columns == ["player_id", "season", "age", "height_in"]
+    assert was["player_id"].to_list() == [r[who] for r in table["rowSet"]]
+    assert was["height_in"].to_list() == [r[height] for r in table["rowSet"]]
+    assert (now["height_in"] - was["height_in"]).unique().to_list() == [1.0]
+    with pytest.raises(SystemExit, match="2011 leaguedashplayerbiostats"):
+        gate.season_people(2011, str(tmp_path))
+
+
+def test_outputs_are_bound_to_the_files_they_came_from(tmp_path) -> None:
+    source, stamp = tmp_path / "games_2013.parquet", tmp_path / "stat" / "built_from.json"
+    source.write_bytes((_FX / "games_2012_2013_slice.parquet").read_bytes())
+    gate.bind(stamp, [source])
+    gate.bind(stamp, [source])
+    source.write_bytes((_FX / "bio_2013_slice.parquet").read_bytes())
+    with pytest.raises(SystemExit, match="games_2013.parquet"):
+        gate.bind(stamp, [source])
+    stamp.unlink()
+    (stamp.parent / "priors_2013.parquet").touch()
+    with pytest.raises(SystemExit, match="does not say"):
+        gate.bind(stamp, [source])
+
+
+@pytest.fixture
+def corpus(tmp_path, monkeypatch):
+    """Three versions' possessions of a 2026-27 that is the 100 real games of the slice."""
+    logs, poss = (pl.read_parquet(_FX / f"{f}_2013_slice.parquet") for f in ("player_logs", "possessions"))
+    monkeypatch.setattr(gate, "START", 2027)
+    monkeypatch.setattr(gate, "SEASON_GAMES", 100)
+    monkeypatch.setattr(gate._d38, "_logs", lambda season, raw: (logs, None))
+    (tmp_path / "games_2027.parquet").touch()
+
+    def write(versions: dict[str, pl.DataFrame]) -> None:
+        for v, frame in versions.items():
+            stamp = tmp_path / v / "built_from.json"
+            if not stamp.exists():
+                gate.bind(stamp, [tmp_path / "games_2027.parquet"])
+            frame.write_parquet(tmp_path / v / "poss_2027.parquet")
+
+    versions = ["published", "stat", "combine"]
+    write(dict.fromkeys(versions, poss))
+    return poss, write, lambda: gate.check_corpus(tmp_path, versions, range(2027, 2028), "")
+
+
+def test_the_versions_are_scored_on_one_complete_season(corpus, monkeypatch) -> None:
+    poss, write, check = corpus
+    check()
+    short = poss.filter(pl.col("game_id") != poss["game_id"][0])
+    write({"combine": short})
+    with pytest.raises(SystemExit, match="different 2027 possessions"):
+        check()
+    write(dict.fromkeys(("published", "stat", "combine"), short))
+    with pytest.raises(SystemExit, match="1 games of 2027 have no possessions"):
+        check()
+    monkeypatch.setattr(gate, "SEASON_GAMES", 1230)
+    with pytest.raises(SystemExit, match="100 of 1,230 games"):
+        check()
+
+
+def test_a_rebuilt_input_stops_the_gate(corpus, tmp_path) -> None:
+    (tmp_path / "games_2027.parquet").write_bytes(b"corrected")
+    with pytest.raises(SystemExit, match="start a new OUT"):
+        corpus[2]()
+
+
+@pytest.mark.parametrize(
+    ("version", "name", "since"), [("stat", "", "2026-12-22"), ("combine", "combine_", "2027-01-01")]
+)
+def test_a_new_season_is_scored_once(tmp_path, version, name, since) -> None:
+    (tmp_path / f"gate_{name}2027_2027.json").touch()
+    args = ["gate", str(tmp_path), "--version", version, "--raw", str(tmp_path), "--seasons", "2027", "2027"]
+    with pytest.raises(SystemExit, match="one score of 2027"):
+        gate.main([*args, "--since", since])
+
+
 def test_moved_and_rookie_flags() -> None:
     """Three real players of 2012-13: a summer move, the same team as the year before, and a first season."""
     games = pl.read_parquet(_FX / "games_2012_2013_slice.parquet")
