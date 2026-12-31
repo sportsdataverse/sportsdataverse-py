@@ -571,8 +571,10 @@ def _drop(raw: Dict[str, Any], gone: Any) -> None:
     raw["history"] = [r for r in raw["history"] if not gone(r)]
 
 
-def _shot(raw: Dict[str, Any], made: bool) -> List[Any]:
-    return next(x for x in raw["history"] if x[0] == 1 and x[9] in P.POINTS and (x[13] == 1) == made)
+def _shot(raw: Dict[str, Any], made: bool, team: int = 0) -> List[Any]:
+    """A field goal."""
+    plays = [x for x in raw["history"] if x[0] == 1 and P.POINTS.get(x[9], 0) > 1 and team in (0, x[3])]
+    return next(x for x in plays if (x[13] == 1) == made)
 
 
 def _others(raw: Dict[str, Any]) -> List[Any]:
@@ -608,6 +610,20 @@ def test_a_game_keeps_its_one_broken_play_with_that_field_empty(pick, at, value,
     assert [row[c] for c in empty] == [None, None] and row["points"] == 0
     assert after.drop(empty).equals(before.drop(empty))
     assert after.filter(pl.col("play_id") != play[1]).equals(before.filter(pl.col("play_id") != play[1]))
+    shots, whole = P.parse_proa_shots(raw), P.parse_proa_shots(_raw(2005820))
+    if play[1] in whole["play_id"]:  # a miss of no team stays a shot, one without a kind cannot
+        assert shots.height == whole.height - (lost == "kind")
+        assert shots.filter(pl.col("play_id") == play[1])["side"].to_list() == [None] * (lost == "team")
+
+
+@pytest.mark.parametrize("team", [0, None])
+def test_a_play_of_no_team_that_is_no_shot_is_not_broken(team, recwarn):
+    raw = copy.deepcopy(_raw(2005820))
+    for play in _others(raw)[:2]:
+        play[3] = team
+    P.check_game(raw)
+    P.parse_proa_pbp(raw)
+    assert not [w for w in recwarn if "at the site" in str(w.message)]
 
 
 @pytest.mark.parametrize(
@@ -619,6 +635,9 @@ def test_a_game_keeps_its_one_broken_play_with_that_field_empty(pick, at, value,
         (lambda r: _shot(r, made=True).__setitem__(3, 0), "a made shot of no team"),
         (lambda r: _shot(r, made=True).__setitem__(3, 44), "a made shot of no team"),
         (lambda r: _shot(r, made=True).__setitem__(9, None), "the plays add up to"),
+        (lambda r: _shot(r, made=True, team=1).__setitem__(9, None), "the plays add up to"),
+        (lambda r: _shot(r, made=True, team=2).__setitem__(9, None), "the plays add up to"),
+        (lambda r: _others(r)[0].__setitem__(3, []), "its team is no number"),
         (lambda r: _shot(r, made=False).__setitem__(slice(3, 10, 6), [44, None]), "1 broken plays"),
         (lambda r: _shot(r, made=False).__setitem__(slice(3, 10, 6), [0, None]), "1 broken plays"),
         (lambda r: [x.__setitem__(9, None) for x in _others(r)[:2]], "2 broken plays"),

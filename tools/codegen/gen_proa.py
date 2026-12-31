@@ -272,7 +272,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "home_score": "Home team's running score after the play, as the site gives it.",
         "away_score": "Away team's running score after the play, as the site gives it.",
         "side": "home or away; null on a period mark and on a play of no team.",
-        "event": "Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end.",
+        "event": "Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end. Null on a play that the site left without a kind.",
         "qualifier": "Detail of the event: shot type, free-throw number, turnover or foul kind, or team.",
         "points": "Points the play scored: 1, 2 or 3 for a made shot, else 0.",
         "related_player_id": "Second player: the passer on a made field goal or free throw, the player coming in on a substitution, at times a teammate on a jump ball won.",
@@ -283,6 +283,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "info3": "The site's third detail code of the play, raw; the running team-foul count on a foul.",
     },
     "shots": {
+        "side": "Team's side in the game: home or away; null on a missed shot that the site gives no team.",
         "shot_value": "Points the shot is worth: 2 or 3.",
         "shot_type": "jump_shot, layup, dunk, alley_oop or tip_in; null when the site names none.",
         "made": "Whether the shot went in.",

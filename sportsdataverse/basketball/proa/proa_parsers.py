@@ -333,6 +333,7 @@ def check_game(raw: dict[str, Any]) -> None:
     broken = [r for r in _kind(raw, 1) if _broken(r)]
     for r in _kind(raw, 1):
         _need(r[9] is None or r[9] in EVENTS, f"unknown play {r}")
+        _need(r[3] is None or isinstance(r[3], int), f"unknown play {r}: its team is no number")
         _need(r[9] not in POINTS or r[13] in (0, 1, 2, None), f"unknown shot result {r}")
     for r in broken:  # the points of a made shot would be nobody's
         _need(len(broken) == 1 and len(_broken(r)) == 1, f"unknown play {r}, {len(broken)} broken plays in the game")
@@ -747,7 +748,7 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
         between two periods is not a play: the site only lists the five on court at a period start (kind 7 of the raw
         game's ``history``), and not in every game. ``seconds_left`` counts down from 600 (300 in overtime).
         A few plays, mostly turnovers, are of no team: ``side`` and ``team_id`` are null. A dozen games have one play
-        that the site left without a kind (``event`` is null) or a missed shot of no team; a ``UserWarning`` names it.
+        that the site left without a kind (``event`` is null) or without a possible team; a ``UserWarning`` names it.
 
         The running score is the site's, carried forward from the last made shot; the site can print a few out of order. Plays the site took back are not in its history, so
         ``play_id`` has gaps. A ``UserWarning`` says when the points of the plays do not add up to the box score.
@@ -831,7 +832,7 @@ def _canvas(shots: list[list[Any]]) -> int | None:
 
 
 def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
-    """Every field-goal attempt of one finished game with its position.
+    """Every field-goal attempt of one finished game with its position, except a miss that the site left without a kind.
 
     Args:
         raw: the raw game a game wrapper returns with ``return_parsed=False``.
