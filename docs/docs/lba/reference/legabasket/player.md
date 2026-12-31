@@ -250,7 +250,7 @@ A player's career by championship: per-game averages, single-game highs and tota
 | `rating_lega` | Int64 | Per-game average of LBA efficiency rating (`valutazione`) in that season, competition and team. |
 | `rating_oer` | Float64 | Per-game average of OER (points / (FGA + turnovers + FTA / 2)) in that season, competition and team. |
 | `avg_points` | Float64 | Per-game average of plus-minus, despite the name (see the game-log row, where it equals the box score `plus_minus`) in that season, competition and team. |
-| `aplus_dp` | Int64 | Per-game average of `aplus_dp`, an unverified metric (not plus-minus or assists: Macura 2026-27 has 9 against plus-minus 8 and 3 assists) in that season, competition and team. |
+| `aplus_dp` | Int64 | Per-game average of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists) in that season, competition and team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

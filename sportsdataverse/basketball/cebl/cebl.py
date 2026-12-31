@@ -608,7 +608,7 @@ def cebl_player_seasons(
     Example URL: https://api.data.cebl.ca/players/570965/statistics/?mode=PER_GAME&career_only=False
 
     Args:
-        player_id: Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); ``player_id`` in cebl_player_stats.
+        player_id: Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats.
         mode: TOTALS (sums over the selected games) or PER_GAME (per-game averages); the API requires one.
         career_only: True returns the career row alone; False the per-season rows and the career row.
         competition: REGULAR (regular season) or FINALS (the playoffs). None = both.
@@ -679,7 +679,7 @@ def cebl_player(
     Example URL: https://api.data.cebl.ca/players/570965/
 
     Args:
-        player_id: Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); ``player_id`` in cebl_player_stats.
+        player_id: Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats.
         return_parsed: parse the payload through parse_cebl_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): ``{'rows': <API body>, '_request': {...}}`` with the request (kind, season, mode, competition, segment, ids) stamped under ``_request``.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -741,7 +741,7 @@ def cebl_player_gamelog(
     Example URL: https://api.data.cebl.ca/players/570965/gamelog/?season=2025
 
     Args:
-        player_id: Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); ``player_id`` in cebl_player_stats.
+        player_id: Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats.
         season: Season: the calendar year (May to August) = the sdv END year. None = every season combined (the Stats Hub's All-Time). An unknown year answers NoDataError.
         competition: REGULAR (regular season) or FINALS (the playoffs). None = both.
         return_parsed: parse the payload through parse_cebl_player_gamelog -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): ``{'rows': <API body>, '_request': {...}}`` with the request (kind, season, mode, competition, segment, ids) stamped under ``_request``.

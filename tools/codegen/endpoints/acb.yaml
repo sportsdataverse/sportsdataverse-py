@@ -323,8 +323,7 @@ endpoints:
     required: true
     type: int
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicense
     required: true
@@ -803,8 +802,7 @@ endpoints:
     player_id: 20209407
   extra_params:
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicenceId
     required: true
@@ -819,8 +817,7 @@ endpoints:
     player_id: 20209407
   extra_params:
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicenceId
     required: true
@@ -844,8 +841,7 @@ endpoints:
     player_id: 20209407
   extra_params:
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicenceId
     required: true
@@ -869,8 +865,7 @@ endpoints:
     player_id: 20209407
   extra_params:
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicenceId
     required: true
@@ -884,8 +879,7 @@ endpoints:
     player_id: 20209407
   extra_params:
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicenceId
     required: true
@@ -900,8 +894,7 @@ endpoints:
     season: 2027
   extra_params:
   - description: 'Required. ACB license number (integer): the person id everywhere
-      (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
-      = Olek Balcerowski.'
+      (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.'
     name: player_id
     query_key: playerLicenceId
     required: true

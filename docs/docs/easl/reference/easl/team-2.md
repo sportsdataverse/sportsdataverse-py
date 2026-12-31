@@ -235,7 +235,7 @@ A team's top-5 player leaders per category in one season, shaped like easl_leade
 | `rank` | Int64 | Rank inside the category, 1 = best, in the delivered order (the server lists the top 5). |
 | `value` | Float64 | The leader's value in the category: a per-game average, a count (pointsThreeMade) or a percentage (0-100). Float64. |
 | `player_id` | String | playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score's `personId`; joins /players, leaders and play-by-play players). Not a team id. |
-| `player_name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script. |
+| `player_name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script. |
 | `player_name_latin` | String | Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in the observed data. |
 | `jersey_number` | String | Jersey number as a string ('00', '0' and '75' are distinct). |
 | `position` | String | Playing position: G, F, C, PG, SG, SF, PF or GF (guard-forward). |

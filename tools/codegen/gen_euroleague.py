@@ -318,9 +318,9 @@ _LEAF: Dict[str, str] = {
         "y is behind the hoop. Made free throws (FTM) carry the -1 sentinel."
     ),
     "zone": "Court zone letter: A rim, B/C close left/right, D/E mid, F/G long two, H/I three; blank on free throws.",
-    "fastbreak": "Whether a made shot came on a fast break (0 / 1 as a string). A miss is always 0.",
-    "second_chance": "Whether a made shot was a second-chance one (0 / 1 as a string). A miss is always 0.",
-    "points_off_turnover": "Whether a made shot came off a turnover (0 / 1 as a string). A miss is always 0.",
+    "fastbreak": "Whether a made shot or free throw came on a fast break (0 / 1 as a string). A miss is almost always 0.",
+    "second_chance": "Whether a made shot or free throw was a second-chance one (0 / 1 as a string). A miss is almost always 0.",
+    "points_off_turnover": "Whether a made shot or free throw came off a turnover (0 / 1 as a string). A miss is almost always 0.",
     "minute": "Game minute of the event (1-based; 41+ in overtime).",
     "console": "Game clock at the event (mm:ss remaining in the period).",
     "points_a": "Running score of team A (= the home side, measured on one game) after the event.",
@@ -443,6 +443,7 @@ _PER_SHORT: Dict[str, Dict[str, str]] = {
         "quarter": "Current period of the game.",
         "date": "Game date (venue local, dd/mm/yyyy).",
     },
+    "standings": {"position": "Place in the table, 1 = first."},
 }
 
 # Container prefixes ``json_normalize`` bolts onto the nested EuroLeague objects,

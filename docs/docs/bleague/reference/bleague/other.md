@@ -174,7 +174,7 @@ Points each team scored in each period of a game, overtime included.
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period` | Int64 | Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample). |
+| `period` | Int64 | Period number: 1-4 regulation; 5 and up overtimes. |
 | `team_side` | String | Side of the game the row belongs to: home or away. |
 | `team_id` | String | B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
 | `points` | Int64 | Points the team scored IN this period (not cumulative); from the header's score slots. |
@@ -217,7 +217,7 @@ Play-by-play of a finished game in game order, with decoded action codes and x /
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period` | Int64 | Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample). |
+| `period` | Int64 | Period number: 1-4 regulation; 5 and up overtimes. |
 | `event_no` | Int64 | Event sequence number, ascending in game order. v2 counts in steps of 1000 (inserted corrections may fall in between); v1 counts 1, 2, 3... |
 | `action_code` | Int64 | ActionCD1, the primary action code: 1 / 2 3PT made / missed, 3 / 5 2PT outside the paint made / missed, 4 / 6 inside the paint, 7 / 8 free throw, 9 / 10 defensive / offensive rebound, 11 block, 12 assist, 13 turnover, 14 steal, 15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between feeds), 20-25 and 91-94 fouls, 80-85 game and clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1). |
 | `action` | String | English slug for action_code (fg3_made, ft_missed, rebound_def, foul_personal, player_in, ...). The team-rebound codes 18 / 19 follow the feed column; null for a code no sample contains. |
@@ -290,7 +290,7 @@ Field-goal attempts with court position (2022-23 onward, v2 feed).
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period` | Int64 | Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample). |
+| `period` | Int64 | Period number: 1-4 regulation; 5 and up overtimes. |
 | `event_no` | Int64 | Event sequence number, ascending in game order. v2 counts in steps of 1000 (inserted corrections may fall in between); v1 counts 1, 2, 3... |
 | `team_side` | String | Side of the acting team from HomeAway (1 home, 2 away); null on game-level rows and official timeouts. |
 | `team_id` | String | B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
@@ -349,7 +349,7 @@ Team leaders per statistic and period category (v1 feed only).
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. Overtime codes are unverified. |
+| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game. |
 | `category` | Int64 | Leader category code, decoded by matching count to the box score: 1 points, 2 assists, 3 steals, 4 blocks, 5 rebounds, 8 shots blocked. |
 | `category_name` | String | English name of category (points, assists, steals, blocks, rebounds, blocks_received); null for an unknown code. |
 | `rank` | Int64 | Rank within the team for the category (1 = best; ties share a rank). |
@@ -357,7 +357,7 @@ Team leaders per statistic and period category (v1 feed only).
 | `team_side` | String | Side of the game the row belongs to: home or away. |
 | `team_id` | String | B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
 | `team_name_j` | String | Team name in Japanese (official name, e.g. アルバルク東京 = Alvark Tokyo). |
-| `player_id` | String | B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Makoto Hiejima = '8589'). A string on v2, an integer on v1; both are text here. Null where the row names no player. |
+| `player_id` | String | B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = '1234'). A string on v2, an integer on v1; both are text here. Null where the row names no player. |
 | `player_no` | String | Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows. |
 | `player_name_j` | String | Player name in Japanese (katakana for foreign players); null on team and game-level rows. |
 | `count` | Int64 | The player's value in the category for the period category. |
@@ -402,7 +402,7 @@ Running score after each scoring event (v1 feed only).
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period` | Int64 | Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample). |
+| `period` | Int64 | Period number: 1-4 regulation; 5 and up overtimes. |
 | `event_index` | Int64 | Index of the scoring event, 0 = the 0-0 start row, then 1, 2... (the score track's x axis; NOT a clock). |
 | `home_points` | Int64 | Home running total after the event. |
 | `away_points` | Int64 | Away running total after the event. |

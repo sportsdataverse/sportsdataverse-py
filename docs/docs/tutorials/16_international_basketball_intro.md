@@ -11,7 +11,8 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 > This page is the executed notebook [`16_international_basketball_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/16_international_basketball_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/16_international_basketball_intro.ipynb) to run it yourself.
 
 The NBA is one league. This page covers four others: the EuroLeague, Super League Basketball in Britain, the NBL in Australia and
-Spain's Liga Endesa. No key needed, and the same package covers more than twenty.
+Spain's Liga Endesa. No key needed, and the same package covers dozens more. Run it on your own computer: the site behind the British
+games refuses most cloud servers. On a server, set `GENIUS_PROXY`.
 
 It ends with a [recipe](#recipe-how-much-can-you-lose-by) for a question every European coach has faced: you are losing on the
 road, the game is gone, and every point still matters. How much can you lose by and still win the pair of games at home?
@@ -82,7 +83,7 @@ games.filter(pl.col("phase_type_code") == "FF").sort("utc_date").select(
 
 
 
-The table takes a round number, so you can see how it stood at any point. Round 38 was the last:
+EuroLeague dates (`utc_date`) are UTC. The table takes a round number, so you can see how it stood at any point. Round 38 was the last:
 
 
 ```python
@@ -147,7 +148,7 @@ plt.show()
 
 
 
-**One trap in this table:** the `fastbreak`, `second_chance` and `points_off_turnover` flags are only set on shots that went in. Use
+**One trap in this table:** the `fastbreak`, `second_chance` and `points_off_turnover` flags are only set on made shots and free throws. Use
 them to count points. A shooting percentage made from them is always 100.
 
 ## Super League Basketball
@@ -183,7 +184,7 @@ schedule.select("match_id", "date_time", "home_team_name", "home_score", "away_t
 
 
 
-Any `match_id` opens the box score:
+`date_time` is local time. Any `match_id` opens the box score:
 
 
 ```python
@@ -220,6 +221,8 @@ box.sort("points", descending=True).select(
 
 
 
+Genius gives no player id. `pno` only counts inside one game, so to add up a season match on name, team and shirt number.
+
 And the shots, with where on the floor and what kind:
 
 
@@ -248,8 +251,9 @@ genius.slb_shots(2702678).group_by("action_type", "sub_type").agg(shots=pl.len()
 
 
 
-The same four functions exist for every Genius league. Change `slb` to `wbbl` (British women), `bal` (Africa), `nznbl` (New
-Zealand), `esake` (Greece) or `lfb` (French women).
+The same six functions exist for 13 Genius leagues: `_competitions`, `_schedule`, `_team_box`, `_player_box`, `_pbp` and
+`_shots`. Change `slb` to `wbbl` (British women), `esake` (Greece), `bal` (Africa) or `nznbl` (New Zealand). The last two play
+inside one calendar year, so 2025 is `2025`. The [guide](../guides/families/international-basketball.md) lists all 13.
 
 ## NBL Australia
 
@@ -284,10 +288,12 @@ nbl_au.nbl_rosetta_standings(SEASON).sort("position").select(
 
 
 [`nbl_rosetta_matches`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_matches) goes back to 1979, the league's first season.
+`streak` is a length; the last letter of `last_5` says if it is wins or losses. Add `org="wnbl"` for the women's league or
+`org="nbl1"` for the second tier.
 
 ## Liga Endesa
 
-The Spanish calendar has every game of a season in one request:
+The Spanish calendar has every game of a season in one request. `start` is UTC, not local time:
 
 
 ```python
@@ -602,8 +608,8 @@ its tie-break rule first.
 
 ## Where to next
 
-- [Italy, Germany, Korea, Canada and more](27_basketball_leagues_intro.md) have a tour of their own. Japan (`bleague`), China (`cba`)
-  and FIBA's own events (`fiba_hub`) have reference pages in the sidebar.
+- [Italy, Germany, Korea, Canada and more](27_basketball_leagues_intro.md) have a tour of their own. The [international basketball
+  guide](../guides/families/international-basketball.md) lists every league, from Japan and China to Poland, Serbia and Argentina.
 - EuroLeague play-by-play and box scores: [`euroleague_game_pbp`](../euroleague/reference/euroleague/game.md#euroleague_game_pbp) and
   [`euroleague_game_boxscore`](../euroleague/reference/euroleague/game.md#euroleague_game_boxscore).
 - Closer to home: the [NBA](04_nba_intro.md), the [WNBA](08_wnba_intro.md), and college basketball for [men](06_mbb_intro.md) and

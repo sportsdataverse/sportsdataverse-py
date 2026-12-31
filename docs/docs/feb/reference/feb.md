@@ -217,9 +217,9 @@ Per-player box score of a game: minutes, points, shooting splits, rebounds, assi
 | `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalized). |
 | `team_id` | Int64 | Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id. |
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
-| `player_id` | Int64 | FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). Joins the box score, play-by-play, shots and leaders; not the per-season licence_id. |
+| `player_id` | Int64 | FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). Joins the box score, play-by-play, shots and leaders; not the per-season license_id. |
 | `shirt_number` | String | Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this number. |
-| `player` | String | Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ'). |
+| `player` | String | Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA'). |
 | `starter` | Boolean | True when the player was in the starting five (the page's I column), false when on the bench. |
 | `captain` | Boolean | True for the team captain. Null up to 2024-25, where the feed does not send it. |
 | `seconds_played` | Int64 | Seconds on court (the feed's min, an integer count of seconds: 1064 = 17:44; a team row sums its players, 12000 = 200:00). Null on /TeamStats rows. |
@@ -294,7 +294,7 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `team_side` | String | Side of the acting team: home (feed code 1) or away (2); null on period lines. |
 | `team_id` | Int64 | Team-season id of the acting team (new every season); null on period lines and on every play up to 2023-24. |
 | `player_id` | Int64 | FEB person id of the actor (stable across seasons); null on team and period lines and on every play up to 2023-24. |
-| `license_id` | Int64 | Per-season player license id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24. |
+| `license_id` | Int64 | Per-season player license id of the actor (changes when the player re-registers; one player has 10901171 in 2025-26 and 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24. |
 | `action` | String | Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, subst, timeout, period. Null up to 2023-24. |
 | `text` | String | Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older wording, and up to 2023-24 this is all a play has. |
 | `score_home` | Int64 | Home score AFTER the play; filled on scoring plays only. |
@@ -400,9 +400,9 @@ Each team's top players of a game by points, rebounds, assists and fouls.
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
 | `category` | String | Leader category: points, rebounds, assists or fouls (the feed's Puntos, Rebotes, Asistencias, Faltas). |
 | `rank` | Int64 | Place in the team's category list, 1 = the leader, in the order the feed lists them. |
-| `player_id` | Int64 | FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). Joins the box score, play-by-play, shots and leaders; not the per-season licence_id. |
+| `player_id` | Int64 | FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). Joins the box score, play-by-play, shots and leaders; not the per-season license_id. |
 | `shirt_number` | String | Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this number. |
-| `player` | String | Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ'). |
+| `player` | String | Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA'). |
 | `starter` | Boolean | True when the player was in the starting five (the page's I column), false when on the bench. |
 | `captain` | Boolean | True for the team captain. Null up to 2024-25, where the feed does not send it. |
 | `value` | Int64 | The player's count in the row's category (points, rebounds, assists or personal fouls). |

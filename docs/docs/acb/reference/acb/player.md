@@ -40,8 +40,8 @@ Per-player box score of a game, per period (quarter 0 = the whole game).
 | `team` | String | Team name as registered for that season (sponsor names change; the club id does not). |
 | `team_abbr` | String | Three-letter team abbreviation (BAR, RMB, VBC). |
 | `quarter` | Int64 | Period of the row: 0 = the whole game, 1-4 quarters, 5+ overtimes. |
-| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
-| `player_name` | String | Display (sporting) name ('Edy Tavares') |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000.... |
+| `player_name` | String | Display (sporting) name ('Juan Pérez') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
@@ -98,7 +98,7 @@ One player's advanced statistics in a game against his season and win/loss split
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `matchId` | `match_id` |  | `Y` |  | Required. ACB match id (integer), one global sequence for every competition: legacy ids (seasons up to 2019-20) sit below about 20000 (12559 = the 2005-06 final); ids from 2020-21 start around 100000 (105401 = Barca 89-86 Valencia Basket, Liga 2026-27 round 3). |
-| `playerLicense` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicense` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 
 ### Returns {#acb_player_advanced_stats-returns}
 
@@ -144,7 +144,7 @@ Player biography: birth, nationality, height, current team and social links.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 
 ### Returns {#acb_player_data-returns}
 
@@ -153,7 +153,7 @@ Player biography: birth, nationality, height, current team and social links.
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | ACB license number of the player. |
-| `player_name` | String | Display (sporting) name ('Edy Tavares') |
+| `player_name` | String | Display (sporting) name ('Juan Pérez') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
@@ -207,7 +207,7 @@ A player's season statistics, one row per team and edition.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition id: 1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10 Minicopa Endesa (youth). Omitted = the API's default competition. |
 | `season` | `season` |  |  | `Y` | Season END year used as an UPPER bound: the rows keep the seasons up to this one (2026 drops the 2026-27 row). Omitted = all seasons. |
 
@@ -340,7 +340,7 @@ A player's career totals, averages and per-40 values.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 | `competitionId` | `competition_id` |  |  | `Y` | Competition id: 1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10 Minicopa Endesa (youth). Omitted = the API's default competition. |
 | `season` | `season` |  |  | `Y` | Season END year used as an UPPER bound for the career rows. Omitted = all seasons. |
 
@@ -351,7 +351,7 @@ A player's career totals, averages and per-40 values.
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | ACB license number of the player. |
-| `player_name` | String | Display (sporting) name ('Edy Tavares') |
+| `player_name` | String | Display (sporting) name ('Juan Pérez') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
@@ -470,7 +470,7 @@ A player's game log for an edition (default: the current one).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 | `season` | `season` |  |  | `Y` | Season END year (2027 = 2026-27; the first ACB season, 1983-84, is 1984). ``acb_runtime`` sends the API's ``editionId`` = season - 1936. Omitted = the current season. |
 
 ### Returns {#acb_player_matches-returns}

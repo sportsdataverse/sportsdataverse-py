@@ -307,8 +307,7 @@ endpoints:
   parser: parse_cebl_player_seasons
   path: /players/{player_id}/statistics/
   path_params:
-  - description: Required. CEBL player id (global across seasons and teams), e.g.
-      570965 (Javonte Smart); ``player_id`` in cebl_player_stats.
+  - description: Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats.
     name: player_id
     required: true
     type: int
@@ -320,8 +319,7 @@ endpoints:
   parser: parse_cebl_player
   path: /players/{player_id}/
   path_params:
-  - description: Required. CEBL player id (global across seasons and teams), e.g.
-      570965 (Javonte Smart); ``player_id`` in cebl_player_stats.
+  - description: Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats.
     name: player_id
     required: true
     type: int
@@ -349,8 +347,7 @@ endpoints:
   parser: parse_cebl_player_gamelog
   path: /players/{player_id}/gamelog/
   path_params:
-  - description: Required. CEBL player id (global across seasons and teams), e.g.
-      570965 (Javonte Smart); ``player_id`` in cebl_player_stats.
+  - description: Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats.
     name: player_id
     required: true
     type: int

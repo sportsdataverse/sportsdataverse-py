@@ -6,7 +6,7 @@ web service (basket.co.il): seasons, boards, teams, rosters, coaches, schedules 
 pages: game header, rosters, box score, period scores and play-by-play with shot coordinates, from 2020-21.
 ``season`` is the END year (2026 = 2025-26) and the ASMX host's own ``cYear``. The two sources join on
 ``ibba_games.segev_game_id`` = ``ibba_segev_*`` ``game_id``; IBBA team and player ids are per-season
-registrations, Segev ids are stable across seasons::
+registrations, Segev ids last longer (numbered anew in 2025-26)::
 
     from sportsdataverse.basketball.ibba import ibba_games, ibba_segev_pbp
 

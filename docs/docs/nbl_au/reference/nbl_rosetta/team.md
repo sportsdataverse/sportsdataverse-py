@@ -101,8 +101,8 @@ Roster of one team in a season: player bio, jersey and position.
 | `team_gender` | String | Gender (MALE/FEMALE upper case on seasons and players, male/female lower case on competitions and divisions; UNKNOWN seen) |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_first_name` | String | The player's given name, e.g. John. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_full_name` | String | Given and family name. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
@@ -148,7 +148,7 @@ Player season totals of one team in a season, optionally one period and sorted.
 | `team_code` | `team_code` |  | `Y` |  | Team code (team_code of nbl_rosetta_teams), e.g. PER for the Perth Wildcats. |
 | `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `limit` | `limit` |  |  | `Y` | Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused). |
-| `filter[period]` | `period` |  |  | `Y` | Period to keep: 0 = whole game, 1-4 quarters, 5 and up overtime. |
+| `filter[period]` | `period` |  |  | `Y` | Period to keep: 0 = whole game, 1-4 quarters, 11 and up overtime. |
 | `sort` | `sort` |  |  | `Y` | Sort key; a leading minus sorts descending, e.g. -points. |
 
 ### Returns {#nbl_rosetta_team_stats_leaders-returns}
@@ -206,9 +206,9 @@ Player season totals of one team in a season, optionally one period and sorted.
 | `steals_average` | Float64 | Steals per game. |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
+| `player_first_name` | String | The player's given name, e.g. John. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
 | `team_id` | String | DataCore id (UUID v1, Sportradar) of the team; stable across seasons and the id to join on across routes. |
 | `rosetta_team_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the team; routes that take this entity accept it as well as the DataCore id. |
@@ -239,7 +239,7 @@ nbl_rosetta_team_stats_leaders(org='nbl', period=0, season_id='1f8e4a79-e98b-457
 
 ## nbl_rosetta_team_stats
 
-Team season totals and averages by period (0 = whole game, 1-4 quarters, 5 and up overtime).
+Team season totals and averages by period (0 = whole game, 1-4 quarters, 11 and up overtime).
 
 **Endpoint URL:** `GET https://prod.rosetta.nbl.com.au/get/{org}/team/stats/for/season/{season}/regular`
 

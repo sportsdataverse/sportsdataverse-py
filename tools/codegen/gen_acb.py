@@ -104,7 +104,7 @@ _D_CLUB = (
 )
 _D_PLAYER = (
     "Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). "
-    "20209407 = Edy Tavares, 20212243 = Olek Balcerowski."
+    "20200001 = Juan Pérez."
 )
 
 
@@ -805,7 +805,7 @@ LOCAL: Dict[str, str] = {
     "match_grouping": "How the list was grouped: round or week.",
     "player_id": "ACB license number: the person id everywhere (box score, play-by-play, shots, rosters, the player "
     "routes). Taken from the request when the body does not name the player.",
-    "player_name": "Player display name as the site shows it (the nickname field, e.g. 'Edy Tavares').",
+    "player_name": "Player display name as the site shows it (the nickname field, e.g. 'Juan Pérez').",
     "first_name": "Player's first name(s); null when the API does not send it.",
     "last_name": "Player's last name(s); null when the API does not send it.",
     "shirt_number": "Shirt number as a string ('0' and '00' differ); null when the API does not send it.",
@@ -846,6 +846,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "seconds_played": "Time on court in whole seconds (play_time parsed).",
         "is_starter": "True when the player started the game (the API's isStarted).",
         "quarter": "Period of the row: 0 = the whole game, 1-4 quarters, 5+ overtimes.",
+        "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
     "box_info": {
         "head_coach": "Head coach's name.",
@@ -871,8 +873,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "player_id": "ACB license number of the player; null on team and clock events.",
         "player_name": "Player display name; null on team and clock events.",
         "shirt_number": "Shirt number as a string; null on starting-lineup rows and on team events.",
-        "series_wins": "Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only.",
-        "series_losses": "Home team's series losses, on the same event.",
+        "series_wins": "Regular-season wins of the team that won the game, one more than its real total in most games. Only on the END_OF_GAME event; no value in playoff games.",
+        "series_losses": "Regular-season losses of the team that won the game. Only on the END_OF_GAME event, no value in playoff games; see series_wins.",
         **{
             f"run_{c}": f"The acting player's running {c.replace('_', ' ')} AFTER this event (cumulative in the game)."
             for c, _ in P._RUN_STATS
@@ -888,7 +890,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "play_type": "Event code (92 free throw made, 93 two made, 94 three made, 96 free throw missed, 97 two "
         "missed, 98 three missed, 100 dunk, 533 dunk missed).",
         "player_id": "ACB license number of the shooter.",
-        "player_name": "Shooter's short name from the game's shooter list (e.g. 'T. Martin').",
+        "player_name": "Shooter's short name from the game's shooter list (e.g. 'J. Pérez').",
         "shirt_number": "Shooter's shirt number as a string, from the game's shooter list.",
         "zone": "Shot zone (acb_codes.SHOT_ZONES: restricted_area, paint, mid_range_*, corner_three_*, wing_three_*, "
         "top_three); null on free throws; legacy zones (up to 2019-20) are unreliable.",
@@ -913,7 +915,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     },
     "lineup": {
         "player_id": "ACB license number of the player.",
-        "short_name": "Short display name ('T. Martin').",
+        "short_name": "Short display name ('J. Pérez').",
         "play_time": "Time on court in the game as 'mm:ss'.",
         "seconds_played": "Time on court in whole seconds (play_time parsed).",
         "is_playing": "True while the player is on court (false once the game is over).",
@@ -923,11 +925,18 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "fouls": "Personal fouls committed in the game.",
         "differential": "Point differential while the player was on court (plus/minus).",
         "rating": "ACB rating (valoracion) of the game.",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
-    "match_leaders": {"value": "The player's count in the category (points, rebounds, assists, rating)."},
+    "match_leaders": {
+        "value": "The player's count in the category (points, rebounds, assists, rating).",
+        "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
+    },
     "season_leaders": {
         "value": "The player's season value in the category before this game (a total or an average depending on the "
         "category).",
+        "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
     "team_comparison": {
         "quarter": "Period of the bar: 0 = the whole game, 1-4 quarters.",
@@ -1005,6 +1014,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "away_wins": "Away team's series wins before the game (playoff series only).",
         "away_losses": "Away team's series losses before the game (playoff series only).",
         "is_selected_local": "Null in this list (set only in a club's game list).",
+        "away_score": "Away points (0 before the match)",
+        "home_score": "Home points (0 before the match)",
     },
     "competition_editions": {
         "competition_name": "The API's competition name ('Liga Nacional' for the Liga).",
@@ -1043,12 +1054,16 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "week_id": "Week selected in the request (the API's selectedFilters.week); null when none.",
         "home_team_id": "Home season-team entry id (new every season; joins the body's team list).",
         "away_team_id": "Away season-team entry id (new every season; joins the body's team list).",
+        "away_score": "Away points (0 before the match)",
+        "home_score": "Home points (0 before the match)",
     },
     "calendar": {
         "ticketing_link": "Ticket shop URL; null when none.",
         "week_id": "Not sent by the calendar route (always null).",
         "home_team_id": "Home season-team entry id (new every season; joins the body's team list).",
         "away_team_id": "Away season-team entry id (new every season; joins the body's team list).",
+        "away_score": "Away points (0 before the match)",
+        "home_score": "Home points (0 before the match)",
     },
     "standings": {
         "round_id": "Round the table is as of (the selected round).",
@@ -1077,7 +1092,11 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "phase_id": "Phase id of the series (111 = Play Off Titulo).",
         "subphase_id": "Sub-phase id (the playoff stage).",
     },
-    "bracket_games": {"stage": "Bracket stage: quarter_finals, semifinals, final, other_positions."},
+    "bracket_games": {
+        "stage": "Bracket stage: quarter_finals, semifinals, final, other_positions.",
+        "away_score": "Away points (0 before the match)",
+        "home_score": "Home points (0 before the match)",
+    },
     "league_zones": {
         "phase_id": "Phase the statistics cover; null in the sample (read as all phases, unverified).",
         "zone": "Court zone (acb_codes.SHOT_ZONES): restricted_area, paint, mid_range_*, corner_three_*, wing_three_*, "
@@ -1086,7 +1105,11 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "made": "Field goals made in the zone, league-wide.",
         "points_scored": "Points scored from the zone, league-wide.",
     },
-    "next_matches": {"is_selected_local": "Not sent by this route (always null)."},
+    "next_matches": {
+        "is_selected_local": "Not sent by this route (always null).",
+        "away_score": "Away points (0 before the match)",
+        "home_score": "Home points (0 before the match)",
+    },
     "teams": {
         "team_id": "Season-team entry of the selected edition (new every season).",
         "latest_team_id": "The club's most recent season-team entry.",
@@ -1102,6 +1125,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "home_losses": "Not sent by this route (series records are in acb_matchlist).",
         "away_wins": "Not sent by this route (series records are in acb_matchlist).",
         "away_losses": "Not sent by this route (series records are in acb_matchlist).",
+        "away_score": "Away points (0 before the match)",
+        "home_score": "Home points (0 before the match)",
     },
     "club_data": {
         "stadium_name": "Arena name (the club's home venue).",
@@ -1143,13 +1168,17 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "club_id": "Stable club id asked for.",
         "competition_id": "Competition of the selected edition.",
         "scope": "all_time = club record holders (the API's leaders); edition = the selected season (seasonLeaders). "
-        "The assignment is inferred from the values (689 games for J.C. Navarro is a career figure).",
+        "The assignment is inferred from the values (689 games in one row is a career figure).",
         "metric": "Category in snake_case; avg_* are per-game averages, the rest totals.",
         "value": "The player's value in the category (a total or an average depending on the metric).",
+        "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
     "team_stats": {
         "club_id": "Stable club id of the club asked for (2 = Barca).",
         "team_id": "Season-team entry id of the selected edition.",
+        "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
     "team_totals": {
         "club_id": "Stable club id of the club asked for (2 = Barca).",
@@ -1169,6 +1198,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "visitor_club_id": "Away stable club id of the record game.",
         "visitor_team": "Away team name in the record game.",
         "visitor_team_abbr": "Away team abbreviation in the record game.",
+        "player_id": "ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
     "player_data": {
         "player_id": "ACB license number of the player.",
@@ -1193,6 +1224,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "tiktok": "TikTok handle; null when none.",
         "pronunciation_url": "URL of an audio clip of the name; null when none.",
         "is_license_active": "True when the license is active in the current season.",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
     },
     "player_stats": {
         "player_id": "ACB license number asked for (the body names the player only in the totals block).",
@@ -1204,7 +1236,10 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "team": "Team name that season.",
         "team_abbr": "Team abbreviation that season.",
     },
-    "player_totals": {"player_id": "ACB license number of the player."},
+    "player_totals": {
+        "player_id": "ACB license number of the player.",
+        "player_name": "Display (sporting) name ('Juan Pérez')",
+    },
     "career_stints": {
         "player_id": "ACB license number asked for.",
         "initial_year": "Year the stint starts.",
@@ -1243,7 +1278,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "kind": "player, team or coach.",
         "person_id": "ACB license number (players, coaches) or the team entry id (teams).",
         "name": "Display name (nickname) of a player or coach; the team name of a team.",
-        "short_name": "Short display name ('T. Martin').",
+        "short_name": "Short display name ('J. Pérez').",
         "club_id": "Stable club id of a team hit; null for players.",
         "edition_id": "Season id of the record; null in search results.",
     },

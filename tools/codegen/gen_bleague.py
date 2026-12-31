@@ -312,8 +312,8 @@ TEAM_ID = (
     "here. Not a player id."
 )
 PLAYER_ID = (
-    "B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Makoto Hiejima = "
-    "'8589'). A string on v2, an integer on v1; both are text here. Null where the row names no player."
+    "B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = "
+    "'1234'). A string on v2, an integer on v1; both are text here. Null where the row names no player."
 )
 COMMON: Dict[str, str] = {
     "schedule_key": KEYS,
@@ -327,9 +327,8 @@ COMMON: Dict[str, str] = {
     "player_id": PLAYER_ID,
     "player_no": "Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows.",
     "player_name_j": "Player name in Japanese (katakana for foreign players); null on team and game-level rows.",
-    "period": "Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).",
-    "period_category": "Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. "
-    "Overtime codes are unverified.",
+    "period": "Period number: 1-4 regulation; 5 and up overtimes.",
+    "period_category": "Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.",
     "x": "Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Meters "
     "(x / 100 x 28) are an inference. 2022-23 onward on v2 only.",
     "y": "Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; meters "
@@ -393,7 +392,7 @@ BOX: Dict[str, str] = {
     "category": "Row category: 1 = player, 2 = team / coaches row (team-credited stats; on v1 it names the head coach), "
     "3 = team totals (合計). One row per (category, player, period category).",
     "display_order": "Display order of the row (v1 only), integer; null on v2.",
-    "player_name_e": "Player name in English ('Makoto Hiejima'); null on team and totals rows.",
+    "player_name_e": "Player name in English ('Taro Yamada'); null on team and totals rows.",
     "play_time": "Minutes played as the feed's 'mm:ss'; 'DNP' = did not play. Totals rows hold 5 x the period length "
     "('200:00' for the game).",
     "seconds_played": "Time on court in seconds, parsed from play_time (50:00 = 3000); null for DNP and blank.",

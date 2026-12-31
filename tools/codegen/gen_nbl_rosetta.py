@@ -294,7 +294,7 @@ ENDPOINTS: Dict[str, Entry] = {
                 _q(
                     "period",
                     "filter[period]",
-                    "Period to keep: 0 = whole game, 1-4 quarters, 5 and up overtime.",
+                    "Period to keep: 0 = whole game, 1-4 quarters, 11 and up overtime.",
                     typ="int",
                 ),
                 _q("sort", "sort", "Sort key; a leading minus sorts descending, e.g. -points.", typ="str"),
@@ -313,7 +313,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/{org}/team/stats/for/season/{season}/regular",
         P.parse_nbl_rosetta_team_season_stats,
         ["org__team__stats__for__season__year__regular"],
-        "Team season totals and averages by period (0 = whole game, 1-4 quarters, 5 and up overtime).",
+        "Team season totals and averages by period (0 = whole game, 1-4 quarters, 11 and up overtime).",
         {
             "path_params": [_SEASON, _ORG],
             "extra_params": [_LIMIT],
@@ -452,8 +452,8 @@ _PLAYED = "Games played in the season (in the period rows, by the player or team
 LOCAL.update(
     {
         "venue_name": "Name of the venue (arena), e.g. RAC Arena.",
-        "player_first_name": "The player's given name, e.g. Elijah.",
-        "player_last_name": "The player's family name, e.g. Pepper.",
+        "player_first_name": "The player's given name, e.g. John.",
+        "player_last_name": "The player's family name, e.g. Doe.",
         "season_competition_name": "Name of the competition the season belongs to (e.g. NBL, WNBL, NBL1 North Men).",
         "season_competition_league_name": "Name of the league the competition belongs to (NBL, WNBL or NBL1).",
         "competition_league_name": "Name of the league the season's competition belongs to (NBL, WNBL or NBL1).",
@@ -520,6 +520,19 @@ ROUTE: Dict[str, Dict[str, str]] = {
             "sub_type, a real shot clock) or backfill (older seasons and NBL1 2025: no fixtureId, oldest first, "
             "camelCase sub_type, shot_clock repeating the game clock)."
         ),
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
+    },
+    "match_player_box": {
+        "field_goals_made": "Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two",
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
+    },
+    "match_player_period_box": {
+        "field_goals_made": "Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two",
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
+    },
+    "match_team_box": {
+        "field_goals_made": "Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two",
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
     },
 }
 

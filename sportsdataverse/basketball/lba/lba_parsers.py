@@ -25,8 +25,8 @@ stamps under ``_request`` (see ``lba_runtime``). The standings' own wire ``seaso
 * ``player_id``: global, one per career (it joins box scores, play-by-play, rosters and game logs).
 * ``team_id``: ONE TEAM-SEASON (re-issued every season; Milano is 1649 in 2024-25 and 1751 in 2026-27). To follow a
   club across seasons join ``team_id`` to ``lba_teams`` and use its ``club_id``; game, standings and play-by-play rows
-  carry only the per-season ``team_id``. Whether ``club_id`` / ``club_code`` is stable across all history is
-  unverified.
+  carry only the per-season ``team_id``. ``club_id`` stays with a club for nearly all of
+  the clubs.
 * ``coach_id``: global. ``championships_day_id``: one round of one championship. ``action_id`` /
   ``linked_action_id``: an action within one game.
 

@@ -1161,7 +1161,7 @@ cba_rosters:
   cn_alias_show: Display name (Chinese); '---' for a placeholder row.
   cn_name: Player full name (Chinese; may include a first-name form for foreigners).
   created_date: 'Audit field: row creation time ''YYYY-MM-DD HH:MM:SS''.'
-  first_name: Given name in Latin letters as registered, in capitals (e.g. 'CAI S.L.S.').
+  first_name: Given name in Latin letters as registered, in capitals (some with initials only).
   height: Height in cm (integer).
   id: 'Internal row id of the (player, team, season) registration, a 19-digit integer
     beyond 2^53: read it as a string/int64, never as a JS number. Not the playerId.'

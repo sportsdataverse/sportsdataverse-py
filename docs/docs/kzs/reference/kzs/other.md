@@ -282,7 +282,7 @@ Matches of a competition (optionally inside a from/to window) with the Genius Li
 | `second_team_logo_uuid` | String | Second (away) team logo: image file id, served at https://api.kzs.si/public/images/{uuid} (PNG). |
 | `first_team_code` | String | First team 3-letter code (club code). |
 | `second_team_code` | String | Second team 3-letter code. |
-| `status` | String | Match status: FINISHED in every sample (POSTPONED filtered by the site on other lists). |
+| `status` | String | Match status: SCHEDULED, CREATED or FINISHED (the site filters POSTPONED on other lists). Only FINISHED games have a box score. |
 | `delegated` | Boolean | True once officials are assigned to the match. |
 | `referee1_id` | Int64 | Official id (referee/commissioner registry); a different key space from `person.id`. /referees/ and /commissioners/ are in the site bundle but not captured. |
 | `referee1_person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
@@ -409,7 +409,7 @@ Match header: teams, scores, venue, officials' names, best performers and status
 | `first_team_score` | Int64 | First (home) team final score. |
 | `second_team_score` | Int64 | Second (away) team final score. |
 | `score_inserted_manually` | Boolean | True when the score was typed in by the federation rather than taken from the live-stats feed. |
-| `status` | String | Match status: FINISHED in every sample (the capture banks final games only); the site also filters POSTPONED matches. |
+| `status` | String | Match status: SCHEDULED, CREATED or FINISHED; the site also filters POSTPONED matches. Only FINISHED games have a box score. |
 | `referee1_id` | Int64 | Official id (referee/commissioner registry); a different key space from `person.id`. /referees/ and /commissioners/ are in the site bundle but not captured. |
 | `referee1_person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `referee1_person_first_name` | String | The official's given name. |

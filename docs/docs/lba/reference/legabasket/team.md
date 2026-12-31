@@ -61,7 +61,7 @@ Team lines of a final game's box score: the team-booked stats and the totals of 
 | `stoppate_dat` | Int64 | Blocks (`stoppate date`). (team totals (players + team row)) |
 | `stoppate_sub` | Int64 | Own shots blocked (`stoppate subite`). (team totals (players + team row)) |
 | `ass` | Int64 | Assists. (team totals (players + team row)) |
-| `val_oer` | Float64 | OER = points / (FGA + turnovers + FTA / 2); verified on every 2026-27 sample row. (team totals (players + team row)) |
+| `val_oer` | Float64 | Mean of the players' OER, counting only players with an OER above 0; not the team's points per possession. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -101,7 +101,7 @@ Teams of a season, one row per team-season with the stable club id.
 | `team_id` | Int64 | Team id (one team-season). |
 | `name` | String | Team name of that season (sponsor name). |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. |
-| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons is unverified. |
+| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27). |
 | `club_code` | String | Club code (`TVB`, `TS`); whether it is stable across seasons is unverified. |
 | `updated_at` | String | Timestamp, ISO-8601 with the Italian offset. |
 | `logo_key` | String | Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large` (the site's getApiImageUrl). |
@@ -142,7 +142,7 @@ Season totals of each player of a team-season.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | Team-season id (re-issued every season); join lba_teams for the stable club_id. |
-| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons is unverified. |
+| `club_id` | Int64 | Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27). |
 | `club_code` | String | Club code (`TVB`, `TS`); whether it is stable across seasons is unverified. |
 | `season` | Int64 | Season END year (2027 = 2026-27): the row's START year + 1. |
 | `player_id` | Int64 | Player id (global, one per career). |
@@ -168,7 +168,7 @@ Season totals of each player of a team-season.
 | `done_fouls_sum` | Int64 | Season total of fouls committed. |
 | `suffered_fouls_sum` | Int64 | Season total of fouls drawn. |
 | `plus_minus_sum` | Int64 | Season total of plus-minus. |
-| `aplus_dp_sum` | Int64 | Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: Macura 2026-27 has 9 against plus-minus 8 and 3 assists). |
+| `aplus_dp_sum` | Int64 | Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists). |
 | `slam_dunk_sum` | Int64 | Season total of dunks. |
 | `shots_2p_realized_sum` | Int64 | Season total of 2-point field goals made. |
 | `shots_2p_total_sum` | Int64 | Season total of 2-point field goals attempted. |

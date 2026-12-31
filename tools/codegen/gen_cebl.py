@@ -106,7 +106,7 @@ PLAYER_ID = {
     "name": "player_id",
     "type": "int",
     "required": True,
-    "description": "Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); "
+    "description": "Required. CEBL player id (global across seasons and teams), e.g. 570965; "
     "``player_id`` in cebl_player_stats.",
 }
 TEAM_ID_PATH = {

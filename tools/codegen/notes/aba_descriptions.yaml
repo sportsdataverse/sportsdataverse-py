@@ -40,7 +40,7 @@ aba_box_players:
   played: False on a did-not-play row (minutes '00:00' and one empty cell across the
     stat columns); its stat columns are null.
   player_id: 'ABA player id (global: one person keeps one id across seasons and both
-    leagues, e.g. Carlik Jones = 4807), cast to an integer. Join on it, never on the
+    leagues, e.g. 4807), cast to an integer. Join on it, never on the
     printed name.'
   player_name: 'Name as the box prints it: ''Surname I.'' (diacritics kept).'
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample
@@ -246,7 +246,7 @@ aba_pbp:
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
   period: '1-4 = quarters, 5 = overtime (the #q5 tab; every overtime of the game).'
   player_id: 'ABA player id (global: one person keeps one id across seasons and both
-    leagues, e.g. Carlik Jones = 4807), cast to an integer. Join on it, never on the
+    leagues, e.g. 4807), cast to an integer. Join on it, never on the
     printed name.'
   player_name: 'Name as the play-by-play prints it: ''SURNAME I'' upper case (the
     trailing ''.'' belongs to the event text on the page and is dropped).'
@@ -295,7 +295,7 @@ aba_player:
   nationality: Sporting nationality, a three-letter code as printed ('SSD' = South
     Sudan; IOC/FIBA-style codes).
   player_id: 'ABA player id (global: one person keeps one id across seasons and both
-    leagues, e.g. Carlik Jones = 4807), cast to an integer. Join on it, never on the
+    leagues, e.g. 4807), cast to an integer. Join on it, never on the
     printed name.'
   position: Position in English as printed ('Guard' on the sample).
   season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus
@@ -330,7 +330,7 @@ aba_player_games:
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
   minutes: Minutes played, 'mm:ss' text.
   player_id: 'ABA player id (global: one person keeps one id across seasons and both
-    leagues, e.g. Carlik Jones = 4807), cast to an integer. Join on it, never on the
+    leagues, e.g. 4807), cast to an integer. Join on it, never on the
     printed name.'
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample
     (not tracked then).

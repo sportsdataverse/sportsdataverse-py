@@ -35,7 +35,7 @@ Player box score of a finished game, one row per rostered player (non-players ha
 | `team_name` | String | The player's team display name, joined from the body's teams array. |
 | `team_name_native` | String | The player's team name in native script, joined from the body's teams array; blank for most clubs. |
 | `player_id` | String | playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score's `personId`; joins /players, leaders and play-by-play players). Not a team id. |
-| `player_name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script. Absent on some rows. |
+| `player_name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script. Absent on some rows. |
 | `player_name_latin` | String | Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in the observed data. Absent on some rows. |
 | `bib` | String | Jersey number as a string ('00' and '0' are distinct). |
 | `position` | String | Playing position: G, F, C, PG, SG, SF, PF or GF; null on some rows. |
@@ -164,7 +164,7 @@ Every EASL player of all seasons; with season and team_id a roster that adds jer
 | `season_id` | String | DataCore season UUID v1 of the filter; null when no season was passed. |
 | `player_row_id` | Int64 | The sync server's own integer row id of the player (not a DataCore id). |
 | `player_id` | String | playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score's `personId`; joins /players, leaders and play-by-play players). Not a team id. |
-| `name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script. |
+| `name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script. |
 | `name_latin` | String | Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in the observed data. |
 | `name_abbreviated` | String | Abbreviated name; null for 551 of 552 players (one empty string). |
 | `nationality` | String | ISO 3166-1 alpha-3 code of the player's nationality; 36 codes occur, KOR 119, USA 102, JPN 81, PHL 80, TWN 61, CHN 22, MNG 16, HKG 15, MAC 13 ('PHI' also appears once, a non-ISO spelling of PHL). |
@@ -217,7 +217,7 @@ One player's biography: names, nationality, birth date, height, weight.
 |---|---|---|
 | `player_row_id` | Int64 | The sync server's own integer row id of the player (not a DataCore id). |
 | `player_id` | String | playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score's `personId`; joins /players, leaders and play-by-play players). Not a team id. |
-| `name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script. |
+| `name` | String | Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script. |
 | `name_latin` | String | Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in the observed data. |
 | `name_abbreviated` | String | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (String). |
 | `nationality` | String | ISO 3166-1 alpha-3 code of the player's nationality; 36 codes occur, KOR 119, USA 102, JPN 81, PHL 80, TWN 61, CHN 22, MNG 16, HKG 15, MAC 13 ('PHI' also appears once, a non-ISO spelling of PHL). |

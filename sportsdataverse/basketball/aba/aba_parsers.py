@@ -32,11 +32,10 @@ so ``season = 2001 + sez``; ``aba_runtime`` maps it and the page's own echo is c
   2008-09 and 2025-26). The calendar has no team ids (names and three-letter codes only); the box score,
   play-by-play, standings and player frames do. Club names are the club's CURRENT name on every season: join on
   ``team_id``, never on the name.
-* ``player_id``: the person, **global** across seasons and both leagues (Carlik Jones = 4807). An integer in
+* ``player_id``: the person, **global** across seasons and both leagues (e.g. 4807). An integer in
   every frame; the shot chart sends it as the STRING ``"4807"`` and the parser casts it at the boundary
   (``"0"`` = shooter not recorded = null). Join the shot chart to the box score and play-by-play on
-  ``player_id``, never on a name: the box prints ``Jones C.``, the play-by-play ``JONES C`` and the shot chart
-  ``Carlik Jones``.
+  ``player_id``, never on a name: the box prints ``Doe J.``, the play-by-play ``DOE J`` and the shot chart ``John Doe``.
 
 **Dtypes** are pinned by column name, never sampled. Percentages are ``Float64`` (0-100, one decimal), minutes
 are ``mm:ss`` text, shot ``x`` / ``y`` are ``Float64`` (the site sends x as a string in one half of a game and a

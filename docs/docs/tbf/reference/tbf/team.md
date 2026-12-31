@@ -285,8 +285,8 @@ Deprecated, removed in 0.4.0. Roster of one team-season with games, minutes and 
 | `competition` | String | TBF league the row belongs to: bsl, tbl or kbsl (the request's competition, or the league prefix the API reports). |
 | `team_process_id` | Int64 | Team-season id of the request (key space: TBF team registrations). |
 | `person_id` | Int64 | TBF person id (personId; key space: TBF persons). |
-| `first_name` | String | Given name as registered with TBF, mixed case ('Yiğitcan'). |
-| `last_name` | String | Family name as registered with TBF, mixed case ('Saybir'). |
+| `first_name` | String | Given name as registered with TBF, mixed case ('Ahmet'). |
+| `last_name` | String | Family name as registered with TBF, mixed case ('Yılmaz'). |
 | `nationality` | String | Nationality as a TURKISH country name (country); there is no code on this route. |
 | `height_cm` | Int64 | Height in centimeters; null when TBF has none. |
 | `jersey_number` | String | Shirt number as a string, so '0' and '00' stay distinct. |
@@ -335,8 +335,8 @@ Deprecated, removed in 0.4.0. Coaching and club staff of one team-season.
 | `competition` | String | TBF league the row belongs to: bsl, tbl or kbsl (the request's competition, or the league prefix the API reports). |
 | `team_process_id` | Int64 | Team-season id of the request (key space: TBF team registrations). |
 | `person_id` | Int64 | TBF person id of the staff member (code; staff are TBF persons too). |
-| `first_name` | String | Given name(s) as registered with TBF, uppercase ('MEVLÜT TULGA'). |
-| `last_name` | String | Family name as registered with TBF, uppercase ('ÖNGÖREN'). |
+| `first_name` | String | Given name(s) as registered with TBF, uppercase ('AHMET CAN'). |
+| `last_name` | String | Family name as registered with TBF, uppercase ('YILMAZ'). |
 | `role` | String | Staff role in Turkish as sent (job), e.g. Antrenor = head coach. |
 | `role_code` | Int64 | Staff sub-role code (subRolesCode). |
 

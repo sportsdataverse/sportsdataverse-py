@@ -434,7 +434,7 @@ Deprecated, removed in 0.4.0. Every field-goal attempt of a finished game (2025-
 | `period` | Int64 | Period number of the attempt: 1-4; overtime numbering is unverified. |
 | `period_type` | Int64 | Period type code: 1 = regulation, 2 = overtime (from the app code; no overtime game in the samples). |
 | `side` | String | Side of the shooting team (isHome). |
-| `shot_player_id` | Int64 | Shooter id in the SHOT-CHART key space, which is NOT the TBF person id of the box score (Quentin Peterson = 2814324 here, 501076 as a TBF person): join shots to box rows on player_name + jersey_number + side. |
+| `shot_player_id` | Int64 | Shooter id in the SHOT-CHART key space, which is NOT the TBF person id of the box score (one player is 2814324 here and 501076 as a TBF person): join shots to box rows on player_name + jersey_number + side. |
 | `player_name` | String | Player name as TBF prints it for that route (title case, Turkish letters kept). |
 | `jersey_number` | String | Shirt number as a string, so '0' and '00' stay distinct. |
 | `x` | Int64 | Court x position: integer percent (0-100) of the LENGTH of a horizontal full court from the LEFT baseline (baskets near 5 and 95); teams change ends at half-time. Meters (x / 100 x 28) are an inference. |

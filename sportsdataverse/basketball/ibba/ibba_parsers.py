@@ -28,9 +28,9 @@ dates of birth are dropped, not parsed.
 * ``team_id``: a TEAM-SEASON, new every season (Maccabi = 1109 in 2025-26, 2111 in 2026-27). ``ibba_teams``
   (``team_year_id`` on the wire) joins ``ibba_players``, ``ibba_coaches``, ``ibba_box_score`` and
   ``ibba_games.home_team_id`` / ``away_team_id``.
-* ``player_id``: a PLAYER-SEASON, new every season (Jaylen Hoard = 21912 in 2025-26, 25997 in 2026-27).
+* ``player_id``: a PLAYER-SEASON, new every season.
   ``ibba_players`` ``player_id`` equals the box score's (``player_year_id`` on the wire) and the leaders'.
-  The ASMX host has no cross-season person id; Segev player ids (``ibba_segev_*``) are the only stable key.
+  The ASMX host has no cross-season person id; Segev player ids (``ibba_segev_*``) last longer, but were numbered anew in 2025-26.
 * ``game_id``: an IBBA game. ``ibba_games`` = ``ibba_box_score``. In ``ibba_games_ex`` it is an EXTERNAL game
   (the ``ig_`` space: 8888 is a pre-season game), and on external boards (``board_id`` >= 1001) the team ids
   of ``ibba_games`` / ``ibba_games_by_team`` are external-team ids too (the ``ig_team_*`` space), not

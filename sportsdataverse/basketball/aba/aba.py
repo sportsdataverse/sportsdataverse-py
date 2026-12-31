@@ -1020,7 +1020,7 @@ def aba_player(
     Example URL: https://www.aba-liga.com/player/4807/2026/?league=aba
 
     Args:
-        player_id: Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players.
+        player_id: Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807; ``player_id`` in aba_box_players.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
         return_parsed: parse the payload through parse_aba_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
@@ -1088,7 +1088,7 @@ def aba_player_games(
     Example URL: https://www.aba-liga.com/player/4807/2026/?league=aba
 
     Args:
-        player_id: Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players.
+        player_id: Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807; ``player_id`` in aba_box_players.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
         return_parsed: parse the payload through parse_aba_player_games -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).

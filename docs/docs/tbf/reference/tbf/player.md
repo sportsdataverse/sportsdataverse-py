@@ -34,7 +34,7 @@ Deprecated, removed in 0.4.0. Player box score of a finished game: minutes, shoo
 | `match_id` | Int64 | TBF game id (key space: TBF games, ONE global sequence across leagues and seasons: 62552 in 2006-07, 346279 in 2026-27). The match_id argument of every game wrapper; the routes echo it as a string or null, the runtime stamps the integer asked for. |
 | `side` | String | Side of the game the row belongs to: home or away (from the route's isHome flag or home / away block). |
 | `team_process_id` | Int64 | Team-season id of the player's side (from the game header; key space: TBF team registrations). |
-| `player_id` | Int64 | TBF person id (key space: TBF persons, stable across seasons and clubs: 196413). The same value as person_id in the player and team tables and the player_id argument of tbf_player_career. |
+| `player_id` | Int64 | TBF person id (key space: TBF persons, stable across seasons and clubs). The same value as person_id in the player and team tables and the player_id argument of tbf_player_career. |
 | `player_name` | String | Player name as TBF prints it for that route (title case, Turkish letters kept). |
 | `jersey_number` | String | Shirt number as a string, so '0' and '00' stay distinct. |
 | `is_starter` | Boolean | True for the starting five (homeTopFive / awayTopFive block); none are flagged in 2006-07. |

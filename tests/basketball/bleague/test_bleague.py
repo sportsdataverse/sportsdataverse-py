@@ -554,6 +554,13 @@ def test_ticket_links_inside_an_upcoming_game_are_not_games():
         P._schedule_record(page.replace(f' id="{key}"', ""), 1, 2026, 2, 12, 26)
 
 
+def test_a_club_under_its_old_name_is_the_club_that_the_page_lists_today():
+    b3 = {"越谷": "745", "東京CR": "748", "東京海上日動": "746"}
+    assert P._club("大塚商会", b3) == "745"
+    assert P._club("東京", b3) == "748"
+    assert P._club("東京", {"A東京": "706", "東京Z": "720", "東京EX": "714"}) is None  # not a club of this page
+
+
 def test_all_star_weekend_teams_have_a_name_and_no_club_id():
     page = _html("schedule_2025_0116.html.gz")
     df = P.parse_bleague_schedule(P._schedule_record(page, 1, 2025, 2, 1, 16))

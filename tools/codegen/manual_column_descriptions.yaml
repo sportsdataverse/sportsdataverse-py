@@ -25847,7 +25847,7 @@ aba_box_players:
   on_court_at_end: 'On court at the final buzzer: the box prints the name in bold (matches the substitutions in the play-by-play
     on every sample). Null for the whole game when no name is bold (box-only seasons).'
   played: False on a did-not-play row (minutes '00:00' and one empty cell across the stat columns); its stat columns are null.
-  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. Carlik Jones = 4807), cast
+  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast
     to an integer. Join on it, never on the printed name.'
   player_name: 'Name as the box prints it: ''Surname I.'' (diacritics kept).'
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then). Null on did-not-play
@@ -26012,7 +26012,7 @@ aba_pbp:
   league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper''s league argument.'
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
   period: '1-4 = quarters, 5 = overtime (the #q5 tab; every overtime of the game).'
-  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. Carlik Jones = 4807), cast
+  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast
     to an integer. Join on it, never on the printed name.'
   player_name: 'Name as the play-by-play prints it: ''SURNAME I'' upper case (the trailing ''.'' belongs to the event text
     on the page and is dropped).'
@@ -26050,7 +26050,7 @@ aba_player:
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
   name: Full name from the h1, 'First Last' (checked against the expected name).
   nationality: Sporting nationality, a three-letter code as printed ('SSD' = South Sudan; IOC/FIBA-style codes).
-  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. Carlik Jones = 4807), cast
+  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast
     to an integer. Join on it, never on the printed name.'
   position: Position in English as printed ('Guard' on the sample).
   season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus 2001.'
@@ -26079,7 +26079,7 @@ aba_player_games:
   league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper''s league argument.'
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
   minutes: Minutes played, 'mm:ss' text.
-  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. Carlik Jones = 4807), cast
+  player_id: 'ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast
     to an integer. Join on it, never on the printed name.'
   plus_minus: Plus/minus while on court (+/-). 0 on every row of the 2008-09 sample (not tracked then).
   points: Points scored (overall Pts).
@@ -26222,14 +26222,14 @@ acb_bracket:
   stage: 'Bracket stage: quarter_finals, semifinals, final (other_positions when present).'
   subphase_id: Sub-phase id (the playoff stage).
 acb_bracket_games:
-  away_score: Away points (null before the match)
+  away_score: Away points (0 before the match)
   away_team_id: 'Away team. Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388
     = Real Madrid in Liga 2025-26). Changes every season and competition. Joins every `homeTeamId` / `awayTeamId` / `teamId`
     / `teamEditionId`. Not the club id.'
   best_of: Series length (best of N) as sent; 0 in the 2016-17 final sample, so read 0 as unknown.
   current_quarter: Current or last quarter (5+ = overtime); not reliable after the match (1 in the 2017 series rows)
   edition_id: Season id (editionId) = season START year - 1935 (91 = 2026-27). The wrappers take the END year, ``season``.
-  home_score: Home points (null before the match)
+  home_score: Home points (0 before the match)
   home_team_id: 'Home team. Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388
     = Real Madrid in Liga 2025-26). Changes every season and competition. Joins every `homeTeamId` / `awayTeamId` / `teamId`
     / `teamEditionId`. Not the club id.'
@@ -26252,7 +26252,7 @@ acb_bracket_games:
   subphase_id: Sub-phase id of the series (the playoff stage).
 acb_calendar:
   away_club_id: Stable club id of the away team (looked up in the body's team list).
-  away_score: Away points (null before the match)
+  away_score: Away points (0 before the match)
   away_team: Away team name for the season (looked up in the body's team list).
   away_team_abbr: Away team three-letter abbreviation (looked up in the body's team list).
   away_team_id: Away season-team entry id (new every season; joins the body's team list).
@@ -26261,7 +26261,7 @@ acb_calendar:
   current_quarter: Current or last quarter (5+ = overtime); not reliable after the match (1 in the 2017 series rows)
   edition_id: Season id (editionId) = season START year - 1935 (91 = 2026-27). The wrappers take the END year, ``season``.
   home_club_id: Stable club id of the home team (looked up in the body's team list).
-  home_score: Home points (null before the match)
+  home_score: Home points (0 before the match)
   home_team: Home team name for the season (looked up in the body's team list).
   home_team_abbr: Home team three-letter abbreviation (looked up in the body's team list).
   home_team_id: Home season-team entry id (new every season; joins the body's team list).
@@ -26424,14 +26424,14 @@ acb_lineup:
     2020-21 start around 100000). Taken from the request when the body does not name the game.
   play_time: Time on court in the game as 'mm:ss'.
   player_id: ACB license number of the player.
-  player_name: Display (sporting) name ('Edy Tavares')
+  player_name: Display (sporting) name ('Juan Pérez')
   points: Points scored in the game.
   rating: ACB rating (valoracion) of the game.
   rebounds: Total rebounds in the game.
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   seconds_played: Time on court in whole seconds (play_time parsed).
   shirt_number: Shirt number, a string ('' or null when unknown)
-  short_name: Short display name ('T. Martin').
+  short_name: Short display name ('J. Pérez').
   team: Team name as registered for that season (sponsor names change; the club id does not).
   team_abbr: Three-letter team abbreviation (BAR, RMB, VBC).
   team_id: 'Season-team entry id: one club in one competition edition, NEW every season (Barca = 4467 in Liga 2026-27). Not
@@ -26502,8 +26502,8 @@ acb_match_leaders:
   metric: Leader category in snake_case (the API's key, e.g. rating, points, rebounds, assists).
   player_id: 'ACB license number: the person id everywhere. A player''s box-score `player.id`, their play-by-play and shot `playerLicenseId`
     and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match).
-    20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000....'
-  player_name: Display (sporting) name ('Edy Tavares')
+    20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....'
+  player_name: Display (sporting) name ('Juan Pérez')
   rank: Place in the category list, 1 = the leader, in the order the feed lists them.
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   shirt_number: Shirt number, a string ('' or null when unknown)
@@ -26517,7 +26517,7 @@ acb_matchlist:
   away_club_id: 'Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the
     `clubId` request param and every `homeClubId` / `awayClubId`.'
   away_losses: Away team's series losses before the game (playoff series only).
-  away_score: Away points (null before the match)
+  away_score: Away points (0 before the match)
   away_team: Team name that season (sponsor names change)
   away_team_abbr: Three-letter abbreviation (BAR, RMB)
   away_team_id: 'Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid
@@ -26532,7 +26532,7 @@ acb_matchlist:
   home_club_id: 'Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the
     `clubId` request param and every `homeClubId` / `awayClubId`.'
   home_losses: Home team's series losses before the game (playoff series only).
-  home_score: Home points (null before the match)
+  home_score: Home points (0 before the match)
   home_team: Team name that season (sponsor names change)
   home_team_abbr: Three-letter abbreviation (BAR, RMB)
   home_team_id: 'Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid
@@ -26559,7 +26559,7 @@ acb_next_matches:
   away_club_id: 'Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the
     `clubId` request param and every `homeClubId` / `awayClubId`.'
   away_losses: Away team's losses so far
-  away_score: Away points (null before the match)
+  away_score: Away points (0 before the match)
   away_team: Team name that season (sponsor names change)
   away_team_abbr: Three-letter abbreviation (BAR, RMB)
   away_team_id: 'Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid
@@ -26574,7 +26574,7 @@ acb_next_matches:
   home_club_id: 'Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the
     `clubId` request param and every `homeClubId` / `awayClubId`.'
   home_losses: Home team's losses so far
-  home_score: Home points (null before the match)
+  home_score: Home points (0 before the match)
   home_team: Team name that season (sponsor names change)
   home_team_abbr: Three-letter abbreviation (BAR, RMB)
   home_team_id: 'Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid
@@ -26635,8 +26635,8 @@ acb_pbp:
   score_home: Home score after the event.
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   second: Game clock left in the period, seconds part.
-  series_losses: Home team's series losses, on the same event.
-  series_wins: Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only.
+  series_losses: Regular-season losses of the team that won the game. Only on the END_OF_GAME event, no value in playoff games; see series_wins.
+  series_wins: Regular-season wins of the team that won the game, one more than its real total in most games. Only on the END_OF_GAME event; no value in playoff games.
   shirt_number: Shirt number as a string; null on starting-lineup rows and on team events.
   turnover_type: Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no tag, and on
     tag 27, which the ACB's list does not name (see acb_codes).
@@ -26685,8 +26685,8 @@ acb_player_box:
   play_time: Time on court as 'mm:ss' in the row's period.
   player_id: 'ACB license number: the person id everywhere. A player''s box-score `player.id`, their play-by-play and shot `playerLicenseId`
     and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match).
-    20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000....'
-  player_name: Display (sporting) name ('Edy Tavares')
+    20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....'
+  player_name: Display (sporting) name ('Juan Pérez')
   plus_minus: Point differential while on court (+/-)
   points: Points (player box-score row)
   quarter: 'Period of the row: 0 = the whole game, 1-4 quarters, 5+ overtimes.'
@@ -26728,7 +26728,7 @@ acb_player_data:
   nationality: Nationality as sent, a Spanish country name.
   nationality_iso: ISO 3166-1 alpha-2 code of nationality; null for an unseen name.
   player_id: ACB license number of the player.
-  player_name: Display (sporting) name ('Edy Tavares')
+  player_name: Display (sporting) name ('Juan Pérez')
   player_number: Current shirt number (integer).
   pronunciation_url: URL of an audio clip of the name; null when none.
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
@@ -26950,7 +26950,7 @@ acb_player_totals:
   per40_two_pointers_percentage: Per-40-minute rate of two-point percentage (0-100).
   per40_wins: Per-40-minute rate of team wins in the counted games (meaning unverified).
   player_id: ACB license number of the player.
-  player_name: Display (sporting) name ('Edy Tavares')
+  player_name: Display (sporting) name ('Juan Pérez')
   shirt_number: Shirt number, a string ('' or null when unknown)
   total_assists: Season total of assists.
   total_blocks: Season total of blocks made.
@@ -26997,7 +26997,7 @@ acb_quickfacts:
   wins: Wins before the game.
 acb_round_matches:
   away_club_id: Stable club id of the away team (looked up in the body's team list).
-  away_score: Away points (null before the match)
+  away_score: Away points (0 before the match)
   away_team: Away team name for the season (looked up in the body's team list).
   away_team_abbr: Away team three-letter abbreviation (looked up in the body's team list).
   away_team_id: Away season-team entry id (new every season; joins the body's team list).
@@ -27006,7 +27006,7 @@ acb_round_matches:
   current_quarter: Current or last quarter (5+ = overtime); not reliable after the match (1 in the 2017 series rows)
   edition_id: Season id (editionId) = season START year - 1935 (91 = 2026-27). The wrappers take the END year, ``season``.
   home_club_id: Stable club id of the home team (looked up in the body's team list).
-  home_score: Home points (null before the match)
+  home_score: Home points (0 before the match)
   home_team: Home team name for the season (looked up in the body's team list).
   home_team_abbr: Home team three-letter abbreviation (looked up in the body's team list).
   home_team_id: Home season-team entry id (new every season; joins the body's team list).
@@ -27037,7 +27037,7 @@ acb_search:
   person_id: ACB license number (players, coaches) or the team entry id (teams).
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   shirt_number: Shirt number, a string ('' or null when unknown)
-  short_name: Short display name ('T. Martin').
+  short_name: Short display name ('J. Pérez').
 acb_season_leaders:
   club_id: 'Stable ACB club id (2 = Barca, 9 = Real Madrid, 13 = Valencia Basket): the same across seasons and sponsor names,
     and the club_id request argument.'
@@ -27052,8 +27052,8 @@ acb_season_leaders:
   metric: Leader category in snake_case (the API's key, e.g. rating, points, rebounds, assists).
   player_id: 'ACB license number: the person id everywhere. A player''s box-score `player.id`, their play-by-play and shot `playerLicenseId`
     and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match).
-    20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000....'
-  player_name: Display (sporting) name ('Edy Tavares')
+    20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....'
+  player_name: Display (sporting) name ('Juan Pérez')
   rank: Place in the category list, 1 = the leader, in the order the feed lists them.
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   shirt_number: Shirt number, a string ('' or null when unknown)
@@ -27102,7 +27102,7 @@ acb_shots:
   play_type: Event code (92 free throw made, 93 two made, 94 three made, 96 free throw missed, 97 two missed, 98 three missed,
     100 dunk, 533 dunk missed).
   player_id: ACB license number of the shooter.
-  player_name: Shooter's short name from the game's shooter list (e.g. 'T. Martin').
+  player_name: Shooter's short name from the game's shooter list (e.g. 'J. Pérez').
   points: Points the attempt scored (2 or 3 on made field goals); null on free throws and misses.
   pos_x: 'Court x as sent. mm system: millimeters from the attacked basket towards midcourt (never negative; 0 for free throws
     and dunks); grid system: 0-100 percent of the court length, not mirrored.'
@@ -27224,11 +27224,11 @@ acb_team_leaders:
   metric: Category in snake_case; avg_* are per-game averages, the rest totals.
   player_id: 'ACB license number: the person id everywhere. A player''s box-score `player.id`, their play-by-play and shot `playerLicenseId`
     and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match).
-    20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000....'
-  player_name: Display (sporting) name ('Edy Tavares')
+    20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....'
+  player_name: Display (sporting) name ('Juan Pérez')
   rank: Place in the category list, 1 = the leader, in the order the feed lists them.
   scope: all_time = club record holders (the API's leaders); edition = the selected season (seasonLeaders). The assignment
-    is inferred from the values (689 games for J.C. Navarro is a career figure).
+    is inferred from the values (689 games in one row is a career figure).
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   shirt_number: Shirt number, a string ('' or null when unknown)
   value: The player's value in the category (a total or an average depending on the metric).
@@ -27236,7 +27236,7 @@ acb_team_matches:
   away_club_id: 'Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the
     `clubId` request param and every `homeClubId` / `awayClubId`.'
   away_losses: Not sent by this route (series records are in acb_matchlist).
-  away_score: Away points (null before the match)
+  away_score: Away points (0 before the match)
   away_team: Team name that season (sponsor names change)
   away_team_abbr: Three-letter abbreviation (BAR, RMB)
   away_team_id: 'Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid
@@ -27251,7 +27251,7 @@ acb_team_matches:
   home_club_id: 'Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the
     `clubId` request param and every `homeClubId` / `awayClubId`.'
   home_losses: Not sent by this route (series records are in acb_matchlist).
-  home_score: Home points (null before the match)
+  home_score: Home points (0 before the match)
   home_team: Team name that season (sponsor names change)
   home_team_abbr: Three-letter abbreviation (BAR, RMB)
   home_team_id: 'Season-team id: one team''s entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid
@@ -27288,8 +27288,8 @@ acb_team_records:
   local_team_id: Home season-team entry of the record game.
   player_id: 'ACB license number: the person id everywhere. A player''s box-score `player.id`, their play-by-play and shot `playerLicenseId`
     and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match).
-    20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000....'
-  player_name: Display (sporting) name ('Edy Tavares')
+    20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....'
+  player_name: Display (sporting) name ('Juan Pérez')
   shirt_number: Shirt number, a string ('' or null when unknown)
   stat: Record category in snake_case (rating, points, rebounds, assists, steals, ...).
   value: The record value (a count; Float64 so every category fits).
@@ -27365,8 +27365,8 @@ acb_team_stats:
   per40_wins: Per-40-minute rate of team wins in the counted games (meaning unverified).
   player_id: 'ACB license number: the person id everywhere. A player''s box-score `player.id`, their play-by-play and shot `playerLicenseId`
     and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match).
-    20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000....'
-  player_name: Display (sporting) name ('Edy Tavares')
+    20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000....'
+  player_name: Display (sporting) name ('Juan Pérez')
   season: 'Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take.'
   shirt_number: Shirt number, a string ('' or null when unknown)
   team_id: Season-team entry id of the selected edition.
@@ -28222,9 +28222,8 @@ bleague_leaders:
   count: The player's value in the category for the period category.
   feed: 'Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and
     the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes.'
-  period_category: 'Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. Overtime codes
-    are unverified.'
-  player_id: 'B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Makoto Hiejima = ''8589'').
+  period_category: 'Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.'
+  player_id: 'B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = ''1234'').
     A string on v2, an integer on v1; both are text here. Null where the row names no player.'
   player_name_j: Player name in Japanese (katakana for foreign players); null on team and game-level rows.
   player_no: Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows.
@@ -28263,7 +28262,7 @@ bleague_pbp:
   game_end: True on the game-end row on v1 and the embed; false on EVERY v2 row, the game-end row (81) included, so use action
     instead.
   home_score: Home running score after the event, split from score.
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   period_end: True on the closing row of a period (ActionCD1 83).
   play_text: 'Play description in Japanese: ''#{shirt} {surname} {action} ({running count})''. ○ = made, × = missed, フリースロー
     = free throw, ブロック = block, ディフェンス / オフェンスリバウンド = defensive / offensive rebound, → = substitution out to in (v1).'
@@ -28303,7 +28302,7 @@ bleague_pbp:
 bleague_period_scores:
   feed: 'Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and
     the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes.'
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   points: Points the team scored IN this period (not cumulative); from the header's score slots.
   schedule_key: 'B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every
     season). The {schedule_key} every game wrapper takes and the schedule page''s list-item id.'
@@ -28362,13 +28361,12 @@ bleague_player_box:
   off_rtg: Offensive rating. v2 from 2022-23 only; on team and totals rows 0 in every sample, never filled.
   on_court: True for the five players on court when the context was last written (for a final game, at the final buzzer);
     the same value on every period row of the player. Null on v2 team and totals rows.
-  period_category: 'Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. Overtime codes
-    are unverified.'
+  period_category: 'Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.'
   play_time: Minutes played as the feed's 'mm:ss'; 'DNP' = did not play. Totals rows hold 5 x the period length ('200:00'
     for the game).
-  player_id: 'B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Makoto Hiejima = ''8589'').
+  player_id: 'B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = ''1234'').
     A string on v2, an integer on v1; both are text here. Null where the row names no player.'
-  player_name_e: Player name in English ('Makoto Hiejima'); null on team and totals rows.
+  player_name_e: Player name in English ('Taro Yamada'); null on team and totals rows.
   player_name_j: Player name in Japanese (katakana for foreign players); null on team and game-level rows.
   player_no: Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows.
   plus_minus: 'Plus/minus: team point difference while on court. v2 from 2022-23 only; null on totals and half rows.'
@@ -28451,7 +28449,7 @@ bleague_score_track:
   feed: 'Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and
     the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes.'
   home_points: Home running total after the event.
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   schedule_key: 'B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every
     season). The {schedule_key} every game wrapper takes and the schedule page''s list-item id.'
   season: Season END year (2026 = 2025-26), the feed's Year (the START year) plus one.
@@ -28469,7 +28467,7 @@ bleague_shots:
   in_paint: True for a two-point shot inside the paint, false outside; null for threes and on the B3 feed, whose 2PT codes
     do not split by paint.
   made: True when the shot was made (ActionCD1 odd for threes and 3 / 4), false when missed.
-  period: 'Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).'
+  period: 'Period number: 1-4 regulation; 5 and up overtimes.'
   player_id: 'Primary actor PlayerID as text (key space: B.LEAGUE persons). On a v1 substitution it is the player going out.
     Null on team rows and game-level rows.'
   player_name_j: Player name in Japanese (katakana for foreign players); null on team and game-level rows.
@@ -28545,13 +28543,12 @@ bleague_team_box:
   off_rtg: Offensive rating. v2 from 2022-23 only; on team and totals rows 0 in every sample, never filled.
   on_court: True for the five players on court when the context was last written (for a final game, at the final buzzer);
     the same value on every period row of the player. Null on v2 team and totals rows.
-  period_category: 'Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. Overtime codes
-    are unverified.'
+  period_category: 'Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.'
   play_time: Minutes played as the feed's 'mm:ss'; 'DNP' = did not play. Totals rows hold 5 x the period length ('200:00'
     for the game).
-  player_id: 'B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Makoto Hiejima = ''8589'').
+  player_id: 'B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = ''1234'').
     A string on v2, an integer on v1; both are text here. Null where the row names no player.'
-  player_name_e: Player name in English ('Makoto Hiejima'); null on team and totals rows.
+  player_name_e: Player name in English ('Taro Yamada'); null on team and totals rows.
   player_name_j: Player name in Japanese (katakana for foreign players); null on team and game-level rows.
   player_no: Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows.
   plus_minus: 'Plus/minus: team point difference while on court. v2 from 2022-23 only; null on totals and half rows.'
@@ -28609,8 +28606,7 @@ bleague_team_summary:
   lead_last_home: Home score-like value tied to lead_last; meaning unverified. A string on v2 quarter / game rows.
   max_lead: Largest lead of the team in the period category (0 if it never led).
   paint_points: Points in the paint (inside-the-paint 2PT points; 2x the players' PT2IN count on v2).
-  period_category: 'Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. Overtime codes
-    are unverified.'
+  period_category: 'Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.'
   points_off_turnover: Points off turnovers (ポインツオフターンオーバー).
   reb: Total rebounds.
   reb_def: Defensive rebounds.
@@ -29467,7 +29463,7 @@ cba_rosters:
   cn_alias_show: Display name (Chinese); '---' for a placeholder row.
   cn_name: Player full name (Chinese; may include a first-name form for foreigners).
   created_date: 'Audit field: row creation time ''YYYY-MM-DD HH:MM:SS''.'
-  first_name: Given name in Latin letters as registered, in capitals (e.g. 'CAI S.L.S.').
+  first_name: Given name in Latin letters as registered, in capitals (some with initials only).
   height: Height in cm (integer).
   id: 'Internal row id of the (player, team, season) registration, a 19-digit integer beyond 2^53: read it as a string/int64,
     never as a JS number. Not the playerId.'
@@ -31855,7 +31851,7 @@ easl_leaders:
   jersey_number: Jersey number as a string ('00', '0' and '75' are distinct).
   player_id: 'playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score''s `personId`; joins
     /players, leaders and play-by-play players). Not a team id.'
-  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script.
+  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in
     the observed data.'
   player_status: 'Registration state of the player in the database: ACTIVE, INACTIVE or UNREGISTERED.'
@@ -31903,7 +31899,7 @@ easl_pbp:
   period_label: Q1-Q4 for periods 1-4; OT1, OT2 ... for overtimes (the server numbers the first overtime 11 in team totals;
     periods 5-10 are read as OT{n-4}, unverified).
   player_id: DataCore person UUID v1 of the acting player; null for team events (team rebounds, timeouts).
-  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script.
+  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.
     Absent on some rows.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in
     the observed data. Absent on some rows.'
@@ -31933,7 +31929,7 @@ easl_player:
     2026-27 bodies start filling some of these columns, so it is typed from its family (String).'
   jersey_number: Jersey number as a string. Present ONLY in the roster variant of /players (seasonId + teamId) and on /players/{playerId};
     missing from the unfiltered list. Absent on some rows.
-  name: Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script.
+  name: Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.
   name_abbreviated: 'Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified;
     the 2026-27 bodies start filling some of these columns, so it is typed from its family (String).'
   name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in the observed
@@ -32014,7 +32010,7 @@ easl_player_box:
     counting stats are null).
   player_id: 'playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score''s `personId`; joins
     /players, leaders and play-by-play players). Not a team id.'
-  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script.
+  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.
     Absent on some rows.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in
     the observed data. Absent on some rows.'
@@ -32218,7 +32214,7 @@ easl_players:
   height_feet: Height in feet and inches as a string (6'9); null for most players.
   jersey_number: Jersey number as a string. Present ONLY in the roster variant of /players (seasonId + teamId) and on /players/{playerId};
     missing from the unfiltered list. Absent on some rows.
-  name: Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script.
+  name: Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.
   name_abbreviated: Abbreviated name; null for 551 of 552 players (one empty string).
   name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in the observed
     data.'
@@ -32710,7 +32706,7 @@ easl_team_leaders:
   jersey_number: Jersey number as a string ('00', '0' and '75' are distinct).
   player_id: 'playerId: DataCore person UUID v1 (key space: EASL persons, the same id as the box score''s `personId`; joins
     /players, leaders and play-by-play players). Not a team id.'
-  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (OSAKABE Taiki), in Latin script.
+  player_name: Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise null; never non-Latin in
     the observed data.'
   player_status: 'Registration state of the player in the database: ACTIVE, INACTIVE or UNREGISTERED.'
@@ -33120,9 +33116,9 @@ feb_leaders:
   category: 'Leader category: points, rebounds, assists or fouls (the feed''s Puntos, Rebotes, Asistencias, Faltas).'
   game_id: 'FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies
     do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.'
-  player: Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ').
-  player_id: 'FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). Joins
-    the box score, play-by-play, shots and leaders; not the per-season licence_id.'
+  player: Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA').
+  player_id: 'FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). Joins
+    the box score, play-by-play, shots and leaders; not the per-season license_id.'
   rank: Place in the team's category list, 1 = the leader, in the order the feed lists them.
   shirt_number: Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this
     number.
@@ -33167,8 +33163,7 @@ feb_pbp:
   clock_seconds: The clock as whole seconds remaining in the period (08:34 = 514), derived by the parser.
   game_id: 'FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies
     do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.'
-  license_id: Per-season player license id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171
-    in 2025-26, 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24.
+  license_id: Per-season player license id of the actor (changes when the player re-registers; one player has 10901171 in 2025-26 and 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24.
   log_param1: 'Action parameter 1 (string). Team and player actions: a pseudo-GUID ''00000000-0000-000{side}-0000-{game id,
     12 digits}'' (side 1 home, 2 away); period lines: the period number.'
   log_param10: 'Action parameter 10 (string): ''1'' on almost every foul; meaning unverified.'
@@ -33226,9 +33221,9 @@ feb_player_box:
   p3m: Three-point field goals made (integer as a string).
   p3p: Three-point percentage, 0-100, string with a decimal comma ('47,6').
   pf: Personal fouls committed (faltas cometidas, page column FC; integer as a string).
-  player: Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ').
-  player_id: 'FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). Joins
-    the box score, play-by-play, shots and leaders; not the per-season licence_id.'
+  player: Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA').
+  player_id: 'FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). Joins
+    the box score, play-by-play, shots and leaders; not the per-season license_id.'
   pllss: Plus/minus while the player was on court (balance, page column +/-), signed integer.
   pts: Points scored (the team's points on team rows; the final score when the clock is FINAL, else live).
   rd: Defensive rebounds (rebotes defensivos; integer as a string).
@@ -34860,7 +34855,7 @@ genius_pbp:
     feed is not strictly sorted by action_number, so sort on action_number for entry order.
   score_1: Team 1 score after the action, always an integer (the feed sends a string in most games).
   score_2: Team 2 score after the action, always an integer (the feed sends a string in most games).
-  scoreboard_name: Short display name ('T. Nichols'), in the local script when the org enters one
+  scoreboard_name: Short display name ('J. Doe'), in the local script when the org enters one
   scoring: 1 when the action is a scoring attempt (shot or free throw), else 0
   shirt_number: Player shirt number (string); '' when no player
   sub_type: 'Action subtype, free-text code per actionType: shot type for 2pt/3pt (layup, drivinglayup, jumpshot, pullupjumpshot,
@@ -34913,7 +34908,7 @@ genius_player_box:
     (the global match sequence shared by every Genius customer).'
   minutes: Minutes as the feed prints them, an 'mm:ss' text (can exceed 59 for a team; '199:60' happens); the text of an integer
     when the feed sends one.
-  name: Display name ('T. Nichols')
+  name: Display name ('J. Doe')
   playing_position: Playing position code (PG, SG, SF, PF, C, G, F, ...); empty string when not entered
   plus_minus_points: 'Plus/minus: team point margin while the player was on court'
   pno: 'Player number within this game, the key of the team''s player map; 0 = no player. In-game only: not a person id and
@@ -34926,7 +34921,7 @@ genius_player_box:
   rebounds_defensive: Defensive rebounds
   rebounds_offensive: Offensive rebounds
   rebounds_total: Total rebounds (offensive plus defensive) the player collected in the game.
-  scoreboard_name: Short display name ('T. Nichols'), in the local script when the org enters one
+  scoreboard_name: Short display name ('J. Doe'), in the local script when the org enters one
   seconds_played: Seconds played parsed from the printed mm:ss text as minutes * 60 + seconds (so '224:60' gives 13500); null
     when the feed sent an integer, whose unit is unknown.
   shirt_number: Shirt number as a string ('0' and '00' differ)
@@ -35151,8 +35146,7 @@ ibba_box_score:
   jersey: Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines.
   minutes: Minutes played, whole minutes; a TOTAL line holds the team's player-minutes (200 plus 25 per overtime).
   oreb: Offensive rebounds.
-  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in
-    2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
+  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
     and ibba_leaders; null on the team-credited and TOTAL box rows.'
   plus_minus: Plus-minus; 0 on every line of the 2004-05 sample (not recorded then, inferred).
   pts: Points scored by the player or team (free throws included).
@@ -35291,8 +35285,7 @@ ibba_leaders:
   games: Games the leader played.
   jersey: The leader's jersey number as a zero-padded string.
   photo_path: Site-relative path of the photo (team or player picture); prefix with https://www.basket.co.il.
-  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in
-    2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
+  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
     and ibba_leaders; null on the team-credited and TOTAL box rows.'
   player_name_he: Player name in Hebrew, HTML-unescaped.
   season: 'Season END year as an integer (2026 = 2025-26): the host''s own cYear, no mapping.'
@@ -35303,8 +35296,7 @@ ibba_player:
   is_replaced: True when the person was replaced during the season (left the roster or staff).
   jersey: Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines.
   photo_path: Site-relative path of the photo (team or player picture); prefix with https://www.basket.co.il.
-  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in
-    2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
+  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
     and ibba_leaders; null on the team-credited and TOTAL box rows.'
   player_name: Player name in English, HTML-unescaped.
   player_name_he: Player name in Hebrew, HTML-unescaped.
@@ -35337,8 +35329,7 @@ ibba_player_stats:
   minutes: Minutes played, whole minutes; a TOTAL line holds the team's player-minutes (200 plus 25 per overtime). Season
     total, or the per-game average when is_averages is true.
   oreb: Offensive rebounds. Season total, or the per-game average when is_averages is true.
-  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in
-    2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
+  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
     and ibba_leaders; null on the team-credited and TOTAL box rows.'
   plus_minus: Plus-minus; 0 on every line of the 2004-05 sample (not recorded then, inferred). Season total, or the per-game
     average when is_averages is true.
@@ -35360,8 +35351,7 @@ ibba_players:
   is_replaced: True when the person was replaced during the season (left the roster or staff).
   jersey: Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines.
   photo_path: Site-relative path of the photo (team or player picture); prefix with https://www.basket.co.il.
-  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in
-    2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
+  player_id: 'Player-season id (key space: IBBA player registrations; a NEW id every season; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score
     and ibba_leaders; null on the team-credited and TOTAL box rows.'
   player_name: Player name in English, HTML-unescaped.
   player_name_he: Player name in Hebrew, HTML-unescaped.
@@ -35374,7 +35364,7 @@ ibba_players:
 ibba_segev_game_info:
   away_short_name: Away team short name in English, upper case.
   away_team: Away team name in English, upper case.
-  away_team_id: 'Away Segev team id (key space: Segev teams, stable across seasons and competitions).'
+  away_team_id: 'Away Segev team id (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons and competitions).'
   away_team_local: Away team name in Hebrew (Latin sponsor words kept).
   clock: Game clock remaining as 'mm:ss' ('00:00' for a finished game).
   competition: 'Competition name (''Winner League'', ''Winner Cup'', ''Women'', ''Leumit'', ''Noar'', ''School'', ''Preparation
@@ -35385,7 +35375,7 @@ ibba_segev_game_info:
     (filled from 2020-21). Not an IBBA game id.'
   home_short_name: Home team short name in English, upper case.
   home_team: Home team name in English, upper case; some women's teams end in ' (W)', not all.
-  home_team_id: 'Home Segev team id (key space: Segev teams, stable across seasons and competitions; Maccabi Tel Aviv = 2).
+  home_team_id: 'Home Segev team id (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons and competitions; Maccabi Tel Aviv = 2).
     Not an IBBA team-season id.'
   home_team_local: Home team name in Hebrew (Latin sponsor words kept).
   periods: Regulation periods in the game (4).
@@ -35409,7 +35399,7 @@ ibba_segev_pbp:
   parent_action_id: Id of the action this one follows from (rebound -> missed shot, steal -> turnover, assist or block ->
     shot); null when none.
   period: Period number (1-4 regulation, 5+ overtime).
-  player_id: 'Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419);
+  player_id: 'Segev player id (key space: Segev players, numbered anew in 2025-26, otherwise stable across seasons);
     null on team lines and on actions without a player. Not an IBBA player-season id.'
   player_in_jersey: 'Substitution: jersey of the player coming in; null on the row that records the player going out.'
   player_out_jersey: 'Substitution: jersey of the player going out; null on the row that records the player coming in.'
@@ -35421,7 +35411,7 @@ ibba_segev_pbp:
   second_chance: True when the attempt followed an offensive rebound.
   subtype: 'Subtype by type: shot jump-shot / lay-up / dunk; rebound offensive / defensive; turnover bad-pass, ball-handling,
     travelling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ...'
-  team_id: Segev team id of the acting side (stable across seasons); null on game-level actions.
+  team_id: Segev team id of the acting side (numbered anew in 2025-26, otherwise stable across seasons); null on game-level actions.
   team_side: 'Side of the game: home or away (the feed''s homeTeam / awayTeam; an action''s parameters.team 1 = home, 2 =
     away).'
   type: 'Action type: game, quarter, clock, substitution, shot, freeThrow, rebound, assist, steal, turnover, block, deflection,
@@ -35466,7 +35456,7 @@ ibba_segev_player_box:
   offensive_fouls_drawn: Offensive fouls drawn (charges taken); inferred.
   on_court: True when the player was on court at the final buzzer or the feed's last state.
   oreb: Offensive rebounds.
-  player_id: 'Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419);
+  player_id: 'Segev player id (key space: Segev players, numbered anew in 2025-26, otherwise stable across seasons);
     null on team lines and on actions without a player. Not an IBBA player-season id.'
   plus_minus: Plus-minus while the player was on court, signed.
   pts: Points scored by the player or side (free throws included).
@@ -35476,7 +35466,7 @@ ibba_segev_player_box:
   seconds_played: Time played in seconds, derived from minutes.
   starter: True when the player was in the starting five.
   steals: Steals made by the player or team.
-  team_id: 'Segev team id of the side (key space: Segev teams, stable across seasons). Not an IBBA team-season id; null on
+  team_id: 'Segev team id of the side (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons). Not an IBBA team-season id; null on
     game-level actions.'
   team_side: 'Side of the game: home or away (the feed''s homeTeam / awayTeam; an action''s parameters.team 1 = home, 2 =
     away).'
@@ -35495,9 +35485,9 @@ ibba_segev_rosters:
   jersey_number: Jersey number as an integer.
   last_name: Last name in English, upper case.
   last_name_local: Last name in Hebrew.
-  player_id: 'Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419);
+  player_id: 'Segev player id (key space: Segev players, numbered anew in 2025-26, otherwise stable across seasons);
     null on team lines and on actions without a player. Not an IBBA player-season id.'
-  team_id: Segev team id of the roster's side (stable across seasons).
+  team_id: Segev team id of the roster's side (numbered anew in 2025-26, otherwise stable across seasons).
   team_side: 'Side of the game: home or away (the feed''s homeTeam / awayTeam; an action''s parameters.team 1 = home, 2 =
     away).'
 ibba_segev_team_box:
@@ -35539,7 +35529,7 @@ ibba_segev_team_box:
   second_chance_pts: Second-chance points (scored after an offensive rebound).
   starting_points: Points scored by the starting five.
   steals: Steals made by the player or team.
-  team_id: 'Segev team id of the side (key space: Segev teams, stable across seasons). Not an IBBA team-season id; null on
+  team_id: 'Segev team id of the side (key space: Segev teams, numbered anew in 2025-26, otherwise stable across seasons). Not an IBBA team-season id; null on
     game-level actions.'
   team_side: 'Side of the game: home or away (the feed''s homeTeam / awayTeam; an action''s parameters.team 1 = home, 2 =
     away).'
@@ -35763,8 +35753,8 @@ kbl_pbp:
     Null when the site gives more than the whole period; minutes_left and seconds_left keep what it gave.
   event_number: Sequence number of the event in the game (1-based); 0 on every row of some games (e.g. S45G01N95), so order
     by array position.
-  foul: English meaning of foul_code (e.g. TCF = technical foul). No sampled row carries a foul code, so this is unverified.
-  foul_code: 'Foul type code (the site reads an f field; no sampled row carries it): PNF personal, TCF technical, FRF unsportsmanlike,
+  foul: English meaning of foul_code (TCF = technical foul); null for an ordinary foul and for a code without a known meaning.
+  foul_code: 'Foul type code (null for an ordinary foul, so nearly always; other codes also occur, without a known meaning): PNF personal, TCF technical, FRF unsportsmanlike,
     FTF fighting, PCF punching, EBF elbow.'
   game_code: 'Competition inside the season, two digits: 01 regular season, 03 playoffs, 04 final, 07 EASL, 08 D-League stage
     2, 10 All-Star, 11/13 cups, 14 Open Match Day.'
@@ -35841,7 +35831,7 @@ kbl_player_box:
     This game.
   inout1: Times the player was substituted out before the end (checked on the 2025-26 sample game); a team row sums its players.
     This game.
-  margin_cn: 'Plus-minus: the point margin while the player was on court. This game.'
+  margin_cn: 'Plus-minus: the point margin while the player was on court. This game. 999 means that there is no value.'
   minutes_played: Playing time in minutes (play_min + play_sec / 60), derived.
   netrtg: 'Net rating: offrtg - defrtg. This game.'
   offr: Offensive rebounds (action 209). This game.
@@ -35855,7 +35845,7 @@ kbl_player_box:
   play_sec: Seconds part of the playing time (0-59), added to `playMin`. This game.
   player_flag: 'Player type (string): ''0'' domestic, ''1'' foreign import, ''2'' Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
-  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리').
+  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center, GF guard-forward; table in the returns
     md.'
   poss: Possessions (estimated). This game.
@@ -35926,7 +35916,7 @@ kbl_player_totals:
   play_sec: Seconds part of the playing time (0-59), added to `playMin`. Season total for the competition (glkey).
   player_flag: 'Player type (string): ''0'' domestic, ''1'' foreign import, ''2'' Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
-  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리').
+  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center, GF guard-forward; table in the returns
     md.'
   pp: Field goals made in the paint. Season total for the competition (glkey).
@@ -35957,7 +35947,7 @@ kbl_players:
   pcode: KBL player code (6-digit string). Joins to `pcode` on every route and to `playerNo` in /league/round-mvp.
   player_flag: 'Player type (string): ''0'' domestic, ''1'' foreign import, ''2'' Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
-  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리').
+  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center, GF guard-forward; table in the returns
     md.'
   team_code: 'Team code of the player''s current or last team. KBL team code (2-digit string, e.g. ''50'' = Changwon LG).
@@ -36019,7 +36009,7 @@ kbl_round_mvps:
   game_count: Games played in the round.
   pcode: KBL player code (six-digit string) of the round MVP (the wire's playerNo).
   player_name: Round MVP's name in Korean (kname).
-  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리').
+  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').
   round: Round number of the season (the KBL plays six rounds).
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk (kbl_codes.SEASONS).
   season_code: 'KBL season code: sequential over every season and D-League edition (2 = 1997-98, 47 = 2025-26); the crosswalk
@@ -36117,7 +36107,7 @@ kbl_season_leaders:
   pcode: KBL player code (6-digit string). Joins to `pcode` on every route and to `playerNo` in /league/round-mvp.
   player_flag: 'Player type (string): ''0'' domestic, ''1'' foreign import, ''2'' Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
-  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리').
+  player_name_en: Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center, GF guard-forward; table in the returns
     md.'
   rank: Rank in the category.
@@ -36552,7 +36542,7 @@ kzs_match:
     `teamId`, box-score `teamId` and the `teamId` query params.'
   sport_hall_id: Sport hall (venue) id. /sportHalls/{id} is in the site bundle, not captured.
   sport_hall_name: Name of the venue (sports hall) where the game is played or the team is based.
-  status: 'Match status: FINISHED in every sample (the capture banks final games only); the site also filters POSTPONED matches.'
+  status: 'Match status: SCHEDULED, CREATED or FINISHED; the site also filters POSTPONED matches. Only FINISHED games have a box score.'
   transferred: True when the match was carried over from an earlier phase (results transferred).
   without_stats: True when the match keeps no statistics.
 kzs_matches:
@@ -36642,7 +36632,7 @@ kzs_matches:
   sport_hall_address: Venue address, one line.
   sport_hall_id: Sport hall (venue) id. /sportHalls/{id} is in the site bundle, not captured.
   sport_hall_name: Name of the venue (sports hall) where the game is played or the team is based.
-  status: 'Match status: FINISHED in every sample (POSTPONED filtered by the site on other lists).'
+  status: 'Match status: SCHEDULED, CREATED or FINISHED (the site filters POSTPONED on other lists). Only FINISHED games have a box score.'
   transferred: True when the match was carried over from an earlier phase (results transferred).
 kzs_pbp:
   action_number: 1-based position of the action in the feed, which is in game order.
@@ -37487,7 +37477,7 @@ lba_player:
   weight: Player's weight in kilograms.
   year: Season START year (2026 = 2026-27); sdv END year = year + 1. The season of the team the row places the player on.
 lba_player_stats:
-  aplus_dp: 'Per-game average of `aplus_dp`, an unverified metric (not plus-minus or assists: Macura 2026-27 has 9 against
+  aplus_dp: 'Per-game average of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against
     plus-minus 8 and 3 assists) in that season, competition and team.'
   assists: Per-game average of assists in that season, competition and team.
   avg_points: Per-game average of plus-minus, despite the name (see the game-log row, where it equals the box score `plus_minus`)
@@ -37554,8 +37544,7 @@ lba_players_leaderboard:
 lba_roster:
   birth_date: Birth date, Date `YYYY-MM-DD`.
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
-  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons
-    is unverified.'
+  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   code: Player code `SURNAME3-NAME3-YY`.
   country: Nationality, ISO alpha-3.
   end_date: Contract end with the team, Date `YYYY-MM-DD`.
@@ -37582,8 +37571,7 @@ lba_roster:
 lba_roster_coach:
   birth_date: Birth date, Date `YYYY-MM-DD`.
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
-  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons
-    is unverified.'
+  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   coach_id: Coach id (global coach key space; joins the game header `home_coach_id` / `visitor_coach_id`).
   coach_picture_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large`
     (the site''s getApiImageUrl).'
@@ -37702,17 +37690,15 @@ lba_team_box_score:
   tl_r: Free throws made (`tiri liberi realizzati`). (team totals (players + team row))
   tl_t: Free throws attempted (`tiri liberi tentati`). (team totals (players + team row))
   val_lega: LBA efficiency rating (`valutazione Lega`). (team totals (players + team row))
-  val_oer: OER = points / (FGA + turnovers + FTA / 2); verified on every 2026-27 sample row. (team totals (players + team
-    row))
+  val_oer: Mean of the players' OER, counting only players with an OER above 0; not the team's points per possession.
 lba_team_players_stats:
-  aplus_dp_sum: 'Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: Macura 2026-27 has 9 against
+  aplus_dp_sum: 'Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against
     plus-minus 8 and 3 assists).'
   assists_sum: Season total of assists.
   ball_stop_given_sum: Season total of blocks.
   ball_stop_received_sum: Season total of own shots blocked.
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
-  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons
-    is unverified.'
+  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   defensive_rebound_sum: Season total of defensive rebounds.
   done_fouls_sum: Season total of fouls committed.
   free_throws_perc_sum: Season free-throw percentage, 0-100 (a rate despite `_sum`).
@@ -37748,8 +37734,7 @@ lba_team_players_stats:
   total_rebound_sum: Season total of total rebounds.
 lba_teams:
   club_code: Club code (`TVB`, `TS`); whether it is stable across seasons is unverified.
-  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); stability across seasons
-    is unverified.'
+  club_id: 'Club id: the cross-season join key for team ids (only here and in the `team` headers); the same in every season for nearly every club (179 of 180 names, 1974-75 to 2026-27).'
   logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large` (the site''s
     getApiImageUrl).'
   name: Team name of that season (sponsor name).
@@ -38253,7 +38238,7 @@ nbl_rosetta_match_pbp:
   match_status: 'Status of the match in Rosetta''s words (complete for a finished game): box score and play-by-play of any
     other status are partial.'
   period: Period number, an INTEGER here (1-4 = quarters)
-  period_type: 'Period type: regular (overtime unobserved)'
+  period_type: 'Period type: regular or overtime. The first overtime is period 11, the second 12.'
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. Null
     on events no player owns, and on NBL1 2021 to 2024 plays, which carry only rosetta_player_id.
   player_name: Full name of the player the event belongs to; null for events no player owns (team rebounds, period starts).
@@ -38295,7 +38280,7 @@ nbl_rosetta_match_player_box:
   field_goals_attempted: Field goals attempted in the match, or in the period on period rows; 0 where the era did not record
     it (results-only seasons before pbp)
   field_goals_made: Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only
-    seasons before pbp)
+    seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two
   field_goals_percentage: Field goals made / attempted, a 0-1 FRACTION.
   fouls: Fouls committed (personal + technical + others) in the match, or in the period on period rows; 0 where the era did
     not record it (results-only seasons before pbp)
@@ -38316,14 +38301,14 @@ nbl_rosetta_match_player_box:
   participated: Player took part in the game.
   period: 'Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred:
     fewer teams have each)'
-  period_type: 'Period type: regular (overtime unobserved)'
+  period_type: 'Period type: regular or overtime. The first overtime is period 11, the second 12.'
   personal_fouls: Personal fouls in the match, or in the period on period rows; 0 where the era did not record it (results-only
     seasons before pbp)
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_full_name: Given and family name.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   plus_minus: Point differential while on court in the match, or in the period on period rows; 0 where the era did not record
@@ -38367,7 +38352,7 @@ nbl_rosetta_match_player_period_box:
   field_goals_attempted: Field goals attempted in the match, or in the period on period rows; 0 where the era did not record
     it (results-only seasons before pbp)
   field_goals_made: Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only
-    seasons before pbp)
+    seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two
   field_goals_percentage: Field goals made / attempted, a 0-1 FRACTION.
   fouls: Fouls committed (personal + technical + others) in the match, or in the period on period rows; 0 where the era did
     not record it (results-only seasons before pbp)
@@ -38386,13 +38371,13 @@ nbl_rosetta_match_player_period_box:
     (results-only seasons before pbp)
   period: 'Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred:
     fewer teams have each)'
-  period_type: 'Period type: regular (overtime unobserved)'
+  period_type: 'Period type: regular or overtime. The first overtime is period 11, the second 12.'
   personal_fouls: Personal fouls in the match, or in the period on period rows; 0 where the era did not record it (results-only
     seasons before pbp)
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   points: Points in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before
     pbp)
@@ -38431,7 +38416,7 @@ nbl_rosetta_match_team_box:
   field_goals_attempted: Field goals attempted in the match, or in the period on period rows; 0 where the era did not record
     it (results-only seasons before pbp)
   field_goals_made: Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only
-    seasons before pbp)
+    seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two
   field_goals_percentage: Field goals made / attempted, a 0-1 FRACTION.
   fouls: Fouls committed (personal + technical + others) in the match, or in the period on period rows; 0 where the era did
     not record it (results-only seasons before pbp)
@@ -38449,7 +38434,7 @@ nbl_rosetta_match_team_box:
     (results-only seasons before pbp)
   period: 'Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred:
     fewer teams have each)'
-  period_type: 'Period type: regular (overtime unobserved)'
+  period_type: 'Period type: regular or overtime. The first overtime is period 11, the second 12.'
   personal_fouls: Personal fouls in the match, or in the period on period rows; 0 where the era did not record it (results-only
     seasons before pbp)
   points: Points in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before
@@ -38754,10 +38739,10 @@ nbl_rosetta_player_game_log:
   period: 'Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred:
     fewer teams have each)'
   personal_fouls: Personal fouls in the game.
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   points: Points in the game.
   rebounds: Total rebounds in the game.
@@ -38835,12 +38820,12 @@ nbl_rosetta_player_stats:
   personal_fouls: Personal fouls, season total.
   player_active: Player record is active.
   player_date_of_birth: Date of birth, ISO date.
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_full_name: Given and family name.
   player_height: Height in centimeters.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_nationality: Unobserved in samples (null in every capture); type and meaning unverified.
   player_playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   player_weight: Unobserved in samples (null in every capture); type and meaning unverified.
@@ -38914,14 +38899,14 @@ nbl_rosetta_players:
   player_date_updated: Record last-edit time, ISO 8601 UTC.
   player_dominant_foot: Unobserved in samples (null in every capture); type and meaning unverified.
   player_dominant_hand: Unobserved in samples (null in every capture); type and meaning unverified.
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_full_name: Given and family name.
   player_gender: Gender (MALE/FEMALE upper case on seasons and players, male/female lower case on competitions and divisions;
     UNKNOWN seen)
   player_height: Height in centimeters.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_latest_jersey_number: Player's most recent jersey number, a STRING.
   player_league: Rosetta league record id, UUID v4.
   player_nationality: Unobserved in samples (null in every capture); type and meaning unverified.
@@ -39032,10 +39017,10 @@ nbl_rosetta_stats_leaders:
   period: 'Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred:
     fewer teams have each)'
   personal_fouls: Personal fouls, season total.
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   plus_minus: Point differential while on court, season total.
   plus_minus_average: Point differential while on court per game.
@@ -39099,14 +39084,14 @@ nbl_rosetta_team_players:
   player_birthplace: Unobserved in samples (null in every capture); type and meaning unverified.
   player_date_of_birth: Date of birth, ISO date.
   player_dominant_hand: Unobserved in samples (null in every capture); type and meaning unverified.
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_full_name: Given and family name.
   player_gender: Gender (MALE/FEMALE upper case on seasons and players, male/female lower case on competitions and divisions;
     UNKNOWN seen)
   player_height: Height in centimeters.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_nationality: Unobserved in samples (null in every capture); type and meaning unverified.
   player_nationality_code: Nationality, ISO 3166-1 alpha-3 code.
   player_playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
@@ -39213,10 +39198,10 @@ nbl_rosetta_team_stats_leaders:
   period: 'Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred:
     fewer teams have each)'
   personal_fouls: Personal fouls, season total.
-  player_first_name: The player's given name, e.g. Elijah.
+  player_first_name: The player's given name, e.g. John.
   player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
   player_jersey_number: Jersey number, a STRING.
-  player_last_name: The player's family name, e.g. Pepper.
+  player_last_name: The player's family name, e.g. Doe.
   player_playing_position: Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded.
   plus_minus: Point differential while on court, season total.
   plus_minus_average: Point differential while on court per game.
@@ -39323,15 +39308,15 @@ pleague_box_players:
     some 2025-26 finals boxes without it; gid 716 has it).'
   pf: Personal fouls committed. Null on did-not-play rows.
   played: True when the player has court time; false on a 'DNP' (did not play) row, whose statistics are null.
-  player_id: 'P. LEAGUE+ player-team membership id on the site (key space: the member id the player page passes to trackPlayer(),
-    e.g. 40 = Lai Ting-En), cast to an integer. NOT the 8-character page id. Join box rows on it, never on the printed name.'
+  player_id: 'P. LEAGUE+ player id on the site, the same in every season and at every club for nearly all players (key space: the member id the player page passes to trackPlayer(),
+    e.g. 40), cast to an integer. NOT the 8-character page id. Join box rows on it, never on the printed name.'
   plus_minus: 'Plus/minus: the team''s points minus the opponent''s while the player was on court (signed). Null on did-not-play
     rows.'
   points: Points scored. Null on did-not-play rows.
   position: Position code on some 2020-21 and 2021-22 rows ('G' guard, 'F' forward, 'C' center); null on the rest and from
     2022-23.
   random_id: 'The 8-character page id of /player/{id} (same space as player_page_id). Reliable from 2022-23 only: on 2020-21
-    and 2021-22 rows it is wrong for most players (gid 13 gives Lai Ting-En the page of Kao Kuo-Hao), so never join across
+    and 2021-22 rows it is wrong for most players (it leads to the page of another player), so never join across
     eras on it.'
   reb: Total rebounds (offensive plus defensive). Null on did-not-play rows.
   reb_def: Defensive rebounds. Null on did-not-play rows.
@@ -39472,7 +39457,7 @@ pleague_pbp:
     [帶球走步, 728]; unlabelled = row has a player and shot coordinates but no action text: usually a missed shot (inferred),
     and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside the observed table.
-  action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk,
+  action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; ''#35 王大明 灌籃得分'' = ''#35 {player} dunk,
     made''); blank on an unlabeled row. The 93 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
     sub_out (25,491); 替換上場 = sub_in (25,463); 造成對手犯規 = foul_drawn (17,112); 助攻 = ast (17,027); 三分球不進 = fg3_missed (16,870);
     個人犯規 = foul_personal (15,802); 搶到進攻籃板 = reb_off (12,456); 三分球得分 = fg3_made (7,765); 抄截 = stl (7,360); 傳球失誤 = tov_bad_pass
@@ -39524,7 +39509,7 @@ pleague_pbp:
   side: 'Side of the acting team: away or home (the fragment places the play in the away or home column).'
   synergy_play_id: Synergy Sports play uuid of the clip (the site links Synergy); a string on every one of the 50,862 clips
     in the corpus.
-  text_zh: The whole printed text of the play, e.g. '#35 辛巴 灌籃得分' = '#35 {player} dunk, made'.
+  text_zh: The whole printed text of the play, e.g. '#35 王大明 灌籃得分' = '#35 {player} dunk, made'.
   tryspot_player_id: Player id in the clip vendor's key space (an integer such as 59476); NOT the box player_id.
   video_created_at: When the clip was created, UTC ISO 8601 with milliseconds.
   video_stat_category: 'The clip''s own stat label (ast, blk, ft_made, ft_miss, pfoul, reb_d, reb_o, stl, three_made, three_miss,
@@ -39553,8 +39538,7 @@ pleague_player:
   name_en: Player name in Latin letters.
   name_zh: Player name as printed (Traditional Chinese, or a transliteration for foreign players).
   nickname: Nickname (綽號); null when blank.
-  player_id: P. LEAGUE+ player-team membership id (the box player_id), read from the page's trackPlayer() call, e.g. 40 =
-    Lai Ting-En. NOT the 8-character page id.
+  player_id: P. LEAGUE+ player id (the box player_id), read from the page's trackPlayer() call, e.g. 40. NOT the 8-character page id.
   player_page_id: The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box random_id on 2022-23+ rows; NOT the box
     player_id.
   position: 'Position letter: G guard, F forward, C center.'
@@ -42742,7 +42726,7 @@ tbf_player_box:
     2026-27). The match_id argument of every game wrapper; the routes echo it as a string or null, the runtime stamps the
     integer asked for.'
   off_rebounds: Offensive rebounds (hücum ribaundu).
-  player_id: 'TBF person id (key space: TBF persons, stable across seasons and clubs: 196413). The same value as person_id
+  player_id: 'TBF person id (key space: TBF persons, stable across seasons and clubs). The same value as person_id
     in the player and team tables and the player_id argument of tbf_player_career.'
   player_name: Player name as TBF prints it for that route (title case, Turkish letters kept).
   plus_minus: Plus/minus while on court (plusMinus); null when the API sends ''.
@@ -42856,8 +42840,7 @@ tbf_shots:
   period: 'Period number of the attempt: 1-4; overtime numbering is unverified.'
   period_type: 'Period type code: 1 = regulation, 2 = overtime (from the app code; no overtime game in the samples).'
   player_name: Player name as TBF prints it for that route (title case, Turkish letters kept).
-  shot_player_id: 'Shooter id in the SHOT-CHART key space, which is NOT the TBF person id of the box score (Quentin Peterson
-    = 2814324 here, 501076 as a TBF person): join shots to box rows on player_name + jersey_number + side.'
+  shot_player_id: 'Shooter id in the SHOT-CHART key space, which is NOT the TBF person id of the box score (one player is 2814324 here and 501076 as a TBF person): join shots to box rows on player_name + jersey_number + side.'
   side: Side of the shooting team (isHome).
   x: 'Court x position: integer percent (0-100) of the LENGTH of a horizontal full court from the LEFT baseline (baskets near
     5 and 95); teams change ends at half-time. Meters (x / 100 x 28) are an inference.'
@@ -42995,11 +42978,11 @@ tbf_team_roster:
   competition: 'TBF league the row belongs to: bsl, tbl or kbsl (the request''s competition, or the league prefix the API
     reports).'
   efficiency_per_game: Efficiency rating per game (verimlilikPuani).
-  first_name: Given name as registered with TBF, mixed case ('Yiğitcan').
+  first_name: Given name as registered with TBF, mixed case ('Ahmet').
   games: Games played (macSayisi = game count).
   height_cm: Height in centimeters; null when TBF has none.
   jersey_number: Shirt number as a string, so '0' and '00' stay distinct.
-  last_name: Family name as registered with TBF, mixed case ('Saybir').
+  last_name: Family name as registered with TBF, mixed case ('Yılmaz').
   nationality: Nationality as a TURKISH country name (country); there is no code on this route.
   person_id: 'TBF person id (personId; key space: TBF persons).'
   points_per_game: Points per game (sayi).
@@ -43010,8 +42993,8 @@ tbf_team_roster:
 tbf_team_staff:
   competition: 'TBF league the row belongs to: bsl, tbl or kbsl (the request''s competition, or the league prefix the API
     reports).'
-  first_name: Given name(s) as registered with TBF, uppercase ('MEVLÜT TULGA').
-  last_name: Family name as registered with TBF, uppercase ('ÖNGÖREN').
+  first_name: Given name(s) as registered with TBF, uppercase ('AHMET CAN').
+  last_name: Family name as registered with TBF, uppercase ('YILMAZ').
   person_id: TBF person id of the staff member (code; staff are TBF persons too).
   role: Staff role in Turkish as sent (job), e.g. Antrenor = head coach.
   role_code: Staff sub-role code (subRolesCode).
@@ -44046,7 +44029,7 @@ tpbl_referees:
     1), BASKETBALL_SECOND_ASSISTANT_REFEREE = second assistant (umpire 2).'
   sequence: 'Position in the crew as the API lists it: 1 = the chief referee.'
 tpbl_roster:
-  alt_name: Romanized name (e.g. 'Chian Kuang-Chien'); '' when none.
+  alt_name: Romanized name (e.g. 'Wang Da-Ming'); '' when none.
   birth_date: Date of birth; null when the API has none, or sends no YYYY-MM-DD date.
   division_id: 'TPBL division id (key space: TPBL divisions, one competition phase of one season; 1, 2, 5, 6, 7 = 2024-25,
     8, 9, 11, 12, 35 = 2025-26, 655, 656 = 2026-27): the {division_id} of every division route. Not the GoHoops division id.'
@@ -45673,7 +45656,7 @@ wjbl_pbp:
   action3: 'Second qualifier in Japanese: ''シュートファウル'' = shooting foul; '''' otherwise.'
   away_score: Away points after the play, parsed from score ('HOME-AWAY'); null on plays that carry no score.
   end_game_flg: 'End-of-game flag: 1 on the final ''試合終了'' line only (the site skips that row), else 0.'
-  end_period_flg: End-of-period flag (integer); 0 on every observed row, the period end is the 'クォーターエンド' action instead.
+  end_period_flg: 1 on the end of a quarter or overtime (action1 'クォーターエンド'), else 0.
   home_away: 'Side of the acting team: 1 = home, 2 = away; null on period/game-end lines.'
   home_score: Home points after the play, parsed from score ('HOME-AWAY'); null on plays that carry no score.
   'no': 'Play sequence number, ascending, 1 = first; numbers can skip (deleted plays: 443 numbers for 439 rows on 7987).'
@@ -45681,7 +45664,7 @@ wjbl_pbp:
   play_schedule_id: 'Game id play_schedule_id (key space: W League games, ONE global sequence across every league_id and season,
     e.g. 4243 = 2013-14 final, 7987 = 2025-26 final). The play_schedule_id parameter of every game route and of the site''s
     /schedule_result/detail/*?play_schedule_id= pages.'
-  play_text: 'Display text in Japanese: ''#11 岡本 2Pシュート○(2点)''. Bracketed running counts: shots ''(N点)'' = the player''s points
+  play_text: 'Display text in Japanese: ''#11 山田 2Pシュート○(2点)''. Bracketed running counts: shots ''(N点)'' = the player''s points
     so far, assists/steals/blocks/turnovers ''(N本)'' = count so far, rebounds ''(o-d-t)'' = the player''s offensive-defensive-total
     so far, fouls ''(a-b:c)'' = a the player''s personal fouls, b the team''s fouls in the period, c free throws awarded (verified
     on 7987), substitution ''#15 A → #7 B'' = A out, B in. Empty on period and game-end lines.'
@@ -45725,7 +45708,7 @@ wjbl_player:
   player_early_entry: 'Early-entry player (アーリーエントリー, a student who joined before graduating): 1 = yes, 0 = no.'
   player_facebook_url: Facebook URL; empty string in the sample.
   player_foreign_national_flg: 'Foreign national (外国籍 icon): 1 = yes, 0 = no.'
-  player_furigana: Name reading in hiragana ('おかもと みゆう').
+  player_furigana: Name reading in hiragana ('やまだ はなこ').
   player_height: Height with unit, a string ('179cm').
   player_height_cm: Height in whole centimeters, parsed from player_height ('179cm').
   player_home_town: Home prefecture, Japanese ('北海道' = Hokkaido).
@@ -45735,7 +45718,7 @@ wjbl_player:
     0 = active.'
   player_instagram_url: Instagram URL; empty string in the sample.
   player_name: Name in Japanese, 'SURNAME GIVEN'.
-  player_name_en: Name in romaji, uppercase, 'SURNAME GIVEN' ('OKAMOTO MIYUU').
+  player_name_en: Name in romaji, uppercase, 'SURNAME GIVEN' ('YAMADA HANAKO').
   player_national_team: National-team history, Japanese free text ('ユニバ' = Universiade).
   player_naturalized_flg: 'Naturalized player (帰化 icon): 1 = yes, 0 = no.'
   player_nickname: Nickname, Japanese.

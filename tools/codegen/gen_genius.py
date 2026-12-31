@@ -462,6 +462,7 @@ _LOCAL_FIRST = frozenset(
 
 #: Player box-score counts whose md row only restates the column name: say whose count it is and over what.
 _PLAYER_BOX_TEXT: Dict[str, str] = {
+    "name": "Display name ('J. Doe')",
     "field_goals_made": "Field goals the player made in the game (two- and three-pointers together; a count).",
     "field_goals_attempted": "Field goals the player attempted in the game (two- and three-pointers together; a count).",
     "free_throws_made": "Free throws the player made in the game (a count).",
@@ -471,6 +472,8 @@ _PLAYER_BOX_TEXT: Dict[str, str] = {
 
 
 def _describe(frame: str, col: str, md: Dict[str, Dict[str, str]]) -> str:
+    if col == "scoreboard_name":
+        return "Short display name ('J. Doe'), in the local script when the org enters one"
     if frame == "player_box" and col in _PLAYER_BOX_TEXT:
         return _PLAYER_BOX_TEXT[col]
     if frame in _DATA_FRAMES and col in _LOCAL_FIRST and col in LOCAL:

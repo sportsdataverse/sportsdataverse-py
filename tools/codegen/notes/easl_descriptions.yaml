@@ -108,7 +108,7 @@ easl_leaders:
     id as the box score''s `personId`; joins /players, leaders and play-by-play players).
     Not a team id.'
   player_name: Player display name in 'FAMILY Given' form with the family name upper-cased
-    (OSAKABE Taiki), in Latin script.
+    (YAMADA Taro), in Latin script.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players,
     otherwise null; never non-Latin in the observed data.'
   player_status: 'Registration state of the player in the database: ACTIVE, INACTIVE
@@ -177,7 +177,7 @@ easl_pbp:
   player_id: DataCore person UUID v1 of the acting player; null for team events (team
     rebounds, timeouts).
   player_name: Player display name in 'FAMILY Given' form with the family name upper-cased
-    (OSAKABE Taiki), in Latin script. Absent on some rows.
+    (YAMADA Taro), in Latin script. Absent on some rows.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players,
     otherwise null; never non-Latin in the observed data. Absent on some rows.'
   points_scored: 'Points the event team gained since the previous event (change of
@@ -212,7 +212,7 @@ easl_player:
     /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered
     list. Absent on some rows.
   name: Player display name in 'FAMILY Given' form with the family name upper-cased
-    (OSAKABE Taiki), in Latin script.
+    (YAMADA Taro), in Latin script.
   name_abbreviated: 'Not yet populated upstream: null in every full body observed
     (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some
     of these columns, so it is typed from its family (String).'
@@ -325,7 +325,7 @@ easl_player_box:
     id as the box score''s `personId`; joins /players, leaders and play-by-play players).
     Not a team id.'
   player_name: Player display name in 'FAMILY Given' form with the family name upper-cased
-    (OSAKABE Taiki), in Latin script. Absent on some rows.
+    (YAMADA Taro), in Latin script. Absent on some rows.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players,
     otherwise null; never non-Latin in the observed data. Absent on some rows.'
   plus: Points the player's team scored while he was on the court. Null on some rows.
@@ -615,7 +615,7 @@ easl_players:
     /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered
     list. Absent on some rows.
   name: Player display name in 'FAMILY Given' form with the family name upper-cased
-    (OSAKABE Taiki), in Latin script.
+    (YAMADA Taro), in Latin script.
   name_abbreviated: Abbreviated name; null for 551 of 552 players (one empty string).
   name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players, otherwise
     null; never non-Latin in the observed data.'
@@ -1279,7 +1279,7 @@ easl_team_leaders:
     id as the box score''s `personId`; joins /players, leaders and play-by-play players).
     Not a team id.'
   player_name: Player display name in 'FAMILY Given' form with the family name upper-cased
-    (OSAKABE Taiki), in Latin script.
+    (YAMADA Taro), in Latin script.
   player_name_latin: 'Alternative name: equal to nameFullLocal for 257 of 552 players,
     otherwise null; never non-Latin in the observed data.'
   player_status: 'Registration state of the player in the database: ACTIVE, INACTIVE

@@ -524,7 +524,7 @@ def parse_bleague_player_box(
 
     Returns:
         Rows with ``category`` 1 (a player), one per ``period_category`` (1-4 quarters, 15 / 16 halves, 18 the whole
-        game; overtime categories are unverified). ``seconds_played`` is ``play_time`` in seconds (``DNP`` = null).
+        game; for overtime see ``period_category``). ``seconds_played`` is ``play_time`` in seconds (``DNP`` = null).
         The ``v2`` feed sends ``""`` as a placeholder (not 0) in some cells; those are null here. The efficiency
         definition differs by feed (see ``efficiency``), the advanced columns (``plus_minus``, ``ast_to``, ``efg``,
         ``ts``, ``usg``) exist from 2022-23 on ``v2`` only, and ``dunks`` / ``ptpft`` exist on ``v1`` only. A body
@@ -1127,6 +1127,9 @@ _CLUB_LOGO = re.compile(r"/logo/\d{4}/s/[a-z]{2}\.")
 #: Clubs from abroad on the league's pages, which have no logo there: Anyang KGC (January 14, 2017). By name, because a
 #: club of the league with a new name could lack its logo too.
 _GUESTS = ("安養KGC",)
+#: Clubs that older pages print under a name which the club select no longer has: {name on the card: name in the select}.
+#: B3 to 2017-18, by the pages' own select and logos.
+_OLD_NAMES = {"大塚商会": "越谷", "東京": "東京CR"}
 
 
 def _club(name: str | None, by_name: Mapping[str, str]) -> str | None:
@@ -1134,12 +1137,13 @@ def _club(name: str | None, by_name: Mapping[str, str]) -> str | None:
 
     Older seasons print another short form than the club select (2020-21: ``横浜BC`` and ``千葉J`` for ``横浜`` and
     ``千葉``), so a name that is not listed matches the one club whose name it extends or shortens. None or several
-    is no match.
+    is no match. A club with a new name since then is in ``_OLD_NAMES``.
     """
     if not name:
         return None
-    if name in by_name:
-        return by_name[name]
+    for known in (name, _OLD_NAMES.get(name, name)):
+        if known in by_name:
+            return by_name[known]
     near = {i for n, i in by_name.items() if n.startswith(name) or name.startswith(n)}
     return near.pop() if len(near) == 1 else None
 

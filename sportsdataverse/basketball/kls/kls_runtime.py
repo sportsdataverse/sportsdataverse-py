@@ -267,7 +267,7 @@ def box_page(text: str, asked: dict[str, Any], where: str = "box score page") ->
 
 
 def _person(text: str, side: dict[str, Any], prefix: str) -> dict[str, Any]:
-    """The player a play names as ``10 Mijailovic Uros``, found in a team's box score."""
+    """The player a play names as ``10 Petrovic Petar``, found in a team's box score."""
     for p in side["players"]:
         if text == f"{p['jersey_number']} {p['player_name']}":
             return {f"{prefix}{key}": p[key] for key in ("player_id", "player_name", "jersey_number")}

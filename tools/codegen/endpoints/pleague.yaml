@@ -24,10 +24,10 @@ docstring:
     / home, 已完賽 = finished, 熱身賽 / 例行賽 / 季後賽 / 總冠軍賽 = pre-season / regular season /
     playoffs / finals, 主裁判 = referee, 第一檢查員 / 第二檢查員 = first / second umpire, 洋將 =
     import, 本土 = local, 勝 / 敗 = win / loss. Names stay as printed. Ids: team_id (1-8)
-    is stable across renames; box player_id is the player-team membership; the box
-    random_id is unreliable before 2022-23 (join on player_id, and box to Preciser
-    shots on person_id). The date of birth is dropped from the player frame; officials
-    appear by name only.'
+    is stable across renames; box player_id stays the same between seasons for nearly
+    all players; the box random_id is unreliable before 2022-23 (join on player_id,
+    and box to Preciser shots on person_id). The date of birth is dropped from the
+    player frame; officials appear by name only.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the source has nothing for the request (an
     unknown game, a stage the season does not have, a game with no play-by-play or
@@ -212,9 +212,9 @@ endpoints:
   parser: parse_pleague_player
   path: /player/{player_page_id}
   path_params:
-  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'
-      = Lai Ting-En); ``player_page_id`` in pleague_stat_player, ``random_id`` in
-      pleague_box_players from 2022-23 (unreliable before).
+  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB');
+      ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players
+      from 2022-23 (unreliable before).
     name: player_page_id
     required: true
     type: str
@@ -234,9 +234,9 @@ endpoints:
   parser: parse_pleague_player_seasons
   path: /player/{player_page_id}
   path_params:
-  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'
-      = Lai Ting-En); ``player_page_id`` in pleague_stat_player, ``random_id`` in
-      pleague_box_players from 2022-23 (unreliable before).
+  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB');
+      ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players
+      from 2022-23 (unreliable before).
     name: player_page_id
     required: true
     type: str

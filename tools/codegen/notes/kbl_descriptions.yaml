@@ -127,9 +127,8 @@ kbl_pbp:
     period; minutes_left and seconds_left keep what it gave.
   event_number: Sequence number of the event in the game (1-based); 0 on every row
     of some games (e.g. S45G01N95), so order by array position.
-  foul: English meaning of foul_code (e.g. TCF = technical foul). No sampled row carries
-    a foul code, so this is unverified.
-  foul_code: 'Foul type code (the site reads an f field; no sampled row carries it):
+  foul: English meaning of foul_code (TCF = technical foul); null for an ordinary foul and for a code without a known meaning.
+  foul_code: 'Foul type code (null for an ordinary foul, so nearly always; other codes also occur, without a known meaning):
     PNF personal, TCF technical, FRF unsportsmanlike, FTF fighting, PCF punching,
     EBF elbow.'
   game_code: 'Competition inside the season, two digits: 01 regular season, 03 playoffs,
@@ -224,7 +223,7 @@ kbl_player_box:
     sample game); a team row sums its players. This game.
   inout1: Times the player was substituted out before the end (checked on the 2025-26
     sample game); a team row sums its players. This game.
-  margin_cn: 'Plus-minus: the point margin while the player was on court. This game.'
+  margin_cn: 'Plus-minus: the point margin while the player was on court. This game. 999 means that there is no value.'
   minutes_played: Playing time in minutes (play_min + play_sec / 60), derived.
   netrtg: 'Net rating: offrtg - defrtg. This game.'
   offr: Offensive rebounds (action 209). This game.
@@ -243,7 +242,7 @@ kbl_player_box:
     Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
   player_name_en: Player name in English / romanized (sometimes Hangul for former
-    players, e.g. 'CJ 레슬리').
+    players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center,
     GF guard-forward; table in the returns md.'
   poss: Possessions (estimated). This game.
@@ -334,7 +333,7 @@ kbl_player_totals:
     Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
   player_name_en: Player name in English / romanized (sometimes Hangul for former
-    players, e.g. 'CJ 레슬리').
+    players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center,
     GF guard-forward; table in the returns md.'
   pp: Field goals made in the paint. Season total for the competition (glkey).
@@ -379,7 +378,7 @@ kbl_players:
     Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
   player_name_en: Player name in English / romanized (sometimes Hangul for former
-    players, e.g. 'CJ 레슬리').
+    players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center,
     GF guard-forward; table in the returns md.'
   team_code: 'Team code of the player''s current or last team. KBL team code (2-digit
@@ -457,7 +456,7 @@ kbl_round_mvps:
   pcode: KBL player code (six-digit string) of the round MVP (the wire's playerNo).
   player_name: Round MVP's name in Korean (kname).
   player_name_en: Player name in English / romanized (sometimes Hangul for former
-    players, e.g. 'CJ 레슬리').
+    players, e.g. '홍길동').
   round: Round number of the season (the KBL plays six rounds).
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk
     (kbl_codes.SEASONS).
@@ -585,7 +584,7 @@ kbl_season_leaders:
     Asian-quota player.'
   player_name: Player name in Korean (foreign players in Hangul transliteration).
   player_name_en: Player name in English / romanized (sometimes Hangul for former
-    players, e.g. 'CJ 레슬리').
+    players, e.g. '홍길동').
   pos: 'Position code (string): C center, FD forward, GD guard, FC forward-center,
     GF guard-forward; table in the returns md.'
   rank: Rank in the category.

@@ -84,8 +84,8 @@ Player profile: current team, names, bio and career notes, one row.
 |---|---|---|
 | `player_id` | Int64 | Player id player_id (key space: W League persons, STABLE across seasons and teams). The player_id of /player and the pi= of the site's /player/detail?pi=; joins the play-by-play player_id1 / player_id2. |
 | `player_name` | String | Name in Japanese, 'SURNAME GIVEN'. |
-| `player_name_en` | String | Name in romaji, uppercase, 'SURNAME GIVEN' ('OKAMOTO MIYUU'). |
-| `player_furigana` | String | Name reading in hiragana ('おかもと みゆう'). |
+| `player_name_en` | String | Name in romaji, uppercase, 'SURNAME GIVEN' ('YAMADA HANAKO'). |
+| `player_furigana` | String | Name reading in hiragana ('やまだ はなこ'). |
 | `team_id` | Int64 | Current (or last) team: Franchise id team_id (key space: W League franchises, STABLE across seasons and sponsor renames: 13 = Toyota Antelopes, 12 = Denso Iris, 8 = ENEOS Sunflowers; all-star sides have their own ids, e.g. 591). The team_id of /team/roster and of the site's /team/roster/?team_id=. Not season_team_id. |
 | `season_team_name` | String | Team name as registered for the season, in Japanese (company + nickname: 'トヨタ自動車 アンテロープス' = Toyota Antelopes). |
 | `season_team_short_name` | String | Short team name for that season, Japanese ('トヨタ自動車' = Toyota). |

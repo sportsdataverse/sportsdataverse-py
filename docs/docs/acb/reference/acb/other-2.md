@@ -43,8 +43,8 @@ Every round of a season with its games: one call lists every game id.
 | `match_id` | Int64 | Match id. Legacy ids (seasons up to 2019-20) sit below about 20000 (12559 = 2005-06 final, 17718 = 2016-17 final); from 2020-21 they start at about 100000 (102920 in 2021-22, 105401 in 2026-27). One key space across competitions: the matchId param of every matchdata route. |
 | `home_team_id` | Int64 | Home season-team entry id (new every season; joins the body's team list). |
 | `away_team_id` | Int64 | Away season-team entry id (new every season; joins the body's team list). |
-| `home_score` | Int64 | Home points (null before the match) |
-| `away_score` | Int64 | Away points (null before the match) |
+| `home_score` | Int64 | Home points (0 before the match) |
+| `away_score` | Int64 | Away points (0 before the match) |
 | `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
@@ -150,8 +150,8 @@ A club's most recent and upcoming games.
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
 | `current_quarter` | Int64 | Current or last quarter (0 before the match and in some finished rows) |
-| `home_score` | Int64 | Home points (null before the match) |
-| `away_score` | Int64 | Away points (null before the match) |
+| `home_score` | Int64 | Home points (0 before the match) |
+| `away_score` | Int64 | Away points (0 before the match) |
 | `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `home_wins` | Int64 | Home team's wins so far |
 | `home_losses` | Int64 | Home team's losses so far |
@@ -307,7 +307,7 @@ A player's club stints, one row per stint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 
 ### Returns {#acb_career_stints-returns}
 
@@ -352,7 +352,7 @@ A player's trophies, one row per competition.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez. |
 
 ### Returns {#acb_career_trophies-returns}
 
@@ -403,7 +403,7 @@ Search players, teams and coaches by name.
 | `kind` | String | player, team or coach. |
 | `person_id` | Int64 | ACB license number (players, coaches) or the team entry id (teams). |
 | `name` | String | Display name (nickname) of a player or coach; the team name of a team. |
-| `short_name` | String | Short display name ('T. Martin'). |
+| `short_name` | String | Short display name ('J. Pérez'). |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
