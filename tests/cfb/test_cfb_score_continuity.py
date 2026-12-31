@@ -51,8 +51,11 @@ def test_hawaii_trails_before_the_pick_six():
     ).rows() == [(7, 14, 7, -6, True), (14, 14, 0, 1, False), (13, 13, 0, -1, False)]
     assert (pick["start.def_pos_team_score"], pick["end.def_pos_team_score"], pick["pos_score_pts"]) == (14, 21, -7)
     assert pick["pos_score_diff_start"] == -1
-    assert pick["wp_before"] == pytest.approx(0.439224, abs=1e-5)
-    assert pick["wpa"] == pytest.approx(-0.337021, abs=1e-5)
+    # Hawai'i has used one timeout of the half and NDSU none, as Fox numbers them; it read 0 and 1 left with the
+    # television breaks charged (win probability 0.439224, added -0.337021).
+    assert (pick["start.homeTeamTimeouts"], pick["start.awayTeamTimeouts"]) == (2, 3)
+    assert pick["wp_before"] == pytest.approx(0.427614, abs=1e-5)
+    assert pick["wpa"] == pytest.approx(-0.325484, abs=1e-5)
 
 
 def test_nullified_touchdown_is_not_a_high_water_mark():

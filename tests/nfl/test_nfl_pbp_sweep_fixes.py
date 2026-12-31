@@ -1126,10 +1126,10 @@ def test_each_live_play_ends_at_the_next_live_board(game_id: int) -> None:
     ],
 )
 def test_each_live_play_reads_past_a_timeout_or_quarter_marker(game_id, ids, pause) -> None:
-    """The administrative board here differs from the one the next snap uses."""
+    """A timeout sits on the next snap's board; an untyped quarter marker keeps its own, which differs."""
     before, marker, snap = _process(game_id).filter(pl.col("id").is_in(ids)).to_dicts()
     assert marker["type.text"] == pause and marker["wpa"] == 0
-    assert abs(marker["home_wp_before"] - snap["home_wp_before"]) > 1e-4
+    assert (abs(marker["home_wp_before"] - snap["home_wp_before"]) < 1e-6) is (pause == "Timeout")
     assert before["home_wp_after"] == pytest.approx(snap["home_wp_before"], abs=1e-6)
 
 

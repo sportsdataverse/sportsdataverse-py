@@ -7,21 +7,28 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _media_timeout, _place_timeouts_before_their_snap
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _media_timeout, _timeout_count_order
 
 FIX = Path(__file__).parent / "fixtures" / "media_timeouts"
 ODDS = {"gameSpread": 2.5, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
+# the captures have no spread; tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts the warning
 pytestmark = pytest.mark.filterwarnings(
-    r"ignore:CFB game \d+\x3a no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+    r"ignore:CFB game \d+\x3a no pregame spread is available \(odds_source='injected', gameSpreadAvailable=False\); "
+    r"EPA/WP use spread 2\.5 / total 55\.5, which no market set\.:sportsdataverse.errors.DefaultOddsWarning"
 )
 
 
-def _charged(game_id: int) -> tuple[list[tuple[int, str]], int]:
+def _processed(game_id: int, source: str = "espn") -> pl.DataFrame:
     summary = json.loads(gzip.decompress((FIX / f"{game_id}.json.gz").read_bytes()))
     game = CFBPlayProcess(game_id, join_participants=False, odds_override=ODDS)
+    game.source = source
     game.espn_cfb_pbp(summary=summary)
     game.run_processing_pipeline()
-    rows = game.plays_frame.filter(pl.col("type.text") == "Timeout").sort("game_play_number")
+    return game.plays_frame.sort("game_play_number")
+
+
+def _charged(game_id: int, source: str = "espn") -> tuple[list[tuple[int, str]], int]:
+    rows = _processed(game_id, source).filter(pl.col("type.text") == "Timeout")
     used = (pl.col("start.homeTeamTimeouts") != pl.col("end.homeTeamTimeouts")) | (
         pl.col("start.awayTeamTimeouts") != pl.col("end.awayTeamTimeouts")
     )
@@ -67,7 +74,7 @@ def test_the_seasons_and_sides_of_the_rule(season, home, media):
     ]
 
 
-def test_a_timeout_goes_before_the_snap_it_was_called_ahead_of():
+def test_a_timeout_is_counted_before_the_snap_it_was_called_ahead_of():
     """The 2025+ feed numbers Georgia's timeout at 5:15 of 401856673 above the snap at 5:15."""
     plays = pl.DataFrame(
         {
@@ -80,10 +87,37 @@ def test_a_timeout_goes_before_the_snap_it_was_called_ahead_of():
             "text": ["(05:50) rush", "(05:15) Shotgun rush", "Timeout Georgia, clock 05:15", "(05:10) kickoff"],
         }
     )
-    placed = _place_timeouts_before_their_snap(plays)
-    assert placed["id"].to_list() == [729, 735, 733, 740]
-    assert _place_timeouts_before_their_snap(placed).equals(placed)
+    assert _timeout_count_order(plays) == [0, 2, 1, 3]
+    assert _timeout_count_order(plays[[0, 2, 1, 3]]) == [0, 1, 2, 3]
     # a foreign number can't carry it past a snap at an earlier clock, and older seasons keep the order
-    foreign = plays.with_columns(sequenceNumber=pl.Series(["163", "164", "20", "165"]))
-    assert _place_timeouts_before_their_snap(foreign)["id"].to_list() == [729, 735, 733, 740]
-    assert _place_timeouts_before_their_snap(plays.with_columns(season=2024)).equals(plays.with_columns(season=2024))
+    assert _timeout_count_order(plays.with_columns(sequenceNumber=pl.Series(["163", "164", "20", "165"]))) == [
+        0,
+        2,
+        1,
+        3,
+    ]
+    assert _timeout_count_order(plays.with_columns(season=2024)) == [0, 1, 2, 3]
+
+
+def test_the_late_row_keeps_its_place_and_the_snap_reads_the_timeout():
+    """401856682: Ohio State stopped the clock at 1:30, and ESPN files that row after the snap it was called for."""
+    summary = json.loads((FIX.parent / "summary_401856682.json").read_text(encoding="utf-8"))
+    game = CFBPlayProcess(401856682, join_participants=False, odds_override=ODDS)
+    game.espn_cfb_pbp(summary=summary)
+    game.run_processing_pipeline()
+    rows = game.plays_frame.sort("game_play_number").filter(
+        pl.col("id").is_between(401856682802, 401856682808), pl.col("type.text").is_not_null()
+    )
+    assert rows.select("id", "start.awayTeamTimeouts", "end.awayTeamTimeouts").rows() == [
+        (401856682802, 2, 2),
+        (401856682806, 1, 1),
+        (401856682808, 2, 1),
+    ]
+
+
+def test_another_feeds_timeouts_all_count():
+    """CBS, Yahoo, Fox and the NCAA list breaks apart from timeouts, so the rule for ESPN's rows stays out."""
+    espn, other = _charged(401520330), _charged(401520330, source="cbs")
+    assert (len(espn[0]), espn[1]) == (7, 19)
+    assert (len(other[0]), other[1]) == (10, 19)
+    assert (1, "8:37") in other[0] and (1, "8:37") not in espn[0]

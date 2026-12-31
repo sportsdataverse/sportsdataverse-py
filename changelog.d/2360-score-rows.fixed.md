@@ -1,2 +1,3 @@
-- **NFL:** timeout rows carry the next play's win probability, so charts lose their false spikes. Kickoffs nobody
-  returned are no touchdowns. **College and NFL:** an extra point ESPN books on the next play goes to its touchdown. (#2360)
+- **NFL:** timeout rows carry the next play's win probability, so charts lose their false spikes. (#2360)
+- **NFL:** kickoffs nobody returned, typed "Kickoff Return Touchdown" by ESPN, are no touchdowns. (#2360)
+- **College football and NFL:** an extra point ESPN books on the next play goes to its touchdown. (#2360)

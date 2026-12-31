@@ -10,8 +10,10 @@ from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from sportsdataverse.football._late_points import _settle_late_try_points
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess
 
+# two captures have no spread; tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts the warning
 pytestmark = pytest.mark.filterwarnings(
-    r"ignore:(?s).*no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+    r"ignore:CFB game 252882005\x3a no pregame spread is available \(odds_source='default', gameSpreadAvailable=False\); "
+    r"EPA/WP use spread 2\.5 / total 55\.5, which no market set\.:sportsdataverse.errors.DefaultOddsWarning"
 )
 
 FIX = Path(__file__).parent / "fixtures" / "score_rows"
@@ -53,15 +55,22 @@ def test_the_kick_goes_to_the_return_touchdown(plays):
 
 
 def test_a_college_kick_goes_to_the_touchdown(plays):
-    rows = plays("cfb_252882005")
-    late = [
-        (a["type.text"], b["type.text"])
-        for a, b in zip(rows, rows[1:], strict=False)
-        if "Touchdown" in a["type.text"]
-        and "Extra" not in b["type.text"]
-        and b["end.homeScore"] + b["end.awayScore"] - b["start.homeScore"] - b["start.awayScore"] == 1
-    ]
-    assert late == []
+    rows = {r["id"]: r for r in plays("cfb_252882005")}
+    touchdown, kickoff = rows[252882005148], rows[252882005150]
+    assert "Touchdown" in touchdown["type.text"] and "Kickoff" in kickoff["type.text"]
+    assert _board(touchdown)[2:] == (35, 7)
+    assert _board(kickoff) == (35, 7, 35, 7)
+
+
+def test_a_touchdown_reversed_into_a_safety_is_the_defenses_score():
+    """2911260083341: Detroit's recovery was a touchdown until the review made it a safety, 7 to 9."""
+    path = Path(__file__).parents[1] / "nfl" / "fixtures" / "td_flag_residuals" / "summary_291126008.json.gz"
+    game = NFLPlayProcess(gameId=291126008, join_participants=False)
+    game.espn_nfl_pbp(summary=json.loads(gzip.decompress(path.read_bytes())))
+    game.run_processing_pipeline()
+    (row,) = [r for r in game.plays_frame.to_dicts() if r["id"] == 2911260083341]
+    assert (row["type.text"], row["start.homeScore"], row["end.homeScore"]) == ("Safety", 7, 9)
+    assert row["defense_score_play"] and not (row["touchdown"] or row["td_play"] or row["offense_score_play"])
 
 
 @pytest.mark.parametrize(

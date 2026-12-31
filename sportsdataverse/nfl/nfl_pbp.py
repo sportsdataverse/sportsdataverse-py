@@ -159,6 +159,11 @@ from sportsdataverse.nfl.model_vars import (
 from sportsdataverse.cfb.cfb_pbp import _PENALTY_NEGATED_TEXT
 
 
+def _touchdown_taken_back() -> pl.Expr:
+    """A row still typed as the touchdown a review or a dead return took away; a safety or a kick in its place counts."""
+    return pl.col("_td_did_not_stand") & pl.col("type.text").str.contains("Touchdown")
+
+
 def _touchdown_did_not_stand() -> pl.Expr:
     """Whether a touchdown the row's text or type names did not stand.
 
@@ -6313,8 +6318,9 @@ class NFLPlayProcess:
                 rush_direction=pl.when(pl.col("rush") == True).then(_rush_direction("text")).otherwise(None),
                 # --- Change of possession via turnover
                 turnover_vec=pl.col("type.text").is_in(turnover_vec),
-                offense_score_play=pl.col("type.text").is_in(offense_score_vec) & ~pl.col("_td_did_not_stand"),
-                defense_score_play=pl.col("type.text").is_in(defense_score_vec) & ~pl.col("_td_did_not_stand"),
+                # a touchdown reversed into a safety is still the defense's score (2911260083341)
+                offense_score_play=pl.col("type.text").is_in(offense_score_vec) & ~_touchdown_taken_back(),
+                defense_score_play=pl.col("type.text").is_in(defense_score_vec) & ~_touchdown_taken_back(),
                 downs_turnover=pl.when(
                     (pl.col("type.text").is_in(normalplay))
                     .and_(pl.col("statYardage") < pl.col("start.distance"))
