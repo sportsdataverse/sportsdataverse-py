@@ -43,7 +43,7 @@ pl.DataFrame | pd.DataFrame: one row per match, in the file's order.
 | `total_goals` | Int64 | Both teams' full-time goals added up. |
 | `result` | String | 'H' for a home win, 'D' for a draw, 'A' for an away win. |
 | `first_goal_time` | Float64 | Minute of the first goal; null if there were no goals or the times were not recorded. |
-| `all_goal_times` | String | Minutes of all goals as text, such as '12,45,78'; null if there were no goals or the times were not recorded. |
+| `all_goal_times` | String | Minutes of all goals as text, such as '12,45,78'; null or 'Not found' if there were no goals or the times were not recorded. |
 
 **Raises**
 

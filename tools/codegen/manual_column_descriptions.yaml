@@ -72441,8 +72441,9 @@ playbyplayv3:
     and where two teammates share the name the description gives.
   assist_player_name: Name of the player who assisted a made shot, as the description writes it (e.g. "Collins" in "(Collins
     1 AST)"); null when there is none.
-  block_person_id: Stats API person id of the player who blocked a missed shot, from the block's own action; null when there
-    is none.
+  block_person_id: Stats API person id of the player who blocked a missed shot, from the block's own action. A block on a team
+    heave names no player there, so its id comes from the name in the description. Null when there is no block and
+    where that name fits no one player of the game.
   block_player_name: Name of the player who blocked a missed shot; null when there is none.
   clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
   description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
@@ -101495,7 +101496,7 @@ load_soccer_football_charts_matches:
   total_goals: Both teams' full-time goals added up.
   result: '''H'' for a home win, ''D'' for a draw, ''A'' for an away win.'
   first_goal_time: Minute of the first goal; null if there were no goals or the times were not recorded.
-  all_goal_times: Minutes of all goals as text, such as '12,45,78'; null if there were no goals or the times were not recorded.
+  all_goal_times: Minutes of all goals as text, such as '12,45,78'; null or 'Not found' if there were no goals or the times were not recorded.
 load_soccer_transfermarkt_clubs:
   club_id: Transfermarkt club id (Int64); the club_id of soccer_espn_transfermarkt_team_crosswalk.
   club_code: Transfermarkt URL slug of the club (e.g. 'fc-barcelona').

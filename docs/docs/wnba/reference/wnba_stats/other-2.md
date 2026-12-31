@@ -133,7 +133,7 @@ Play by play v3.
 | `action_id` | Int64 | Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps. |
 | `assist_person_id` | Int64 | Stats API person id of the player who assisted a made shot; null on an unassisted shot, on other actions and where two teammates share the name the description gives. |
 | `assist_player_name` | String | Name of the player who assisted a made shot, as the description writes it (e.g. "Collins" in "(Collins 1 AST)"); null when there is none. |
-| `block_person_id` | Int64 | Stats API person id of the player who blocked a missed shot, from the block's own action; null when there is none. |
+| `block_person_id` | Int64 | Stats API person id of the player who blocked a missed shot, from the block's own action. A block on a team heave names no player there, so its id comes from the name in the description. Null when there is no block and where that name fits no one player of the game. |
 | `block_player_name` | String | Name of the player who blocked a missed shot; null when there is none. |
 | `steal_person_id` | Int64 | Stats API person id of the player whose steal made a turnover, from the steal's own action; null when there is none. |
 | `steal_player_name` | String | Name of the player whose steal made a turnover; null when there is none. |
