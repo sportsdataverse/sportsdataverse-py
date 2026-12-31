@@ -310,7 +310,7 @@ proa_pbp(game_id=2005820)
 
 ## proa_shots
 
-Every field-goal attempt of one finished ProA game with its position.
+Every field-goal attempt of one finished ProA game with its position, except a play the site left without a kind.
 
 **Endpoint URL:** `GET https://live.2basketballbundesliga.de/init/{game_id}`
 
@@ -333,7 +333,7 @@ Every field-goal attempt of one finished ProA game with its position.
 | `period` | Int64 | Period number: 1-4 are quarters, 5 and up overtimes. |
 | `clock` | String | Time left in the period, mm:ss. |
 | `seconds_left` | Int64 | Seconds left in the period, counting down from 600 (300 in overtime). |
-| `side` | String | Team's side in the game: home or away; null on a missed shot that the site gives no team. |
+| `side` | String | Team's side in the game: home or away; null on a missed shot that the site gives no valid team. |
 | `team_id` | Int64 | The site's team id, the same in every season. |
 | `player_id` | Int64 | The site's player id, the same in every season and on every page. Null when the site credits no player. |
 | `player_name` | String | Player's full name. |

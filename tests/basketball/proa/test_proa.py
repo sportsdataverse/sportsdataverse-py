@@ -595,6 +595,7 @@ def _lose_a_free_throw(raw: Dict[str, Any]) -> None:
         (lambda r: _others(r)[0], 3, 44, "team"),
         (lambda r: _shot(r, made=False), 3, 0, "team"),
         (lambda r: _shot(r, made=False), 3, None, "team"),
+        (lambda r: next(x for x in r["history"] if x[0] == 1 and x[9] == 2 and x[13] != 1), 3, 0, "team"),
     ],
 )
 def test_a_game_keeps_its_one_broken_play_with_that_field_empty(pick, at, value, lost):
@@ -610,7 +611,12 @@ def test_a_game_keeps_its_one_broken_play_with_that_field_empty(pick, at, value,
     assert [row[c] for c in empty] == [None, None] and row["points"] == 0
     assert after.drop(empty).equals(before.drop(empty))
     assert after.filter(pl.col("play_id") != play[1]).equals(before.filter(pl.col("play_id") != play[1]))
-    shots, whole = P.parse_proa_shots(raw), P.parse_proa_shots(_raw(2005820))
+    whole = P.parse_proa_shots(_raw(2005820))
+    with warnings.catch_warnings(record=True) as told:
+        warnings.simplefilter("always")
+        shots = P.parse_proa_shots(raw)
+    named = [w for w in told if f"play {play[1]} has no valid {lost} at the site" in str(w.message)]
+    assert len(named) == (lost == "kind" or play[1] in whole["play_id"])
     if play[1] in whole["play_id"]:  # a miss of no team stays a shot, one without a kind cannot
         assert shots.height == whole.height - (lost == "kind")
         assert shots.filter(pl.col("play_id") == play[1])["side"].to_list() == [None] * (lost == "team")

@@ -123,7 +123,10 @@ ENDPOINTS: Dict[str, Entry] = {
     "box_players": _game(P.parse_proa_box_players, "The player box score of one finished ProA game."),
     "box_teams": _game(P.parse_proa_box_teams, "The team box score of one finished ProA game."),
     "pbp": _game(P.parse_proa_pbp, "The play-by-play of one finished ProA game, with the points of every play."),
-    "shots": _game(P.parse_proa_shots, "Every field-goal attempt of one finished ProA game with its position."),
+    "shots": _game(
+        P.parse_proa_shots,
+        "Every field-goal attempt of one finished ProA game with its position, except a play the site left without a kind.",
+    ),
     "schedule": _form(
         "/spielplan/",
         P.parse_proa_schedule,
@@ -283,7 +286,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "info3": "The site's third detail code of the play, raw; the running team-foul count on a foul.",
     },
     "shots": {
-        "side": "Team's side in the game: home or away; null on a missed shot that the site gives no team.",
+        "side": "Team's side in the game: home or away; null on a missed shot that the site gives no valid team.",
         "shot_value": "Points the shot is worth: 2 or 3.",
         "shot_type": "jump_shot, layup, dunk, alley_oop or tip_in; null when the site names none.",
         "made": "Whether the shot went in.",

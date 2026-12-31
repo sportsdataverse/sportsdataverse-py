@@ -298,11 +298,20 @@ def _broken(r: list[Any]) -> list[str]:
     return ["kind"] * (r[9] is None) + ["team"] * (not team)
 
 
+def _warn_broken(g: _Game, play: list[Any], then: str) -> None:
+    """Name a play that the site left broken, for the caller of a parser."""
+    if lost := _broken(play):
+        what = " and no valid ".join(lost)
+        warnings.warn(
+            f"ProA game {g.ctx['game_id']}: play {play[1]} has no valid {what} at the site; {then}", stacklevel=3
+        )
+
+
 def check_game(raw: dict[str, Any]) -> None:
     """Refuse a raw game that is unfinished, cut short, of another season or drifted.
 
     One play may lack its kind or have an impossible team, if the plays and the players still add up to the box score:
-    the site has a dozen such games. :func:`parse_proa_pbp` keeps the play, with that field null.
+    the site has about a dozen such games. :func:`parse_proa_pbp` keeps the play, with that field null.
 
     Args:
         raw: the raw game, ``{"game_id", "init", "info", "history"}``.
@@ -747,7 +756,7 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
         box score's assists), the player coming in on a substitution, and at times a teammate on a jump ball won. A lineup change
         between two periods is not a play: the site only lists the five on court at a period start (kind 7 of the raw
         game's ``history``), and not in every game. ``seconds_left`` counts down from 600 (300 in overtime).
-        A few plays, mostly turnovers, are of no team: ``side`` and ``team_id`` are null. A dozen games have one play
+        A few plays, mostly turnovers, are of no team: ``side`` and ``team_id`` are null. About a dozen games have one play
         that the site left without a kind (``event`` is null) or without a possible team; a ``UserWarning`` names it.
 
         The running score is the site's, carried forward from the last made shot; the site can print a few out of order. Plays the site took back are not in its history, so
@@ -777,12 +786,7 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
             row |= {**g.ctx, "event": PERIOD_MARKS.get(r[4]), "points": 0}
         else:
             event, qualifier, points = _event(r)
-            if lost := _broken(r):
-                warnings.warn(
-                    f"ProA game {g.ctx['game_id']}: play {r[1]} has no valid {' and no valid '.join(lost)} at the site;"
-                    " it is kept with that left empty",
-                    stacklevel=2,
-                )
+            _warn_broken(g, r, "it is kept with that left empty")
             if points:
                 made[r[3]] += points
                 score = (r[14], r[15])
@@ -832,7 +836,7 @@ def _canvas(shots: list[list[Any]]) -> int | None:
 
 
 def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
-    """Every field-goal attempt of one finished game with its position, except a miss that the site left without a kind.
+    """Every field-goal attempt of one finished game with its position, except a play the site left without a kind.
 
     Args:
         raw: the raw game a game wrapper returns with ``return_parsed=False``.
@@ -844,6 +848,8 @@ def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Seque
         units of the drawing the shot was entered on. The site used two drawings and does not say which, so
         ``canvas_width`` is worked out from where the threes lie: ``x * 15 / canvas_width`` is meters, with the basket
         near x = 7.5, y = 1.6. ``play_id`` joins the shots of ``proa_pbp``. Zero rows for an empty or missing record.
+        A ``UserWarning`` names a play without a kind, which can be a shot, and a shot without a possible team, whose
+        ``side`` and ``team_id`` are null.
 
     Raises:
         An empty or missing record does not raise: it gives a zero-row frame typed from the returns schema.
@@ -858,6 +864,11 @@ def parse_proa_shots(raw: Any, *, return_as_pandas: bool = False, columns: Seque
     """
     g = _Game(raw)
     shots = [r for r in _kind(raw, 1) if r[9] in (3, 4)]
+    for r in _kind(raw, 1) if g.init else []:
+        if r[9] is None:
+            _warn_broken(g, r, "if it was a shot, it is missing here")
+        elif r[9] in (3, 4):
+            _warn_broken(g, r, "it is kept with that left empty")
     placed = [r for r in shots if r[16] or r[17]]  # 0, 0 is "no position", not a spot on the floor
     width = _canvas(placed) if placed else None
     rows = [

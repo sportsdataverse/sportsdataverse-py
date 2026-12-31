@@ -30913,7 +30913,7 @@ proa_shots:
   shot_type: jump_shot, layup, dunk, alley_oop or tip_in; null when the site names
     none.
   shot_value: 'Points the shot is worth: 2 or 3.'
-  side: 'Team''s side in the game: home or away; null on a missed shot that the site gives no team.'
+  side: 'Team''s side in the game: home or away; null on a missed shot that the site gives no valid team.'
   team_id: The site's team id, the same in every season.
   x: Position along the baseline, in the units of the drawing the shot was entered
     on.
