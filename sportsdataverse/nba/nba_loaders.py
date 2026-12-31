@@ -4392,6 +4392,7 @@ def load_nba_player_crosswalk(seasons, return_as_pandas: bool = False):
         |match_method       |String  |
         |match_confidence   |Float64 |
         |match_keys         |String  |
+        |bbref_player_id    |String  |
 
     Note:
         nba_player_id is Int64, as NBA Stats ships player_id / person_id, so the bridge joins without a cast.

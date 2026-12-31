@@ -147,6 +147,7 @@ nba_player_id is Int64, as NBA Stats ships player_id / person_id, so the bridge 
 | `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |
 | `match_confidence` | Float64 | Jaro-Winkler score or 1 for exact (NA if none). |
 | `match_keys` | String | NA (reserved for future use). |
+| `bbref_player_id` | String | Basketball-Reference player id, joined on nba_player_id (players through December 2024; later debuts are null). |
 
 ```python
 load_nba_player_crosswalk(seasons=2026)
