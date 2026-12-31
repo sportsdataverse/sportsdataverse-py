@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
+from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetchConfig, NcaaFetcher, _SessionDeniedError
 from sportsdataverse.scrape.ncaa.canary import (
     CHALLENGE,
     _ManagedCdpTransport,
@@ -84,6 +84,38 @@ def test_canary_transport_returns_a_short_answer(cls: type, body: str, monkeypat
 
     assert t(_URL, {}, {}) == (200, body)
     assert page.fetches == 1
+
+
+class _CrashedPage(_DeniedPage):
+    def goto(self, url: str, **kw: object) -> None:
+        raise RuntimeError("Page.goto: Page crashed")
+
+
+@pytest.mark.parametrize("bad_page", [_AnswerPage("<html></html>"), _CrashedPage()], ids=["unsolved", "crashed"])
+@pytest.mark.parametrize("cls", [_PatchrightTransport, _ManagedCdpTransport])
+def test_a_failed_page_is_retried_in_a_new_browser(
+    cls: type, bad_page: _DeniedPage, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The nightly captures' transports label the error ("patchright: bm-verify not passed ..."), which the retry
+    rule missed: on 2026-12-31 one unsolved check ended the men's capture at 25 of 70 games, the women's at 20 of 60.
+    One proxy in the pool, so "the next proxy" is the same one: only a dropped session gets a new browser."""
+    team = Path(__file__).resolve().parents[2] / "fixtures/ncaa/bigballr/html/team_609554.html"
+    html = team.read_text(encoding="utf-8")
+    t = cls.__new__(cls)
+    t.challenge_wait_ms, t.nav_timeout_ms, t.solve_attempts = 0, 1000, 3
+    t._page = None
+    pages = [bad_page, _AnswerPage(html)]
+
+    def ensure(*args: object) -> None:
+        if t._page is None:
+            t._page = pages.pop(0)
+
+    monkeypatch.setattr(t, "_ensure", ensure)
+    monkeypatch.setattr(t, "close", lambda: setattr(t, "_page", None))
+    config = NcaaFetchConfig(cache_dir=tmp_path, transport=t, rotation_backoff=0.0)
+
+    assert NcaaFetcher(config, proxy_pool=["http://u:p@10.0.0.1:1"]).fetch_html("teams/609554") == html
+    assert pages == []
 
 
 @pytest.mark.parametrize("managed", [False, True])

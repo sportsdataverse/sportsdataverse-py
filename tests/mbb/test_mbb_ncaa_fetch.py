@@ -18,6 +18,7 @@ from typing import Callable, Iterator, Optional
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
+from sportsdataverse.mbb._ncaa_transport import _retryable_transport_error
 from sportsdataverse.mbb.mbb_ncaa_fetch import (
     NcaaFetchConfig,
     _TermsGateError,
@@ -576,6 +577,22 @@ def test_unsolvable_proxy_is_rotated_away_from_not_returned(tmp_path: Path) -> N
     assert fetcher.fetch_html("contests/1/play_by_play") == _CLEAN
     assert calls == [_POOL[0], _POOL[1]]  # rotated off the unsolvable proxy
     assert fetcher._dead == set()  # unsolved != banned -- the IP is not retired
+
+
+@pytest.mark.parametrize(
+    ("message", "retried"),
+    [
+        ("Page.evaluate: Execution context was destroyed, most likely because of a navigation", True),
+        ("Page.goto: Page crashed", True),
+        ("Page.evaluate: Target crashed", True),
+        ("Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://stats.ncaa.org/", True),
+        ("Page.evaluate: SyntaxError: Unexpected token", False),
+        ("no transport configured", False),
+    ],
+)
+def test_only_known_browser_failures_rotate(message: str, retried: bool) -> None:
+    """The driver labels its own errors too, so the texts are matched anywhere in the message."""
+    assert _retryable_transport_error(RuntimeError(message)) is retried
 
 
 def _denying_transport(calls: "list[str]", errors: "list[Exception]") -> Callable[..., "tuple[int, str]"]:

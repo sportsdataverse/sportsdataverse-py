@@ -39,6 +39,20 @@ class _SessionDeniedError(RuntimeError):
 _DROPPED_FETCH = "TypeError: Failed to fetch"
 
 
+# What a browser transport raises when the request, the page or the bot check failed on this proxy. Matched
+# anywhere in the message: the driver puts "Page.evaluate: " in front of its errors, and the capture transports
+# their own label ("patchright: bm-verify not passed after 4 attempts").
+_RETRYABLE_BROWSER_TEXTS = (
+    _DROPPED_FETCH,
+    "net::ERR_",
+    "Target page, context or browser has been closed",
+    "Execution context was destroyed",  # the challenge page reloads itself while a fetch is running
+    "Page crashed",
+    "Target crashed",
+    "bm-verify not passed after ",
+)
+
+
 def _browser_error(exc: Exception) -> bool:
     """Recognize browser exceptions without requiring either optional driver."""
     return isinstance(exc, RuntimeError) or type(exc).__module__.partition(".")[0] in {"patchright", "playwright"}
@@ -51,13 +65,7 @@ def _retryable_transport_error(exc: Exception) -> bool:
     if not _browser_error(exc):
         return False
     message = str(exc)
-    return (
-        _DROPPED_FETCH in message
-        or "net::ERR_" in message
-        or "Target page, context or browser has been closed" in message
-        or message.startswith("bm-verify not passed after ")
-        or type(exc).__name__ == "TimeoutError"
-    )
+    return type(exc).__name__ == "TimeoutError" or any(text in message for text in _RETRYABLE_BROWSER_TEXTS)
 
 
 def _response(status: object, text: object, url: str) -> tuple[int, str]:
