@@ -20873,6 +20873,47 @@ load_ncaa_baseball_player_batting_from_pbp:
   type: Int64
 - name: season
   type: Int64
+load_ncaa_baseball_player_pitching_from_pbp:
+- name: contest_id
+  type: String
+- name: game_date
+  type: String
+- name: team
+  type: String
+- name: team_id
+  type: String
+- name: player_id
+  type: String
+- name: number
+  type: String
+- name: name
+  type: String
+- name: position
+  type: String
+- name: app_order
+  type: Int64
+- name: ip
+  type: String
+- name: outs
+  type: Int64
+- name: bf
+  type: Int64
+- name: h
+  type: Int64
+- name: hr_a
+  type: Int64
+- name: bb
+  type: Int64
+- name: so
+  type: Int64
+- name: hb
+  type: Int64
+- name: wp
+  type: Int64
+- name: changes_unmatched
+  type: Int64
+- name: season
+  type: Int32
 load_ncaa_baseball_player_stats:
 - name: contest_id
   type: String

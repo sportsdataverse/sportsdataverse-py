@@ -53228,6 +53228,28 @@ load_ncaa_baseball_player_batting_from_pbp:
   sb: Stolen bases on plays of their own; steals inside another play are missed.
   cs: Times the runner was caught stealing; undercounted, because one inside another play is missed.
   season: Calendar year the season was played in.
+load_ncaa_baseball_player_pitching_from_pbp:
+  contest_id: stats.ncaa.org contest id of the game.
+  game_date: Date of the game as the NCAA page writes it.
+  team: School name as the NCAA box page writes it.
+  team_id: stats.ncaa.org id of the team that season; empty on a few hundred rows from 2019 on.
+  player_id: stats.ncaa.org id of the pitcher, as in load_ncaa_baseball_player_stats.
+  number: Uniform number the box page lists for the pitcher.
+  name: Pitcher's name as the box page lists it.
+  position: Position the box page lists for the pitcher.
+  app_order: Order in which he pitched for his team in the game; 1 is the starter.
+  ip: Innings pitched as box scores write them, so 5.2 is five and two thirds.
+  outs: Outs recorded while he was pitching.
+  bf: Batters faced by the pitcher.
+  h: Hits allowed by the pitcher.
+  hr_a: Home runs allowed by the pitcher.
+  bb: Walks issued by the pitcher, intentional ones included.
+  so: Batters struck out by the pitcher.
+  hb: Batters hit by a pitch from this pitcher.
+  wp: Wild pitches thrown by the pitcher.
+  changes_unmatched: His team's pitching changes in the game that name nobody on its list; above 0 the line may be a
+    teammate's.
+  season: Calendar year the season was played in.
 load_ncaa_baseball_player_stats:
   2b: Doubles hit by the batter.
   2b_a: Doubles allowed by the pitcher.
