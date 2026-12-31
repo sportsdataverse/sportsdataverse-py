@@ -9,13 +9,13 @@ description: "sdv-py CBA: endpoint references, dataset loaders and parsers for C
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [CBA data API (China)](#cba-data-api-china) | `data-server.cbaleague.com` | 27 | none |
+| [CBA data API (China)](#cba-data-api-china) | `data-server.cbaleague.com` | 28 | none |
 
 ## CBA data API (China) {#cba-data-api-china}
 
 | Reference | Functions |
 |---|---:|
-| [CBA data API (data-server.cbaleague.com, China; encrypted bodies)](reference/cba) | 27 |
+| [CBA data API (data-server.cbaleague.com, China; encrypted bodies)](reference/cba) | 28 |
 
 ## Examples
 

@@ -21,6 +21,8 @@ against the real service).
   periods' play-by-play pages, 74 + 92 + 76 + 77 rows, keyed by period); plus `season_list.json` (32 seasons) and
   `getTeam_2009.json` / `getTeam_2025.json`. Parser dtypes come from the capture's `presence` sidecars (type sets over
   FULL bodies), not from the 3-row cuts.
-- `spec_paths.json`: the 27 route paths of `cba.openapi.yaml`, so tests never read the maintainers' private reference checkout.
+- `spec_paths.json`: the 28 route paths of `cba.openapi.yaml`, so tests never read the maintainers' private reference checkout.
 
 Regenerate the schemas, dtypes and descriptions with `tools/codegen/gen_cba.py` (needs the maintainers' private reference checkout).
+
+`captures/teams__teamId__seasons__season__players.json` (a squad, `cba_team_roster`) is **made up**: no real person or club, only the layout of the real page.

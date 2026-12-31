@@ -40,8 +40,8 @@ docstring:
     number) are removed from every body. Players'' public bio fields (birth date,
     height, weight) are kept.'
   raises:
-  - 'sportsdataverse.errors.NoDataError: the host answered 404, or the game has no
-    play-by-play (2009-10).'
+  - 'sportsdataverse.errors.NoDataError: the host answered 404, the game has no play-by-play
+    (2009-10), or the team lists no player in that season.'
   - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
     the one asked for (an unfinished game, a body that does not decrypt or an unencrypted
     error envelope, an empty body, a body for another game or season, a partial play-by-play
@@ -259,6 +259,27 @@ endpoints:
   returns_schema: native/cba/best_stats
   short: best_stats
   summary: Single-category leaders of each side in the game report.
+- example_args:
+    season: 2026
+    team_id: 29128
+  parser: parse_cba_team_roster
+  path: /teams/{team_id}/seasons/{season}/players
+  path_params:
+  - description: Team id (int), e.g. 29128; the key of cba_team_options.
+    name: team_id
+    required: true
+    type: int
+  - description: Required. Season END year (2026 = the 2025-26 season). The API takes
+      the START year (2025), so cba_runtime sends season - 1.
+    name: season
+    required: true
+    transform:
+      offset: -1
+    type: int
+  returns_schema: native/cba/team_roster
+  short: team_roster
+  summary: 'Squad of one team for one season: names, birth date, height, weight, nationality,
+    position, jersey number.'
 - example_args:
     schedule_id: 100105799
   parser: parse_cba_rosters

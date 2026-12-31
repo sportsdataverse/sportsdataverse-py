@@ -25,6 +25,7 @@ from sportsdataverse.basketball.aba.aba_parsers import (
     parse_aba_score_flow,
     parse_aba_shots,
     parse_aba_standings,
+    parse_aba_team_roster,
 )
 
 __all__ = [
@@ -40,6 +41,7 @@ __all__ = [
     "aba_standings",
     "aba_player",
     "aba_player_games",
+    "aba_team_roster",
 ]
 
 # Documented columns per endpoint (its returns-schema): an empty payload parses to a
@@ -302,6 +304,20 @@ _PARSER_COLUMNS = {
         "plus_minus",
         "valuation",
     ],
+    "team_roster": [
+        "team_id",
+        "season",
+        "league_id",
+        "league",
+        "club",
+        "player_id",
+        "jersey",
+        "name",
+        "position",
+        "height_cm",
+        "birth_date",
+        "nationality",
+    ],
 }
 
 
@@ -323,15 +339,15 @@ def aba_game(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_game -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_game -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -391,15 +407,15 @@ def aba_periods(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_periods -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_periods -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -459,15 +475,15 @@ def aba_box_players(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_box_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_box_players -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -527,15 +543,15 @@ def aba_box_teams(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_box_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_box_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -595,15 +611,15 @@ def aba_pbp(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -663,15 +679,15 @@ def aba_shots(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_shots -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -733,15 +749,15 @@ def aba_score_flow(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_score_flow -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_score_flow -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -803,15 +819,15 @@ def aba_score_difference(
         game_no: Required. Game number within the season AND league (it restarts at 1 for every season and league), e.g. 6; ``game_no`` in aba_calendar. Playoff games that were not needed leave gaps.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_score_difference -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_score_difference -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -873,15 +889,15 @@ def aba_calendar(
     Args:
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_calendar -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_calendar -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -939,15 +955,15 @@ def aba_standings(
     Args:
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1007,15 +1023,15 @@ def aba_player(
         player_id: Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1075,15 +1091,15 @@ def aba_player_games(
         player_id: Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players.
         season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
         league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
-        return_parsed: parse the payload through parse_aba_player_games -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for).
+        return_parsed: parse the payload through parse_aba_player_games -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for) when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
 
     Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a season before 2001-02, a helper with no data before 2017-18).
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
         ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
 
@@ -1122,4 +1138,72 @@ def aba_player_games(
     )
     if return_parsed:
         return parse_aba_player_games(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["player_games"])
+    return raw
+
+
+def aba_team_roster(
+    team_id: int,
+    season: int,
+    league: Optional[str] = "aba",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """The squad of one club for one season and league: position, height, birth date and nationality of every person listed.
+
+    Endpoint: ``GET https://www.aba-liga.com/team/{team_id}/{season}/``
+    Example URL: https://www.aba-liga.com/team/22/2026/?league=aba
+
+    Args:
+        team_id: Required. ABA club id (global: one club keeps one id across seasons and both leagues), e.g. 22 (Partizan); ``team_id`` in aba_standings.
+        season: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``).
+        league: League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host.
+        return_parsed: parse the payload through parse_aba_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for).
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for) when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist. The site has nothing for the request (an unknown game or season, a club outside this season and league, a season before 2001-02, a helper with no data before 2017-18).
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a page for another game, season or league, an unfinished game, a helper that does not belong to the game, layout drift).
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.aba import aba_team_roster
+            aba_team_roster(season=2026, team_id=22)
+
+        See Also:
+            * `ABA League`_ - the league site whose pages and chart helpers these wrappers read
+            * `hoopR`_ - SportsDataverse men's basketball (R)
+            * `wehoop`_ - SportsDataverse women's basketball (R)
+
+        .. _ABA League: https://www.aba-liga.com
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+
+    Notes:
+        * Unofficial use of a public source: these wrappers read the leagues' own PHP sites (www.aba-liga.com, druga.aba-liga.com), keyless, with no bot wall; payloads are not redistributed as release assets. No terms page was found. Both hosts' robots.txt ask for 2 s between requests (Crawl-delay: 2), and the runtime waits that long before every request to a host. They also disallow /live-match/rezultati-1718/, the folder aba_shots, aba_score_flow and aba_score_difference read (robots.txt read 2026-12-25).
+        * Coverage: box scores from 2001-02; play-by-play, the starter and on-court markers, the shot chart and the minute-by-minute score from 2017-18 (earlier games answer an empty pbp and NoDataError for the helpers). A game is keyed by (game_no, season, league_id): game_no restarts at 1 for every season and league. Team and player ids are global; the calendar carries club names only. Club names are the club's CURRENT name on every season: join on team_id.
+        * Only finished games are served: an unplayed game, or one whose period scores, team totals or play-by-play do not add up to the final score, raises AssetFetchError (when only the site's running score or only its made shots miss the final score, the game is served and the play-by-play warns), as does a page for another game, season or league than asked. The three live-match helpers echo nothing about the game, so the runtime fetches the same game's match page first (one extra request) and checks the helper against it.
+        * Times: ``CET`` means Central European wall-clock time including summer time (the label never changes); ABA League 2 prints ``Local time``. Officials appear by name only; the player bio (birth date and place, nationality) is the public player profile.
+    """
+    if league not in ("aba", "aba2"):
+        raise ValueError(f"league must be one of ('aba', 'aba2'); got {league!r}")
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "league": league,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://www.aba-liga.com/team/{team_id}/{season}/",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_aba_team_roster(raw, return_as_pandas=return_as_pandas, columns=_PARSER_COLUMNS["team_roster"])
     return raw

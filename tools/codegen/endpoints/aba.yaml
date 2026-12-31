@@ -28,14 +28,15 @@ docstring:
     profile.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the site has nothing for the request (an
-    unknown game or season, a season before 2001-02, a helper with no data before
-    2017-18).'
+    unknown game or season, a club outside this season and league, a season before
+    2001-02, a helper with no data before 2017-18).'
   - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
     the one asked for (a page for another game, season or league, an unfinished game,
     a helper that does not belong to the game, layout drift).'
-  raw_doc: 'the raw record (``dict``): the page record (the refs capture shape) or,
-    for the three live-match helpers, ``{''rows'': [...]}``, plus ``_request`` (kind,
-    season, sez, league and the game or player asked for)'
+  raw_doc: 'the raw record (``dict``): the page record (game, calendar, standings,
+    player or club page) or, for the three live-match helpers, ``{''rows'': [...]}``,
+    plus ``_request`` (kind, season, sez, league and the game, player or club asked
+    for)'
   see_also:
   - name: ABA League
     note: the league site whose pages and chart helpers these wrappers read
@@ -428,6 +429,38 @@ endpoints:
   short: player_games
   summary: 'One player''s game log for one season and league: one row per game with
     the box-score stats.'
+- example_args:
+    season: 2026
+    team_id: 22
+  extra_params:
+  - choices:
+    - aba
+    - aba2
+    default: aba
+    description: 'League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1)
+      or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one
+      database; the runtime asks the league''s own host.'
+    name: league
+    query_key: league
+    type: str
+  parser: parse_aba_team_roster
+  path: /team/{team_id}/{season}/
+  path_params:
+  - description: 'Required. ABA club id (global: one club keeps one id across seasons
+      and both leagues), e.g. 22 (Partizan); ``team_id`` in aba_standings.'
+    name: team_id
+    required: true
+    type: int
+  - description: Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends
+      the site's START-year key ``sez = season - 2001`` (25). The ABA League's first
+      season is 2001-02 (``season=2002``).
+    name: season
+    required: true
+    type: int
+  returns_schema: native/aba/team_roster
+  short: team_roster
+  summary: 'The squad of one club for one season and league: position, height, birth
+    date and nationality of every person listed.'
 getter_module: sportsdataverse.basketball.aba.aba_runtime
 host: https://www.aba-liga.com
 module: aba

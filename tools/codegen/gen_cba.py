@@ -8,7 +8,7 @@ emits:
 * ``sportsdataverse/basketball/cba/cba_dtypes.py`` -- the column dtypes of every parser, from the refs' ``presence``
   sidecars (the type set of every column over the FULL bodies the committed samples were cut from; a 3-row cut mistypes
   rates). The parsers import it.
-* ``tools/codegen/endpoints/cba.yaml`` -- 27 wrappers over the spec's 27 operations. The spec
+* ``tools/codegen/endpoints/cba.yaml`` -- 28 wrappers over the spec's 28 operations. The spec
   has 15 of them as POST, but the host has taken only GET since autumn 2026, so every wrapper is a GET.
   ``season`` parameters are the END year and the runtime sends ``season - 1``.
 * ``tools/codegen/schemas/native/cba/<short>.yaml`` -- one returns-schema per wrapper (descriptions blank).
@@ -311,6 +311,27 @@ ENDPOINTS: Dict[str, Entry] = {
         "Single-category leaders of each side in the game report.",
         _sid_path(),
     ),
+    "team_roster": (
+        "/api/teams/{teamId}/seasons/{season}/players",
+        "/teams/{team_id}/seasons/{season}/players",
+        "get",
+        "teams__teamId__seasons__season__players",
+        ("[].", "hostPlayers.[]."),  # the md documents the same row under schedules/getPlayersByScheduleId
+        "GET /api/schedules/getPlayersByScheduleId/{scheduleId}",
+        "Squad of one team for one season: names, birth date, height, weight, nationality, position, jersey number.",
+        {
+            "path_params": [
+                {
+                    "name": "team_id",
+                    "type": "int",
+                    "required": True,
+                    "description": "Team id (int), e.g. 29128; the key of cba_team_options.",
+                },
+                {"name": "season", "type": "int", "required": True, "description": SEASON, "transform": {"offset": -1}},
+            ],
+            "example_args": {"team_id": 29128, "season": 2026},
+        },
+    ),
     "rosters": (
         "/api/schedules/getPlayersByScheduleId/{scheduleId}",
         "/schedules/getPlayersByScheduleId/{schedule_id}",
@@ -572,6 +593,8 @@ def _dtypes(refs: Path) -> Tuple[Dict[str, Dict[str, str]], set]:
             head["schedule_id"] = "i"
         if short in SIDED:
             head["side"] = "s"
+        if short == "team_roster":
+            cols["team_cba_id"] = "s"  # a code such as Te001 on part of the rows
         if short == "period_scores":
             head.update(period="i", points="i")
         out[short] = {**head, **cols}
@@ -584,7 +607,8 @@ def _family_fill(dtypes: Dict[str, Dict[str, str]], unobserved: set) -> Dict[str
     family: Dict[str, set] = {}
     for short, cols in dtypes.items():
         for col, code in cols.items():
-            if (short, col) not in unobserved:
+            # team_roster is the one route that fills position_string: rosters.position_string keeps its published type
+            if (short, col) not in unobserved and short != "team_roster":
                 family.setdefault(col, set()).add(code)
     out = copy.deepcopy(dtypes)
     for short, col in unobserved:
@@ -775,6 +799,62 @@ ROUTE_LOCAL: Dict[Tuple[str, str], str] = {
         "per-game average)."
         for short in ("player_offensive", "player_defensive", "player_shots")
     },
+    ("team_roster", "has_jpg"): "Always null in the seasons checked; meaning unverified.",
+    (
+        "team_roster",
+        "position",
+    ): "Playing position, nearly always the Chinese label (控球后卫 = point guard, 得分后卫 = shooting guard, 小前锋 = "
+    "small forward, 大前锋 = power forward, 中锋 = center, 前锋 = forward, 后卫 = guard; pairs joined with '/').",
+    (
+        "team_roster",
+        "position_description",
+    ): "Playing position a second time: the Chinese label in two rows of three, a Latin code (PG, SG, SF, "
+    "PF, C or a pair such as PG/SG) in the others.",
+    (
+        "team_roster",
+        "position_string",
+    ): "Position number, 0 to 5; 0 is rare. Meaning unverified beyond that.",
+    (
+        "team_roster",
+        "age",
+    ): "Age in years as the site gives it; 0 in a few rows. Not checked against birth_date.",
+    ("team_roster", "is_captain"): "Team captain flag; true in few rows, so most squads have none marked.",
+    ("team_roster", "is_injury"): "Injury flag; almost always false, so it is not maintained.",
+    ("team_roster", "is_three"): "Flag, 2 in nearly every row and 1 in the others; meaning unverified.",
+    ("team_roster", "last_name"): "Family name in Latin letters; empty on nearly every row, see first_name.",
+    (
+        "team_roster",
+        "first_name",
+    ): "Name in Latin letters as registered: the full name on nearly every row, where last_name is empty.",
+    (
+        "team_roster",
+        "season_id",
+    ): "Season start year of the registration; on rare rows an older season than the season column.",
+    (
+        "team_roster",
+        "team_cba_id",
+    ): "The team's id in the league's own register, as text: mostly the number of team_id, else a code (Te "
+    "or NTe with digits) or another number.",
+    (
+        "team_roster",
+        "body_data",
+    ): "JSON string of physical-testing results as the league stores it (wingspan, standing reach, vertical "
+    "reach, hand size); null when there is no record. Many records hold only the player's name and ids.",
+    ("team_roster", "height"): "Height in cm (integer); 0 in a few rows means unknown.",
+    (
+        "team_roster",
+        "weight",
+    ): "Weight in kg (integer); 0 in a few rows means unknown, and a rare one is a typing error (857).",
+    ("team_roster", "birth_date"): "Date of birth as text, 'YYYY-MM-DD'.",
+    (
+        "team_roster",
+        "nationality",
+    ): "Nationality as a Chinese country name (中国 = China, 美国 = United States, 加拿大 = "
+    "Canada, 尼日利亚 = Nigeria and about 40 more); an empty string when not given.",
+    (
+        "team_roster",
+        "player_cba_id",
+    ): "A registration id from the league's own system; 0 when unset (about one row in five). Not the player_id.",
     ("rosters", "team_cba_id"): "teamId again as an integer (29128); meaning unverified beyond equaling team_id in "
     "the sample.",
 }
@@ -871,7 +951,7 @@ def main() -> None:
     }
     if differs:
         raise SystemExit(f"cba: spec paths and ENDPOINTS differ: {sorted(differs)}")
-    assert len(ENDPOINTS) == 27 and sum(1 for e in ENDPOINTS.values() if e[2] == "post") == 15
+    assert len(ENDPOINTS) == 28 and sum(1 for e in ENDPOINTS.values() if e[2] == "post") == 15
 
     dtypes, unobserved = _dtypes(refs)
     from sportsdataverse.basketball.cba import cba_parsers as P
@@ -904,7 +984,8 @@ def main() -> None:
             "raw_doc": "the raw DECRYPTED JSON (``list`` or ``dict``); a game route that answers an object also carries "
             "``_request`` (the game id), and play-by-play is merged over every period into ``{records, total}``",
             "raises": [
-                "sportsdataverse.errors.NoDataError: the host answered 404, or the game has no play-by-play (2009-10).",
+                "sportsdataverse.errors.NoDataError: the host answered 404, the game has no play-by-play "
+                "(2009-10), or the team lists no player in that season.",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for (an "
                 "unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body "
                 "for another game or season, a partial play-by-play set, a dead connection).",

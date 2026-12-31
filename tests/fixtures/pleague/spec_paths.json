@@ -1,4 +1,5 @@
 [
+ "/all-players",
  "/api/boxscore.preciser.php",
  "/api/playbyplay.php",
  "/game/{gid}",

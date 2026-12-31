@@ -304,6 +304,28 @@ bleague_period_scores:
     The feed sends a string on v2 and an integer on v1; both are text here. Not a
     player id.'
   team_side: 'Side of the game the row belongs to: home or away.'
+bleague_player:
+  birth_date: Date of birth (生年月日).
+  birthplace: 'Birthplace in Japanese (出身地): a prefecture or a country; null when
+    empty.'
+  club_history: Seasons and clubs (クラブ所属履歴), each 'YYYY-YY club', in the page's order,
+    joined with '; '.
+  first_name: First name in Latin letters, as the page prints it.
+  height_cm: Height in centimeters as the page says today (身長), not a season's value;
+    null when not given.
+  last_name: Last name in Latin letters, as the page prints it.
+  nationality: Nationality registered with the league, in Japanese (リーグ登録国籍). It may
+    differ from the player's own, the page says.
+  player_id: B.LEAGUE player id, text; the player_id of bleague_player_box. The page
+    has to name the same id.
+  player_name_j: Player name in Japanese (a foreign player's in katakana), the heading
+    of the profile.
+  player_no: Jersey number today, text; null for a player who is not registered now.
+  position: Position or positions today ('PG', 'SF/PF'); null for a player who is
+    not registered now.
+  school: Last school or college in Japanese (出身校); null when empty.
+  weight_kg: Weight in kilograms as the page says today (体重), not a season's value;
+    null when not given.
 bleague_player_box:
   assists: Assists credited to the player or team (AS).
   ast_to: Assist-to-turnover ratio (0 when no turnovers). v2 from 2022-23 only; null
