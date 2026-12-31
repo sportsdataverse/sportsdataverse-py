@@ -98,6 +98,10 @@ _DEF_TYPES: Final[tuple[str, ...]] = (
 #: play type missing for want of volume hides at most this many.
 _UNDER_FLOOR: Final[float] = 9.0
 
+#: Where stints with every play type listed leave more than this share unlisted, the season's file has possessions of
+#: no listed type: 43-68% for defense through 2022-23, against at most 5.5% since and under 1% for offense.
+_ADDS_UP: Final[float] = 0.1
+
 _DEFENSE_TEAM_SHORT: Final[tuple[str, ...]] = (
     "opp_fg3a_rate",
     "opp_fta_rate",
@@ -283,7 +287,9 @@ def _synergy_gaps(rows: pl.DataFrame, totals: pl.DataFrame, n_types: int) -> pl.
     ``syn_gap`` marks a stint missing rows that the volume floor cannot explain: its unlisted
     possessions, less :data:`_UNDER_FLOOR` for each absent play type, are a larger share of its
     total than any stint of that season with every play type listed leaves unlisted. A season with
-    no such full stint has nothing to measure against, so none of its stints is marked.
+    no such full stint has nothing to measure against, so none of its stints is marked. Nor is any
+    where the full stints themselves do not add up (:data:`_ADDS_UP`): a center who guards few ball
+    handlers has no such row and a large unlisted share, with nothing missing.
     """
     stint = ["player_id", "team_id", "season"]
     listed = rows.group_by(stint).agg(
@@ -295,7 +301,7 @@ def _synergy_gaps(rows: pl.DataFrame, totals: pl.DataFrame, n_types: int) -> pl.
         _ratio(_UNDER_FLOOR * (n_types - pl.col("_n").cast(pl.Float64)), total).alias("_floor"),
     )
     usual = pl.col("_unlisted").filter(pl.col("_n") == n_types).max().over("season")
-    gap = (pl.col("_unlisted") - pl.col("_floor") > usual).fill_null(False)
+    gap = ((usual <= _ADDS_UP) & (pl.col("_unlisted") - pl.col("_floor") > usual)).fill_null(False)
     return out.select(*stint, "syn_poss", "syn_listed", gap.alias("syn_gap"))
 
 
@@ -325,7 +331,8 @@ def synergy_mix(synergy: pl.DataFrame, *, by: str, grouping: str, covered_only: 
         One row per ``(by, season)``: ``syn_poss`` (the stints' total possessions) and one share
         column per play type. With ``covered_only``, also ``syn_coverage``: the share of
         ``syn_poss`` left once the unlisted possessions of stints with missing rows are taken out,
-        1 when no stint has any.
+        1 when no stint has any, and in every defensive season through 2022-23, whose listed types
+        do not add up even for complete players, so that a missing row can't be told.
     """
     types, prefix = (_OFF_TYPES, "pt_") if grouping == "Offensive" else (_DEF_TYPES, "dpt_")
     rows = (
@@ -611,8 +618,9 @@ def nba_play_style_features(
         covered_only: Fix the play-type shares of players the Synergy release covers in part, mostly
             players traded since 2024-25 whose later team it leaves out of several play types: each
             share is taken over the possessions of the teams that do list the type. Adds
-            ``syn_coverage``, the share of a player's possessions the release accounts for. Off by
-            default, and it changes nothing for ``entity="team"``.
+            ``syn_coverage``, the share of a player's possessions the release accounts for (always 1
+            for defense through 2022-23, where a missing row can't be told). Off by default, and it
+            changes nothing for ``entity="team"``.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -710,7 +718,8 @@ def nba_player_play_styles(
             players traded since 2024-25 whose later team it leaves out of several play types: each
             share is taken over the possessions of the teams that do list the type. Adds
             ``off_syn_coverage`` and ``def_syn_coverage``, the share of a player's possessions the
-            release accounts for. Off by default. The fitted centers are the same either way.
+            release accounts for (always 1 for defense through 2022-23, where a missing row can't be
+            told). Off by default. The fitted centers are the same either way.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:

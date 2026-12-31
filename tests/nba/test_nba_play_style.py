@@ -157,6 +157,15 @@ def test_covered_only_flags_nothing_without_a_full_stint_to_measure_against():
     assert (new["syn_coverage"] == 1).all() and new.select(old.columns).equals(old)
 
 
+def test_covered_only_flags_nothing_where_complete_rows_do_not_add_up():
+    """2015-16 defense: even players with all seven types have up to 43% unlisted, so an absent type proves nothing."""
+    syn = pl.read_parquet(FIX / "nba_synergy_defensive_2016.parquet")
+    old = nps.synergy_mix(syn, by="player_id", grouping="Defensive").sort("player_id")
+    new = nps.synergy_mix(syn, by="player_id", grouping="Defensive", covered_only=True).sort("player_id")
+    assert new.height > 390 and new.filter(pl.col("syn_coverage") < 1).height == 0
+    assert new.select(old.columns).equals(old)
+
+
 def test_covered_only_reaches_the_public_frames(monkeypatch):
     """Off by default; on, the features and both sides' styles carry the coverage and use the new shares."""
     raw = {f: _raw(f"player_tracking_{f}") for f in ("drives", "possessions", "catchshoot", "pullupshot", "passing")}

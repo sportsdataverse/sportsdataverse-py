@@ -40,6 +40,7 @@ on the training seasons only.
 | File | Rows | Release (loader) | Kept |
 |---|---:|---|---|
 | `nba_synergy_2025.parquet` | 5,869 | `nba_stats_synergy` (`load_nba_stats_synergy(2024, season_type="regular-season", per_mode="totals")`) | Both type groupings. Cols: `player_id, team_id, type_grouping, play_type, poss, poss_pct, season`. `poss_pct` is stats.nba.com's play-type frequency, the Synergy-mix oracle. |
+| `nba_synergy_defensive_2016.parquet` | 2,355 | `nba_stats_synergy` (`load_nba_stats_synergy(2015, type_grouping="defensive", ...)`, read 2026-12-31) | The whole 2015-16 defensive totals file, the same columns: a season whose defensive play types do not add up to a player's possessions. |
 | `nba_player_stats_scoring_2025.parquet` | 569 | `nba_stats_leaguedash` `player_stats_scoring_2025` | Regular Season. Cols: `player_id, season, season_type, fga, pct_fga_3_pt, pct_uast_fgm, pct_pts_paint, pct_pts_2_pt_mr`. |
 | `nba_player_tracking_{drives,possessions,catchshoot,pullupshot,passing,defense}_2025.parquet` | 569 each | `nba_stats_leaguedash` `player_tracking_*_2025` | Regular Season; the columns the builders read. |
 | `nba_matchups_rollup_2025.parquet` | 2,269 | `nba_stats_matchups` (`load_nba_stats_matchups_rollup(2024, ...)`) | Regular season totals. Cols: `def_player_id, season, position, percent_of_time`. |
