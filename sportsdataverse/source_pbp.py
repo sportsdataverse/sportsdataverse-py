@@ -72,8 +72,9 @@ def load_source_pbp(
     Returns:
         pl.DataFrame | pd.DataFrame: ``season`` (Int64, the season asked for), ``source_game_id`` (text, the
             source's game id), then the source's columns. Seasons are combined by column name, so a column the
-            source lacks in one season is null there. Without any published season asked for, an empty frame
-            with no columns.
+            source lacks in one season is null there, and a column whose type changes between seasons takes a type
+            that holds both (whole numbers and text become text). Without any published season asked for, an empty
+            frame with no columns.
 
     Raises:
         ValueError: If ``source`` is not in ``SOURCE_PBP_FIRST_SEASONS`` (before any request).
@@ -117,5 +118,5 @@ def load_source_pbp(
             frames.append(frame.select(pl.lit(season, dtype=pl.Int64).alias("season"), pl.all()))
     if missing:
         cli_warn(f"load_source_pbp({source}): no data for season(s) {missing} (skipped)")
-    out = pl.concat(frames, how="diagonal") if frames else pl.DataFrame()
+    out = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

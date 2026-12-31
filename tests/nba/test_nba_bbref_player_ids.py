@@ -102,6 +102,11 @@ def test_pandas_keeps_the_ids(ids: pl.DataFrame):
     assert out["player_id"].dtype == "int64"
 
 
+def test_changing_the_result_leaves_later_calls_alone(ids: pl.DataFrame):
+    nba_bbref_player_ids().columns = [f"x{i}" for i in range(ids.width)]
+    assert nba_bbref_player_ids().columns == ids.columns
+
+
 def test_the_build_removes_exactly_the_listed_ids(build, ids: pl.DataFrame):
     """Put the source's ids back from the build's own table: the nine shared ids and five wrong pairs return."""
     assert set(build.UNRESOLVED) == set(ids.filter(pl.col("match_method") == "unresolved")["player_id"])

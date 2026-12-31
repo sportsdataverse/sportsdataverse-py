@@ -94,4 +94,5 @@ def nba_bbref_player_ids(*, return_as_pandas: bool = False) -> pl.DataFrame | pd
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
     """
     out = _bundled()
-    return _as_pandas(out) if return_as_pandas else out
+    # A copy: renaming a column in place would otherwise change the cached table for every later call.
+    return _as_pandas(out) if return_as_pandas else out.clone()

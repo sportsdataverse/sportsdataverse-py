@@ -324,10 +324,7 @@ def college_baseball_re24(
     bottom of the 5th or 6th, which cuts that half short. By default those
     halves stay in. ``run_rule=True`` drops the bottom of every inning from the
     5th on, whether or not the rule ended it: dropping only the halves it ended
-    would throw out big innings and nothing else. In 785 games from late March
-    to late May of 2025 and 2026 the rule ended 78 bottom halves. Dropping every
-    bottom half from the 5th on moved the average cell by 0.010 runs and lowered
-    the overall level by 0.003; dropping only the 78 lowered it by 0.018.
+    would throw out big innings and nothing else.
 
     Args:
         seasons: One season (int) or a list of seasons. Currently unused --

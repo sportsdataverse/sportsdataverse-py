@@ -46,6 +46,18 @@ def test_seasons_are_combined_by_column_name(urls):
     assert all(n == old.height for n in df.filter(season=2004).select(lacks).null_count().row(0))
 
 
+def test_a_column_whose_type_changes_between_seasons_still_combines(monkeypatch):
+    """A source can turn a number into text: the real 2026 file, with one whole-number column stored as text."""
+    old, new = (pl.read_parquet(FIX / f"espn_wbb_{s}.parquet") for s in (2004, 2026))
+    column = next(c for c in old.columns if old.schema[c].is_integer() and c in new.columns and old[c].count())
+    files = {"2004": old, "2026": new.with_columns(pl.col(column).cast(pl.String))}
+    monkeypatch.setattr(source_pbp, "_read_release_parquet", lambda url: files[url[-12:-8]])
+    df = load_source_pbp("espn_wbb", [2004, 2026])
+    assert df.schema[column] == pl.String
+    assert df.filter(season=2004)[column].to_list() == old[column].cast(pl.String).to_list()
+    assert df.filter(season=2026)[column].to_list() == files["2026"][column].to_list()
+
+
 def test_a_season_asked_for_twice_is_read_once(urls):
     twice = load_source_pbp("espn_wbb", [2004, 2004])
     assert len(urls) == 1 and twice.equals(load_source_pbp("espn_wbb", 2004))

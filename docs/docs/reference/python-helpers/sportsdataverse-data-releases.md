@@ -39,7 +39,7 @@ The provider's own terms apply to the plays: the releases' CC BY 4.0 license cov
 
 **Returns**
 
-pl.DataFrame | pd.DataFrame: `season` (Int64, the season asked for), `source_game_id` (text, the source's game id), then the source's columns. Seasons are combined by column name, so a column the source lacks in one season is null there. Without any published season asked for, an empty frame with no columns.
+pl.DataFrame | pd.DataFrame: `season` (Int64, the season asked for), `source_game_id` (text, the source's game id), then the source's columns. Seasons are combined by column name, so a column the source lacks in one season is null there, and a column whose type changes between seasons takes a type that holds both (whole numbers and text become text). Without any published season asked for, an empty frame with no columns.
 
 | col_name | type | description |
 |---|---|---|
