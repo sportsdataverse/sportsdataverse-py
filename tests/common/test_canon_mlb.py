@@ -376,6 +376,19 @@ def test_a_plate_appearance_still_going_on_is_no_event(games):
     assert _record(payload)["events"].height == whole - 1
 
 
+def test_a_half_inning_still_going_on_has_no_end(games):
+    """The first 30 at-bats of a real game, as the feed stood in the bottom of the 4th with two outs."""
+    payload = json.loads(json.dumps(games["718310"]))
+    payload["liveData"]["plays"]["allPlays"] = _at_bats(payload)[:30]
+    whole = _record(payload)["possessions"]["end_type"].to_list()
+    payload["gameData"]["status"]["codedGameState"] = "I"
+    found = _record(payload)
+    assert found["games"]["status"].item() == "in_progress"
+    assert (
+        found["possessions"]["end_type"].to_list() == [*whole[:-1], None] == ["three_outs"] * (len(whole) - 1) + [None]
+    )
+
+
 def test_a_type_the_map_does_not_have_is_unknown(games):
     payload = json.loads(json.dumps(games["750690"]))
     at_bat = _at_bats(payload)[0]

@@ -75,6 +75,7 @@ class _Game(NamedTuple):
     slots: dict[tuple[str, int], int]  # side and batter to his place in the batting order
     has_pitches: bool
     has_starts: bool  # a feed cut down to its results does not say where a runner came from
+    status: str | None
 
 
 @lru_cache(maxsize=1)
@@ -438,14 +439,18 @@ def _add_play(game: _Game, tally: _Tally, play: _Play, half: tuple[int, str], ro
 
 
 def _possessions(game: _Game, events: list[Row], outs: list[int]) -> list[Row]:
-    """One row per half inning, the batting team's turn. It ends on three outs or, short of them, with the game."""
+    """One row per half inning, the batting team's turn. It ends on three outs or, short of them, with the game.
+
+    Null for the half inning a game still being played, or stopped, is in.
+    """
+    over = game.status == "final"
     halves: dict[str, list[tuple[Row, int]]] = {}
     for event, after in zip(events, outs, strict=True):
         halves.setdefault(event["possession_key"], []).append((event, after))
     rows = []
     for number, (key, found) in enumerate(halves.items(), 1):
         first, (last, after) = found[0][0], found[-1]
-        end = "three_outs" if after == _OUTS else "end_of_game" if number == len(halves) else None
+        end = "three_outs" if after == _OUTS else "end_of_game" if over and number == len(halves) else None
         rows.append(
             {
                 "game_key": game.key,
@@ -483,7 +488,6 @@ def _game_row(payload: Mapping[str, Any], game: _Game, at_bats: list[Mapping[str
     season, resumed = _at(data, ("game", "season")), when.get("resumeDate")
     double = _at(data, ("game", "doubleHeader"))
     season_type = mapped["season_types"].get(kind)
-    status = mapped["statuses"].get(_at(data, ("status", "codedGameState")))
     line = _at(payload, ("liveData", "linescore")) or {}
     last = at_bats[-1].get("result") or {} if at_bats else {}
     final = {side: _at(line, ("teams", side, "runs")) for side in game.teams}
@@ -507,7 +511,7 @@ def _game_row(payload: Mapping[str, Any], game: _Game, at_bats: list[Mapping[str
         "venue_key": _key(_at(data, ("venue", "id"))),
         "attendance": _at(data, ("gameInfo", "attendance")),
         "duration_minutes": _at(data, ("gameInfo", "gameDurationMinutes")),
-        "status": status,
+        "status": game.status,
         "scheduled_innings": line.get("scheduledInnings"),
         "extra_inning_rule": "runner_on_2b" if placed else "none" if extra else None,
         "resumed_date": date.fromisoformat(resumed[:10]) if resumed else None,
@@ -539,6 +543,7 @@ def _read_game(payload: Mapping[str, Any], at_bats: list[Mapping[str, Any]]) -> 
         slots={(s, p["person"]["id"]): int(p["battingOrder"]) // 100 for s, p in players if p.get("battingOrder")},
         has_pitches=_has_pitches(at_bats),
         has_starts=all("start" in step for step in steps),
+        status=mlb_map()["statuses"].get(_at(payload, ("gameData", "status", "codedGameState"))),
     )
 
 
