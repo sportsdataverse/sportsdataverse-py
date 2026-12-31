@@ -1,14 +1,14 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: darko_forecast–nba_darko"
-sidebar_label: "Models and calculators: darko_forecast–nba_darko"
+title: "NBA — additional Python functions — Models and calculators: darko_forecast–nba_current"
+sidebar_label: "Models and calculators: darko_forecast–nba_current"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: darko_forecast–nba_darko — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: darko_forecast–nba_current — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: darko_forecast–nba_darko
+# NBA — additional Python functions — Models and calculators: darko_forecast–nba_current
 
 ### darko_forecast_accuracy {#darko_forecast_accuracy}
 
-`darko_forecast_accuracy(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: 'AgingCurve | None' = None, process_var: 'float | None' = None, obs_base: 'float | None' = None, min_history: 'int' = 1) -> 'ForecastResult'`
+`darko_forecast_accuracy(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: 'AgingCurve | None' = None, process_var: 'float | None' = None, obs_base: 'float | None' = None, rating_penalty: 'float | None' = None, min_history: 'int' = 1) -> 'ForecastResult'`
 
 Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual.
 
@@ -27,6 +27,7 @@ rating-history prefix).
 | `aging_curve` | `AgingCurve \| None` | `None` | Fitted `AgingCurve`; fit from `panel` if None. |
 | `process_var` | `float \| None` | `None` | Kalman process variance `q`; MLE-fit from `panel` if None. |
 | `obs_base` | `float \| None` | `None` | Kalman base observation variance; MLE-fit from `panel` if None. |
+| `rating_penalty` | `float \| None` | `None` | Ridge penalty behind the ratings, as in `nba_darko`. The forecast is then of skill, while the rating it is compared with is still shrunken. |
 | `min_history` | `int` | `1` | Minimum prefix length before a forecast is scored (default 1). |
 
 **Returns**
@@ -1193,35 +1194,4 @@ the same frame.
 from sportsdataverse.nba import nba_current_impact, nba_current_impact_context
 cur = nba_current_impact_context(nba_current_impact(possessions, priors, ["2025-01-15", "2025-03-01"]))
 cur.sort("as_of", "current_impact_rank").select("as_of", "player_id", "current_impact", "current_impact_rank")
-```
-
-### nba_darko {#nba_darko}
-
-`nba_darko(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: 'AgingCurve | None' = None, process_var: 'float | None' = None, obs_base: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Project each player's next-season rating via a per-player Kalman filter + aging curve.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `panel` | `DataFrame` |  | `player_id, season, rating` (+ optional `weight`) — a multi-season rating panel. |
-| `ages` | `DataFrame` |  | `player_id, season, age` (from `nba_player_ages`). |
-| `aging_curve` | `AgingCurve \| None` | `None` | an `AgingCurve`; fitted from `panel` if None. |
-| `process_var` | `float \| None` | `None` | Kalman process variance `q`; MLE-fit from `panel` if None. |
-| `obs_base` | `float \| None` | `None` | Kalman base observation variance; MLE-fit from `panel` if None. |
-| `return_as_pandas` | `bool` | `False` | return pandas instead of polars. |
-
-**Returns**
-
-`player_id, last_season, forecast_season, filtered_skill, projected_rating, projected_sd`.
-
-No returns table is published for this function: no capture: its input is a multi-season player rating panel with ages per season that no package function produces.
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_darko, nba_player_ages
-proj = nba_darko(rating_panel, ages_panel)
-print(proj.sort("projected_rating", descending=True).head())
 ```

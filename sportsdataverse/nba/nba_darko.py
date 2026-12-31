@@ -120,6 +120,81 @@ def _kalman_filter(
     return s, P, s_preds, innov_vars
 
 
+def _shrunken_kalman_filter(
+    ratings: np.ndarray,
+    ages: np.ndarray,
+    weights: np.ndarray,
+    aging_curve: AgingCurve,
+    q: float,
+    obs_base: float,
+    rating_penalty: float,
+) -> tuple[float, float, np.ndarray, np.ndarray]:
+    """:func:`_kalman_filter` for ratings a ridge fit has already pulled toward zero.
+
+    A ridge rating is not skill plus noise that shrinks with playing time. It is about
+    ``h * skill + noise`` with ``h = w / (w + rating_penalty)`` and noise variance
+    ``obs_base * w / (w + rating_penalty) ** 2``: a player with few possessions has a rating near
+    zero because the fit pulled it there, not because the skill was measured there. The ridge fit's
+    own prior, mean 0 and variance ``obs_base / rating_penalty``, starts the filter, so after one
+    season the filtered skill is that season's rating, and the first season is an observation like
+    any other (index 0 of ``s_preds`` / ``innov_vars`` is filled).
+
+    Args:
+        ratings: Ordered per-season ridge ratings for one player (shape ``(n,)``).
+        ages: Age at the start of each season (shape ``(n,)``).
+        weights: Playing time behind each rating, in the units of ``rating_penalty``.
+        aging_curve: Fitted ``AgingCurve`` supplying per-age expected drift.
+        q: Process (state transition) variance.
+        obs_base: Noise variance of one unit of weight.
+        rating_penalty: Ridge penalty the ratings were fitted at.
+
+    Returns:
+        ``(s_final, P_final, s_preds, innov_vars)``; ``s_preds[t]`` predicts ``ratings[t]`` (the
+        shrunken rating, not the skill).
+    """
+    n = len(ratings)
+    s, P = 0.0, obs_base / rating_penalty
+    s_preds: np.ndarray = np.empty(n, dtype=np.float64)
+    innov_vars: np.ndarray = np.empty(n, dtype=np.float64)
+    for t in range(n):
+        if t:
+            s += aging_curve.delta(float(ages[t - 1]))
+            P += q
+        w = max(float(weights[t]), 1e-9)
+        h = w / (w + rating_penalty)
+        v = h * h * P + obs_base * w / (w + rating_penalty) ** 2
+        s_preds[t], innov_vars[t] = h * s, v
+        k_gain = P * h / v
+        s += k_gain * (float(ratings[t]) - h * s)
+        P *= 1.0 - k_gain * h
+    return s, P, s_preds, innov_vars
+
+
+def _run_filter(
+    ratings: np.ndarray,
+    ages: np.ndarray,
+    weights: np.ndarray,
+    aging_curve: AgingCurve,
+    q: float,
+    obs_base: float,
+    rating_penalty: float | None,
+) -> tuple[float, float, np.ndarray, np.ndarray]:
+    """The filter for raw ratings, or for ridge ratings when their ``rating_penalty`` is given."""
+    if rating_penalty is None:
+        return _kalman_filter(ratings, ages, weights, aging_curve, q, obs_base)
+    return _shrunken_kalman_filter(ratings, ages, weights, aging_curve, q, obs_base, rating_penalty)
+
+
+def _check_rating_penalty(panel: pl.DataFrame, rating_penalty: float | None) -> None:
+    """Reject a penalty that is not a positive number, or a panel without the weights it needs."""
+    if rating_penalty is None:
+        return
+    if not (math.isfinite(rating_penalty) and rating_penalty > 0):
+        raise ValueError(f"rating_penalty must be a positive number, got {rating_penalty!r}")
+    if "weight" not in panel.columns:
+        raise ValueError("rating_penalty needs a 'weight' column: the playing time behind each rating")
+
+
 def _forecast(
     s_final: float,
     P_final: float,
@@ -166,16 +241,24 @@ def _neg_loglik(
     log_params: np.ndarray,
     series: list[tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]],
     aging_curve: AgingCurve,
+    rating_penalty: float | None = None,
 ) -> float:
-    """Negative one-step-ahead Gaussian log-likelihood over all players (for MLE)."""
+    """Negative one-step-ahead Gaussian log-likelihood over all players (for MLE).
+
+    With ``rating_penalty`` the first season counts too: the ridge prior predicts it, and without it
+    nothing would tie ``obs_base`` to the spread of the ratings.
+    """
     q = float(np.exp(log_params[0]))
     obs_base = float(np.exp(log_params[1]))
     ll = 0.0
     for _pid, _seasons, ratings, player_ages, weights in series:
-        if len(ratings) < 2:
+        first = 1 if rating_penalty is None else 0
+        if len(ratings) <= first:
             continue
-        _s, _P, s_preds, innov_vars = _kalman_filter(ratings, player_ages, weights, aging_curve, q, obs_base)
-        for t in range(1, len(ratings)):
+        _s, _P, s_preds, innov_vars = _run_filter(
+            ratings, player_ages, weights, aging_curve, q, obs_base, rating_penalty
+        )
+        for t in range(first, len(ratings)):
             v = innov_vars[t]
             resid = ratings[t] - s_preds[t]
             ll += -0.5 * (np.log(2.0 * np.pi * v) + resid * resid / v)
@@ -206,12 +289,32 @@ def _lag1_autocorr(
     return float(np.corrcoef(x_arr, y_arr)[0, 1])
 
 
+def _shrunken_defaults(
+    series: list[tuple[int, np.ndarray, np.ndarray, np.ndarray, np.ndarray]],
+    rating_penalty: float,
+) -> tuple[float, float]:
+    """Starting ``(q, obs_base)`` for ridge ratings, on the scale of the panel's own weights.
+
+    Under the ridge prior a rating's variance is ``(obs_base / rating_penalty) * w / (w + rating_penalty)``,
+    which gives ``obs_base`` from the mean square. A 20th of the prior variance starts ``q``.
+    """
+    if not series:
+        return 0.25, rating_penalty
+    ratings = np.concatenate([s[2] for s in series])
+    weights = np.maximum(np.concatenate([s[4] for s in series]), 1e-9)
+    prior_var = float(np.sum(ratings**2) / np.sum(weights / (weights + rating_penalty)))
+    if not (math.isfinite(prior_var) and prior_var > 0):
+        prior_var = 1.0
+    return prior_var / 20.0, prior_var * rating_penalty
+
+
 def _fit_noise_params(
     panel: pl.DataFrame,
     ages: pl.DataFrame,
     aging_curve: AgingCurve,
     *,
-    defaults: tuple[float, float] = (0.25, 1.0),
+    defaults: tuple[float, float] | None = None,
+    rating_penalty: float | None = None,
     _rho_min: float = 0.05,
 ) -> tuple[float, float]:
     """MLE-fit ``(q, obs_base)`` by maximizing one-step-ahead forecast log-likelihood.
@@ -232,6 +335,12 @@ def _fit_noise_params(
     carry-forward) a genuinely low-autocorrelation-but-skilled panel; this is acceptable for
     season-to-season NBA ratings where cross-sectional persistence ``ρ ≈ 0.9+`` is the norm.
 
+    The floor also assumes that every observation has weight 1, so it is wrong by the size of the
+    weights on a panel weighted by possessions. With ``rating_penalty`` there is no floor. The ridge
+    prior ties ``obs_base`` to the spread of the ratings, and ``q`` may fit to about 0: then skill is
+    read as unchanged between seasons apart from aging, a possession-weighted career rating. The
+    search starts from :func:`_shrunken_defaults` instead of 1.0.
+
     Deterministic (no RNG). Numerical failures and unsuccessful or non-finite
     fits log the reason and use the defaults before applying the moment floor.
     Programming errors propagate. Diagnostics omit player data and exception text.
@@ -240,17 +349,22 @@ def _fit_noise_params(
         panel: ``player_id``, ``season``, ``rating`` (+ optional ``weight``) panel.
         ages: ``player_id``, ``season``, ``age``.
         aging_curve: Fitted ``AgingCurve`` supplying per-age expected drift.
-        defaults: Fallback ``(q, obs_base)`` when optimization fails or produces non-finite values.
+        defaults: Start of the search, and the fallback ``(q, obs_base)`` when optimization fails or
+            produces non-finite values. ``(0.25, 1.0)`` if None, or :func:`_shrunken_defaults` with
+            ``rating_penalty``.
+        rating_penalty: Ridge penalty the ratings were fitted at; None for ratings that are not shrunken.
         _rho_min: Internal floor on the lag-1 autocorrelation used for the ``q`` lower bound.
 
     Returns:
         ``(q, obs_base)`` — fitted process and base observation variance parameters.
     """
     series = list(_player_series(panel, ages))
+    if defaults is None:
+        defaults = (0.25, 1.0) if rating_penalty is None else _shrunken_defaults(series, rating_penalty)
     x0 = np.log(np.array(defaults, dtype=np.float64))
     q_mle, ob = defaults
     try:
-        res = minimize(_neg_loglik, x0, args=(series, aging_curve), method="Nelder-Mead")
+        res = minimize(_neg_loglik, x0, args=(series, aging_curve, rating_penalty), method="Nelder-Mead")
     except (FloatingPointError, OverflowError, np.linalg.LinAlgError) as exc:
         _LOG.warning("DARKO using default noise parameters after %s", type(exc).__name__)
     else:
@@ -265,6 +379,8 @@ def _fit_noise_params(
                 q_mle, ob = float(q_estimate), float(obs_estimate)
             else:
                 _LOG.warning("DARKO using default noise parameters after non-finite variance")
+    if rating_penalty is not None:
+        return q_mle, ob
     # Moment-based lower bound: prevent q collapsing to zero on low-persistence panels.
     rho = _lag1_autocorr(series)
     rho_clamped = max(_rho_min, min(0.99, rho))
@@ -289,6 +405,7 @@ def darko_forecast_accuracy(
     aging_curve: AgingCurve | None = None,
     process_var: float | None = None,
     obs_base: float | None = None,
+    rating_penalty: float | None = None,
     min_history: int = 1,
 ) -> ForecastResult:
     """Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual.
@@ -305,6 +422,8 @@ def darko_forecast_accuracy(
         aging_curve: Fitted ``AgingCurve``; fit from ``panel`` if None.
         process_var: Kalman process variance ``q``; MLE-fit from ``panel`` if None.
         obs_base: Kalman base observation variance; MLE-fit from ``panel`` if None.
+        rating_penalty: Ridge penalty behind the ratings, as in :func:`nba_darko`. The forecast is
+            then of skill, while the rating it is compared with is still shrunken.
         min_history: Minimum prefix length before a forecast is scored (default 1).
 
     Returns:
@@ -333,9 +452,10 @@ def darko_forecast_accuracy(
         .. _nba_darko: sportsdataverse.nba.nba_darko.nba_darko
         .. _hoopR: https://hoopR.sportsdataverse.org
     """
+    _check_rating_penalty(panel, rating_penalty)
     curve = aging_curve if aging_curve is not None else fit_aging_curve(panel, ages)
     if process_var is None or obs_base is None:
-        q_fit, o_fit = _fit_noise_params(panel, ages, curve)
+        q_fit, o_fit = _fit_noise_params(panel, ages, curve, rating_penalty=rating_penalty)
         q = process_var if process_var is not None else q_fit
         ob = obs_base if obs_base is not None else o_fit
     else:
@@ -346,7 +466,9 @@ def darko_forecast_accuracy(
     base: list[float] = []
     for _pid, _seasons, ratings, ages_seq, weights in _player_series(panel, ages):
         for t in range(min_history, len(ratings) - 1):
-            s_f, P_f, _sp, _iv = _kalman_filter(ratings[: t + 1], ages_seq[: t + 1], weights[: t + 1], curve, q, ob)
+            s_f, P_f, _sp, _iv = _run_filter(
+                ratings[: t + 1], ages_seq[: t + 1], weights[: t + 1], curve, q, ob, rating_penalty
+            )
             proj, _sd = _forecast(s_f, P_f, float(ages_seq[t]), curve, q)
             preds.append(proj)
             actuals.append(float(ratings[t + 1]))
@@ -369,6 +491,7 @@ def nba_darko(
     aging_curve: AgingCurve | None = None,
     process_var: float | None = None,
     obs_base: float | None = None,
+    rating_penalty: float | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Project each player's next-season rating via a per-player Kalman filter + aging curve.
@@ -379,10 +502,20 @@ def nba_darko(
         aging_curve: an ``AgingCurve``; fitted from ``panel`` if None.
         process_var: Kalman process variance ``q``; MLE-fit from ``panel`` if None.
         obs_base: Kalman base observation variance; MLE-fit from ``panel`` if None.
+        rating_penalty: ridge penalty the ratings were fitted at, in the units of ``weight``; None
+            (the default) reads a rating as skill plus noise of variance ``obs_base / weight``. Ridge
+            ratings such as plain RAPM need it: they are already shrunken by playing time, so without
+            it a possession-weighted panel comes back almost unchanged, each player's last season
+            repeated. ``RAPM_PENALTY`` is per possession on one end, so with
+            ``weight = off_poss + def_poss`` pass ``2 * RAPM_PENALTY[league_id]``.
         return_as_pandas: return pandas instead of polars.
 
     Returns:
         ``player_id, last_season, forecast_season, filtered_skill, projected_rating, projected_sd``.
+
+    Raises:
+        ValueError: If ``rating_penalty`` is not a positive number, or is given for a panel with no
+            ``weight`` column.
 
     Example:
         Project next season from a multi-season adj-RAPM panel::
@@ -390,10 +523,16 @@ def nba_darko(
             from sportsdataverse.nba import nba_darko, nba_player_ages
             proj = nba_darko(rating_panel, ages_panel)
             print(proj.sort("projected_rating", descending=True).head())
+
+        Plain RAPM weighted by possessions: say what penalty it was fitted at::
+
+            from sportsdataverse.nba.nba_rapm import RAPM_PENALTY
+            proj = nba_darko(rapm_panel, ages_panel, rating_penalty=2 * RAPM_PENALTY["00"])
     """
+    _check_rating_penalty(panel, rating_penalty)
     curve = aging_curve if aging_curve is not None else fit_aging_curve(panel, ages)
     if process_var is None or obs_base is None:
-        q_fit, o_fit = _fit_noise_params(panel, ages, curve)
+        q_fit, o_fit = _fit_noise_params(panel, ages, curve, rating_penalty=rating_penalty)
         q = process_var if process_var is not None else q_fit
         ob = obs_base if obs_base is not None else o_fit
     else:
@@ -401,7 +540,7 @@ def nba_darko(
         ob = obs_base
     rows: list[dict[str, object]] = []
     for pid, seasons, ratings, ages_seq, weights in _player_series(panel, ages):
-        s_final, P_final, _sp, _iv = _kalman_filter(ratings, ages_seq, weights, curve, q, ob)
+        s_final, P_final, _sp, _iv = _run_filter(ratings, ages_seq, weights, curve, q, ob, rating_penalty)
         proj, sd = _forecast(s_final, P_final, float(ages_seq[-1]), curve, q)
         last_season = int(seasons[-1])
         rows.append(

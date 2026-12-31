@@ -1,10 +1,53 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_decay–nba_player"
-sidebar_label: "Models and calculators: nba_decay–nba_player"
+title: "NBA — additional Python functions — Models and calculators: nba_darko–nba_player"
+sidebar_label: "Models and calculators: nba_darko–nba_player"
 sidebar_position: 17
-description: "NBA — additional Python functions — Models and calculators: nba_decay–nba_player — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_darko–nba_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_decay–nba_player
+# NBA — additional Python functions — Models and calculators: nba_darko–nba_player
+
+### nba_darko {#nba_darko}
+
+`nba_darko(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: 'AgingCurve | None' = None, process_var: 'float | None' = None, obs_base: 'float | None' = None, rating_penalty: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Project each player's next-season rating via a per-player Kalman filter + aging curve.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `panel` | `DataFrame` |  | `player_id, season, rating` (+ optional `weight`) — a multi-season rating panel. |
+| `ages` | `DataFrame` |  | `player_id, season, age` (from `nba_player_ages`). |
+| `aging_curve` | `AgingCurve \| None` | `None` | an `AgingCurve`; fitted from `panel` if None. |
+| `process_var` | `float \| None` | `None` | Kalman process variance `q`; MLE-fit from `panel` if None. |
+| `obs_base` | `float \| None` | `None` | Kalman base observation variance; MLE-fit from `panel` if None. |
+| `rating_penalty` | `float \| None` | `None` | ridge penalty the ratings were fitted at, in the units of `weight`; None (the default) reads a rating as skill plus noise of variance `obs_base / weight`. Ridge ratings such as plain RAPM need it: they are already shrunken by playing time, so without it a possession-weighted panel comes back almost unchanged, each player's last season repeated. `RAPM_PENALTY` is per possession on one end, so with `weight = off_poss + def_poss` pass `2 * RAPM_PENALTY[league_id]`. |
+| `return_as_pandas` | `bool` | `False` | return pandas instead of polars. |
+
+**Returns**
+
+`player_id, last_season, forecast_season, filtered_skill, projected_rating, projected_sd`.
+
+No returns table is published for this function: no capture: its input is a multi-season player rating panel with ages per season that no package function produces.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `rating_penalty` is not a positive number, or is given for a panel with no `weight` column. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_darko, nba_player_ages
+proj = nba_darko(rating_panel, ages_panel)
+print(proj.sort("projected_rating", descending=True).head())
+
+# Plain RAPM weighted by possessions: say what penalty it was fitted at
+
+from sportsdataverse.nba.nba_rapm import RAPM_PENALTY
+proj = nba_darko(rapm_panel, ages_panel, rating_penalty=2 * RAPM_PENALTY["00"])
+```
 
 ### nba_decay_rapm {#nba_decay_rapm}
 

@@ -160,7 +160,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_career_trajectory`](reference/additional/models-and-calculators-2#nba_career_trajectory)
 - [`nba_current_impact`](reference/additional/models-and-calculators-2#nba_current_impact)
 - [`nba_current_impact_context`](reference/additional/models-and-calculators-2#nba_current_impact_context)
-- [`nba_darko`](reference/additional/models-and-calculators-2#nba_darko)
+- [`nba_darko`](reference/additional/models-and-calculators-3#nba_darko)
 - [`nba_decay_rapm`](reference/additional/models-and-calculators-3#nba_decay_rapm)
 - [`nba_draft_model`](reference/additional/models-and-calculators-3#nba_draft_model)
 - [`nba_expected_turnovers`](reference/additional/models-and-calculators-3#nba_expected_turnovers)
