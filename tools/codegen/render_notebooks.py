@@ -96,6 +96,7 @@ TUTORIALS: list[tuple[str, str, int]] = [
     ("38_golf_tours_intro", "Golf tours beyond the PGA", 38),
     ("39_volleyball_netball_ncaa_intro", "Volleyball, netball and NCAA titles", 39),
     ("40_unrivaled_intro", "Unrivaled (3-on-3)", 40),
+    ("41_nba_referees_intro", "NBA referees", 41),
 ]
 
 
