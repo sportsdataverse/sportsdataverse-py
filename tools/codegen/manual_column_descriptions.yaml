@@ -52967,7 +52967,8 @@ load_ncaa_baseball_pbp:
   inning_top_bot: 'Half of the inning in which the play occurred: `top` or `bot` (bottom).'
   batting: Name of the team at bat on the play.
   fielding: Name of the team in the field on the play.
-  play_number: Sequence number of the play within the game.
+  play_number: Sequence number of the play within the game. It can skip numbers (2019-2023, most often in 2021-2023), because
+    rows that only gave an inning's totals are left out, so don't use it to count plays.
   rbi: Runs batted in credited to the batter on the play.
 load_ncaa_baseball_player_batting_from_pbp:
   contest_id: stats.ncaa.org contest id of the game.

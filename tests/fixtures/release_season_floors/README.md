@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Release season floors](#release-season-floors)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Release season floors
 
 `release_assets.json`: the `sportsdataverse/sportsdataverse-data` release listing
@@ -14,6 +22,7 @@ The two `{mbb,wbb}_adjusted_breakdowns` tags were added on 2026-12-27, the day t
 `nba_stats_l2m` and `nba_stats_referee_assignments` were added on 2026-12-29, the day they were published.
 `pwhl_team_ratings` and `pwhl_game_predictions` (published 2026-12-27) and `pwhl_upcoming_predictions` were added on
 2026-12-30, the day the last was published. Its only season is 2027.
+`cfb_matchup_line` was re-captured the same day, after its 2004 to 2014 seasons were published.
 
 Used by `tests/release/test_release_season_floors.py`. When a release gains an earlier season, change that
 loader's `min_season` in `tools/codegen/endpoints/releases.yaml` and re-capture that tag here.
