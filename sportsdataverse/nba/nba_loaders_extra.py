@@ -436,17 +436,15 @@ def load_nba_stats_synergy(
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: One row per player per play type per type grouping per
-        season type per per mode. ``season`` is the END year (``2025`` for 2024-25), the published
-        assets' own stamp; ``season_id`` is stats.nba.com's code (``22024``).
-        An empty frame when no requested season is published.
+        pl.DataFrame: One row per player per play type per type grouping per season type per per mode. ``season`` is
+        the END year (``2025`` for 2024-25), the published assets' own stamp; ``season_id`` is stats.nba.com's code
+        (``22024``). An empty frame when no requested season is published.
 
     Raises:
         ValueError: If a filter value is unknown, or if ``play_type`` and
             ``type_grouping`` select no published file (e.g. a defensive ``cut``).
         SeasonNotFoundError: If any requested season is below 2015.
-        AssetFetchError: If a release asset request fails (a 403 or an exhausted
-            retry budget) -- distinct from an absent season, which is skipped.
+        AssetFetchError: If a release asset request fails (a 403 or an exhausted retry budget), unlike an absent season.
 
     Example:
         Quick start::

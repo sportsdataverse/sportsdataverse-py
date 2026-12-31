@@ -230,7 +230,7 @@ One row per player per play type per type grouping per season type per per mode.
 |---|---|
 | `ValueError` | If a filter value is unknown, or if `play_type` and `type_grouping` select no published file (e.g. a defensive `cut`). |
 | `SeasonNotFoundError` | If any requested season is below 2015. |
-| `AssetFetchError` | If a release asset request fails (a 403 or an exhausted retry budget) -- distinct from an absent season, which is skipped. |
+| `AssetFetchError` | If a release asset request fails (a 403 or an exhausted retry budget), unlike an absent season. |
 
 **Example**
 

@@ -293,6 +293,16 @@ def college_baseball_state(plays: dict[str, Any], *, league: str) -> pl.DataFram
     return _state_frame(recs, game_id, before)
 
 
+def _first_cut_bottom(league: str, run_rule: bool) -> int:
+    """First inning whose bottom half RE24 leaves out: the last scheduled one, or the run-ahead rule's first."""
+    constants = get_college_baseball_constants(league)
+    if not run_rule:
+        return constants.innings
+    if constants.run_rule_inning is None:
+        raise ValueError(f"run_rule=True needs a league-wide run-ahead rule, and {league!r} has none")
+    return constants.run_rule_inning
+
+
 def college_baseball_re24(
     seasons: int | list[int] | None = None,
     *,
@@ -360,12 +370,7 @@ def college_baseball_re24(
 
             matrix.filter(pl.col("base_state") == "___").sort("outs")
     """
-    constants = get_college_baseball_constants(league)
-    first_cut_bottom = constants.innings
-    if run_rule:
-        if constants.run_rule_inning is None:
-            raise ValueError(f"run_rule=True needs a league-wide run-ahead rule, and {league!r} has none")
-        first_cut_bottom = constants.run_rule_inning
+    first_cut_bottom = _first_cut_bottom(league, run_rule)
     if state is None or state.height == 0:
         out = pl.DataFrame(schema=_MATRIX_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
