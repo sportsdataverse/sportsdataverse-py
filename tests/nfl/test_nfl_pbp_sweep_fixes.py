@@ -1126,11 +1126,41 @@ def test_each_live_play_ends_at_the_next_live_board(game_id: int) -> None:
     ],
 )
 def test_each_live_play_reads_past_a_timeout_or_quarter_marker(game_id, ids, pause) -> None:
-    """The administrative board here differs from the one the next snap uses."""
+    """A timeout sits on the next snap's board; an untyped quarter marker keeps its own, which differs."""
     before, marker, snap = _process(game_id).filter(pl.col("id").is_in(ids)).to_dicts()
     assert marker["type.text"] == pause and marker["wpa"] == 0
-    assert abs(marker["home_wp_before"] - snap["home_wp_before"]) > 1e-4
+    assert (abs(marker["home_wp_before"] - snap["home_wp_before"]) < 1e-6) is (pause == "Timeout")
     assert before["home_wp_after"] == pytest.approx(snap["home_wp_before"], abs=1e-6)
+
+
+def test_a_stoppage_row_carries_the_next_plays_win_probability_in_every_view() -> None:
+    """nflfastR fills wp, vegas_wp and home_wp of a non-play up from the next play; the site charts wp_before."""
+    plays = _process(240919004)
+    stop = pl.col("type.text").is_in(["Timeout", "Official Timeout", "Two-minute warning"])
+    ours = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+    home = {"home_wp": pl.col("home_wp"), "vegas": pl.when(ours).then("vegas_wp").otherwise(1 - pl.col("vegas_wp"))}
+    views = plays.with_columns(**{f"_{name}": view for name, view in home.items()}).with_columns(
+        **{f"_{name}_next": pl.when(~stop).then(view).backward_fill() for name, view in home.items()}
+    )
+    rows = views.filter(stop, pl.col("_home_wp_next").is_not_null())
+    assert rows.height >= 5
+    for name in home:
+        assert (rows[f"_{name}"] - rows[f"_{name}_next"]).abs().max() < 1e-6
+    assert (rows["wp"] - rows["wp_before_naive"]).abs().max() < 1e-9
+    assert (rows["wp"] + rows["def_wp"] - 1).abs().max() < 1e-9
+
+
+@pytest.mark.parametrize(
+    ("game_id", "folder"),
+    [
+        (260910005, "era_play_order/"),  # lost 14-19, the other team's ball at the end: it read 1.0
+        (231116002, ""),  # lost 10-12 on a closing safety, whose margin is already the starting team's
+    ],
+)
+def test_the_last_play_ends_with_the_winner_in_both_views(game_id: int, folder: str) -> None:
+    last = _process(game_id, f"{folder}summary").tail(1).to_dicts()[0]
+    assert last["start.pos_team.id"] != last["end.pos_team.id"] and last["end.homeScore"] < last["end.awayScore"]
+    assert last["home_wp_after"] == last["home_wp_after_naive"] == 0.0
 
 
 def test_dead_ball_penalty_before_try_and_quarter_marker_have_no_wpa() -> None:

@@ -85,6 +85,7 @@ from sportsdataverse.football.espn_text import add_pass_names as _add_pass_names
 from sportsdataverse.football.espn_text import before_turnover as _before_turnover
 from sportsdataverse.football.espn_text import returned_for_touchdown as _returned_for_touchdown
 from sportsdataverse.football.espn_text import rush_direction as _rush_direction
+from sportsdataverse.football._late_points import _settle_late_try_points
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
@@ -124,6 +125,7 @@ from sportsdataverse.nfl.ep_wp import (
     _newest_live_play,
     _newest_play_flipped,
     _next_play,
+    _start_team_margin,
     _value_newest_score,
     _wp_dead_penalty,
     _wp_placeholder,
@@ -156,6 +158,11 @@ from sportsdataverse.nfl.model_vars import (
     turnover_vec,
 )
 from sportsdataverse.cfb.cfb_pbp import _PENALTY_NEGATED_TEXT
+
+
+def _touchdown_taken_back() -> pl.Expr:
+    """A row still typed as the touchdown a review or a dead return took away; a safety or a kick in its place counts."""
+    return pl.col("_td_did_not_stand") & pl.col("type.text").str.contains("Touchdown")
 
 
 def _touchdown_did_not_stand() -> pl.Expr:
@@ -5077,7 +5084,8 @@ class NFLPlayProcess:
                     | pl.col("type.text").str.contains("Touchdown")
                 )
                 & ~pl.col("_td_did_not_stand"),
-                touchdown=pl.col("type.text").str.contains("(?i)touchdown"),
+                # ESPN types some kicks nobody returned "Kickoff Return Touchdown" (2024): no touchdown stood
+                touchdown=pl.col("type.text").str.contains("(?i)touchdown") & ~pl.col("_td_did_not_stand"),
                 ## Portion of touchdown check for plays where touchdown is not listed in the play_type--
                 td_check=pl.col("text").str.contains("(?i)touchdown"),
                 # before 2009 a scored "Safety" row's text is often blank; ESPN also types a free kick
@@ -5376,21 +5384,22 @@ class NFLPlayProcess:
         periods = play_df["period.number"].to_list()
         clocks = play_df["start.TimeSecsRem"].to_list()
 
-        def _repaired(side: str) -> pl.Series:
+        def _repaired(side: str) -> list[int | None]:
             column = play_df[f"{side}Score"]
             final = getattr(self, f"{side}FinalScore", None)
             team = play_df[f"{side}TeamId"][0] if play_df.height else None
             scores = _nfl_repair_scores(column.to_list(), scored, texts, final)
-            scores = _defer_early_points(scores, kinds, teams, scored, texts, team, final, periods, clocks)
-            return pl.Series(scores, dtype=column.dtype)
+            return _defer_early_points(scores, kinds, teams, scored, texts, team, final, periods, clocks)
 
+        home, away = _repaired("home"), _repaired("away")
+        _settle_late_try_points(home, away, kinds, texts, scored, periods)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
                 def_pos_team=pl.col("start.def_pos_team.id"),
                 # Install before the lags so every model sees the repaired margin.
-                homeScore=_repaired("home"),
-                awayScore=_repaired("away"),
+                homeScore=pl.Series(home, dtype=play_df["homeScore"].dtype),
+                awayScore=pl.Series(away, dtype=play_df["awayScore"].dtype),
             )
             .with_columns(
                 is_home=pl.col("pos_team") == pl.col("homeTeamId"),
@@ -6310,8 +6319,9 @@ class NFLPlayProcess:
                 rush_direction=pl.when(pl.col("rush") == True).then(_rush_direction("text")).otherwise(None),
                 # --- Change of possession via turnover
                 turnover_vec=pl.col("type.text").is_in(turnover_vec),
-                offense_score_play=pl.col("type.text").is_in(offense_score_vec),
-                defense_score_play=pl.col("type.text").is_in(defense_score_vec),
+                # a touchdown reversed into a safety is still the defense's score (2911260083341)
+                offense_score_play=pl.col("type.text").is_in(offense_score_vec) & ~_touchdown_taken_back(),
+                defense_score_play=pl.col("type.text").is_in(defense_score_vec) & ~_touchdown_taken_back(),
                 downs_turnover=pl.when(
                     (pl.col("type.text").is_in(normalplay))
                     .and_(pl.col("statYardage") < pl.col("start.distance"))
@@ -7031,6 +7041,9 @@ class NFLPlayProcess:
         spread-adjusted series the page reads. The CFB processor publishes the
         spread-free series under ``*_naive`` names; this emits the same names
         from ``wp`` so a consumer can read either league identically.
+
+        A clock stoppage has no state of its own, so its ``wp`` and ``vegas_wp`` (and the sides cut from ``wp``)
+        come from the next live play first, as nflfastR fills them up and as ``calculate_wpa`` does for ``wp_before``.
         """
         if "wp" not in play_df.columns:
             return play_df
@@ -7049,14 +7062,31 @@ class NFLPlayProcess:
         # other team's", so those rows do not move.
         team = pl.col("start.pos_team.id")
         naive_next_team, naive_next_wb = _next_play(team, stoppage), _next_play(pl.col("wp_before_naive"), stoppage)
+
+        def next_board(name: str) -> pl.Expr:
+            following = _next_play(pl.col(name), stoppage)
+            restated = pl.when(team == naive_next_team).then(following)
+            restated = restated.when(naive_next_team != team).then(1.0 - following)
+            return pl.when(stoppage).then(restated).otherwise(None).fill_null(pl.col(name)).alias(name)
+
+        home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+        # the scoreboard's word, as in calculate_wpa: pos_score_diff_end can speak for either team (260910005, 231116002)
+        final_margin = _start_team_margin(play_df)
+        boards = [name for name in ("wp", "vegas_wp") if name in play_df.columns]
         return (
-            play_df.with_columns(wp_before_naive=pl.col("wp").cast(pl.Float64))
+            play_df.with_columns(*[next_board(name) for name in boards])
+            .with_columns(
+                def_wp=1.0 - pl.col("wp"),
+                home_wp=pl.when(home).then(pl.col("wp")).otherwise(1.0 - pl.col("wp")),
+                away_wp=pl.when(home).then(1.0 - pl.col("wp")).otherwise(pl.col("wp")),
+                wp_before_naive=pl.col("wp").cast(pl.Float64),
+            )
             .with_columns(
                 wp_after_naive=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
                 .then(pl.col("wp_before_naive"))
-                .when(completed.and_(last_play).and_(pl.col("pos_score_diff_end") > 0))
+                .when(completed & last_play & (final_margin > 0))
                 .then(1.0)
-                .when(completed.and_(last_play).and_(pl.col("pos_score_diff_end") < 0))
+                .when(completed & last_play & (final_margin < 0))
                 .then(0.0)
                 .when(team != naive_next_team)
                 .then(1.0 - naive_next_wb)
