@@ -189,10 +189,14 @@ def _inputs(out: Path, last: int, poss_dir: str | None, raw: str) -> list[Path]:
     (out / "inputs").mkdir(exist_ok=True)
 
     def copy(season: int) -> list[Path]:
-        files = {k: out / "inputs" / f"{k}_{season}.parquet" for k in ("logs", "teams", "poss", "bio")}
+        # the season before the first one scored is read for its games only
+        kinds = ("logs", "teams", "poss", "bio") if season >= START else ("logs", "teams", "poss")
+        files = {k: out / "inputs" / f"{k}_{season}.parquet" for k in kinds}
         if not all(f.exists() for f in files.values()):
             logs, teams = _d38._logs(season, raw)
-            frames = {"logs": logs, "teams": teams, "poss": _d38._poss(season, poss_dir), "bio": _bio(season, raw)}
+            frames = {"logs": logs, "teams": teams, "poss": _d38._poss(season, poss_dir)}
+            if "bio" in files:
+                frames["bio"] = _bio(season, raw)
             for k, frame in frames.items():
                 frame.write_parquet(files[k])
         return list(files.values())
@@ -376,6 +380,7 @@ def priors(
         kept = out / "box_prior_published.json"
         if published.resolve() != kept.resolve():
             shutil.copyfile(published, kept)
+        published = kept
         files["published"] = [out / f"games_{last}.parquet", kept, *inputs]
     for v, f in files.items():
         bind(out / v / "built_from.json", f)
@@ -509,12 +514,17 @@ def check_corpus(out: Path, versions: list[str], seasons: range) -> None:
     built = {v: recheck(out / v / "built_from.json") for v in versions}
     if "combine" in versions:
         recheck(out / "combiners" / "inputs.json")
+    tables = {f for names in built.values() for f in names if f.startswith("games_")}
+    if len(tables) != 1:
+        raise SystemExit(
+            f"the versions were built with different --last ({', '.join(sorted(tables))}): start a new OUT"
+        )
     for s in range(START, max(seasons) + 1):
         first, *others = (pl.read_parquet(out / v / f"poss_{s}.parquet") for v in versions)
         if not all(first.equals(o) for o in others):
             raise SystemExit(f"the versions hold different {s} possessions: start a new OUT")
         if s in seasons and s > max(SPENT):
-            stats = pl.read_parquet(out / next(f for f in built[versions[0]] if f.startswith("games_")))
+            stats = pl.read_parquet(out / min(tables))
             played = set(pl.read_parquet(out / "inputs" / f"logs_{s}.parquet")["game_id"])
             if len(played) != SEASON_GAMES:
                 raise SystemExit(f"{s} has {len(played):,} of {SEASON_GAMES:,} games: score it after the last one")

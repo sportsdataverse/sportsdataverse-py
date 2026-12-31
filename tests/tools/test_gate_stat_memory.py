@@ -207,6 +207,7 @@ def corpus(tmp_path, monkeypatch):
     inputs = gate._inputs(tmp_path, 2027, None, "")
     assert gate._inputs(tmp_path, 2027, None, "") == inputs
     assert sorted(reads) == [2026, 2027]  # copied once, for every version
+    assert not (tmp_path / "inputs" / "bio_2026.parquet").exists()  # nothing reads it
     gate.bind(tmp_path / "combiners" / "inputs.json", [games])
     for v in _THREE:
         gate.bind(tmp_path / v / "built_from.json", [games, *inputs])
@@ -228,6 +229,49 @@ def test_the_versions_are_scored_on_one_complete_season(corpus, tmp_path, monkey
     monkeypatch.setattr(gate, "SEASON_GAMES", 1230)
     with pytest.raises(SystemExit, match="100 of 1,230 games"):
         check()
+
+
+def test_the_versions_share_one_per_game_table(corpus, tmp_path) -> None:
+    other = tmp_path / "games_2028.parquet"
+    other.write_bytes((tmp_path / "games_2027.parquet").read_bytes())
+    stamp = tmp_path / "stat" / "built_from.json"
+    names = list(json.loads(stamp.read_text()))
+    stamp.unlink()
+    (stamp.parent / "poss_2027.parquet").rename(tmp_path / "kept")
+    gate.bind(stamp, [other, *(tmp_path / f for f in names if not f.startswith("games_"))])
+    (tmp_path / "kept").rename(stamp.parent / "poss_2027.parquet")
+    with pytest.raises(SystemExit, match="different --last"):
+        corpus[1]()
+
+
+def test_published_priors_read_the_recorded_models(tmp_path, monkeypatch) -> None:
+    """The workers get the copy in OUT, so a change of the original cannot slip in."""
+    jobs: list[tuple] = []
+
+    class Pool:
+        def __init__(self, *a, **k) -> None: ...
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a) -> None: ...
+        def map(self, fn, todo):
+            jobs.extend(todo)
+            return []
+
+    monkeypatch.setattr(gate, "ProcessPoolExecutor", Pool)
+    monkeypatch.setattr(gate, "_inputs", lambda *a: [])
+    for f in ("games_2013.parquet", "box_prior_models.json"):
+        (tmp_path / f).touch()
+    models = (_FX / "box_prior_models.json").read_bytes()
+    original = tmp_path / "elsewhere.json"
+    original.write_bytes(models)
+    monkeypatch.setattr(gate, "_games", lambda *a: None)
+    kept = tmp_path / "box_prior_published.json"
+    for source in (original, kept):  # a second run may name the copy itself
+        jobs.clear()
+        gate.priors(tmp_path, source, None, "", 2013, 1)
+        assert {j[4] for j in jobs} == {kept}
+    assert kept.read_bytes() == models
 
 
 @pytest.mark.parametrize("name", ["games_2027.parquet", "inputs/bio_2027.parquet", "inputs/logs_2026.parquet"])
