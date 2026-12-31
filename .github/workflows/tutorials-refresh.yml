@@ -93,6 +93,9 @@ jobs:
         id: render
         env:
           SDV_PY_LIVE_TESTS: "1"
+          # 4 tries of 30 seconds end before the 180-second cell limit, so a site that stops answering
+          # is named in the log. The default 15 retries ran past it, and the log said only "timed out".
+          SDV_PY_HTTP_RETRIES: "3"
           # Optional: set the ODDS_API_KEY repo secret to refresh the betting-odds tutorial with
           # live outputs; unset -> it re-renders the key-guarded fallback.
           ODDS_API_KEY: ${{ github.ref == 'refs/heads/main' && secrets.ODDS_API_KEY || '' }}
