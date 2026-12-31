@@ -513,9 +513,7 @@ def _to_frame(rs: dict) -> pl.DataFrame:
             # rowSet — and the except below would silently turn a 3k-row
             # payload into an empty frame (observed: WNBA 1998 leaguegamelog,
             # PLUS_MINUS null until late in the season).
-            return pl.DataFrame(
-                norm, schema=headers, schema_overrides=added, orient="row", infer_schema_length=None
-            )
+            return pl.DataFrame(norm, schema=headers, schema_overrides=added, orient="row", infer_schema_length=None)
         except (TypeError, ValueError, pl.exceptions.PolarsError) as exc:  # e.g. duplicate headers
             _warn_schema_drift(f"parse_nba_stats_result_sets: {rs.get('name', 'resultSet')}.rowSet", exc)
     return pl.DataFrame(schema=dict.fromkeys(headers, pl.Utf8) | {c: t for c, t in added.items() if c in headers})
