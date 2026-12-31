@@ -1923,6 +1923,8 @@ files = [
     "tools/models/mlb_pitching/fit_command_plus.py",
     "tools/models/mlb_pitching/forward_review.py",
     "tools/models/mlb_pitching/pitcher_reference.py",
+    "tools/models/mlb_plus_features_study/explain.py",
+    "tools/models/mlb_plus_features_study/study.py",
     "tools/models/nba_draft/regate_pick_curves.py",
     "tools/models/nba_playtype/capture_rapm_proxy.py",
     "tools/models/nba_playtype/close_drapm_oracle.py",
