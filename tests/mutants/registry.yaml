@@ -11293,11 +11293,21 @@
   group: bb-play-style
   finding: NM-1031
   file: sportsdataverse/nba/nba_play_style.py
-  snippet: 'gap = (pl.col("_unlisted") - pl.col("_floor") > usual).fill_null(False)'
+  snippet: 'gap = ((usual <= _ADDS_UP) & (pl.col("_unlisted") - pl.col("_floor") > usual)).fill_null(False)'
   mutant: 'gap = pl.lit(False)'
   test: tests/nba/test_nba_play_style.py -k test_covered_only_takes_a_traded_players_shares_over_the_team_that_lists_them
   expected: kill
   note: Without the gap test a traded player's spot-ups with one team are divided by both teams' possessions.
+
+- id: nm1031-synergy-adds-up
+  group: bb-play-style
+  finding: NM-1031
+  file: sportsdataverse/nba/nba_play_style.py
+  snippet: '(usual <= _ADDS_UP)'
+  mutant: 'pl.lit(True)'
+  test: tests/nba/test_nba_play_style.py -k test_covered_only_flags_nothing_where_complete_rows_do_not_add_up
+  expected: kill
+  note: Through 2022-23 the defensive rows do not add up for anyone, so one-team players would be marked as missing rows.
 
 - id: bb-ps-synergy-implied-total
   group: bb-play-style
