@@ -23,7 +23,7 @@ One player's profile: names, club, jersey, position, height, weight and birthpla
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_page_id` | `player_page_id` |  | `Y` |  | Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before). |
+| `player_page_id` | `player_page_id` |  | `Y` |  | Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before). |
 
 ### Returns {#pleague_player-returns}
 
@@ -32,7 +32,7 @@ One player's profile: names, club, jersey, position, height, weight and birthpla
 | col_name | type | description |
 |---|---|---|
 | `player_page_id` | String | The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box random_id on 2022-23+ rows; NOT the box player_id. |
-| `player_id` | Int64 | P. LEAGUE+ player-team membership id (the box player_id), read from the page's trackPlayer() call, e.g. 40 = Wang Da-Ming. NOT the 8-character page id. |
+| `player_id` | Int64 | P. LEAGUE+ player id (the box player_id), read from the page's trackPlayer() call, e.g. 40. NOT the 8-character page id. |
 | `name_zh` | String | Player name as printed (Traditional Chinese, or a transliteration for foreign players). |
 | `name_en` | String | Player name in Latin letters. |
 | `team_zh` | String | Current team's short name in Traditional Chinese. |
@@ -119,7 +119,7 @@ One player's season totals and per-game averages, league and East Asia Super Lea
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_page_id` | `player_page_id` |  | `Y` |  | Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before). |
+| `player_page_id` | `player_page_id` |  | `Y` |  | Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before). |
 
 ### Returns {#pleague_player_seasons-returns}
 

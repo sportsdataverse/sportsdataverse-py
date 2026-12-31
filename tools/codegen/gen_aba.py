@@ -111,7 +111,7 @@ def _player_fields() -> Dict[str, Any]:
                 "required": True,
                 "description": (
                     "Required. ABA player id (global: one person keeps one id across seasons and both leagues), "
-                    "e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players."
+                    "e.g. 4807; ``player_id`` in aba_box_players."
                 ),
             },
             dict(_SEASON_P),
@@ -331,8 +331,7 @@ LOCAL: Dict[str, str] = {
     "calendar and standings pages).",
     "team_id": "ABA club id (global: the same id in every season and in both leagues, e.g. Partizan = 22 in 2008-09 "
     "and 2025-26). Joins every frame that carries it; the calendar has club names only.",
-    "player_id": "ABA player id (global: one person keeps one id across seasons and both leagues, e.g. Carlik Jones = "
-    "4807), cast to an integer. Join on it, never on the printed name.",
+    "player_id": "ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast to an integer. Join on it, never on the printed name.",
     "period_no": "1-based position of the period: 1-4 for Q1-Q4, then 5 for OT1, 6 for OT2.",
     "home_points": "Home points scored IN the period (not cumulative).",
     "away_points": "Away points scored IN the period (not cumulative).",

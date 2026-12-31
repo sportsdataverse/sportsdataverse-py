@@ -736,7 +736,7 @@ def parse_wjbl_player_period_leaders(raw: Any, *, return_as_pandas: bool = False
 
     Returns:
         One row per ``period_category`` (see ``wjbl_team_period_stats``): for ``home_`` and ``away_`` the leading
-        scorer, passer and rebounder as ``*_player`` (``'#8 高田 真希'``, tied players joined by ``' , '``) and the
+        scorer, passer and rebounder as ``*_player`` (``'#8 山田 花子'``, tied players joined by ``' , '``) and the
         matching ``*_value`` (``'6点'`` points, ``'4本'`` assists, ``'1-0-1'`` offensive-defensive-total rebounds, tied
         values joined the same way). The strings are kept as sent. Zero rows for an empty or malformed body.
 
@@ -747,7 +747,7 @@ def parse_wjbl_player_period_leaders(raw: Any, *, return_as_pandas: bool = False
         Quick start::
 
             from sportsdataverse.basketball.wjbl import parse_wjbl_player_period_leaders
-            parse_wjbl_player_period_leaders({"play_schedule_id": 7987, "periods": {"1": {"periodCategory": 1, "home_point_player": "#30 三浦 舞華", "home_point_value": "5点"}}})
+            parse_wjbl_player_period_leaders({"play_schedule_id": 7987, "periods": {"1": {"periodCategory": 1, "home_point_player": "#30 山田 花子", "home_point_value": "5点"}}})
     """
     return _finish(_period_rows(raw), "parse_wjbl_player_period_leaders", return_as_pandas)
 
@@ -953,7 +953,7 @@ def parse_wjbl_roster(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.wjbl import parse_wjbl_roster
-            parse_wjbl_roster({"league_id": 45, "league_title": "25-26 Wリーグ", "team_id": 13, "players": [{"player_id": 14380, "player_name": "古木 梨子"}]})
+            parse_wjbl_roster({"league_id": 45, "league_title": "25-26 Wリーグ", "team_id": 13, "players": [{"player_id": 1, "player_name": "山田 花子"}]})
     """
     body = _obj(raw)
     head = {
@@ -1011,7 +1011,7 @@ def parse_wjbl_player(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.wjbl import parse_wjbl_player
-            parse_wjbl_player({"player_id": 9799, "player_name": "山田 花子", "player_height": "170cm", "player_weight": "60kg"})
+            parse_wjbl_player({"player_id": 1, "player_name": "山田 花子", "player_height": "170cm", "player_weight": "60kg"})
     """
     body = _obj(raw)
     if body.get("player_id") is None:

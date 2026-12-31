@@ -26,7 +26,7 @@ plays for the 2025-26 NBL season; `nbl_au` does.
 | `atrium` | Sportradar Atrium | many competitions, five of them with functions of their own (below) | `atrium_*`, `lnb_*`, `lnbp_*`, ... |
 | `nbl_au` | NBL Australia (Rosetta) | NBL, WNBL (women) and NBL1; pick with `org=` | `nbl_rosetta_*` |
 | `feb` | Spanish federation (FEB) | the FEB competitions | `feb_*` |
-| `scb` | the German leagues' stats provider | BBL and DBBL (Germany). **Refuses requests since December 2026** | `scb_*` |
+| `scb` | the German leagues' stats provider | BBL and DBBL (Germany). **Has refused requests since December 2026** | `scb_*` |
 | `lba` | Lega Basket | Serie A (Italy) | `lba_*` |
 | `acb` | Liga ACB | Liga Endesa (Spain) | `acb_*` |
 | `ibba` | Israel Basketball Association | the Israeli leagues | `ibba_*` |
@@ -56,7 +56,7 @@ plays for the 2025-26 NBL season; `nbl_au` does.
 Leagues with functions of their own in `genius`: `slb_*` and `wbbl_*` (Britain), `esake_*`
 (Greece), `bal_*` (Africa), `nznbl_*` (New Zealand), `lnbm_*` (Romania), `lub_*` (Uruguay),
 `mpbl_*` (Philippines), `ibl_*` (Indonesia), `sbl_herr_*` and `sbl_dam_*` (Sweden),
-`urvalsdeild_*` (Iceland) and `lfb_*` (France, women; 2018 and 2019 only). In `atrium`:
+`urvalsdeild_*` (Iceland; 2025 and 2027 only) and `lfb_*` (France, women; 2018 and 2019 only). In `atrium`:
 `lnb_*` (France, men), `lnbp_*` (Mexico), `nbl1_*` (Australia), `lmb_*` (El Salvador) and
 `lpb_*` (Panama).
 
@@ -71,9 +71,9 @@ have no list of games, so you need a match id you already know; the
 ## What each home covers
 
 Most homes have a schedule or results, standings, box scores and play-by-play;
-many add shot charts, leaders and player pages. Three exceptions: `cebl` and `cibacopa`
+many add shot charts, leaders and player pages. The exceptions: `cebl` and `cibacopa`
 have no box scores or plays of their own (their games carry a Genius match id that opens
-them in `genius`), and `genius` has no standings. Each home also exports its parsers,
+them in `genius`), and `genius`, `ibba` and `cba` have no standings. Each home also exports its parsers,
 named for the function prefix (`parse_cebl_*`, `parse_sportpress_*`).
 
 The league pages list every function with its parameters and Returns table:
@@ -86,12 +86,13 @@ Basketball in the sidebar.
 - **Seasons are END years** at the public API (`season=2026` is 2025-26 for a
   winter league; a summer league's season is its calendar year), with two exceptions.
   EuroLeague and EuroCup take a code with the START year: `E2025` or `U2025` is 2025-26.
-  FIBA national-team events use the year of the event.
+  FIBA events, the Intercontinental Cup for clubs too, use the year of the event.
 - **Check the id before you join seasons.** Player ids do not last in `ibba_*` (use the
-  `ibba_segev_*` ids, which last longer), `kls` or `plg`, and Genius games have none (`pno`
-  is a number inside one game): match on name, team and shirt number. Team ids are new each
-  season in `ibba_*`, `kls`, `feb` and `bnxt`. The column's description in the Returns table
-  says what it is.
+  `ibba_segev_*` ids, which last longer) or `kls`, and Genius games have none (`pno`
+  is a number inside one game): match on name, team and shirt number. In `plg`, use
+  `player_id`, not `random_id`. Team ids are new each season in `ibba_*`, `kls`, `feb`,
+  `bnxt`, `kzs`, `laliganacional`, `acb` and `lba`; join seasons on `club_id`,
+  which `lba_teams` has for `lba`. The column's description in the Returns table says what it is.
 - **Times are not all in one zone.** EuroLeague, ACB and NBL give UTC. Genius gives local
   time and does not say which zone. Read the column's description before you sort games
   across leagues.

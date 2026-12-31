@@ -33,9 +33,9 @@ Player box score of one finished game: minutes, points, shooting splits, rebound
 |---|---|---|
 | `gid` | Int64 | P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (1-12 = 2020-21 pre-season, 13 = the 2020-21 opener, 197 = the 2022-23 opener, 662 = the 2025-26 opener), with gaps; a row id, not a count. The {gid} of /game/{gid}. |
 | `side` | String | Which team the row belongs to: home or away. The box lists home first, the play-by-play and the schedule list away first. |
-| `player_id` | Int64 | P. LEAGUE+ player-team membership id on the site (key space: the member id the player page passes to trackPlayer(), e.g. 40 = Wang Da-Ming), cast to an integer. NOT the 8-character page id. Join box rows on it, never on the printed name. |
+| `player_id` | Int64 | P. LEAGUE+ player id on the site, the same in every season and at every club for nearly all players (key space: the member id the player page passes to trackPlayer(), e.g. 40), cast to an integer. NOT the 8-character page id. Join box rows on it, never on the printed name. |
 | `person_id` | String | Preciser person uuid (key space: the analytics vendor's persons): the join between a box row and a pleague_preciser_shots row. Present on played rows from 2022-23; null on 2020-21 and 2021-22 rows and did-not-play rows (the refs notes report some 2025-26 finals boxes without it; gid 716 has it). |
-| `random_id` | String | The 8-character page id of /player/{id} (same space as player_page_id). Reliable from 2022-23 only: on 2020-21 and 2021-22 rows it is wrong for most players (gid 13 gives Wang Da-Ming the page of Li Xiao-Ming), so never join across eras on it. |
+| `random_id` | String | The 8-character page id of /player/{id} (same space as player_page_id). Reliable from 2022-23 only: on 2020-21 and 2021-22 rows it is wrong for most players (it leads to the page of another player), so never join across eras on it. |
 | `name_zh` | String | Player name as printed (Traditional Chinese, or a transliteration for foreign players). |
 | `jersey` | String | Shirt number as printed, a string ('0', '00' and '10' differ). |
 | `starter` | Boolean | True for a starter (the site's '〇' marker). Null on did-not-play rows. |

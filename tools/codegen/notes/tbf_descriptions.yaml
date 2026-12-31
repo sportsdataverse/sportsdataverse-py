@@ -568,7 +568,7 @@ tbf_shots:
   player_name: Player name as TBF prints it for that route (title case, Turkish letters
     kept).
   shot_player_id: 'Shooter id in the SHOT-CHART key space, which is NOT the TBF person
-    id of the box score (Quentin Peterson = 2814324 here, 501076 as a TBF person):
+    id of the box score (one player is 2814324 here and 501076 as a TBF person):
     join shots to box rows on player_name + jersey_number + side.'
   side: Side of the shooting team (isHome).
   x: 'Court x position: integer percent (0-100) of the LENGTH of a horizontal full

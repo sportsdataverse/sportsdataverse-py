@@ -37,7 +37,7 @@ Many more leagues have modules, from Japan (`bleague`) and Lithuania (`lkl`) to 
 For every league on this page a season is the year it ends, so 2025-26 is `2026`. Requests to one site are spaced one or two
 seconds apart, so give a whole season a little time.
 
-**The German sites refuse requests since December 2026.** The German tables on this page are from an earlier run. To run the
+**The German sites have refused requests since December 2026.** The German tables on this page are from an earlier run. To run the
 recipe yourself, take Germany out of `leagues`.
 
 

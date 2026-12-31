@@ -82,7 +82,7 @@ _PID_P = {
     "type": "str",
     "required": True,
     "description": (
-        "Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Wang Da-Ming); ``player_page_id`` in "
+        "Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in "
         "pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before)."
     ),
 }
@@ -430,14 +430,14 @@ LOCAL: Dict[str, str] = {
     "home_score": "Home team's final points (0 on a future game).",
     "period": "Period label: Q1-Q4, then OT1, OT2 for overtime.",
     "period_no": "1-based position of the period: 1-4 for Q1-Q4, then 5 for OT1, 6 for OT2.",
-    "player_id": "P. LEAGUE+ player-team membership id on the site (key space: the member id the player page passes to "
-    "trackPlayer(), e.g. 40 = Wang Da-Ming), cast to an integer. NOT the 8-character page id. Join box rows on it, never "
+    "player_id": "P. LEAGUE+ player id on the site, the same in every season and at every club for nearly all players (key space: the member id the player page passes to "
+    "trackPlayer(), e.g. 40), cast to an integer. NOT the 8-character page id. Join box rows on it, never "
     "on the printed name.",
     "person_id": "Preciser person uuid (key space: the analytics vendor's persons): the join between a box row and a "
     "pleague_preciser_shots row. Present on played rows from 2022-23; null on 2020-21 and 2021-22 rows and did-not-play "
     "rows (the refs notes report some 2025-26 finals boxes without it; gid 716 has it).",
     "random_id": "The 8-character page id of /player/{id} (same space as player_page_id). Reliable from 2022-23 only: on "
-    "2020-21 and 2021-22 rows it is wrong for most players (gid 13 gives Wang Da-Ming the page of Li Xiao-Ming), so never "
+    "2020-21 and 2021-22 rows it is wrong for most players (it leads to the page of another player), so never "
     "join across eras on it.",
     "player_page_id": "The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box random_id on 2022-23+ rows; "
     "NOT the box player_id.",
@@ -679,8 +679,8 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         },
     },
     "player": {
-        "player_id": "P. LEAGUE+ player-team membership id (the box player_id), read from the page's trackPlayer() "
-        "call, e.g. 40 = Wang Da-Ming. NOT the 8-character page id.",
+        "player_id": "P. LEAGUE+ player id (the box player_id), read from the page's trackPlayer() "
+        "call, e.g. 40. NOT the 8-character page id.",
         "name_en": "Player name in Latin letters.",
         "team_zh": "Current team's short name in Traditional Chinese.",
         "team_en": "Current team's English name.",

@@ -787,7 +787,7 @@ lba_team_box_score:
     row))
   val_lega: LBA efficiency rating (`valutazione Lega`). (team totals (players + team
     row))
-  val_oer: Points per possession of the team, as the league gives it. The players' formula (points / (FGA + turnovers + FTA / 2)) fits only a small part of the team rows.
+  val_oer: Mean of the players' OER, counting only players with an OER above 0; not the team's points per possession.
 lba_team_players_stats:
   aplus_dp_sum: 'Season total of `aplus_dp`, an unverified metric (not plus-minus
     or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists).'

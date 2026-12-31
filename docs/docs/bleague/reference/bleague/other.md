@@ -349,7 +349,7 @@ Team leaders per statistic and period category (v1 feed only).
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. 5 to 8 = the first to fourth overtime, 17 = all overtimes together. |
+| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game. |
 | `category` | Int64 | Leader category code, decoded by matching count to the box score: 1 points, 2 assists, 3 steals, 4 blocks, 5 rebounds, 8 shots blocked. |
 | `category_name` | String | English name of category (points, assists, steals, blocks, rebounds, blocks_received); null for an unknown code. |
 | `rank` | Int64 | Rank within the team for the category (1 = best; ties share a rank). |

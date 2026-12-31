@@ -371,7 +371,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "team_id": "Team-season id of the acting team (new every season); null on period lines and on every play up to 2023-24.",
         "player_id": "FEB person id of the actor (stable across seasons); null on team and period lines and on every play up to 2023-24.",
         "license_id": "Per-season player license id of the actor (changes when the player re-registers; "
-        "A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24.",
+        "one player has 10901171 in 2025-26 and 11266668 in 2026-27). Null on team and period lines and on every play up to 2023-24.",
         "action": "Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, "
         "subst, timeout, period. Null up to 2023-24.",
         "text": "Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older wording, and up to 2023-24 this is all a play has.",

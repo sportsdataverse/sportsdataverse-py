@@ -408,6 +408,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "team_name_native": "The player's team name in native script, joined from the body's teams array; blank for most clubs.",
         "position": "Playing position: G, F, C, PG, SG, SF, PF or GF; null on some rows.",
         "bib": "Jersey number as a string ('00' and '0' are distinct).",
+        "player_name": "Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script. Absent on some rows.",
     },
     "pbp": {
         "clock": "Time left in the period as sent, an ISO 8601 duration (`PT8M58S`). Null on a body the server built before it sent the clock (seen without it on 2026-10-12, with it on every event of 11 games from 2023-24 to 2026-27 on 2026-12-23).",
@@ -416,6 +417,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "fixture_id": "DataCore fixture (game) UUID v1 from the request.",
         "team_id": "DataCore team UUID v1 of the acting team; null on events with no team.",
         "player_id": "DataCore person UUID v1 of the acting player; null for team events (team rebounds, timeouts).",
+        "player_name": "Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script. Absent on some rows.",
     },
     "team_box": {"team_id": "DataCore team (entity) UUID v1 (the wire's entityId)."},
     "team_box_by_period": {
@@ -434,10 +436,20 @@ ROUTE: Dict[str, Dict[str, str]] = {
     "players": {
         "season": "Season END year of the filter, from the request; null when no season was passed.",
         "season_id": "DataCore season UUID v1 of the filter; null when no season was passed.",
+        "name": "Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.",
     },
     "player_stats": {"player_id": "DataCore person UUID v1, from the request (the body carries none)."},
-    "leaders": {"season_id": "DataCore season UUID v1 of the leader row."},
-    "team_leaders": {"season_id": "DataCore season UUID v1 of the leader row."},
+    "leaders": {
+        "season_id": "DataCore season UUID v1 of the leader row.",
+        "player_name": "Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.",
+    },
+    "team_leaders": {
+        "season_id": "DataCore season UUID v1 of the leader row.",
+        "player_name": "Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.",
+    },
+    "player": {
+        "name": "Player display name in 'FAMILY Given' form with the family name upper-cased (YAMADA Taro), in Latin script.",
+    },
 }
 
 

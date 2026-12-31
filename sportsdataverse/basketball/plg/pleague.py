@@ -890,7 +890,7 @@ def pleague_player(
     Example URL: https://pleagueofficial.com/player/1JbPozLB
 
     Args:
-        player_page_id: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before).
+        player_page_id: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before).
         return_parsed: parse the payload through parse_pleague_player -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1006,7 +1006,7 @@ def pleague_player_seasons(
     Example URL: https://pleagueofficial.com/player/1JbPozLB
 
     Args:
-        player_page_id: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before).
+        player_page_id: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before).
         return_parsed: parse the payload through parse_pleague_player_seasons -> polars DataFrame (default True). Pass return_parsed=False for the raw record (``dict``): the page record, the box body as the site sends it, or the parsed play-by-play record, plus ``_request`` (kind and the season, stage, game or player asked for).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

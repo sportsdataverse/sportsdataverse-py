@@ -789,7 +789,7 @@ def _one_event(g: _Game, era: str, p: Row, side: int | None, text: str) -> Part:
     if era == "events" and p.get("actionSubType"):  # "13, M. Tass" + the event, or an event + its detail
         if pid and pid not in g.names:  # another id than the roster's: "33, M. Ihring"
             name = text.split(", ", 1)[-1]
-            shirt = (side, text.split(",", 1)[0], _last_name(name))  # "0, J. Williams" is Reigarvius Williams
+            shirt = (side, text.split(",", 1)[0], _last_name(name))  # "0, J. Smith" is John Smith
             pid = g.by_name.get((side, _short_name(name))) or g.by_shirt.get(shirt) or pid
         text = p["actionSubType"] if pid else f"{text} - {p['actionSubType']}"
     return side, pid, name, _event_type(text), text

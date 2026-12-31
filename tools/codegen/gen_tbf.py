@@ -632,7 +632,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "period": "Period number of the attempt: 1-4; overtime numbering is unverified.",
         "side": "Side of the shooting team (isHome).",
         "shot_player_id": "Shooter id in the SHOT-CHART key space, which is NOT the TBF person id of the box score "
-        "(Quentin Peterson = 2814324 here, 501076 as a TBF person): join shots to box rows on player_name + "
+        "(one player is 2814324 here and 501076 as a TBF person): join shots to box rows on player_name + "
         "jersey_number + side.",
         "made": "True when the attempt was made (isSucceed).",
     },

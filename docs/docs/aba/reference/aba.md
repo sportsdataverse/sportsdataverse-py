@@ -159,7 +159,7 @@ Player box score of one finished game (2001-02 on): minutes, points, shooting sp
 | `side` | String | 'home' or 'away' (the home team is listed first everywhere on the site). |
 | `team_id` | Int64 | ABA club id (global: the same id in every season and in both leagues, e.g. Partizan = 22 in 2008-09 and 2025-26). Joins every frame that carries it; the calendar has club names only. |
 | `jersey` | Int64 | Jersey number worn in the game (the box lists players by jersey number). |
-| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. John Doe = 1234), cast to an integer. Join on it, never on the printed name. |
+| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast to an integer. Join on it, never on the printed name. |
 | `player_name` | String | Name as the box prints it: 'Surname I.' (diacritics kept). |
 | `starter` | Boolean | In the starting five: the box marks it with '*' (matches the play-by-play 'in starting lineup' rows on every sample). Null for the whole game when no row carries a '*' (box-only seasons, 2008-09 sample). |
 | `on_court_at_end` | Boolean | On court at the final buzzer: the box prints the name in bold (matches the substitutions in the play-by-play on every sample). Null for the whole game when no name is bold (box-only seasons). |
@@ -312,7 +312,7 @@ Play-by-play of one finished game (2017-18 on), in game order: shots, rebounds, 
 | `side` | String | Which column the event sits in: 'home', 'away', or null for game/period markers and bare-clock rows. A timeout row gets the side of its team badge. |
 | `team_id` | Int64 | ABA club id (global: the same id in every season and in both leagues, e.g. Partizan = 22 in 2008-09 and 2025-26). Joins every frame that carries it; the calendar has club names only. |
 | `jersey` | Int64 | Jersey number as printed; the play-by-play omits it on some rows (all starting-lineup rows and many home rows), so it is null there. |
-| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. John Doe = 1234), cast to an integer. Join on it, never on the printed name. |
+| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast to an integer. Join on it, never on the printed name. |
 | `player_name` | String | Name as the play-by-play prints it: 'SURNAME I' upper case (the trailing '.' belongs to the event text on the page and is dropped). |
 | `text` | String | Event text in English after the player's name: '<action> (<qualifier>)', 'in starting lineup', or the whole text of a team / game row ('(defensive)', 'Timeout', 'start of 1. quarter'). Null on bare-clock rows ('10:00' with nothing else, opening some periods). |
 | `action` | String | text without its parenthesized qualifier; see the action table below the route. Null on team rows (they print only '(qualifier)') and bare-clock rows. |
@@ -587,7 +587,7 @@ One player's bio for one season and league: club, position, height, birth date a
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players. |
+| `player_id` | `player_id` |  | `Y` |  | Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807; ``player_id`` in aba_box_players. |
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``). |
 | `league` | `league` |  |  | `Y` | League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host. |
 
@@ -597,7 +597,7 @@ One player's bio for one season and league: club, position, height, birth date a
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. John Doe = 1234), cast to an integer. Join on it, never on the printed name. |
+| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast to an integer. Join on it, never on the printed name. |
 | `season` | Int64 | Season END year (2026 = 2025-26): the site's START-year key sez (25) plus 2001. |
 | `league_id` | Int64 | League code, the site's lea: 1 = ABA League, 2 = ABA League 2. |
 | `league` | String | League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper's league argument. |
@@ -637,7 +637,7 @@ One player's game log for one season and league: one row per game with the box-s
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807 (Carlik Jones); ``player_id`` in aba_box_players. |
+| `player_id` | `player_id` |  | `Y` |  | Required. ABA player id (global: one person keeps one id across seasons and both leagues), e.g. 4807; ``player_id`` in aba_box_players. |
 | `season` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26). ``aba_runtime`` sends the site's START-year key ``sez = season - 2001`` (25). The ABA League's first season is 2001-02 (``season=2002``). |
 | `league` | `league` |  |  | `Y` | League: ``aba`` (ABA League, www.aba-liga.com, site code lea=1) or ``aba2`` (ABA League 2, druga.aba-liga.com, lea=2). Both sites serve one database; the runtime asks the league's own host. |
 
@@ -647,7 +647,7 @@ One player's game log for one season and league: one row per game with the box-s
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. John Doe = 1234), cast to an integer. Join on it, never on the printed name. |
+| `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. 4807), cast to an integer. Join on it, never on the printed name. |
 | `season` | Int64 | Season END year (2026 = 2025-26): the site's START-year key sez (25) plus 2001. |
 | `league_id` | Int64 | League code, the site's lea: 1 = ABA League, 2 = ABA League 2. |
 | `league` | String | League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the wrapper's league argument. |

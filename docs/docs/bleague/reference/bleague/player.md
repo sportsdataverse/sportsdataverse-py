@@ -38,7 +38,7 @@ Player box score per period category: minutes, points, shooting, rebounds, assis
 | `team_side` | String | Side of the game the row belongs to: home or away. |
 | `team_id` | String | B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
 | `category` | Int64 | Row category: 1 = player, 2 = team / coaches row (team-credited stats; on v1 it names the head coach), 3 = team totals (合計). One row per (category, player, period category). |
-| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. 5 to 8 = the first to fourth overtime, 17 = all overtimes together. |
+| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game. |
 | `team_name_j` | String | Team name in Japanese (official name, e.g. アルバルク東京 = Alvark Tokyo). |
 | `team_name_e` | String | Team name in English, uppercase ('ALVARK TOKYO'). |
 | `player_id` | String | B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = '1234'). A string on v2, an integer on v1; both are text here. Null where the row names no player. |

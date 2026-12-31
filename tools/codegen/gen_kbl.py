@@ -556,6 +556,9 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "game_code": "Competition type within the season: 01 regular season (the only value the list returns).",
         "season": "Season END year (2026 = 2025-26), derived from season_code through the crosswalk (kbl_codes.SEASONS).",
     },
+    "player_box": {
+        "margin_cn": "Plus-minus: the point margin while the player was on court. This game. 999 means that there is no value.",
+    },
 }
 
 

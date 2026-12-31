@@ -520,6 +520,19 @@ ROUTE: Dict[str, Dict[str, str]] = {
             "sub_type, a real shot clock) or backfill (older seasons and NBL1 2025: no fixtureId, oldest first, "
             "camelCase sub_type, shot_clock repeating the game clock)."
         ),
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
+    },
+    "match_player_box": {
+        "field_goals_made": "Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two",
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
+    },
+    "match_player_period_box": {
+        "field_goals_made": "Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two",
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
+    },
+    "match_team_box": {
+        "field_goals_made": "Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two",
+        "period_type": "Period type: regular or overtime. The first overtime is period 11, the second 12.",
     },
 }
 

@@ -499,7 +499,7 @@ One player's per-season rows and career row (totals or per game).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); ``player_id`` in cebl_player_stats. |
+| `player_id` | `player_id` |  | `Y` |  | Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats. |
 | `mode` | `mode` |  |  | `Y` | TOTALS (sums over the selected games) or PER_GAME (per-game averages); the API requires one. |
 | `career_only` | `career_only` |  |  | `Y` | True returns the career row alone; False the per-season rows and the career row. |
 | `competition` | `competition` |  |  | `Y` | REGULAR (regular season) or FINALS (the playoffs). None = both. |
@@ -572,7 +572,7 @@ One player's profile and current team: name, nationality, birth date, position, 
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); ``player_id`` in cebl_player_stats. |
+| `player_id` | `player_id` |  | `Y` |  | Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats. |
 
 ### Returns {#cebl_player-returns}
 
@@ -623,7 +623,7 @@ One player's game log: one row per game played, with the Genius match id of the 
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. CEBL player id (global across seasons and teams), e.g. 570965 (Javonte Smart); ``player_id`` in cebl_player_stats. |
+| `player_id` | `player_id` |  | `Y` |  | Required. CEBL player id (global across seasons and teams), e.g. 570965; ``player_id`` in cebl_player_stats. |
 | `season` | `season` |  |  | `Y` | Season: the calendar year (May to August) = the sdv END year. None = every season combined (the Stats Hub's All-Time). An unknown year answers NoDataError. |
 | `competition` | `competition` |  |  | `Y` | REGULAR (regular season) or FINALS (the playoffs). None = both. |
 

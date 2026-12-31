@@ -212,8 +212,7 @@ endpoints:
   parser: parse_pleague_player
   path: /player/{player_page_id}
   path_params:
-  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'
-      = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in
+  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in pleague_stat_player, ``random_id`` in
       pleague_box_players from 2022-23 (unreliable before).
     name: player_page_id
     required: true
@@ -234,8 +233,7 @@ endpoints:
   parser: parse_pleague_player_seasons
   path: /player/{player_page_id}
   path_params:
-  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'
-      = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in
+  - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'); ``player_page_id`` in pleague_stat_player, ``random_id`` in
       pleague_box_players from 2022-23 (unreliable before).
     name: player_page_id
     required: true

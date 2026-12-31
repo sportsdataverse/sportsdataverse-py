@@ -432,7 +432,10 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "player_name": "Player's given name.",
         "ass": "Assists credited to the player in the game.",
     },
-    "team_box_score": {"team_id": _CTX_TEAM},
+    "team_box_score": {
+        "team_id": _CTX_TEAM,
+        "val_oer": "Mean of the players' OER, counting only players with an OER above 0; not the team's points per possession.",
+    },
     "pbp": {
         "player_name": "Given name of the acting player.",
         "player_surname": "Family name of the acting player.",
@@ -460,6 +463,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "player_surname": "Player's family name.",
         "played_matches": "Games the player appeared in, in the request's championship series.",
         "start_formation": "Games the player started, in the request's championship series.",
+        "aplus_dp_sum": "Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists).",
     },
     "players": _PLAYER_NAMES,
     "player": {
@@ -467,7 +471,10 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "height": "Player's height in centimeters.",
         "weight": "Player's weight in kilograms.",
     },
-    "player_stats": {"player_id": "Player id (global: one id for a whole career); the request's player."},
+    "player_stats": {
+        "player_id": "Player id (global: one id for a whole career); the request's player.",
+        "aplus_dp": "Per-game average of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists) in that season, competition and team.",
+    },
     "standings": {
         "season_start_year": "The wire season field: the season START year (2026 = 2026-27), same as year.",
         "wins": "Games the team has won through the round.",

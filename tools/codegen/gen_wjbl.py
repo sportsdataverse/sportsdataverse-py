@@ -409,6 +409,8 @@ ROUTE: Dict[str, Dict[str, str]] = {
     "pbp": {
         "team_id": "Acting team: franchise id team_id; null on period and game-end lines.",
         "team_side": "Side of the acting team, home or away (from home_away: 1 home, 2 away); null on period and game-end lines.",
+        "end_period_flg": "1 on the end of a quarter or overtime (action1 'クォーターエンド'), else 0.",
+        "play_text": "Display text in Japanese: '#11 山田 2Pシュート○(2点)'. Bracketed running counts: shots '(N点)' = the player's points so far, assists/steals/blocks/turnovers '(N本)' = count so far, rebounds '(o-d-t)' = the player's offensive-defensive-total so far, fouls '(a-b:c)' = a the player's personal fouls, b the team's fouls in the period, c free throws awarded (verified on 7987), substitution '#15 A → #7 B' = A out, B in. Empty on period and game-end lines.",
     },
     "team_period_stats": {
         "home_rebound_off": "Home offensive rebounds in the period, the first number of the wire's 'off-def-total' string.",
@@ -449,6 +451,10 @@ ROUTE: Dict[str, Dict[str, str]] = {
     "game_months": {
         "league_id": "Competition edition id league_id, cast to an integer (the API echoes a string here and an integer elsewhere).",
         "season": "Season END year of the request (2026 = 2025-26); the body itself does not carry it.",
+    },
+    "player": {
+        "player_furigana": "Name reading in hiragana ('やまだ はなこ').",
+        "player_name_en": "Name in romaji, uppercase, 'SURNAME GIVEN' ('YAMADA HANAKO').",
     },
 }
 

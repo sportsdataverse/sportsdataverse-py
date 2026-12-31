@@ -529,6 +529,12 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "plus_minus": "Season total: the team's point difference while the player was on court.",
         "avgplus_minus": "Per game: the team's point difference while the player was on court.",
     },
+    "match": {
+        "status": "Match status: SCHEDULED, CREATED or FINISHED; the site also filters POSTPONED matches. Only FINISHED games have a box score.",
+    },
+    "matches": {
+        "status": "Match status: SCHEDULED, CREATED or FINISHED (the site filters POSTPONED on other lists). Only FINISHED games have a box score.",
+    },
 }
 
 

@@ -328,8 +328,7 @@ COMMON: Dict[str, str] = {
     "player_no": "Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows.",
     "player_name_j": "Player name in Japanese (katakana for foreign players); null on team and game-level rows.",
     "period": "Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).",
-    "period_category": "Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. "
-    "5 to 8 = the first to fourth overtime, 17 = all overtimes together.",
+    "period_category": "Period category: 1-4 = quarters 1-4, 5-8 = the first to fourth overtime, 15 = first half, 16 = second half, 17 = all overtimes together, 18 = whole game.",
     "x": "Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Meters "
     "(x / 100 x 28) are an inference. 2022-23 onward on v2 only.",
     "y": "Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; meters "

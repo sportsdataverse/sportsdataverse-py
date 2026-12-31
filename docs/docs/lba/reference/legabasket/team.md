@@ -61,7 +61,7 @@ Team lines of a final game's box score: the team-booked stats and the totals of 
 | `stoppate_dat` | Int64 | Blocks (`stoppate date`). (team totals (players + team row)) |
 | `stoppate_sub` | Int64 | Own shots blocked (`stoppate subite`). (team totals (players + team row)) |
 | `ass` | Int64 | Assists. (team totals (players + team row)) |
-| `val_oer` | Float64 | Points per possession of the team, as the league gives it. The players' formula (points / (FGA + turnovers + FTA / 2)) fits only a small part of the team rows. |
+| `val_oer` | Float64 | Mean of the players' OER, counting only players with an OER above 0; not the team's points per possession. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
