@@ -7070,7 +7070,8 @@ class NFLPlayProcess:
 
         home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
         # pos_score_diff_end is the END team's margin: restate it for the team this column speaks for (260910005)
-        turned_over = (team != pl.col("end.pos_team.id")).fill_null(False)
+        end_team = pl.col("end.pos_team.id") if "end.pos_team.id" in play_df.columns else team
+        turned_over = (team != end_team).fill_null(False)
         final_margin = pl.when(turned_over).then(-pl.col("pos_score_diff_end")).otherwise(pl.col("pos_score_diff_end"))
         boards = [name for name in ("wp", "vegas_wp") if name in play_df.columns]
         return (
