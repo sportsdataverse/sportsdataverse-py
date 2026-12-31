@@ -104105,6 +104105,12 @@ wnba_matchup_stints:
   season: Season, named by the year it ends.
   seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
   stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+nba_bbref_player_ids:
+  bbref_player_id: 'Basketball-Reference player id (null when not known; no id appears twice).'
+  match_method: 'How the pair was made: by_name (the source matched the names), by_hand (its author typed the id in) or unresolved (no id).'
+  note: 'Why the id is empty; null when there is an id.'
+  player_id: nba.com player id.
+  player_name: nba.com's name for the player.
 ncaa_two_for_one_flags:
   away_1: Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.
   away_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.

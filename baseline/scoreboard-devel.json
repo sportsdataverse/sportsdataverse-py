@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1540,
+      "value": 1541,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1336,
+      "value": 1337,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1135,6 +1135,7 @@
       "sportsdataverse/nba/nba_adj_rapm.py",
       "sportsdataverse/nba/nba_aging_curve.py",
       "sportsdataverse/nba/nba_availability.py",
+      "sportsdataverse/nba/nba_bbref_player_ids.py",
       "sportsdataverse/nba/nba_box_logs.py",
       "sportsdataverse/nba/nba_box_prior.py",
       "sportsdataverse/nba/nba_bpm.py",
@@ -1945,7 +1946,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,540 explicit mypy targets, including 1,336 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,541 explicit mypy targets, including 1,337 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

@@ -6679,6 +6679,7 @@
   "nba_adj_rapm": "models-and-calculators-2",
   "nba_aging_curve": "models-and-calculators-2",
   "nba_availability": "analytics-2",
+  "nba_bbref_player_ids": "ids-and-crosswalks",
   "nba_box_events": "analytics-2",
   "nba_box_logs": "analytics-2",
   "nba_bpm": "models-and-calculators-2",

@@ -268,6 +268,7 @@ from sportsdataverse.nba.nba_projected_box import (  # noqa: F401
 )
 from sportsdataverse.nba.nba_cup import nba_cup_sim, nba_cup_standings  # noqa: F401
 from sportsdataverse.nba.nba_neutral_site import nba_neutral_site_games  # noqa: F401
+from sportsdataverse.nba.nba_bbref_player_ids import nba_bbref_player_ids  # noqa: F401
 from sportsdataverse.nba.nba_game_predict import (  # noqa: F401
     expected_possessions,
     in_game_features,

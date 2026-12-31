@@ -6,6 +6,58 @@ description: "NBA — additional Python functions — IDs and crosswalks — fun
 ---
 # NBA — additional Python functions — IDs and crosswalks
 
+### nba_bbref_player_ids {#nba_bbref_player_ids}
+
+`nba_bbref_player_ids(*, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Basketball-Reference player id for each nba.com player id.
+
+The list covers 5,008 players, 1946-47 to December 2024; 4,990 have an id. Players who arrived after that
+are not in it. Eighteen ids are empty because the source gives one id to two players, names the wrong
+player or has none. Ids are never built from a player's name.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per nba.com player: `player_id` (Int64), `player_name` (nba.com's), `bbref_player_id` (null when not known; no id appears twice), `match_method` (`by_name`: the source matched the names; `by_hand`: the source's author typed the id in; `unresolved`: no id) and `note` (why an id is empty).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | nba.com player id. |
+| `player_name` | String | nba.com's name for the player. |
+| `bbref_player_id` | String | Basketball-Reference player id (null when not known; no id appears twice). |
+| `match_method` | String | How the pair was made: by_name (the source matched the names), by_hand (its author typed the id in) or unresolved (no id). |
+| `note` | String | Why the id is empty; null when there is an id. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_bbref_player_ids
+ids = nba_bbref_player_ids()
+
+# Add the id to player game logs
+
+from sportsdataverse.nba import load_nba_stats_player_game_logs
+logs = load_nba_stats_player_game_logs([2024])
+logs.join(ids.select("player_id", "bbref_player_id"), on="player_id", how="left")
+
+# The player crosswalk keeps nba.com ids as text, so cast first
+
+import polars as pl
+from sportsdataverse.nba import load_nba_player_crosswalk
+xwalk = load_nba_player_crosswalk([2024]).with_columns(player_id=pl.col("nba_player_id").cast(pl.Int64))
+xwalk.join(ids.select("player_id", "bbref_player_id"), on="player_id", how="left")
+
+# The empty ids and why
+
+ids.filter(pl.col("match_method") == "unresolved")
+```
+
 ### nba_crosswalks_from_archive {#nba_crosswalks_from_archive}
 
 `nba_crosswalks_from_archive(season: 'int', espn_schedule: 'pl.DataFrame', espn_game_rosters: 'pl.DataFrame', stats_dir: 'str | Path', min_confidence: 'float' = 0.92, *, fox: 'bool' = False, fox_games: 'bool' = False, alt_root: 'str | Path | None' = None) -> 'dict[str, pl.DataFrame]'`

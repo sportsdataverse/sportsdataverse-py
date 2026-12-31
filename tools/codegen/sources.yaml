@@ -1651,6 +1651,7 @@ categories:
       - sportsdataverse.mbb.mbb_crosswalk
       - sportsdataverse.mbb.mbb_ncaa_espn_crosswalk
       - sportsdataverse.nba.nba_crosswalk
+      - sportsdataverse.nba.nba_bbref_player_ids
       - sportsdataverse.wbb.wbb_crosswalk
       - sportsdataverse.wnba.wnba_crosswalk
       - sportsdataverse.mbb.mbb_ncaa_team_ids
