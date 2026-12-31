@@ -133,6 +133,23 @@ def test_every_fox_timeout_is_charged(monkeypatch, capture, charged):
     assert rows.select("period.number", "end.homeTeamTimeouts", "end.awayTeamTimeouts").rows() == charged
 
 
+@pytest.mark.parametrize("break_first", [True, False])
+def test_a_fox_timeout_at_the_two_minute_break_is_charged(monkeypatch, break_first):
+    """The 2025 capture with its first Florida State timeout moved from 1:26 to the break's clock, on either side of it."""
+    capture = _load_fox()
+    for plays in (g["plays"] for s in capture["pbp"]["sections"] for g in s["groups"]):
+        called = next((p for p in plays if p.get("playDescription") == "Timeout #1 by FSU."), None)
+        if called:
+            plays.remove(called)
+            stop = next(i for i, p in enumerate(plays) if p["title"] == "Two Minute Warning")
+            assert plays[stop]["timeOfPlay"] == "2:00"
+            plays.insert(stop + break_first, called | {"timeOfPlay": "2:00"})
+    monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp_fox._fox_get", lambda path, **kw: capture)
+    plays = pl.DataFrame(fox_cfb_play_process(41616)["plays"], infer_schema_length=None)
+    rows = plays.filter(pl.col("text").str.starts_with("Timeout #"))
+    assert rows.select("clock.displayValue", "end.homeTeamTimeouts").rows() == [("2:00", 2), ("0:18", 1), ("5:41", 3)]
+
+
 def test_int_play_dtypes_types_float_columns_back_to_int():
     """pandas hands back a documented-integer column as float64 when any play leaves it empty; the
     boundary types it back, so polars 2.0's ``is_in([2, 3])`` (which raises on Float64) works."""

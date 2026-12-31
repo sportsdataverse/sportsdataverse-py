@@ -6316,7 +6316,8 @@ def _team_timeout_windows(
     window = pl.when(period <= 2).then(1).when(period <= 4).then(2).otherwise(ot_window)
     allotted = pl.when(period <= 4).then(3).otherwise(1)
     automatic = _two_minute_timeout(season)
-    uncharged = automatic | _media_timeout(plays, season) if espn_feed else automatic
+    # the other feeds' break rows name no team, and a team can call time beside one (CBS 401752706: UTEP at 2:00)
+    uncharged = automatic | _media_timeout(plays, season) if espn_feed else pl.lit(False)
     repeated = (pl.col("text") == pl.col("text").shift(1)).fill_null(False)
     if season >= TWO_MINUTE_TIMEOUT_FROM and "wallclock" in plays.columns:
         # ESPN can name the same team on the media break and its subsequent timeout.
