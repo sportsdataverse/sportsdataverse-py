@@ -559,3 +559,9 @@ sdv-py abd28b43.
 The NFL's charted air yards of every throw of 401872922 by GSIS play id, null where none was charted: `air_yards` of its
 `pass_attempt == 1 and sack == 0` rows in the `nfl_model_pbp` release's 2026 file, read 2026-12-26. Read by
 `tests/football/test_usage_adot_rz_share.py`.
+
+## Declined beside enforced (`declined_beside_enforced/`)
+
+Two 2026 games, each with a snap wiped out by an enforced foul while a second foul on it was declined: 401873142 (BUF @ DEN,
+play 401873142771) and 401873146 (TB @ ATL, play 4018731461038). Fetched from the summary URL above on 2026-12-31, one
+request each, and trimmed to the same keys. Read by `tests/nfl/test_nfl_declined_beside_enforced.py`.
