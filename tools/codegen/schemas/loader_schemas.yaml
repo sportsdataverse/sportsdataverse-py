@@ -16418,6 +16418,8 @@ load_nba_player_crosswalk:
   type: Float64
 - name: match_keys
   type: String
+- name: bbref_player_id
+  type: String
 load_nba_player_impact:
 - name: player_id
   type: Int64

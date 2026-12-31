@@ -14777,6 +14777,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "match_method": pl.String,
         "match_confidence": pl.Float64,
         "match_keys": pl.String,
+        "bbref_player_id": pl.String,
     },
     "loader_schemas:load_nba_player_impact": {
         "player_id": pl.Int64,

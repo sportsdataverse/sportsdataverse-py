@@ -51391,6 +51391,7 @@ load_nba_percentiles:
   season: "Season end-year (2026 = the 2025-26 season)."
   team_games: "Regular-season and playoff team-games the ladder ranks."
 load_nba_player_crosswalk:
+  bbref_player_id: 'Basketball-Reference player id, joined on nba_player_id (players through December 2024; later debuts are null).'
   nba_jersey_num: Player's jersey number as listed by the NBA Stats API.
   nba_player_id: NBA Stats player id side of the ESPN-to-NBA player crosswalk.
   nba_player_name: Player name as listed by the NBA Stats API.
