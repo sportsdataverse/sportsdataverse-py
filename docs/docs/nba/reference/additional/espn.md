@@ -137,12 +137,12 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `birth_place_country` | String | Birth place country. |
 | `headshot_href` | String | Headshot image URL. |
 | `headshot_alt` | String | Alternative-text label for the headshot. |
-| `contracts_href` | String |  |
+| `contracts_href` | String | ESPN API hyperlink reference URL for the full list of the player's historical contract records. |
 | `experience_years` | Int64 | Experience years. |
-| `contract_href` | String |  |
+| `contract_href` | String | ESPN API hyperlink reference URL for the player's full contract resource. |
 | `contract_bird_status` | Int64 | Contract bird status. |
 | `contract_base_year_compensation_active` | Boolean | Contract base year compensation active. |
-| `contract_poison_pill_provision_active` | Boolean |  |
+| `contract_poison_pill_provision_active` | Boolean | Whether the poison-pill provision of the player's contract is active, per ESPN. |
 | `contract_incoming_trade_value` | Int64 | Contract incoming trade value. |
 | `contract_outgoing_trade_value` | Int64 | Contract outgoing trade value. |
 | `contract_minimum_salary_exception` | Boolean | Contract minimum salary exception. |
@@ -150,8 +150,8 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `contract_salary` | Int64 | Contract salary. |
 | `contract_salary_remaining` | Int64 | Contract salary remaining. |
 | `contract_years_remaining` | Int64 | Contract years remaining. |
-| `contract_season_href` | String |  |
-| `contract_team_href` | String |  |
+| `contract_season_href` | String | ESPN API hyperlink reference URL for the specific season-level contract detail resource. |
+| `contract_team_href` | String | ESPN API hyperlink reference URL for the team associated with the player's contract. |
 | `contract_trade_kicker_active` | Boolean | Contract trade kicker active. |
 | `contract_trade_kicker_percentage` | Float64 | Contract trade kicker percentage (0-1 decimal). |
 | `contract_trade_kicker_value` | Int64 | Contract trade kicker value. |
@@ -163,8 +163,8 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `draft_round` | Int64 | Round of the draft selection. |
 | `draft_year` | Int64 | Draft year (4-digit). |
 | `draft_selection` | Int64 | Draft selection. |
-| `draft_team_href` | String |  |
-| `draft_pick_href` | String |  |
+| `draft_team_href` | String | ESPN API hyperlink reference URL for the team that originally drafted this player. |
+| `draft_pick_href` | String | ESPN API hyperlink reference URL for the draft-pick record associated with this player. |
 | `status_id` | Int64 | Status identifier. |
 | `status_name` | String | Status label. |
 | `status_type` | String | Status type. |
@@ -175,7 +175,7 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `position_abbreviation` | String | Short code of the athlete's listed position (e.g. G, F, RW, OL), from ESPN's position resource. |
 | `position_leaf` | Boolean | Whether the position is a leaf of ESPN's position tree; False marks a grouping, not a specific role. |
 | `birth_place_state` | String | Birth place state. |
-| `college_athlete_href` | String |  |
+| `college_athlete_href` | String | ESPN API hyperlink reference URL for the athlete's college profile resource. |
 | `hand_type` | String | Hand type. |
 | `hand_abbreviation` | String | Hand abbreviation. |
 | `hand_display_value` | String | Hand display value. |

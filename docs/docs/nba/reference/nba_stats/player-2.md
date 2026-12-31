@@ -810,7 +810,7 @@ Player profile v2.
 | `vs_team_abbreviation` | String | Three-letter abbreviation of the opponent in the game where the career high was set, such as GSW. |
 | `stat` | String | Stat. |
 | `stat_value` | Int64 | Stat value. |
-| `stat_order` | Int64 |  |
+| `stat_order` | Int64 | Position of the statistic in the player's list of career highs, starting at 1; it orders the `stat` categories and is not a league rank. |
 | `date_est` | String | Date of the game where the career high was set, as an ISO 8601 timestamp with the time set to midnight, such as 2018-05-31T00:00:00. |
 
 **NextGame**

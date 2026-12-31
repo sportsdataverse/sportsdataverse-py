@@ -766,12 +766,12 @@ Row-subset of `lineups`; schema unchanged.
 | `d_mid_rate` | Float64 | Share of opponents' field goal attempts that were mid-range shots while this lineup was on the court. |
 | `ft_rate` | Float64 | Ft rate. |
 | `d_ft_rate` | Float64 | Opponents' free throw rate, their free throws relative to field goal attempts, while this lineup was on the court. |
-| `ast_rate` | Float64 |  |
-| `d_ast_rate` | Float64 |  |
+| `ast_rate` | Float64 | Share of made field goals that were assisted (ast / fgm), rounded to 3 decimals; 0 when undefined. |
+| `d_ast_rate` | Float64 | Share of opponent made field goals that were assisted (d_ast / d_fgm), rounded to 3 decimals; 0 when undefined. |
 | `to_rate` | Float64 | To rate. |
 | `d_to_rate` | Float64 | Opponent turnovers per opponent possession while the lineup was on the court. |
-| `blk_rate` | Float64 |  |
-| `o_blk_rate` | Float64 |  |
+| `blk_rate` | Float64 | Blocks by the lineup's team per opponent field goal attempt (blk / d_fga), rounded to 3 decimals; 0 when undefined. |
+| `o_blk_rate` | Float64 | Share of the lineup team's field goal attempts that the opponent blocked (d_blk / fga), rounded to 3 decimals; 0 when undefined. |
 | `orb_pct` | Float64 | Offensive rebound percentage. |
 | `drb_pct` | Float64 | Defensive rebound percentage. |
 | `time_per_poss` | Float64 | Average length of the lineup's offensive possessions, in seconds. |

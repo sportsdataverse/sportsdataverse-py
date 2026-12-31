@@ -1,0 +1,259 @@
+{
+  "versions": {
+    "xgboost": "3.3.0",
+    "numpy": "2.5.0",
+    "polars": "2.2.0"
+  },
+  "gate_pitchers": [
+    543243,
+    579328,
+    594902,
+    605483,
+    607200,
+    607625,
+    621112,
+    663623,
+    666142,
+    669373,
+    669432,
+    671096,
+    676710,
+    684007,
+    694297
+  ],
+  "stuff": {
+    "setups": [
+      {
+        "label": "run_value",
+        "window": "2015-2022",
+        "size": "shipped",
+        "rho": 0.3444484618797451,
+        "rho_new_pitchers": 0.15813336171229145,
+        "rmse": 0.22877390409654666
+      },
+      {
+        "label": "run_value",
+        "window": "2015-2022",
+        "size": "larger",
+        "rho": 0.35845951627683265,
+        "rho_new_pitchers": 0.16440279688815923,
+        "rmse": 0.22876686166873328
+      },
+      {
+        "label": "run_value",
+        "window": "2020-2022",
+        "size": "shipped",
+        "rho": 0.3441255374817039,
+        "rho_new_pitchers": 0.18660946829812614,
+        "rmse": 0.22880380945058645
+      },
+      {
+        "label": "run_value",
+        "window": "2020-2022",
+        "size": "larger",
+        "rho": 0.3601345932968723,
+        "rho_new_pitchers": 0.19553169456021446,
+        "rmse": 0.2287797289230155
+      },
+      {
+        "label": "smoothed",
+        "window": "2015-2022",
+        "size": "shipped",
+        "rho": 0.33892789763279996,
+        "rho_new_pitchers": 0.17640015329653796,
+        "rmse": 0.22877756062486573
+      },
+      {
+        "label": "smoothed",
+        "window": "2015-2022",
+        "size": "larger",
+        "rho": 0.3521581782220914,
+        "rho_new_pitchers": 0.19147347616617746,
+        "rmse": 0.22877238142392348
+      },
+      {
+        "label": "smoothed",
+        "window": "2020-2022",
+        "size": "shipped",
+        "rho": 0.3657188467933541,
+        "rho_new_pitchers": 0.22058936370439508,
+        "rmse": 0.2287620225901293
+      },
+      {
+        "label": "smoothed",
+        "window": "2020-2022",
+        "size": "larger",
+        "rho": 0.3871492011891977,
+        "rho_new_pitchers": 0.22278552681675803,
+        "rmse": 0.22875690510217064
+      }
+    ],
+    "chosen": {
+      "label": "smoothed",
+      "window": "2020-2022",
+      "size": "larger"
+    },
+    "compared": {
+      "recipe": {
+        "rho": 0.10993850836128721,
+        "rho_new_pitchers": 0.0016776478306930887,
+        "rmse": 0.22883006149898633
+      },
+      "shipped": {
+        "rho": 0.1319202557521427,
+        "rho_new_pitchers": -0.13501677961449102,
+        "rmse": 0.23305223369593836
+      },
+      "new_without_release_point": {
+        "rho": 0.32441388060753573,
+        "rho_new_pitchers": 0.23192352234121866,
+        "rmse": 0.22877115015755026
+      },
+      "type": {
+        "rho": 0.05995403282696094,
+        "rmse": 0.2288634181022644
+      }
+    },
+    "league_run_value": 9.384429722558707e-05,
+    "pitches": {
+      "training": 5031810,
+      "tuning": 688102
+    },
+    "pitchers": {
+      "training": 2057,
+      "tuning": 850
+    },
+    "centre": -0.0005701575126158065,
+    "spread": 0.008008060817699494,
+    "chance_of_passing_floor": {
+      "pitchers": 94.0,
+      "arsenals": 251.0,
+      "new_passes": 0.772,
+      "new_mean_rho": 0.30687305978091534,
+      "new_sd_rho": 0.14832622782589022,
+      "shipped_passes": 0.75,
+      "shipped_mean_rho": 0.28761407424642593,
+      "shipped_sd_rho": 0.1352726191732861
+    },
+    "sha256": {
+      "stuff_new.ubj": "ecbf404a2c4363df077e386c6118452f4c54847af24ccc494a7f11dc77fdefa3",
+      "stuff_recipe.ubj": "50985917a6dc8bf2fa29f3a7d36718aad4f2554df7481955345f16dd99dfee2a",
+      "stuff_type.parquet": "393c0b20f977ac302a205e32f6a67476546cd19b379d86fc17aaecc16c956f64"
+    }
+  },
+  "command": {
+    "setups": [
+      {
+        "label": "run_value",
+        "window": "2015-2022",
+        "size": "shipped",
+        "rho": 0.2136342615412853,
+        "rho_new_pitchers": 0.13337177332767206,
+        "rmse": 0.22511267002819238
+      },
+      {
+        "label": "run_value",
+        "window": "2015-2022",
+        "size": "larger",
+        "rho": 0.210321935314782,
+        "rho_new_pitchers": 0.13356590080623076,
+        "rmse": 0.22485375308879516
+      },
+      {
+        "label": "run_value",
+        "window": "2020-2022",
+        "size": "shipped",
+        "rho": 0.22415665001967658,
+        "rho_new_pitchers": 0.1318794699659004,
+        "rmse": 0.22503051997779278
+      },
+      {
+        "label": "run_value",
+        "window": "2020-2022",
+        "size": "larger",
+        "rho": 0.23018322909929123,
+        "rho_new_pitchers": 0.1352391144565316,
+        "rmse": 0.2248624288092719
+      },
+      {
+        "label": "smoothed",
+        "window": "2015-2022",
+        "size": "shipped",
+        "rho": 0.2249640731185174,
+        "rho_new_pitchers": 0.12509244288573654,
+        "rmse": 0.2251693615194261
+      },
+      {
+        "label": "smoothed",
+        "window": "2015-2022",
+        "size": "larger",
+        "rho": 0.2191773806117468,
+        "rho_new_pitchers": 0.11850986921384198,
+        "rmse": 0.22492111660635625
+      },
+      {
+        "label": "smoothed",
+        "window": "2020-2022",
+        "size": "shipped",
+        "rho": 0.23626551187691006,
+        "rho_new_pitchers": 0.11571236833665421,
+        "rmse": 0.22509721916678585
+      },
+      {
+        "label": "smoothed",
+        "window": "2020-2022",
+        "size": "larger",
+        "rho": 0.24248781531699412,
+        "rho_new_pitchers": 0.1183541541938066,
+        "rmse": 0.22490340418823432
+      }
+    ],
+    "chosen": {
+      "label": "smoothed",
+      "window": "2020-2022",
+      "size": "larger"
+    },
+    "compared": {
+      "recipe": {
+        "rho": 0.21179603950714648,
+        "rho_new_pitchers": 0.09506876965928145,
+        "rmse": 0.22520750848202925
+      },
+      "shipped": {
+        "rho": 0.17342773306787915,
+        "rho_new_pitchers": 0.16005025836509068,
+        "rmse": 0.22562982538786028
+      },
+      "type": {
+        "rho": 0.04126602082436664,
+        "rmse": 0.22887904942035675
+      }
+    },
+    "league_run_value": 6.424793537007645e-05,
+    "pitches": {
+      "training": 5181237,
+      "tuning": 692338
+    },
+    "pitchers": {
+      "training": 2057,
+      "tuning": 850
+    },
+    "centre": -0.0004958447078377515,
+    "spread": 0.041116095321650586,
+    "chance_of_passing_floor": {
+      "pitchers": 94.0,
+      "arsenals": 252.0,
+      "new_passes": 0.9845,
+      "new_mean_rho": 0.3014940826335877,
+      "new_sd_rho": 0.12436349138266807,
+      "shipped_passes": 0.9245,
+      "shipped_mean_rho": 0.26904547188085093,
+      "shipped_sd_rho": 0.15054976764105976
+    },
+    "sha256": {
+      "command_new.ubj": "9d99727e306634020d07fd36502c6637a5833166db8ea4d04c1d8c061d928b1a",
+      "command_recipe.ubj": "4b2c741e86a427e2578841b3001f32de541ab339e7c4ca06041eff8c6c8982b7",
+      "command_type.parquet": "c6a492528bd5ce121d064b38d9b0e6c05658436259417d158c8d3a4cd1d2522d"
+    }
+  }
+}

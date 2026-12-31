@@ -73,7 +73,7 @@ The input pbp frame + `team`, `player`, `x`, `y`, `shot_dist` (null on non-FG ro
 | `away_5` | String | Fifth of the five away team players listed on the court at the event. |
 | `status` | String | Status label. |
 | `is_garbage_time` | Boolean | True when the event is classed as garbage time, when the outcome of the game is effectively decided. |
-| `sub_deviate` | Int64 |  |
+| `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
 | `second_chance` | Int8 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |
@@ -444,7 +444,7 @@ All games' shots row-bound (zero-row `SHOTS_SCHEMA` frame when no ids survive or
 | `game_id` | String | Unique game identifier. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Seconds of game time elapsed since the opening tip when the event occurred, counting up through halves and any overtime. |
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
 | `shot_result` | String | Shot result ('Made' / 'Missed'). |

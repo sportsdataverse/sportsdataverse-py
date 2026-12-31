@@ -130,7 +130,7 @@ A polars (or pandas) `DataFrame` stacking every leader list, with a `category` c
 | `player_shortName` | String | Abbreviated player name used in display contexts (e.g., 'P.Mahomes'). |
 | `player_status` | String | Player's current roster status (e.g., 'ACT' for active, 'IR' for injured reserve). |
 | `player_uniformNumber` | String | Player's uniform number as a string, matching what appears on the jersey. |
-| `player_headshot` | String |  |
+| `player_headshot` | String | URL template for the player's headshot image on the NFL static image host, with a literal "{formatInstructions}" placeholder to fill in with image transformation parameters before use. |
 | `player_smartId` | String | NFL Smart ID — a system-agnostic unique identifier for the player used across NFL Shield systems. |
 | `player_ngsPosition` | String | Player's position as classified by NFL Next Gen Stats (may differ from official NFL position; e.g., NGS uses 'ILB' vs 'LB'). |
 | `player_ngsPositionGroup` | String | Broad position group assigned by NFL Next Gen Stats (e.g., 'QB', 'WR', 'DB', 'DL'). |

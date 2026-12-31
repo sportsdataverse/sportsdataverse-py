@@ -54,13 +54,13 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `min` | Float64 | Minutes played. |
 | `e_off_rating` | Float64 | Estimated offensive rating, in points scored per 100 possessions. |
 | `off_rating` | Float64 | Offensive rating, in points scored per 100 possessions. |
-| `sp_work_off_rating` | Float64 |  |
+| `sp_work_off_rating` | Float64 | Offensive rating carried in the stats API's SP_WORK column set (mirrors off_rating) over the split. |
 | `e_def_rating` | Float64 | Estimated defensive rating, in points allowed per 100 possessions (lower is better). |
 | `def_rating` | Float64 | Defensive rating, in points allowed per 100 possessions (lower is better). |
-| `sp_work_def_rating` | Float64 |  |
+| `sp_work_def_rating` | Float64 | Defensive rating carried in the stats API's SP_WORK column set (mirrors def_rating) over the split. |
 | `e_net_rating` | Float64 | Estimated net rating per 100 possessions (`e_off_rating` - `e_def_rating`), where positive means outscoring opponents. |
 | `net_rating` | Float64 | Net rating (off rating - def rating). |
-| `sp_work_net_rating` | Float64 |  |
+| `sp_work_net_rating` | Float64 | Net rating carried in the stats API's SP_WORK column set (mirrors net_rating) over the split. |
 | `ast_pct` | Float64 | Assist percentage. |
 | `ast_to` | Float64 | Assist-to-turnover ratio (assists divided by turnovers). |
 | `ast_ratio` | Float64 | Assist ratio, the number of assists per 100 possessions used. |
@@ -76,7 +76,7 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `e_pace` | Float64 | Estimated pace, in possessions per 48 minutes. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `pace_per40` | Float64 | Pace per40. |
-| `sp_work_pace` | Float64 |  |
+| `sp_work_pace` | Float64 | Pace carried in the stats API's SP_WORK column set (mirrors pace) over the split. |
 | `pie` | Float64 | Player Impact Estimate (0-1). |
 | `poss` | Int64 | Poss. |
 | `fgm` | Int64 | Field goals made. |
@@ -89,15 +89,15 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `l_rank` | Int64 | Rank by losses (`l`), with fewer losses ranking closer to 1. |
 | `w_pct_rank` | Int64 | Rank by wins percentage (`w_pct`), with higher percentages ranking closer to 1. |
 | `min_rank` | Int64 | Rank by minutes played (`min`), where 1 is the most minutes. |
-| `e_off_rating_rank` | Int64 |  |
+| `e_off_rating_rank` | Int64 | Rank of the player's estimated offensive rating among all players in the season's frame. |
 | `off_rating_rank` | Int64 | Rank by offensive rating (`off_rating`), with higher ratings ranking closer to 1. |
-| `sp_work_off_rating_rank` | Int64 |  |
-| `e_def_rating_rank` | Int64 |  |
+| `sp_work_off_rating_rank` | Int64 | League rank of the row's offensive rating carried in the stats API's SP_WORK column set (mirrors off_rating) for the season and split. |
+| `e_def_rating_rank` | Int64 | Rank of the player's estimated defensive rating among all players in the season's frame. |
 | `def_rating_rank` | Int64 | Rank by defensive rating (`def_rating`), with lower ratings ranking closer to 1. |
-| `sp_work_def_rating_rank` | Int64 |  |
-| `e_net_rating_rank` | Int64 |  |
+| `sp_work_def_rating_rank` | Int64 | League rank of the row's defensive rating carried in the stats API's SP_WORK column set (mirrors def_rating) for the season and split. |
+| `e_net_rating_rank` | Int64 | Rank of the player's estimated net rating among all players in the season's frame. |
 | `net_rating_rank` | Int64 | Rank by net rating (`net_rating`), with higher ratings ranking closer to 1. |
-| `sp_work_net_rating_rank` | Int64 |  |
+| `sp_work_net_rating_rank` | Int64 | League rank of the row's net rating carried in the stats API's SP_WORK column set (mirrors net_rating) for the season and split. |
 | `ast_pct_rank` | Int64 | Rank by assist percentage (`ast_pct`), with higher percentages ranking closer to 1. |
 | `ast_to_rank` | Int64 | Rank by assist-to-turnover ratio (`ast_to`), with higher ratios ranking closer to 1. |
 | `ast_ratio_rank` | Int64 | Rank by assist ratio (`ast_ratio`), with higher ratios ranking closer to 1. |
@@ -112,7 +112,7 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `e_usg_pct_rank` | Int64 | Rank of the player by estimated usage percentage. |
 | `e_pace_rank` | Int64 | Rank of the player by estimated pace (possessions per 48 minutes). |
 | `pace_rank` | Int64 | Rank of the row's player, team or lineup by pace (possessions per 48 minutes). |
-| `sp_work_pace_rank` | Int64 |  |
+| `sp_work_pace_rank` | Int64 | League rank of the row's pace carried in the stats API's SP_WORK column set (mirrors pace) for the season and split. |
 | `pie_rank` | Int64 | Rank of the row's player, team or lineup by Player Impact Estimate. |
 | `fgm_rank` | Int64 | Rank of the row's player, team or lineup by field goals made. |
 | `fga_rank` | Int64 | Rank of the row's player, team or lineup by field goal attempts. |
@@ -464,13 +464,13 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `measure_type` | String | Stats measure family that the row was stacked from: one of "Base", "Advanced", "Misc", "Scoring", "Usage" or "Defense". |
 | `e_off_rating` | Float64 | Estimated offensive rating: the provider's estimate of points scored per 100 possessions while the player is on the floor. |
 | `off_rating` | Float64 | Offensive rating: points scored per 100 possessions while the player is on the floor. |
-| `sp_work_off_rating` | Float64 |  |
+| `sp_work_off_rating` | Float64 | Offensive rating carried in the stats API's SP_WORK column set (mirrors off_rating) over the split. |
 | `e_def_rating` | Float64 | Estimated defensive rating: the provider's estimate of points allowed per 100 possessions while the player is on the floor. |
 | `def_rating` | Float64 | Defensive rating: points allowed per 100 possessions while the player is on the floor. |
-| `sp_work_def_rating` | Float64 |  |
+| `sp_work_def_rating` | Float64 | Defensive rating carried in the stats API's SP_WORK column set (mirrors def_rating) over the split. |
 | `e_net_rating` | Float64 | Estimated net rating: estimated offensive rating minus estimated defensive rating, per 100 possessions. |
 | `net_rating` | Float64 | Net rating (off rating - def rating). |
-| `sp_work_net_rating` | Float64 |  |
+| `sp_work_net_rating` | Float64 | Net rating carried in the stats API's SP_WORK column set (mirrors net_rating) over the split. |
 | `ast_pct` | Float64 | Assist percentage. |
 | `ast_to` | Float64 | Assist-to-turnover ratio: the player's assists divided by turnovers. |
 | `ast_ratio` | Float64 | Assist ratio: assists per 100 possessions used by the player. |
@@ -486,20 +486,20 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `e_pace` | Float64 | Estimated pace, a possession-based measure of how fast the game is played while the player is on court. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `pace_per40` | Float64 | Pace per40. |
-| `sp_work_pace` | Float64 |  |
+| `sp_work_pace` | Float64 | Pace carried in the stats API's SP_WORK column set (mirrors pace) over the split. |
 | `pie` | Float64 | Player Impact Estimate (0-1). |
 | `poss` | Int64 | Poss. |
 | `fgm_pg` | Float64 | Field goals made per game. |
 | `fga_pg` | Float64 | Field goal attempts per game. |
 | `e_off_rating_rank` | Int64 | Player's league-wide rank in estimated offensive rating. |
 | `off_rating_rank` | Int64 | Player's league-wide rank in offensive rating. |
-| `sp_work_off_rating_rank` | Int64 |  |
+| `sp_work_off_rating_rank` | Int64 | League rank of the row's offensive rating carried in the stats API's SP_WORK column set (mirrors off_rating) for the season and split. |
 | `e_def_rating_rank` | Int64 | Player's league-wide rank in estimated defensive rating. |
 | `def_rating_rank` | Int64 | Player's league-wide rank in defensive rating. |
-| `sp_work_def_rating_rank` | Int64 |  |
+| `sp_work_def_rating_rank` | Int64 | League rank of the row's defensive rating carried in the stats API's SP_WORK column set (mirrors def_rating) for the season and split. |
 | `e_net_rating_rank` | Int64 | Player's league-wide rank in estimated net rating. |
 | `net_rating_rank` | Int64 | Player's league-wide rank in net rating. |
-| `sp_work_net_rating_rank` | Int64 |  |
+| `sp_work_net_rating_rank` | Int64 | League rank of the row's net rating carried in the stats API's SP_WORK column set (mirrors net_rating) for the season and split. |
 | `ast_pct_rank` | Int64 | Player's league-wide rank in assist percentage. |
 | `ast_to_rank` | Int64 | Player's league-wide rank in assist-to-turnover ratio. |
 | `ast_ratio_rank` | Int64 | Player's league-wide rank in assist ratio. |
@@ -514,7 +514,7 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `e_usg_pct_rank` | Int64 | Player's league-wide rank in estimated usage percentage. |
 | `e_pace_rank` | Int64 | Player's league-wide rank in estimated pace. |
 | `pace_rank` | Int64 | Player's league-wide rank in pace. |
-| `sp_work_pace_rank` | Int64 |  |
+| `sp_work_pace_rank` | Int64 | League rank of the row's pace carried in the stats API's SP_WORK column set (mirrors pace) for the season and split. |
 | `pie_rank` | Int64 | Player's league-wide rank in Player Impact Estimate (PIE). |
 | `fgm_pg_rank` | Int64 | Player's league-wide rank in field goals made per game. |
 | `fga_pg_rank` | Int64 | Player's league-wide rank in field goal attempts per game. |

@@ -207,8 +207,8 @@ One row per rostered player: `player_id`, `person_id`, names (`first_name`, `las
 | `nhlteam` | String | Name or identifier of the NHL organization that holds the player's NHL rights, if applicable. |
 | `player_id_1` | String | Alternate or secondary HockeyTech player identifier, distinct from the primary person_id and player_id fields. |
 | `is_rookie` | String | Whether the player is a rookie. |
-| `h` | String |  |
-| `w` | String |  |
+| `h` | String | Listed height in feet and inches, as text (e.g., "5'10"). |
+| `w` | String | Listed weight as text; "0" where the league lists none, which is every row of the captured roster. |
 | `draft_status` | String | Text description of the player's draft history or eligibility status (e.g., undrafted, drafted year and round). |
 | `name` | String | Player full name, first then last (e.g. 'Megan Keller'). |
 | `player_image` | String | URL of the player's official roster photograph from the PWHL HockeyTech feed. |

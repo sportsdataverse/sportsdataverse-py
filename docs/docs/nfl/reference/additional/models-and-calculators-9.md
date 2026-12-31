@@ -83,7 +83,7 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `week` | Int64 | Season week. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
 | `play_id` | Int64 | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
-| `play_seq` | Float64 |  |
+| `play_seq` | Float64 | Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq is unique). |
 | `posteam` | String | String abbreviation for the team with possession. |
 | `defteam` | String | String abbreviation for the team on defense. |
 | `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
@@ -156,7 +156,7 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `two_point_pass_safety` | Int64 | Binary indicator for if a two point conversion attempt by pass resulted in a safety. |
 | `two_point_pass_reception_good` | Int64 | Binary indicator for if a successful pass reception was recorded on a two point conversion attempt. |
 | `two_point_pass_reception_failed` | Int64 | Binary indicator for if a failed pass reception was recorded on a two point conversion attempt. |
-| `two_point_return` | Int64 |  |
+| `two_point_return` | Int64 | Binary indicator (1/0) that the defense returned a failed conversion attempt for two points. |
 | `def_tackles_for_loss` | Int64 | Number of tackles for loss (TFL) for this player |
 | `def_tackles_for_loss_yards` | Int64 | Yards lost from TFLs involving this player |
 | `td_ids_touchdown` | Int64 | Count of touchdown stat ids credited on the play, used to work out defensive touchdowns. |
@@ -346,7 +346,7 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `posteam_spread` | Float64 | Pregame point spread from the possession team's perspective. It is the spread line when the possession team is home and the negated spread line when it is away. |
 | `elapsed_share` | Float64 | Share of regulation time elapsed, computed as (3600 - game_seconds_remaining) / 3600, from 0 at kickoff to 1 at the end of regulation. |
 | `spread_time` | Float64 | Pregame point spread decayed over the game as spread × exp(-4 × elapsed_share); this is a time-weighted spread input to the win-probability model. |
-| `Diff_Time_Ratio` | Float64 |  |
+| `Diff_Time_Ratio` | Float64 | Win-probability model feature: score_differential divided by exp(-4 * elapsed_share), so a lead weighs more as the game runs down. |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
 | `home_wp` | Float64 | Estimated win probability for the home team. |

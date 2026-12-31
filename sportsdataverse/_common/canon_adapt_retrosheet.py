@@ -2,8 +2,8 @@
 
 The map is data: ``data/canon/map_baseball_retrosheet.yaml`` says where each of Retrosheet's 184 play columns and 43 game
 columns goes, or why it has no place. :func:`retrosheet_record` applies it. Pass its tables to
-:func:`sportsdataverse._common.canon_record.make_record` for a full baseball record. No other baseball source is mapped
-yet, so the baseball tables can still change.
+:func:`sportsdataverse._common.canon_record.make_record` for a full baseball record. MLB's live feed gives the same
+tables (``sportsdataverse/mlb/_canon_adapt.py``).
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties may
 contact Retrosheet at "www.retrosheet.org".

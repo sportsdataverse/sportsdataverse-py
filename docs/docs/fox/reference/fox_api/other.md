@@ -559,14 +559,14 @@ GET /foxpolls/v1/polls -- Fox Sports API foxpolls.
 | `poll_id` | Int64 | Unique identifier for the poll, issued by Fox Sports. |
 | `uri` | String | Fox Sports relative resource path for the poll, made of `polls/` and the `poll_id`, such as polls/188. |
 | `title` | String | Question the poll asks, such as `Which is the bigger upset?`. |
-| `type` | String |  |
+| `type` | String | Kind of item; "Poll" on every captured row. |
 | `background_image_url` | String | URL of the background image for the poll. |
 | `background_image_version` | Int64 |  |
 | `background_image_type` | String |  |
 | `background_image_alt_text` | String | Alternative text for the poll's background image. |
 | `background_image_additional_urls` | String |  |
-| `min_submissions_needed` | Int64 |  |
-| `max_submissions_allowed` | Int64 |  |
+| `min_submissions_needed` | Int64 | Smallest number of submissions the poll needs; 1 on every captured poll. |
+| `max_submissions_allowed` | Int64 | Largest number of submissions the poll allows; 1 on every captured poll. |
 | `max_votes_per_user` | Int64 | Maximum number of votes one user can cast in the poll. |
 | `cta_text` | String | Text of the call-to-action link shown with the poll, such as MLB Power Rankings. |
 | `cta_url` | String | URL that the poll's call-to-action link opens, paired with the label in `cta_text`. |

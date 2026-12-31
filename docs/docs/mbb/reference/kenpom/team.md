@@ -45,8 +45,8 @@ GET /teamstats.php - team shooting and style splits; side='o' for offense, 'd' f
 | `blk_pct_rk` | String | Blk pct rk. |
 | `stl_pct` | String | Steals percentage (0-1 decimal). |
 | `stl_pct_rk` | String | Stl pct rk. |
-| `nst_pct` | String |  |
-| `nst_pct_rk` | String |  |
+| `nst_pct` | String | Non-steal turnover percentage, on a 0 to 100 scale, as text, for the side selected by `side`. |
+| `nst_pct_rk` | String | Team's rank in non-steal turnover percentage (`nst_pct`) for the side selected by `side`. |
 | `2_p_dist` | String | Average distance of two-point shots, in feet, for the offense or defense selected by `side`. |
 | `2_p_dist_rk` | String | Team's rank in average two-point shot distance (`2_p_dist`) for the side selected by `side`. |
 | `a_pct` | String | A percentage (0-1 decimal). |
@@ -286,7 +286,7 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `maliq_brown` | Int64 | Minutes Maliq Brown played in the game. |
 | `patrick_ngongba` | Float64 |  |
 | `khaman_maluach` | Int64 | Minutes Khaman Maluach played in the game. |
-| `starting_lineup_number` | Int64 |  |
+| `starting_lineup_number` | Int64 | Number KenPom gives the starting lineup the team used in the game. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 
@@ -355,7 +355,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `defense_a_pct` | Float64 | Percentage of opponents' made field goals that were assisted, on a 0 to 100 scale. The rank is run on after the first decimal digit. |
 | `defense_apl` | Float64 | Average length of opponents' possessions, in seconds. The rank is run on after the first decimal digit. |
 | `defense_2_pad` | Float64 | Average distance of the opponents' two-point attempts (KenPom's 2PAD, available since the 2021 season). |
-| `2_fp_pct` | Float64 |  |
+| `2_fp_pct` | Float64 | Percentage of the time the team's starters spent in two-foul trouble that season that they were on the court, on a 0 to 100 scale. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 

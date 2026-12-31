@@ -186,7 +186,7 @@ CTG-exact.
 | `is_second_chance` | Boolean | True when the possession included an offensive rebound. |
 | `number_in_period` | Int64 | Sequence number of the possession within its period, with 1 for the period's opening possession. |
 | `possession_start_type` | String | How the possession started: `OffDeadball`, `OffTimeout`, `OffMadeShot`, `OffMissedShot` or `OffLiveBallTurnover`. |
-| `count_as_possession` | Boolean |  |
+| `count_as_possession` | Boolean | False only for a possession that starts with 2 or fewer seconds left in the period and has no made free throw or field goal before the period ends; true otherwise. |
 | `fg2a` | Int64 | Two-point field goal attempts. |
 | `fg2m` | Int64 | Two-point field goals made. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
@@ -243,10 +243,10 @@ late Q4 possession is a real possession.
 | `start_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession began. |
 | `end_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession ended. |
 | `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
+| `is_second_chance` | Boolean | True when an offensive rebound extended the possession, giving the offense a second chance. |
 | `number_in_period` | Int64 | Sequence number of the possession within its period, with 1 for the period's opening possession. |
 | `possession_start_type` | String | How the possession started: `OffDeadball`, `OffTimeout`, `OffMadeShot`, `OffMissedShot` or `OffLiveBallTurnover`. |
-| `count_as_possession` | Boolean |  |
+| `count_as_possession` | Boolean | False only for a possession that starts with 2 or fewer seconds left in the period and has no made free throw or field goal before the period ends; true otherwise. |
 | `fg2a` | Int64 | Two-point field goal attempts. |
 | `fg2m` | Int64 | Two-point field goals made. |
 | `fg3a` | Int64 | Three-point field goal attempts. |

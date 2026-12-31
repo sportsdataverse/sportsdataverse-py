@@ -133,7 +133,7 @@ League page: details, tabs, current table, fixtures, stats, transfers (one wide 
 | `details_league_color` | String | Brand color of the league as a hex RGB string with leading hash (e.g., "#3F1152"). |
 | `details_data_provider` | String | Upstream data vendor behind the league's data (e.g., "enet"). |
 | `details_seopath` | String | URL slug of the league page (e.g., "premier-league"). |
-| `transfers_type` | String |  |
+| `transfers_type` | String | Entity type the transfers block refers to, here `league`. |
 | `transfers_data` | String | JSON-encoded list of player transfers for the league, with fields such as player name, Fotmob player id and position. |
 | `overview_season` | String | Season label for the league page's overview tab, such as 2026/2027. |
 | `overview_selected_season` | String | Season label selected for the league page's overview tab, such as 2026/2027. |
@@ -267,7 +267,7 @@ All matches on a date, one row per league with that league's matches nested.
 |---|---|---|
 | `ccode` | String | Three-letter country code of the league, such as `ENG`. |
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
-| `primary_id` | String |  |
+| `primary_id` | String | Id of the main league the entry belongs to; the same as the league id on every captured row (e.g., "47"). |
 | `name` | String | Display name. |
 | `matches` | String | JSON array of the league's matches on the requested date, with fields such as match id, `leagueId`, `time` and `home` team. |
 | `internal_rank` | Int64 |  |
@@ -321,7 +321,7 @@ Player page: bio, primary team, career history, recent matches, stats (one wide 
 | `coach_stats` | String | JSON-encoded coaching statistics block for coach profiles; null for players. |
 | `stat_seasons` | String | JSON-encoded list of seasons for the player's stats, each with a season name and its tournaments. |
 | `status` | String | Player's status as Fotmob ships it (e.g. 'active'). |
-| `data_provider` | String |  |
+| `data_provider` | String | Code of the data provider for the player's record (e.g., "enet"). |
 | `birth_date_utc_time` | String | Player's date of birth as an ISO-8601 UTC timestamp (e.g., "2003-06-29T00:00:00.000Z"). |
 | `birth_date_timezone` | String | Time zone label attached to the birth date (e.g., "UTC"). |
 | `contract_end_utc_time` | String | Date the player's current contract expires, as an ISO-8601 UTC timestamp (e.g., "2029-06-30T00:00:00.000Z"). |
@@ -514,7 +514,7 @@ Team page: details, squad, table, fixtures, stats, transfers, history (one wide 
 | `details_short_name` | String | Shortened display name of the team. |
 | `details_country` | String | Country code of the team as given by the provider (e.g., "ENG"). |
 | `details_gender` | String | Gender category of the team (e.g., "male"). |
-| `details_national_team_id` | String |  |
+| `details_national_team_id` | String | Source team id of the national team of the club's country. |
 | `details_faq_jsonld` | String | JSON-encoded schema.org FAQPage object with frequently asked questions and answers about the team. |
 | `details_sports_team_jsonld` | String | JSON-encoded schema.org SportsTeam object with the team's name, logo, page URL, venue location and league membership. |
 | `details_breadcrumb_jsonld` | String | JSON-encoded schema.org BreadcrumbList object with the breadcrumb navigation trail for the team page. |
@@ -528,7 +528,7 @@ Team page: details, squad, table, fixtures, stats, transfers, history (one wide 
 | `transfers_data` | String | JSON-encoded object of the team's transfers grouped by category, such as `Players in`, with player names, FotMob player ids and positions. |
 | `transfers_all_transfers` | String | JSON-encoded list of the team's player transfers, with each player's name, FotMob player id and position. |
 | `transfers_all_rumours` | String | JSON-encoded list of transfer rumors involving the team, with each player's name, FotMob player id and position. |
-| `transfers_max_fee` | Int64 |  |
+| `transfers_max_fee` | Int64 | Largest fee among the team's listed transfers (e.g., 125000000). |
 | `transfers_our_team_id` | String | FotMob team id of the team whose transfers are listed. |
 | `overview_season` | String | Label of the season the team overview covers, such as `2026/2027`. |
 | `overview_selected_season` | String |  |

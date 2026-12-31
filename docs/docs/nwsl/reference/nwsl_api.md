@@ -500,7 +500,7 @@ Overall standings table for a season (table/home/away splits).
 
 | col_name | type | description |
 |---|---|---|
-| `split_type` | String |  |
+| `split_type` | String | Which matches the row covers: `table` for all of them, `home` or `away`. |
 | `achievement_statuses` | String | Achievement flags (champion, clinched, etc.). |
 | `note` | String | Free-text standings note (null when none). |
 | `team_id` | String | Composite Team id (Utf8 join key). |

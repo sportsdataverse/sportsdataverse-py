@@ -245,7 +245,7 @@ Matches of a UEFA competition season.
 | `matchday_translations_name_zh` | String | Short matchday label in Chinese (e.g., "比赛日 17"). |
 | `matchday_translations_name_ar` | String | Short matchday label as given for the Arabic locale (e.g., "MD 17"). |
 | `matchday_type` | String | Type of the matchday (e.g., "FINAL"). |
-| `player_events_penalty_scorers` | String |  |
+| `player_events_penalty_scorers` | String | JSON-encoded list of the match's penalty kicks, each with its type (e.g., "SCORED"), phase and player; null when there are none. |
 | `player_events_scorers` | String | JSON-encoded list of the match's goalscoring events, each with an event id, a goal type such as SCORED and a phase. |
 | `player_of_the_match_player_age` | String | Age of the player of the match, in years. |
 | `player_of_the_match_player_birth_date` | String | Date of birth of the player of the match, in YYYY-MM-DD format. |
@@ -318,10 +318,10 @@ Matches of a UEFA competition season.
 | `player_of_the_match_player_translations_short_name_zh` | String | Player of the match's short name in Chinese, such as 维蒂尼亚. |
 | `player_of_the_match_player_translations_short_name_ar` | String | Player of the match's short name in Arabic, such as فيتينيا. |
 | `player_of_the_match_team_id` | String | UEFA identifier of the team the player of the match played for, in the same format as `away_team_id`. |
-| `round_active` | Boolean |  |
-| `round_bench_gk_count` | Int64 |  |
-| `round_bench_players_count` | Int64 |  |
-| `round_bench_staff_count` | Int64 |  |
+| `round_active` | Boolean | Whether the round is currently in progress, per the provider flag. |
+| `round_bench_gk_count` | Int64 | Number of bench goalkeepers configured for matches in the round (e.g., 12). |
+| `round_bench_players_count` | Int64 | Number of bench players allowed per team in the round's matches (e.g., 12). |
+| `round_bench_staff_count` | Int64 | Number of bench staff allowed per team in the round's matches (e.g., 15). |
 | `round_coefficient_winner_bonus` | Float64 |  |
 | `round_competition_id` | String | UEFA identifier of the competition the match's round belongs to. |
 | `round_date_from` | String | Start of the round's date window, as an ISO-8601 timestamp with a UTC offset, such as 2026-05-30T06:00:00+0000. |

@@ -283,7 +283,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `losses` | String | Losses. |
 | `ot_losses` | String | Overtime losses. |
 | `shootout_losses` | String | Shootout losses. |
-| `row` | String |  |
+| `row` | String | Games won in regulation or overtime, so shootout wins are left out. |
 | `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `goals_for` | String | Goals for. |

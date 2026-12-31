@@ -56,7 +56,7 @@ toc_max_heading_level: 2
 | [kenpom_program_ratings](kenpom/other.md#kenpom_program_ratings) | GET /programs.php - program-level ratings across the full KenPom era. Port of hoopR kp_program_ratings(). |
 | [kenpom_archive_ratings](kenpom/other.md#kenpom_archive_ratings) | GET /archive.php - the Pomeroy ratings as they stood on a past date. Port of hoopR kp_pomeroy_archive_ratings(). |
 | [kenpom_conference](kenpom/other.md#kenpom_conference) | GET /conf.php - one conference's season page (standings, efficiency, per-team splits). Port of hoopR kp_conf(). |
-| [kenpom_conference_stats](kenpom/other.md#kenpom_conference_stats) | GET /confstats.php - league-wide conference comparison for one season. Port of hoopR kp_confstats(). |
+| [kenpom_conference_stats](kenpom/other-2.md#kenpom_conference_stats) | GET /confstats.php - league-wide conference comparison for one season. Port of hoopR kp_confstats(). |
 | [kenpom_conference_history](kenpom/other-2.md#kenpom_conference_history) | GET /confhistory.php - one conference's season-by-season history. Port of hoopR kp_confhistory(). |
 | [kenpom_trends](kenpom/other-2.md#kenpom_trends) | GET /trends.php - national Division I trends by season (tempo, efficiency, shooting, fouls). Port of hoopR kp_trends(). |
 | [kenpom_home_court_advantage](kenpom/other-2.md#kenpom_home_court_advantage) | GET /hca.php - per-team home-court advantage estimates. Port of hoopR kp_hca(). |

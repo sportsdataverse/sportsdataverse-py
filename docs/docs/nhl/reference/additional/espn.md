@@ -45,7 +45,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `debut_year` | Int64 | Year of NHL debut. |
 | `slug` | String | URL slug. |
 | `jersey` | String | Jersey number. |
-| `linked` | Boolean |  |
+| `linked` | Boolean | Boolean flag ESPN carries on the athlete record; true on every captured row. |
 | `active` | Boolean | Whether athlete is currently active. |
 | `alternate_ids_sdr` | String | Alternate ids sdr. |
 | `birth_place_city` | String | Birth place city. |
@@ -203,7 +203,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `athlete_id` | Int64 | ESPN athlete identifier (echoed from arg). |
 | `athlete_uid` | String | ESPN composite unique identifier string for the athlete, encoding sport, league and athlete id. |
 | `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete, as carried on the core-v2 athlete node. |
-| `athlete_type` | String |  |
+| `athlete_type` | String | Sport of the ESPN athlete record, from the resource's `type` field: "hockey". |
 | `first_name` | String | Player first name. |
 | `last_name` | String | Player last name. |
 | `full_name` | String | Player full name. |
@@ -403,7 +403,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `home_short_display_name` | String | Shortened display name ESPN uses for the home team in compact listings. |
 | `home_color` | String | Home team primary color hex. |
 | `home_alternate_color` | String | Home team alternate color hex. |
-| `home_is_active` | Boolean |  |
+| `home_is_active` | Boolean | Whether ESPN marks the home team as active. |
 | `home_venue_id` | Int64 | ESPN venue identifier listed for the home team, which can differ from the game's own `venue_id`. |
 | `home_logo` | String | Home team logo URL. |
 | `home_score` | String | Home team final score. |
@@ -418,7 +418,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `away_short_display_name` | String | Shortened display name ESPN uses for the away team in compact listings. |
 | `away_color` | String | Away team primary color hex. |
 | `away_alternate_color` | String | Away team alternate color hex. |
-| `away_is_active` | Boolean |  |
+| `away_is_active` | Boolean | Whether ESPN marks the away team as active. |
 | `away_venue_id` | Int64 | ESPN venue identifier listed for the away team, as distinct from `venue_id`, which identifies where the game is played. |
 | `away_logo` | String | Away team logo URL. |
 | `away_score` | String | Away team final score. |

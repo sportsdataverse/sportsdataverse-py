@@ -28,7 +28,7 @@ Box score summary v2.
 | col_name | type | description |
 |---|---|---|
 | `game_date_est` | String | Date of the game in US Eastern time, as ISO 8601 text with the time part set to midnight. |
-| `game_sequence` | Int64 |  |
+| `game_sequence` | Int64 | Order number of the game among its date's games. |
 | `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `game_status_id` | Int64 | NBA Stats code for the state of the game, where 3 means final. |
 | `game_status_text` | String | Status of the game as display text, such as Final. |
@@ -96,7 +96,7 @@ Box score summary v2.
 | col_name | type | description |
 |---|---|---|
 | `game_date_est` | String | Game date as text in ISO date-time form with the time part at midnight, such as 2026-01-12T00:00:00. |
-| `game_sequence` | Int64 |  |
+| `game_sequence` | Int64 | Order number of the game among its date's games. |
 | `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |

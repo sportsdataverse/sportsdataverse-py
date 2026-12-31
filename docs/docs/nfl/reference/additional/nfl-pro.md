@@ -198,7 +198,7 @@ A polars (or pandas) `DataFrame`, one row per scheduled game.
 | col_name | type | description |
 |---|---|---|
 | `gameKey` | Int64 | Legacy NFL game key used as an alternative identifier in the NGS scheduling system. |
-| `gameDate` | String |  |
+| `gameDate` | String | Date of the game as MM/DD/YYYY text. |
 | `gameId` | Int64 | NFL Next Gen Stats integer identifier for the game. |
 | `gameTime` | String | Scheduled kickoff time for the game in local or UTC format. |
 | `gameTimeEastern` | String | Scheduled kickoff time for the game expressed in Eastern Time. |
@@ -296,7 +296,7 @@ A polars (or pandas) `DataFrame`, one row per game in the current week.
 | col_name | type | description |
 |---|---|---|
 | `gameKey` | Int64 | Alternate numeric key for the NFL game used in official NFL NGS record-keeping. |
-| `gameDate` | String |  |
+| `gameDate` | String | Date of the game as MM/DD/YYYY text. |
 | `gameId` | Int64 | Unique identifier for the NFL game in the NGS/Shield data system. |
 | `gameTime` | String | Scheduled kickoff time for the game in local or ET representation. |
 | `gameTimeEastern` | String | Scheduled kickoff time for the game in Eastern Time (ET), as published by the NFL. |
@@ -409,10 +409,10 @@ A polars (or pandas) `DataFrame`, one row per team.
 | `ticketPhoneNumber` | String | Phone number for ticket sales inquiries for this team. |
 | `yearFound` | Int64 | Year the franchise was founded. |
 | `conference_id` | String | NFL Next Gen Stats identifier for the conference the team belongs to. |
-| `conference_abbr` | String |  |
+| `conference_abbr` | String | Conference abbreviation, "AFC" or "NFC". |
 | `conference_fullName` | String | Full name of the conference the team belongs to (e.g., 'American Football Conference'). |
 | `division_id` | String | NFL Next Gen Stats identifier for the division the team belongs to. |
-| `division_abbr` | String |  |
+| `division_abbr` | String | Division code: the conference's first letter, then C and the division's first letter (e.g., "NCS" for NFC South, "ACN" for AFC North). |
 | `division_fullName` | String | Full name of the division the team belongs to (e.g., 'AFC West'). |
 | `divisionAbbr` | String | Abbreviation of the division the team belongs to (e.g., 'AFC West'). |
 
@@ -842,7 +842,7 @@ A polars (or pandas) `DataFrame`, one row per qualifying player.
 | `player_footballName` | String | Football name used by the player, which may differ from the legal first name. |
 | `player_gsisId` | String | NFL GSIS (Game Statistics and Information System) identifier, the primary nflverse player key. |
 | `player_gsisItId` | Int64 | NFL GSIS internal tracking integer identifier for the player. |
-| `player_headshot` | String |  |
+| `player_headshot` | String | URL template for the player's headshot image on the NFL static image host, with a literal "{formatInstructions}" placeholder to fill in with image transformation parameters before use. |
 | `player_jerseyNumber` | Int64 | Jersey number worn by the player. |
 | `player_lastName` | String | Last name of the player. |
 | `player_position` | String | Position of the player accordinng to NGS |

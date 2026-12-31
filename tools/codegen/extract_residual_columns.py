@@ -122,17 +122,17 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "season_week_powerindex.yaml": 1,
     # Fox Sports and KenPom tables from the same capture sweep. KenPom's column names are
     # hoopR's kp_* @return vocabulary in snake case, so it is the source to author them from.
-    "native/fox_api": 42,
-    "native/kenpom": 27,
+    "native/fox_api": 31,
+    "native/kenpom": 13,
     "native/nflpro": 24,  # the un-authorable NGS fields only (2026-10-07); was None
-    "native/nba_stats": 23,
-    "native/wnba_stats": 16,
+    "native/nba_stats": 22,
+    "native/wnba_stats": 12,
     # Measured 2026-10-26 when the G League stem was built from the same parser-on-capture tables
     # (hoopR's column docs fill the rest, as for native/nba_stats).
-    "native/nbagl_stats": 108,  # no R package documents the G League; gen_nbagl_stats_descriptions.py wrote the shared columns
-    "native/fotmob": 24,
-    "native/uefa": 10,
-    "native/sleeper": 60,
+    "native/nbagl_stats": 98,  # no R package documents the G League; gen_nbagl_stats_descriptions.py wrote the shared columns
+    "native/fotmob": 19,
+    "native/uefa": 3,
+    "native/sleeper": 45,
     # The autodoc buckets were re-based 2026-10-08 at their measured counts when Task 26 captured
     # returns tables for every hand-written DataFrame function (295 new tables, ~4,900 undescribed
     # cells after pass-through transformers inherit their input loader's descriptions via
@@ -141,40 +141,19 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # league's own sport (2026-10-07): the earlier zero residual counted baseballr's "Inning
     # number." on a jersey number and cfbfastR's SP+ on an NFL rating as coverage, so these are
     # re-based at the measured count, not loosened. Lower a cap as columns are authored.
-    "autodoc/ahl": 2,
-    "autodoc/ajhl": 1,
-    "autodoc/cchl": 1,
-    "autodoc/cfb": 333,
-    "autodoc/chl": 2,
-    "autodoc/global": 8,
-    "autodoc/gojhl": 1,
-    "autodoc/mbb": 18,
-    "autodoc/mlb": 14,
-    "autodoc/nba": 62,
+    "autodoc/cfb": 317,
+    "autodoc/mlb": 9,
+    "autodoc/nba": 37,
     # -494 (2026-11-24): the 123 ESPN-processor columns build_nfl_season, calculate_epa, calculate_wpa and
     # split_pat_rows shared undescribed (123 x 4) are described once under build_nfl_season, which the other
     # three inherit (generate._DESC_INHERITS), plus calculate_epa's ep_start / ep_end. Was 1220.
-    "autodoc/nfl": 42,
-    "autodoc/nhl": 13,
-    "autodoc/nojhl": 1,
-    "autodoc/ohl": 2,
-    "autodoc/pwhl": 5,
-    "autodoc/qmjhl": 4,
-    "autodoc/sjhl": 1,
-    "autodoc/ushl": 2,
-    "autodoc/wbb": 24,
-    "autodoc/whl": 1,
-    "autodoc/wnba": 33,
-    "autodoc/college_baseball": 3,
-    "autodoc/mch": 5,
-    "loader_schemas": 14,
-    "native/cbs_napi": 12,
-    "native/mls_api": 1,
-    "native/nhl_api_web": 1,  # was 6: right_rail / club_stats(_season) built 2026-10-07 (dict -> frames)
-    "native/nhl_records": 1,
-    "native/nhl_stats_rest": 1,
-    "native/nwsl_api": 4,
-    "native/sports247_site_pages": 12,
+    "autodoc/nfl": 11,
+    "autodoc/nhl": 3,
+    "autodoc/wbb": 2,
+    "autodoc/wnba": 1,
+    "native/cbs_napi": 8,
+    "native/nwsl_api": 3,
+    "native/sports247_site_pages": 4,
     "summary": 3,
     # wave-2 intake families, same situation: the specs are capture-derived and these providers
     # publish no property docs, so the generators have nothing to describe from. espn-content
@@ -183,12 +162,11 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # 251 columns, and only the exchange-odds codes are blank upstream too. Measured 2026-10-06;
     # re-measured 2026-10-07 once this check applied the same no-R-dict gate the renderer does
     # (the first measurement counted cross-sport R text the page never showed as coverage).
-    "native/espn_content": 2,
-    "native/thesportsdb": 27,
+    "native/thesportsdb": 22,
     "native/football_data": 10,
     "native/openligadb": 9,
-    "native/polymarket": 28,
-    "native/kalshi": 18,
+    "native/polymarket": 24,
+    "native/kalshi": 13,
     # European hockey intake families, pinned to their measured counts at integration (2026-10-12).
     # Only KHL has blanks (re-pinned after review): columns no source documents and the data does not settle.
     "native/del_esports": 0,

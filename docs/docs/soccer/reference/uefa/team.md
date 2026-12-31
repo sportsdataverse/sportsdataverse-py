@@ -77,7 +77,7 @@ Teams entered in a UEFA competition season.
 | `confederation_type` | String | Football confederation the team belongs to, such as UEFA. |
 | `country_code` | String | ISO country code. |
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
-| `id_provider` | String |  |
+| `id_provider` | String | Code of the data provider the team id comes from (e.g., "FAME"). |
 | `international_name` | String | Team name UEFA uses internationally, such as Bayern München. |
 | `is_place_holder` | Boolean | True when the entry is a placeholder rather than an actual team. |
 | `logo_url` | String | URL of the team's logo on the source CDN. |

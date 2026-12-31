@@ -540,7 +540,7 @@ variant.
 | `is_second_chance` | Boolean | True when the possession included an offensive rebound. |
 | `number_in_period` | Int64 | Ordinal of the possession within its period. A value of 1 marks the period's opening possession, which is always a dead-ball start and never transition. |
 | `possession_start_type` | String | Coarse start type assigned by the possession engine, from a five-value vocabulary that includes "OffMadeShot", "OffMissedShot", live-ball turnover, timeout and dead-ball starts. |
-| `count_as_possession` | Boolean |  |
+| `count_as_possession` | Boolean | False only for a possession that starts with 2 or fewer seconds left in the period and has no made free throw or field goal before the period ends; true otherwise. |
 | `fg2a` | Int64 | Two-point field goal attempts by the team within the possession. |
 | `fg2m` | Int64 | Two-point field goals made by the team within the possession. |
 | `fg3a` | Int64 | Three-point field goal attempts. |

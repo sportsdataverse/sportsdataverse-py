@@ -324,8 +324,8 @@ Pro-draft picks embed for a league/year/round.
 | `pick` | Int64 | Pick number within the round. |
 | `overall_pick` | Int64 | Overall selection number in the draft. |
 | `player` | Int64 | Player name. |
-| `player_first_name` | String |  |
-| `player_last_name` | String |  |
+| `player_first_name` | String | Drafted player's first name. |
+| `player_last_name` | String | Drafted player's last name. |
 | `college_team` | Int64 | College team name. |
 | `college_team_name` | String | Name of the college the player was drafted out of. |
 | `position_abbreviation` | String | Player's position at draft. |

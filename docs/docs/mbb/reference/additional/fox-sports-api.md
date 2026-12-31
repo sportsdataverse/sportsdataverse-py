@@ -449,8 +449,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
-| `left_score_change` | Boolean |  |
-| `right_score_change` | Boolean |  |
+| `left_score_change` | Boolean | True when the play changed the score of the team Fox shows on the left. |
+| `right_score_change` | Boolean | True when the play changed the score of the team Fox shows on the right. |
 | `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null. The left team is the away team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
 | `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null. The right team is the home team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
 | `play_text` | String | Play description text. |
@@ -556,7 +556,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `v1` | String | Team name cell from the table's second column; the feed gives that column no header, so it is named by its position. |
 | `conf` | String | character. |
 | `w_l` | String | W l. |
-| `top_25` | String |  |
+| `top_25` | String | Team's win-loss record against Top 25 opponents, as "W-L" text. |
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `pf` | String | Personal fouls. |
@@ -650,7 +650,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `position_group` | String | Label of the roster position group the player is listed under, taken from the group's title or, when that is missing, from the first header cell of its table. |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
-| `cls` | String |  |
+| `cls` | String | Player's class year (FR, SO, JR or SR). |
 | `ht` | String | Listed height. |
 | `wt` | String | Listed weight (lbs). |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |

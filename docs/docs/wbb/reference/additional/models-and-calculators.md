@@ -1072,7 +1072,7 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `game_json_url` | String | URL of the game's JSON file in the sportsdataverse `hoopR-mbb-raw` repository on GitHub. |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
 | `date` | Date | Date in YYYY-MM-DD format. |
-| `PBP` | Boolean |  |
+| `PBP` | Boolean | True when play-by-play is available for the game. |
 | `team_box` | Boolean | Team box. |
 | `player_box` | Boolean | Player box. |
 
@@ -1108,7 +1108,7 @@ The subset with `season < target_season`.
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
 | `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high. |
 | `raw_o` | Float64 | Raw o. |
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |

@@ -254,7 +254,7 @@ All-Star Game single-game stats for goaltenders.
 | `full_name` | String | Player full name. |
 | `game_date` | String | Game date. |
 | `game_id` | Int64 | Unique game identifier. |
-| `game_name` | String |  |
+| `game_name` | String | Code for the All-Star game's round, `SF` for a semifinal or `F` for the final. |
 | `goals_against` | Int64 | Goals against. |
 | `home_road` | String | Indicates whether the goalie's All-Star team was the designated home or road squad for the game. |
 | `is_active` | Boolean | Whether the team is active. |
