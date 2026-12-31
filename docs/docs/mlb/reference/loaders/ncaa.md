@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [ncaa_baseball_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_pbp/ncaa_baseball_pbp_{season}.parquet`
 
 :::caution[Coverage]
-All seasons were parsed again from the play text on 2026-12-30. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. To parse the plays again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
+All seasons were parsed again from the play text on 2026-12-30. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. Game g4367066 (2017) repeats the first 31 plays of g4370643, probably a game that was stopped and finished later. To parse the plays again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
 :::
 
 ### Returns {#load_ncaa_baseball_pbp-returns}
