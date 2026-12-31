@@ -41,6 +41,7 @@ from gen_soccer_common import (
     write_yaml,
 )
 
+from sportsdataverse.basketball.feb import feb_html as H
 from sportsdataverse.basketball.feb import feb_parsers as P
 from sportsdataverse.basketball.feb.feb_runtime import REQUEST_KEY
 from sportsdataverse.dl_utils import underscore
@@ -221,7 +222,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/equipo/{teamId}",
         "/equipo/{team_id}",
         P.parse_feb_team_roster,
-        lambda: P._team_record((FIXTURES / "equipo_900001.html").read_text(encoding="utf-8"), 900001),
+        lambda: H._team_record((FIXTURES / "equipo_900001.html").read_text(encoding="utf-8"), 900001),
         (),
         "Squad of one team of one season: birth date, birthplace, nationality, position, height and jersey number.",
         {

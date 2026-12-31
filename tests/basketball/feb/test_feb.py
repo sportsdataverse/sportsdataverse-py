@@ -31,6 +31,7 @@ from requests.adapters import HTTPAdapter
 import sportsdataverse.basketball.feb as feb_pkg
 from sportsdataverse import dl_utils
 from sportsdataverse.basketball import basketball_runtime
+from sportsdataverse.basketball.feb import feb_html as H
 from sportsdataverse.basketball.feb import feb_parsers as P
 from sportsdataverse.basketball.feb import feb_runtime as R
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -927,7 +928,7 @@ TEAM_URL = "https://baloncestoenvivo.feb.es/equipo/900001"
 
 def test_squad_rows_and_nothing_of_the_office_or_the_coach():
     page = _html(TEAM_PAGE)
-    rec = P._team_record(page, 900001)
+    rec = H._team_record(page, 900001)
     assert page.count("not-read") == 5 and "not-read" not in json.dumps(rec)
     df = P.parse_feb_team_roster(rec)
     assert dict(df.schema) == P.SPECS["team_roster"] and df.height == 3
@@ -969,8 +970,8 @@ def test_squad_rows_and_nothing_of_the_office_or_the_coach():
 def test_a_changed_squad_page_is_refused(old, new, why):
     page = _html(TEAM_PAGE)
     assert page.count(old) == 1
-    with pytest.raises(P._NotParsed, match=why) as exc:
-        P._team_record(page.replace(old, new), 900001)
+    with pytest.raises(H._NotParsed, match=why) as exc:
+        H._team_record(page.replace(old, new), 900001)
     assert not exc.value.empty
 
 

@@ -48,7 +48,7 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.feb.feb_parsers import (
+from sportsdataverse.basketball.feb.feb_html import (
     _choice,
     _NotParsed,
     _page_record,
