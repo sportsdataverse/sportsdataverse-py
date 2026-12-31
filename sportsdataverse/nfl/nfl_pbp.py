@@ -7066,7 +7066,7 @@ class NFLPlayProcess:
         def next_board(name: str) -> pl.Expr:
             following = _next_play(pl.col(name), stoppage)
             restated = pl.when(team == naive_next_team).then(following)
-            restated = restated.when(team != naive_next_team).then(1.0 - following)
+            restated = restated.when(naive_next_team != team).then(1.0 - following)
             return pl.when(stoppage).then(restated).otherwise(None).fill_null(pl.col(name)).alias(name)
 
         home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
