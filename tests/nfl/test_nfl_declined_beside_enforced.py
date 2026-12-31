@@ -17,6 +17,7 @@ import pytest
 
 import sportsdataverse.nfl.nfl_fourth_down as nfl_fourth_down
 from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.nfl.nfl_pbp import _nfl_only_declined
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -57,3 +58,13 @@ def test_the_play_is_charged_the_penalty_yards():
     play = plays.filter(pl.col("id").cast(pl.Int64) == 4018731461038)
     assert play["EPA"].item() < -1
     assert play["EP_end"].item() == pytest.approx(play["_next_ep"].item(), abs=0.05)
+
+
+def test_a_foul_a_review_took_back_moves_nothing():
+    """Only the ruling that stands counts: a foul walked off before the reversal leaves the declined one alone."""
+    kept = "PENALTY on ATL, Holding, 10 yards, enforced at ATL 33."
+    turned_down = "Penalty on DEN, Offside, declined."
+    plays = pl.DataFrame(
+        {"text": [f"{kept} The play was REVERSED. {turned_down}", f"{turned_down} {kept}", kept]}
+    ).with_columns(pl.lit("Penalty").alias("type.text"), pl.lit(2).alias("end.down"))
+    assert plays.select(_nfl_only_declined()).to_series().to_list() == [True, False, False]

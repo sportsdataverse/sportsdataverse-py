@@ -46,12 +46,13 @@ from sportsdataverse.nba import load_nba_stats_player_game_logs
 logs = load_nba_stats_player_game_logs([2024])
 logs.join(ids.select("player_id", "bbref_player_id"), on="player_id", how="left")
 
-# The player crosswalk keeps nba.com ids as text, so cast first
+# Add the id to the player crosswalk, where the nba.com id is ``nba_player_id``
 
-import polars as pl
 from sportsdataverse.nba import load_nba_player_crosswalk
-xwalk = load_nba_player_crosswalk([2024]).with_columns(player_id=pl.col("nba_player_id").cast(pl.Int64))
-xwalk.join(ids.select("player_id", "bbref_player_id"), on="player_id", how="left")
+xwalk = load_nba_player_crosswalk([2024])
+xwalk.join(
+    ids.select("player_id", "bbref_player_id"), left_on="nba_player_id", right_on="player_id", how="left"
+)
 
 # The empty ids and why
 

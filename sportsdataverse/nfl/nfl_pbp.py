@@ -575,12 +575,6 @@ _NFL_PENALTY_ON_NAME_RE = re.compile(rf"(?i)penalty on\s+({'|'.join(_NFL_TEXT_TE
 _NFL_FOUL_CLAUSE_RE = re.compile(r"(?is)penalty on\s+([A-Z]{2,3})\b(.*?)(?=penalty on\s|\Z)")
 # or "Face Mask (11 Yards), enforced"; Fox writes "10 yards, accepted"
 _NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?\)?, (?:enforced|accepted)")
-# a foul turned down leaves the ball at the snap, unless another foul on the play is walked off
-_NFL_ONLY_DECLINED = (
-    (pl.col("type.text") == "Penalty")
-    & pl.col("text").str.contains(r"(?i)declined")
-    & (pl.col("text").str.contains(_NFL_WALKED_OFF_RE.pattern) == False)
-)
 _NFL_ENFORCED_AT_RE = re.compile(r"(?i)enforced at\s+(?:([A-Z]{2,3})\s+)?(\d{1,2})\b")
 
 
@@ -868,6 +862,12 @@ def _nfl_standing_text() -> pl.Expr:
     standing = text.str.replace(r"(?s)^.*REVERSED", "")
     cut_off = (text.str.len_chars() == 256) & (pl.col("end.down") == 1) & ~standing.str.contains("(?i)penalty on")
     return pl.when(cut_off.fill_null(False)).then(text).otherwise(standing)
+
+
+def _nfl_only_declined() -> pl.Expr:
+    """A foul turned down leaves the ball at the snap, unless another foul that stands is walked off."""
+    walked_off = _nfl_standing_text().str.contains(_NFL_WALKED_OFF_RE.pattern)
+    return (pl.col("type.text") == "Penalty") & pl.col("text").str.contains(r"(?i)declined") & (walked_off == False)
 
 
 def _nfl_no_play() -> pl.Expr:
@@ -3517,7 +3517,7 @@ def _field_position(plays: pl.DataFrame, init: dict) -> pl.DataFrame:
             .alias("end.yard"),
         )
         .with_columns(
-            pl.when(_NFL_ONLY_DECLINED).then(pl.col("start.yard")).otherwise(pl.col("end.yard")).alias("end.yard"),
+            pl.when(_nfl_only_declined()).then(pl.col("start.yard")).otherwise(pl.col("end.yard")).alias("end.yard"),
         )
         .with_columns(
             pl.when(pl.col("end.yardLine").is_null() == False)
@@ -3532,7 +3532,7 @@ def _field_position(plays: pl.DataFrame, init: dict) -> pl.DataFrame:
             .alias("start.distance"),
         )
         .with_columns(
-            pl.when(_NFL_ONLY_DECLINED)
+            pl.when(_nfl_only_declined())
             .then(pl.col("start.yardsToEndzone"))
             .otherwise(pl.col("end.yardsToEndzone"))
             .alias("end.yardsToEndzone"),

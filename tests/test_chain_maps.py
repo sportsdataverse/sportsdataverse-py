@@ -461,6 +461,22 @@ def test_a_game_never_rates_its_own_teams(division):
     assert abs(after[game != 0] - before[game != 0]).max() > 1
 
 
+def test_a_team_with_no_other_game_counts_as_average():
+    # eight teams meet once each, a ninth plays one game, and every drive is worth 2: nobody is above average
+    pairs = [(a, b) for a in range(8) for b in range(a + 1, 8)] + [(0, 8)]
+    game, off, dfn = np.array([(g, *p) for g, (a, b) in enumerate(pairs) for p in ((a, b), (b, a)) * 5]).T
+    got = _other_games(np.full(len(game), 2.0), np.zeros(len(game), dtype=int), [off, dfn], game)
+    assert got.tolist() == pytest.approx([0.0] * len(game), abs=1e-3)
+
+
+def test_a_split_seen_in_one_game_has_no_standard_error(division):
+    first = pl.col("game_id") == pl.col("game_id").min()
+    marked = division.with_columns(score_state=pl.when(first).then(pl.lit("here")).otherwise(pl.lit("elsewhere")))
+    got = {r["split_value"]: r for r in chain_adjusted_splits(marked, "score_state").iter_rows(named=True)}
+    assert (got["here"]["games"], got["here"]["std_error"]) == (1, None)
+    assert got["elsewhere"]["std_error"] > 0
+
+
 def test_adjusted_splits_refuse_what_they_cannot_adjust(division, steps):
     with pytest.raises(ValueError, match="teams=True"):
         chain_adjusted_splits(steps["nfl"], "score_state")

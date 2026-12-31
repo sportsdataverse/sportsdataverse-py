@@ -288,7 +288,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_basketball_chain_steps](python-helpers/analytics.md#ncaa_basketball_chain_steps) | Possession steps for men's or women's college basketball from the stats.ncaa.org releases. |
 | [nflfastr_attempts](python-helpers/analytics.md#nflfastr_attempts) | The same attempts from `nfl_model_pbp` (the nflfastR shape), which carries air yards. |
 | [nhl_chain_steps](python-helpers/analytics.md#nhl_chain_steps) | Steps between whistles for the NHL, seen from the team that won the faceoff. |
-| [rolling_windows](python-helpers/analytics.md#rolling_windows) | Rolling-window form for every entity with an event in `season`. |
+| [rolling_windows](python-helpers/analytics-2.md#rolling_windows) | Rolling-window form for every entity with an event in `season`. |
 | [shot_attempts](python-helpers/analytics-2.md#shot_attempts) | Regular-season (`season_type_id` `"2"`) and playoff (`"4"`) shots; success = |
 | [shot_events](python-helpers/analytics-2.md#shot_events) | Field-goal-attempt events from released `{nba,wnba}_stats_shots`. |
 | [sleeper_fantasy_season](python-helpers/analytics-2.md#sleeper_fantasy_season) | Fetch a Sleeper league's regular season (three requests, plus one per week). |

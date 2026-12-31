@@ -40,6 +40,17 @@ SOURCE_PBP_FIRST_SEASONS: dict[str, int] = {
 }
 
 
+def _whole_beside_text(frames: list[pl.DataFrame]) -> list[pl.DataFrame]:
+    """Whole numbers stored as floats back to integers where another season has the column as text: "123", not "123.0"."""
+    text = {name for f in frames for name, dtype in f.schema.items() if dtype == pl.String}
+    out = []
+    for f in frames:
+        floats = [name for name, dtype in f.schema.items() if name in text and dtype.is_float()]
+        whole = [name for name in floats if (f[name].drop_nulls() % 1 == 0).all()]
+        out.append(f.with_columns(pl.col(whole).cast(pl.Int64)))
+    return out
+
+
 def load_source_pbp(
     source: str, seasons: int | list[int] | range, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -118,5 +129,5 @@ def load_source_pbp(
             frames.append(frame.select(pl.lit(season, dtype=pl.Int64).alias("season"), pl.all()))
     if missing:
         cli_warn(f"load_source_pbp({source}): no data for season(s) {missing} (skipped)")
-    out = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
+    out = pl.concat(_whole_beside_text(frames), how="diagonal_relaxed") if frames else pl.DataFrame()
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

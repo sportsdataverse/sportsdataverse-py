@@ -28,7 +28,12 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.mbb.mbb_ncaa_two_for_one import _PBP_COLS, ncaa_two_for_one_flags, ncaa_two_for_one_summary
+from sportsdataverse.mbb.mbb_ncaa_two_for_one import (
+    _PBP_COLS,
+    _rules,
+    ncaa_two_for_one_flags,
+    ncaa_two_for_one_summary,
+)
 from sportsdataverse.nba.nba_loaders import load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import two_for_one_summary
 from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_possessions
@@ -51,9 +56,16 @@ def division_one(poss: pl.DataFrame) -> pl.DataFrame:
     return poss.filter(pl.all_horizontal(pl.col(c).cast(pl.Utf8).fill_null("").str.len_chars() > 0 for c in ids))
 
 
-def line(league: str, season: int, summary: pl.DataFrame, flagged: pl.DataFrame) -> pl.DataFrame:
-    """One output row; ``flagged`` gives ``other_shot``."""
-    other = flagged.filter(pl.col("two_for_one") == "other")["first_shot_clock"]
+def line(league: str, season: int, summary: pl.DataFrame, flagged: pl.DataFrame, last_period: int) -> pl.DataFrame:
+    """One output row; ``flagged`` gives ``other_shot``, from the same possessions as the summary's ``n_other``."""
+    other = flagged.filter(
+        pl.col("two_for_one") == "other",
+        pl.col("period") < last_period,
+        pl.col("is_garbage_time").cast(pl.Boolean) == False,  # noqa: E712
+        pl.col("poss_team" if "poss_team" in flagged.columns else "offense_team_id").is_not_null(),
+    )["first_shot_clock"]
+    if other.len() != summary["n_other"].item():
+        raise ValueError(f"{league} {season}: {other.len()} other possessions, {summary['n_other'].item()} summarized")
     return summary.select(
         pl.lit(league).alias("league"),
         pl.lit(season).alias("season"),
@@ -71,7 +83,8 @@ def college_season(folder: Path, league: str, season: int) -> pl.DataFrame:
     if not flagged.select(POSS_COLS).equals(poss):
         raise ValueError(f"{league} {season}: the flags changed the possessions")
     d1 = division_one(flagged)
-    return line(league, season, ncaa_two_for_one_summary(d1, league=league, by=()), d1)
+    last_period = [r for r in _rules(league) if r.first_season <= season][-1].last_period
+    return line(league, season, ncaa_two_for_one_summary(d1, league=league, by=()), d1, last_period)
 
 
 def pro_season(league: str, season: int) -> pl.DataFrame:
@@ -82,7 +95,7 @@ def pro_season(league: str, season: int) -> pl.DataFrame:
         if league == "nba"
         else release_season(load_wnba_stats_possessions, season)
     )
-    return line(league, season, two_for_one_summary(poss, by=(), late_margin_max=-1), poss)
+    return line(league, season, two_for_one_summary(poss, by=(), late_margin_max=-1), poss, 4)
 
 
 def seasons_in(folder: Path, code: str) -> list[int]:
@@ -97,7 +110,9 @@ def main(folder: Path, pro: bool) -> None:
     found = {league: seasons_in(folder, code) for league, code in LEAGUES.items()}
     rows = [college_season(folder, league, s) for league, seasons in found.items() for s in seasons]
     if pro:
-        rows += [pro_season(league, s) for league in ("nba", "wnba") for s in found["mens"]]
+        rows += [
+            pro_season(league, s) for league in ("nba", "wnba") for s in sorted({*found["mens"], *found["womens"]})
+        ]
     out = pl.concat(rows)
     out.write_csv(Path(__file__).with_suffix(".csv"), float_precision=4)
     print(out)

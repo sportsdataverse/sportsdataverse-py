@@ -88,6 +88,18 @@ def test_the_first_seasons_are_the_releases():
     }
 
 
+def test_whole_numbers_beside_text_do_not_gain_a_decimal(monkeypatch):
+    seasons = {
+        2025: pl.DataFrame({"player": [123.0, None], "clock": [1.5, 2.0], "x": [1.0, 2.5]}),
+        2026: pl.DataFrame({"player": ["123"], "clock": ["2.0"], "x": [3.0]}),
+    }
+    monkeypatch.setattr(source_pbp, "_read_release_parquet", lambda url: seasons[int(url[-12:-8])])
+    df = load_source_pbp("espn_wbb", [2025, 2026])
+    assert df["player"].to_list() == ["123", None, "123"]
+    assert df["clock"].to_list() == ["1.5", "2.0", "2.0"]  # not whole numbers: left as they are
+    assert df["x"].dtype == pl.Float64
+
+
 def test_a_failed_fetch_is_an_error_not_a_missing_season(monkeypatch):
     def refused(url):
         raise AssetFetchError(f"{url}: HTTP 403")

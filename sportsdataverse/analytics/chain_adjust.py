@@ -21,8 +21,11 @@ def _other_games(points: np.ndarray, split: np.ndarray, sides: list[np.ndarray],
     out = np.empty(n)
     for g in range(int(games.max()) + 1):
         i = np.flatnonzero(games == g)
-        rating = np.linalg.solve(left - x[i].T @ x[i], right - x[i].T @ points[i])[k:].reshape(2, t)
-        rating -= rating.mean(axis=1, keepdims=True)
+        normal = left - x[i].T @ x[i]
+        rating = np.linalg.solve(normal, right - x[i].T @ points[i])[k:].reshape(2, t)
+        # a team with no other game is not in the average, and counts as an average team itself
+        seen = (np.diag(normal)[k:] > 0.5).reshape(2, t)
+        rating = np.where(seen, rating - rating.mean(axis=1, where=seen, keepdims=True), 0.0)
         out[i] = rating[0, sides[0][i]] + rating[1, sides[1][i]]
     return out
 
@@ -46,7 +49,8 @@ def chain_adjusted_splits(steps: pl.DataFrame, by: str, *, min_games: int = 4) -
     Returns:
         polars.DataFrame: ``split``, ``split_value``, ``units``, ``games``, ``points_per_unit`` (as ``chain_starts``
         gives it), ``adjusted_points_per_unit`` and ``std_error`` (of the adjusted value, drives of a game taken
-        together; it leaves out the error of the ratings). Drives with no known opponent are left out.
+        together; it leaves out the error of the ratings; null for a split seen in one game). Drives with no known
+        opponent are left out.
 
     Raises:
         ValueError: if a team column is missing, ``by`` changes inside a unit or is not a split, ``min_games`` is under
@@ -115,7 +119,10 @@ def chain_adjusted_splits(steps: pl.DataFrame, by: str, *, min_games: int = 4) -
             games=pl.len().cast(pl.Int64),
             points_per_unit=pl.col("tail").sum() / pl.col("n").sum(),
             adjusted_points_per_unit=pl.col("adjusted").sum() / pl.col("n").sum(),
-            std_error=(pl.col("off") ** 2).sum().sqrt() / pl.col("n").sum(),
+            # one game has no spread of its own to measure
+            std_error=pl.when(pl.len() > 1).then(
+                ((pl.col("off") ** 2).sum() * pl.len() / (pl.len() - 1.0)).sqrt() / pl.col("n").sum()
+            ),
         )
         .sort("split_value")
     )
