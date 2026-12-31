@@ -1024,6 +1024,12 @@ def test_an_off_field_end_yard_line_takes_the_next_snaps_start():
     assert 1.0 < row["EPA"] < 2.5
 
 
+def _next_start_yards(plays: pl.DataFrame, row: dict) -> tuple[int, int]:
+    """The yard line the next snap starts on, in both forms the frame carries."""
+    nxt = plays.filter(pl.col("game_play_number") == row["game_play_number"] + 1).row(0, named=True)
+    return nxt["start.yardLine"], nxt["start.yard"]
+
+
 def test_a_returned_fumble_ends_where_the_recoverer_snaps_next():
     # The sack-fumble returned 34 yards to the State01 kept the fumble spot (4th & 10 at the 35): EPA
     # -1.47. Auburn's next snap is 1st & 1 at the 1, so Mississippi State's play is worth about -7.3.
@@ -1031,6 +1037,7 @@ def test_a_returned_fumble_ends_where_the_recoverer_snaps_next():
     row = _row(plays, "return 34 yards to the State01")
     assert row["end.pos_team.id"] == 2 and row["start.pos_team.id"] == 344
     assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (1, 1, 1)
+    assert (row["end.yardLine"], row["end.yard"]) == _next_start_yards(plays, row) == (1, 1)
     assert row["EPA"] < -6.5
 
 
@@ -1041,6 +1048,7 @@ def test_a_plain_fumble_return_ends_at_the_recoverers_snap():
     plays = _trimmed_plays(401761657)
     row = _row(plays, "return 11 yards to the ODU22")
     assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (1, 10, 22)
+    assert (row["end.yardLine"], row["end.yard"]) == _next_start_yards(plays, row) == (78, 22)
     assert row["EPA"] == pytest.approx(-4.642, abs=1e-3)
 
 
