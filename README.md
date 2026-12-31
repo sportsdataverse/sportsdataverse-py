@@ -353,6 +353,7 @@ under [`examples/notebooks/`](examples/notebooks):
 | `38_golf_tours_intro.ipynb` | LPGA, Epson, Ladies European Tour, DP World Tour and amateur rankings; when is the draw worth strokes? |
 | `39_volleyball_netball_ncaa_intro.ipynb` | FIVB volleyball, netball, and the bracket of any NCAA championship; does momentum win the fifth set? |
 | `40_unrivaled_intro.ipynb` | Unrivaled 3-on-3 basketball: schedule, standings, player statistics and plays; do WNBA scorers score there too? |
+| `41_nba_referees_intro.ipynb` | NBA referees: the league's grades of late calls, what each official calls, and a one-page profile; does the crew tell you the total? |
 
 ## **Using with AI agents**
 

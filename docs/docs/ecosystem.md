@@ -196,7 +196,7 @@ SportsDataverse builds on and complements two neighboring communities:
 
 ## Where to go next
 
-- New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — 40 executed
+- New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — 41 executed
   example notebooks (Quickstart, one per sport, and tours of international basketball,
   European and college hockey, tennis, motorsport, fighting, rugby, cricket and golf tours,
   prediction markets, ESPN Fantasy, plotting with sdvplot and more) rendered as pages with real outputs. All are re-executed weekly
