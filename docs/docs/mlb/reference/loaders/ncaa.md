@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [ncaa_baseball_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_pbp/ncaa_baseball_pbp_{season}.parquet`
 
 :::caution[Coverage]
-All seasons were classified again from the play text on 2026-12-23. That was before a fix to scoring_runners and runs_scored in a few hundred plays. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. In 2023, more than 1,000 games appear twice, under two contest_id values. To parse them again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
+All seasons were parsed again from the play text on 2026-12-30. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. A few games still appear twice, under two contest_id values (for example 2390888 and g5413714 in 2023). To parse the plays again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
 :::
 
 ### Returns {#load_ncaa_baseball_pbp-returns}
@@ -24,7 +24,7 @@ All seasons were classified again from the play text on 2026-12-23. That was bef
 | `inning_top_bot` | String | Half of the inning in which the play occurred: `top` or `bot` (bottom). |
 | `batting` | String | Name of the team at bat on the play. |
 | `fielding` | String | Name of the team in the field on the play. |
-| `play_number` | Int64 | Sequence number of the play within the game. |
+| `play_number` | Int64 | Sequence number of the play within the game. It can skip numbers (2019-2023, most often in 2021-2023), because rows that only gave an inning's totals are left out, so don't use it to count plays. |
 | `score_away` | Int64 |  |
 | `score_home` | Int64 |  |
 | `batter` | String | MLBAM player id of the batter. |
