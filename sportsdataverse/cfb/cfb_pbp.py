@@ -848,6 +848,8 @@ from sportsdataverse.cfb.model_vars import (
     CFB_MODEL_ERA_CUTS,
     OT_SHOOTOUT_FROM_PERIOD,
     OT_SHARED_TIMEOUT_FROM,
+    MEDIA_TIMEOUT_FROM,
+    VENDOR_FEED_FROM,
     TWO_MINUTE_TIMEOUT_FROM,
     int_vec,
     cfb_kickoff_out_of_bounds_spot_expr as cfb_kickoff_out_of_bounds_spot_expr,
@@ -3827,6 +3829,55 @@ def _verified_ot_ledger(
     return board == (df["homeFinalScore"][0], df["awayFinalScore"][0])
 
 
+_SNAP_CLOCK_RE = re.compile(r"^\((\d{1,2}:\d{2})\)")
+
+
+def _clock_seconds(clock: str | None) -> int | None:
+    minutes, colon, seconds = (clock or "").partition(":")
+    return int(minutes) * 60 + int(seconds) if colon and minutes.isdigit() and seconds.isdigit() else None
+
+
+def _timeout_count_order(plays: pl.DataFrame) -> list[int]:
+    """Row positions with each timeout before the snap it was called ahead of (the 2025+ vendor feed).
+
+    That feed gives a timeout a higher ``id`` than the snap that follows it, so in ``id`` order it comes one play late:
+    3,233 of 3,570 timeouts in 332 games of 2026, 618 of 1,242 in 2025. The snap still read the timeout as unused.
+    ``sequenceNumber`` has the order right (401856673735, Georgia at 5:15, is number 163, the snap at 5:15 is 164).
+    A foreign number can't carry a timeout past a snap that its own text starts at an earlier clock. Where the two share
+    a number, the snap's stated clock and its ``wallclock`` must both be later (401754585750). This order only
+    counts timeouts: EPA reads a play's neighbours, so the rows themselves stay where they are. Overtime has its own
+    order (:func:`_merge_ot_sequence`).
+    """
+    as_is = list(range(plays.height))
+    need = {"season", "sequenceNumber", "period.number", "clock.displayValue", "type.text", "text"}
+    if not need <= set(plays.columns) or not plays.height:
+        return as_is
+    if (plays["season"].cast(pl.Int32, strict=False).max() or 0) < VENDOR_FEED_FROM:
+        return as_is
+    seq = plays["sequenceNumber"].cast(pl.Int64, strict=False).to_list()
+    if max((n for n in seq if n is not None), default=0) >= 100_000_000:
+        return as_is
+    period = plays["period.number"].cast(pl.Int64, strict=False).to_list()
+    kinds, texts = plays["type.text"].to_list(), plays["text"].to_list()
+    clocks = [_clock_seconds(c) for c in plays["clock.displayValue"].to_list()]
+    walls = plays["wallclock"].cast(pl.Utf8).to_list() if "wallclock" in plays.columns else [None] * plays.height
+    order: list[int] = []
+    for i, kind in enumerate(kinds):
+        at, number, called, quarter = len(order), seq[i], clocks[i], period[i]
+        if kind == "Timeout" and number is not None and called is not None and quarter is not None and quarter <= 4:
+            while at:
+                j = order[at - 1]
+                later, stated = seq[j], _SNAP_CLOCK_RE.match(texts[j] or "")
+                snapped = _clock_seconds(stated[1]) if stated else clocks[j]
+                if period[j] != quarter or later is None or later < number or snapped is None or snapped > called:
+                    break
+                if later == number and not (stated and snapped < called and (walls[i] or "~") < (walls[j] or "")):
+                    break
+                at -= 1
+        order.insert(at, i)
+    return order
+
+
 def _order_game_plays(plays: pl.DataFrame, summary: list | None = None) -> pl.DataFrame:
     """Repair the feed before assigning a stable number to each surviving play."""
     # An untyped marker can anchor a play in the wrong place (401752914's extra point).
@@ -3947,6 +3998,7 @@ from sportsdataverse.football.espn_box import summary_header as _summary_header
 from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box  # noqa: E402
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
 from sportsdataverse.football import espn_text as _espn_text  # noqa: E402
+from sportsdataverse.football._late_points import _settle_late_try_points
 from sportsdataverse.football.play_flags import add_play_flags as _add_play_flags
 from sportsdataverse.football.possession_flags import add_possession_flags as _add_possession_flags
 from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
@@ -6210,11 +6262,50 @@ def _two_minute_timeout(season: int) -> pl.Expr:
     return (first & ~past_break & (first.cast(pl.Int64).cum_sum().over("period.number") == 1)).fill_null(False)
 
 
-def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple[pl.DataFrame, dict]:
-    """Charge timeouts by team in game order. Keep all rows, including repeated descriptions."""
-    # Timeouts remaining. The text says neither which "Timeout <team>" rows were charged (22-24%
-    # of team-halves in 2024-2026 carry 4-7 of them: media and injury stoppages are logged the
-    # same way), so the count is bounded rather than trusted: an adjacent repeat of the same row is one timeout, each half
+def _media_timeout(plays: pl.DataFrame, season: int) -> pl.Expr:
+    """The rows that are a television break ESPN logs as "Timeout <team>", from 2023.
+
+    From 2023 ESPN files the breaks under a team, through 2024 nearly always the home one: 451 of 946 games of 2024
+    give a team more than three in a half. A break falls between two drives, where a team hardly ever stops the clock.
+    Against Fox's numbered timeouts ("Timeout #2 by OSU") in 3,003 games, 2% to 5% of the home team's rows between
+    drives were real, and of the visitors' 76% in 2023, 45% in 2024, 11% in 2025 and 5% in 2026. So the visitors' rows
+    are left out from ``VENDOR_FEED_FROM`` only. In the last two minutes of a half teams do stop the clock around a
+    change of possession, so there a row between drives counts. A row without a down is a break wherever it stands:
+    of 337 in 500 games 16 were real, 4 of them among the 20 in the last two minutes.
+    """
+    if season < MEDIA_TIMEOUT_FROM or "drive.id" not in plays.columns:
+        return pl.lit(False)
+    kind = pl.col("type.text")
+    live = kind.is_not_null() & ~kind.is_in(["Timeout", "Penalty", ""])
+    drive = pl.when(live).then(pl.col("drive.id").cast(pl.Utf8))
+    clock = pl.col("clock.displayValue").str.extract_groups(r"^(\d+):(\d+)")
+    left = clock.struct[0].cast(pl.Int64) * 60 + clock.struct[1].cast(pl.Int64)
+    closing = pl.col("period.number").is_in([2, 4]) & (left <= 120)
+    # the newest row of a live game has no next drive yet: it counts until one starts
+    between = drive.forward_fill() != drive.backward_fill()
+    no_down = pl.col("start.down") <= 0
+    breaks_side = pl.lit(True) if season >= VENDOR_FEED_FROM else pl.col("homeTimeoutCalled")
+    return (
+        (kind == "Timeout")
+        & breaks_side
+        & (pl.col("period.number") <= 4)
+        & (no_down | (between & ~closing)).fill_null(False)
+    ).fill_null(False)
+
+
+def _team_timeout_windows(
+    plays: pl.DataFrame, season: int, init: dict, espn_feed: bool = True
+) -> tuple[pl.DataFrame, dict]:
+    """Charge timeouts by team in game order. Keep all rows and their order, including repeated descriptions.
+
+    ``espn_feed``: ESPN's own summary, the one feed that names a team on a television break. CBS, Yahoo, Fox and the
+    NCAA keep the breaks apart, so there every "Timeout <team>" row is a timeout and counts where it stands.
+    """
+    count_order = _timeout_count_order(plays) if espn_feed else list(range(plays.height))
+    plays = plays[count_order]
+    # Timeouts remaining. The text does not say which "Timeout <team>" rows were charged: media and
+    # injury stoppages are logged the same way. ``_media_timeout`` leaves out the breaks between drives, and
+    # the count stays bounded: an adjacent repeat of the same row is one timeout, each half
     # allots 3 and each overtime window 1, and the count never goes below 0. NCAA Rule 3-1-3-h:
     # one timeout per overtime period through 2024; from 2025 (rules change of 2025-04-16) one for
     # the first, one for the second, and one from the third overtime until the game ends.
@@ -6225,6 +6316,8 @@ def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple
     window = pl.when(period <= 2).then(1).when(period <= 4).then(2).otherwise(ot_window)
     allotted = pl.when(period <= 4).then(3).otherwise(1)
     automatic = _two_minute_timeout(season)
+    # the other feeds' break rows name no team, and a team can call time beside one (CBS 401752706: UTEP at 2:00)
+    uncharged = automatic | _media_timeout(plays, season) if espn_feed else pl.lit(False)
     repeated = (pl.col("text") == pl.col("text").shift(1)).fill_null(False)
     if season >= TWO_MINUTE_TIMEOUT_FROM and "wallclock" in plays.columns:
         # ESPN can name the same team on the media break and its subsequent timeout.
@@ -6236,8 +6329,8 @@ def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple
     repeat = pl.col("_repeat_timeout")
     plays = plays.with_columns(
         repeated.alias("_repeat_timeout"),
-        (pl.col("homeTimeoutCalled") & (automatic == False)).alias("homeTimeoutCalled"),
-        (pl.col("awayTimeoutCalled") & (automatic == False)).alias("awayTimeoutCalled"),
+        (pl.col("homeTimeoutCalled") & (uncharged == False)).alias("homeTimeoutCalled"),
+        (pl.col("awayTimeoutCalled") & (uncharged == False)).alias("awayTimeoutCalled"),
     )
     home_used = ((pl.col("homeTimeoutCalled") == True) & (repeat == False)).cast(pl.Int64)
     away_used = ((pl.col("awayTimeoutCalled") == True) & (repeat == False)).cast(pl.Int64)
@@ -6261,7 +6354,17 @@ def _team_timeout_windows(plays: pl.DataFrame, season: int, init: dict) -> tuple
         (allotted - (home_used.cum_sum() - home_used).over(window)).clip(lower_bound=0).alias("start.homeTeamTimeouts"),
         (allotted - (away_used.cum_sum() - away_used).over(window)).clip(lower_bound=0).alias("start.awayTeamTimeouts"),
     )
-    return timed.drop("_repeat_timeout"), timeouts
+    filed = timed.drop("_repeat_timeout")[pl.Series(count_order, dtype=pl.UInt32).arg_sort()]
+    # Two timeouts filed behind the snap they came before: the first is counted without the second, but the snap above
+    # it already shows both used. Row by row the count never goes back up, so the first row takes the lower number
+    # (401856766), and a charged row still starts one above its end. Two of one team's read alike (401754598, both 2 to 1).
+    for side in ("home", "away"):
+        start, end = pl.col(f"start.{side}TeamTimeouts"), pl.col(f"end.{side}TeamTimeouts")
+        lowest = end.cum_min().over(window)
+        filed = filed.with_columns(
+            lowest.alias(end.meta.output_name()), (lowest + start - end).alias(start.meta.output_name())
+        )
+    return filed, timeouts
 
 
 def _play_clock_and_possession(plays: pl.DataFrame, init: dict) -> tuple[pl.DataFrame, int | None]:
@@ -9521,7 +9624,9 @@ class CFBPlayProcess:
         # All stages operate on one game in the order established above. They neither join nor
         # filter rows: shifts for period boundaries and the next real snap depend on this order.
         season = (pbp_txt["header"].get("season") or {}).get("year") or 0
-        timed, pbp_txt["timeouts"] = _team_timeout_windows(pbp_txt["plays"], season, init)
+        timed, pbp_txt["timeouts"] = _team_timeout_windows(
+            pbp_txt["plays"], season, init, espn_feed=getattr(self, "source", "espn") == "espn"
+        )
         plays, pbp_txt["firstHalfKickoffTeamId"] = _play_clock_and_possession(timed, init)
         pbp_txt["plays"] = (
             plays.pipe(_resolve_drive_spots)
@@ -9978,6 +10083,14 @@ class CFBPlayProcess:
         home, away = self._repaired_running_scores(play_df)
         _scores._credit_bundled_conversion(play_df, home, away)
         _scores._credit_overtime_scores(play_df, home, away)
+        _settle_late_try_points(
+            home,
+            away,
+            play_df["type.text"].to_list(),
+            play_df["text"].to_list(),
+            play_df["scoringPlay"].to_list(),
+            play_df["period.number"].to_list(),
+        )
         return (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),

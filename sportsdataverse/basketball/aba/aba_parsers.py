@@ -69,6 +69,7 @@ __all__ = [
     "parse_aba_score_flow",
     "parse_aba_shots",
     "parse_aba_standings",
+    "parse_aba_team_roster",
 ]
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
@@ -1029,7 +1030,80 @@ def _player_record(html: str, want: dict[str, int]) -> dict[str, Any]:
     return p
 
 
+_ROSTER_HEADER = ["#", "", "Name", "Position", "Height", "Date of Birth", "Nationality"]
+
+
+def _roster_row(tr: _Node, want: dict[str, int]) -> dict[str, Any]:
+    cells = _cells(tr)
+    _need(len(cells) == len(_ROSTER_HEADER), f"team roster row width {len(cells)}")
+    a = cells[2].find("a")
+    ids = _path_ids(a.attrs.get("href") if a else None, "player")
+    _need(ids is not None and ids[1:] == (want["sez"], want["lea"]), "team roster: player link outside sez/lea")
+    assert ids is not None and a is not None
+    height, birth = cells[4].text(), cells[5].text()
+    _need(re.fullmatch(r"\d*", height), "team roster: a height in another format")
+    _need(re.fullmatch(r"(\d{2}\.\d{2}\.\d{4})?", birth), "team roster: a birth date in another format")
+    return {
+        "player_id": ids[0],
+        "jersey": cells[0].text() or None,
+        "name": a.text() or None,
+        "position": cells[3].text() or None,
+        "height_cm": _int_text(height) or None,
+        "birth_date": _iso(birth),
+        "nationality": cells[6].text() or None,
+    }
+
+
+def _team_record(html: str, want: dict[str, int]) -> dict[str, Any]:
+    """The roster table of one club page. The page's club contacts and office staff are never read."""
+    own = re.search(r'<link rel="canonical" href="https?://[^/"]+(/team/\d+/\d+/\d+/)', html)
+    asked = f"/team/{want['team_id']}/{want['sez']}/{want['lea']}/"
+    _need(own is not None and own.group(1) == asked, f"team page: not the page of {asked}")
+    root = _dom(html)
+    h1 = root.find("h1", cls="main_title")
+    _need(h1 is not None and h1.text(), "no club name")
+    table = root.find("table", id="team_roster_table")
+    _need(table is not None, "no team roster table")
+    assert h1 is not None and table is not None
+    head, body = table.find("thead"), table.find("tbody")
+    _need(head is not None and body is not None, "team roster: no thead or tbody")
+    assert head is not None and body is not None
+    labels = [c.text() for tr in head.kids("tr") for c in _cells(tr)]
+    _need(labels == _ROSTER_HEADER, f"team roster header {labels}")
+    players = [_roster_row(tr, want) for tr in body.kids("tr")]
+    _need(players, "team roster: no players")
+    return {
+        "team_id": want["team_id"],
+        "sez": want["sez"],
+        "lea": want["lea"],
+        "club": h1.text(),
+        "players": players,
+    }
+
+
+def team_slug(html: str, want: dict[str, int]) -> str | None:
+    """The club's name in its page address, from the club links of a standings page (``None``: not on the page).
+
+    Args:
+        html: the text of the season's standings page.
+        want: ``team_id``, ``sez`` and ``lea`` of the club asked for.
+
+    Returns:
+        The last part of ``/team/{team_id}/{sez}/{lea}/0/{slug}/``.
+
+    Example:
+        Find a club's address::
+
+            from sportsdataverse.basketball.aba.aba_parsers import team_slug
+
+            slug = team_slug(html, {"team_id": 22, "sez": 25, "lea": 1})
+    """
+    m = re.search(rf"/team/{want['team_id']}/{want['sez']}/{want['lea']}/0/([\w-]+)/", html)
+    return m.group(1) if m else None
+
+
 _RECORDS = {
+    "team": _team_record,
     "match": _match_record,
     "calendar": _calendar_record,
     "standings": _standings_record,
@@ -1041,9 +1115,10 @@ def record_for(kind: str, html: str, want: dict[str, int]) -> dict[str, Any]:
     """The page record of one ABA page, scoped to the request.
 
     Args:
-        kind: ``match``, ``calendar``, ``standings`` or ``player``.
+        kind: ``match``, ``calendar``, ``standings``, ``player`` or ``team``.
         html: the page text.
-        want: the request as the site keys it: ``game_no`` (match), ``player_id`` (player), ``sez`` and ``lea``.
+        want: the request as the site keys it: ``game_no`` (match), ``player_id`` (player), ``team_id`` (team),
+            ``sez`` and ``lea``.
 
     Returns:
         The page reduced to the maintainers' capture record shape.
@@ -1166,7 +1241,9 @@ def helper_scope_error(kind: str, body: Any, match: dict[str, Any]) -> str | Non
 Spec = Dict[str, pl.DataType]
 
 
-def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool) -> Frame:
+def _frame(
+    rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None, as_pandas: bool, *, strict: bool = True
+) -> Frame:
     """``rows`` as a frame with exactly ``spec``'s columns and dtypes (a zero-row frame when there are none).
 
     ``columns`` is the wrapper's documented column list; a name the spec lacks is added as a null string column.
@@ -1174,7 +1251,7 @@ def _frame(rows: list[dict[str, Any]], spec: Spec, columns: Sequence[str] | None
     full: dict[str, pl.DataType] = dict(spec)
     for c in columns or ():
         full.setdefault(c, S)
-    df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
+    df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full, strict=strict)
     return _as_pandas(df) if as_pandas else df
 
 
@@ -1879,6 +1956,56 @@ def parse_aba_player_games(raw: Any, *, return_as_pandas: bool = False, columns:
     return _frame(rows, _PLAYER_GAME_SPEC, columns, return_as_pandas)
 
 
+_TEAM_ROSTER_SPEC: Spec = {
+    "team_id": INT,
+    **_SEASON_SPEC,
+    "club": S,
+    "player_id": INT,
+    "jersey": S,
+    "name": S,
+    "position": S,
+    "height_cm": INT,
+    "birth_date": D,
+    "nationality": S,
+}
+
+
+def parse_aba_team_roster(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
+    """The squad a club's page lists for one season and league, one row per person.
+
+    Args:
+        raw: the page record ``aba_team_roster`` returns with ``return_parsed=False``.
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as nulls when missing).
+
+    Returns:
+        One row per person keyed by (``team_id``, ``player_id``, ``season``, ``league_id``). ``player_id`` is the
+        global id of the box score. ``jersey`` is mostly null: the site leaves the column empty for past seasons. In
+        the season under way the page also lists the club's coach (``position`` ``Coach``); filter that row out to
+        keep only players. The page has no weight.
+        Zero rows for an empty or malformed input.
+
+    Raises:
+        This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.aba import aba_team_roster, parse_aba_team_roster
+
+            raw = aba_team_roster(team_id=22, season=2026, return_parsed=False)
+            squad = parse_aba_team_roster(raw)
+    """
+    t = _record(raw) or {}
+    ctx = {**_ctx_row(t.get("sez"), t.get("lea"), team_id=t.get("team_id")), "club": t.get("club")}
+    rows = [
+        {**ctx, **p, "birth_date": _date_or_none(p.get("birth_date"))}
+        for p in _lists(t, "players")
+        if _int_text(str(p.get("player_id"))) is not None
+    ]
+    return _frame(rows, _TEAM_ROSTER_SPEC, columns, return_as_pandas, strict=False)
+
+
 #: Each parser's column dtypes, keyed by wrapper short, for the generator and the tests.
 SPECS: dict[str, Spec] = {
     "game": _GAME_SPEC,
@@ -1893,4 +2020,5 @@ SPECS: dict[str, Spec] = {
     "standings": _STANDINGS_SPEC,
     "player": _PLAYER_SPEC,
     "player_games": _PLAYER_GAME_SPEC,
+    "team_roster": _TEAM_ROSTER_SPEC,
 }

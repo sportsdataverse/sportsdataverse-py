@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Spanish FEB — FEB LiveStats API + baloncestoenvivo.feb.es (Spain)
 
-`sportsdataverse.basketball.feb` — 11 endpoints.
+`sportsdataverse.basketball.feb` — 12 endpoints.
 
 > **Note:** Legal notice: the FEB's aviso legal asserts intellectual-property rights over the site's content and databases (the EU database right). It has no explicit scraping clause and robots.txt returns 404 on both hosts, but SportsDataverse has not ruled on it: fetching on your own machine is fine; a published data release or a hosted mirror needs a legal sign-off first.
 
@@ -66,13 +66,13 @@ Game header: competition, tip-off, venue, officials, status, both teams and the 
 | `away_club_code` | String | Away federation club code, 6 digits as a string. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked. |
 | `away_score` | Int64 | Away points: the final score when clock is FINAL, else the live score. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_game_info-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -105,13 +105,13 @@ Points each team scored in each period of a game.
 | `home_points` | Int64 | Points the home team scored IN this period (not cumulative). |
 | `away_points` | Int64 | Points the away team scored IN this period (not cumulative). |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_period_scores-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -179,13 +179,13 @@ Team totals of both teams in a game: shooting, rebounds, assists, turnovers, fou
 | `bench` | Int64 | Bench points. Null on every sampled game: the federation's stat crews do not fill it. |
 | `paint` | Int64 | Points in the paint. Null on every sampled game: the federation's stat crews do not fill it. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_team_stats-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -252,13 +252,13 @@ Per-player box score of a game: minutes, points, shooting splits, rebounds, assi
 | `pllss` | Int64 | Plus/minus while the player was on court (balance, page column +/-), signed integer. |
 | `val` | Int64 | FEB efficiency rating (valoracion): points + rebounds + assists + steals + blocks + fouls drawn - missed shots - turnovers - shots blocked - fouls committed. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_player_box-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -314,13 +314,13 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most 2025-26 games. |
 | `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null up to 2024-25 and in most 2025-26 games. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_pbp-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -360,13 +360,13 @@ Every field-goal attempt of a game with its court position (percent of a full-co
 | `x` | Float64 | Court x position: percent (0-100) of the length of a horizontal full-court image, origin top-left. Teams change ends at half-time; meters (x/100 x 28) are an unverified inference. |
 | `y` | Float64 | Court y position: percent (0-100) of the width of a horizontal full-court image from the top edge; baskets sit near y = 50. Meters (y/100 x 15) are an unverified inference. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_shots-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -407,13 +407,13 @@ Each team's top players of a game by points, rebounds, assists and fouls.
 | `captain` | Boolean | True for the team captain. Null up to 2024-25, where the feed does not send it. |
 | `value` | Int64 | The player's count in the row's category (points, rebounds, assists or personal fouls). |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_leaders-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -466,13 +466,13 @@ Today's (or the latest) games of every live FEB competition, with scores and sta
 | `away_score` | Int64 | Away points (0 before tip-off). |
 | `period_scores` | String | Points per period as 'home-away' pairs joined by ';' ('16-16;19-16;10-21;14-14'); null before tip-off. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_overview-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -521,13 +521,13 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 | `date` | Date | Game date; null for played games on the schedule page (use round_date). |
 | `time` | String | Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_schedule-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -535,6 +535,55 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 
 ```python
 feb_schedule(group=1, season=2027)
+```
+
+## feb_team_roster
+
+Squad of one team of one season: birth date, birthplace, nationality, position, height and jersey number.
+
+**Endpoint URL:** `GET https://baloncestoenvivo.feb.es/equipo/{team_id}`
+
+**Valid URL:** [https://baloncestoenvivo.feb.es/equipo/979989](https://baloncestoenvivo.feb.es/equipo/979989)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `team_id` | `team_id` |  | `Y` |  | Required. FEB team id (integer): one club in one season, e.g. 979989; ``team_id`` in feb_game_info, feb_player_box and feb_schedule. |
+
+### Returns {#feb_team_roster-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season END year read from the page title (2026 = 2025-26). |
+| `competition` | String | Competition as the page title names it, e.g. 'SEGUNDA FEB'; a cup when that was the team's last one. |
+| `team_id` | Int64 | FEB team id: one club in one season, the same id as in the box score and the schedule. |
+| `team` | String | Club name in Spanish, as the page prints it for that season. |
+| `player_id` | Int64 | FEB person id (c= of the player link). Not the box score's player_id, which is another number. |
+| `player` | String | Player's full name as registered, in capitals. |
+| `position` | String | Position in Spanish as typed by the club, spelling not uniform: Base, Escolta, Alero, Ala-Pívot / A-Pívot, Pívot; null when not given. |
+| `jersey` | String | Jersey number as text ('00' and '0' differ); null when not given. |
+| `birth_date` | Date | Player's date of birth as registered with the federation; a rare one is a typing error. |
+| `birth_place` | String | Birthplace as printed after the birth date, e.g. 'Ciudad (País)'; null on about two thirds of rows. |
+| `nationality` | String | Country of nationality in Spanish capitals, e.g. 'ESPAÑA', 'ESTADOS UNIDOS'. |
+| `trained_in_spain` | Boolean | The page's Formación flag: true (SI) when the player counts as trained in the country, else false. |
+| `height_cm` | Int64 | Height in centimeters as printed; null when the page has a dash. A few are typing errors of the site (3 or 8). |
+| `weight_kg` | Int64 | Weight in kilograms; the page almost always has a dash, so it is nearly always null. Sometimes the height was typed here. |
+
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
+
+### Raises {#feb_team_roster-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+
+### Example {#feb_team_roster-example}
+
+```python
+feb_team_roster(team_id=979989)
 ```
 
 ## feb_results
@@ -576,13 +625,13 @@ One round's results (the latest unless you pick another) and the next round's fi
 | `date` | Date | Game date; null for played games on the schedule page (use round_date). |
 | `time` | String | Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page. |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_results-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -631,13 +680,13 @@ League table of a competition season (live standings, or the final classificatio
 | `streak` | Int64 | Current streak as a signed integer: +3 = three wins in a row, -2 = two losses. |
 | `streak_text` | String | The streak cell verbatim ('+3'). |
 
-**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or the group, season, phase and round asked for).
+**`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule or club page record, plus `_request` (the game id, the team id, or the group, season, phase and round asked for).
 
 ### Raises {#feb_standings-raises}
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The FEB has nothing for the request (a game the API does not serve, an unknown group, a schedule page with no games, an empty overview window, an unknown team, a team that lists no player). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (a rejected bearer token, an error or changed envelope, a page for another season or group). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 

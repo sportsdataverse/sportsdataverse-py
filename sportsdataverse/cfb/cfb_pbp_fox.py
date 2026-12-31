@@ -360,6 +360,14 @@ def _fox_play(
     }
 
 
+def _fill_periods(plays_out: list[dict[str, Any]], period: int | None) -> int | None:
+    """Give the timeout and end-of-period rows, which Fox sends without a period, the play before's; return the last."""
+    for play in plays_out:
+        period = play["period"]["number"] or period
+        play["period"]["number"] = period
+    return period
+
+
 def _link_play_states(plays_out: list[dict[str, Any]]) -> None:
     # A play's END state = the NEXT play's START state within the drive
     # (correct EPA "end" situation + keeps end.* columns numerically typed
@@ -460,7 +468,7 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
         )
 
     home_running, away_running = 0, 0
-    seq = 0
+    seq, period = 0, None
     drives_out: list[dict[str, Any]] = []
 
     for s in secs:
@@ -488,6 +496,7 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
                         final_score=(post_home, post_away) if idx == len(group_plays) - 1 else None,
                     )
                 )
+            period = _fill_periods(plays_out, period)
             _link_play_states(plays_out)
             home_running, away_running = post_home, post_away
             drives_out.append(_fox_drive(g, plays_out, off_name, home_abbr if off_id == home_id else away_abbr))
@@ -584,6 +593,7 @@ def fox_cfb_play_process(
         odds_override=odds_override or _NEUTRAL_ODDS,
         join_participants=False,
     )
+    proc.source = "fox"  # ESPN's rules for its own rows, such as television breaks filed as timeouts, are not Fox's
     proc.json = summary
     result = proc.run_processing_pipeline() if process else proc.run_cleaning_pipeline()
     if isinstance(result, dict):

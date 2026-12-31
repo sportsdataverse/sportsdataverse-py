@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # B.LEAGUE — B.LEAGUE game contexts (S3) and pages (www.bleague.jp, Japan)
 
-`sportsdataverse.basketball.bleague` — 14 endpoints.
+`sportsdataverse.basketball.bleague` — 15 endpoints.
 
 > **Note:** Unofficial and unsupported: the game contexts are JSON objects in B.LEAGUE's own public S3 bucket (b-league.s3.amazonaws.com, the store its game pages read), and schedule / standings / game_detail are pages of www.bleague.jp parsed here. Neither host publishes terms for this use (the site's /terms/ answers 404; robots.txt sets a Crawl-delay only for msnbot and bingbot), and `bleague_runtime` spaces requests at least 1 s apart. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets.
 
@@ -20,6 +20,13 @@ toc_max_heading_level: 2
 - [B.LEAGUE](https://www.bleague.jp) — the Japan Professional Basketball League site whose pages and game store these wrappers read
 - [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
+## Player
+
+| Function | Summary |
+|---|---|
+| [bleague_player_box](bleague/player.md#bleague_player_box) | Player box score per period category: minutes, points, shooting, rebounds, assists, efficiency. |
+| [bleague_player](bleague/player.md#bleague_player) | Profile of one player as the site shows it today: names, position, birth date, height, weight, nationality, birthplace, school and clubs. |
 
 ## Schedule
 
@@ -43,7 +50,6 @@ toc_max_heading_level: 2
 |---|---|
 | [bleague_game_info](bleague/other.md#bleague_game_info) | Game header: competition, round, venue, officials, tip-off, both teams and the scores. |
 | [bleague_period_scores](bleague/other.md#bleague_period_scores) | Points each team scored in each period of a game, overtime included. |
-| [bleague_player_box](bleague/other.md#bleague_player_box) | Player box score per period category: minutes, points, shooting, rebounds, assists, efficiency. |
 | [bleague_pbp](bleague/other.md#bleague_pbp) | Play-by-play of a finished game in game order, with decoded action codes and x / y from 2022-23. |
 | [bleague_shots](bleague/other.md#bleague_shots) | Field-goal attempts with court position (2022-23 onward, v2 feed). |
 | [bleague_leaders](bleague/other.md#bleague_leaders) | Team leaders per statistic and period category (v1 feed only). |

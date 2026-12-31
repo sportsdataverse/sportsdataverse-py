@@ -205,11 +205,14 @@ def test_the_big_ten_championship_hook_keeps_its_call():
     # that reaches overtime about a third of the time; the old booster, trained without those
     # games, gave Indiana the regulation-only edge of the team with the ball. The make branch
     # rises 41.8% -> 46.5%, go_boost to +10.0, and the call holds. Values pinned as observed
-    # (re-pinned on the 2026-12-01 WP retrain: go 55.93%, FG 45.04%, go_boost +10.9).
+    # (re-pinned on the 2026-12-01 WP retrain: go 55.93%, FG 45.04%, go_boost +10.9). Ohio State still had its three
+    # timeouts and Indiana two, as Fox numbers them; three television breaks had left them 1 and 0 (go_boost +10.5).
+    # Counted right: go 54.30%, FG 42.79%, go_boost +11.5.
     r = _row(401777353, "J.Fielding field goal attempt from 27 yards")
     assert r["fourth_down_recommendation"] == "go"
-    assert abs(r["go_wp"] - 0.5593) < 0.005
-    assert abs(r["fg_wp"] - 0.4504) < 0.005
+    assert (r["start.homeTeamTimeouts"], r["start.awayTeamTimeouts"]) == (3, 2)
+    assert abs(r["go_wp"] - 0.5430) < 0.005
+    assert abs(r["fg_wp"] - 0.4279) < 0.005
     assert r["go_boost"] > 9.5
 
 

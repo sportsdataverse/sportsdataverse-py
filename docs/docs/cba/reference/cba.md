@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # CBA — CBA data API (data-server.cbaleague.com, China; encrypted bodies)
 
-`sportsdataverse.basketball.cba` — 27 endpoints.
+`sportsdataverse.basketball.cba` — 28 endpoints.
 
 > **Note:** Unofficial and unsupported: the routes cbaleague.com's own data site (a Vue SPA) calls. SportsDataverse has not ruled on the site's terms, so payloads are not redistributed as release assets. Requests are spaced at least 1 s apart; keep use small.
 
@@ -56,6 +56,7 @@ toc_max_heading_level: 2
 |---|---|
 | [cba_team_options](cba/team.md#cba_team_options) | The teams of one season as a select list: team id and the season's display name. |
 | [cba_teams](cba/team.md#cba_teams) | The current team list: logo, team id, club name and display name. |
+| [cba_team_roster](cba/team.md#cba_team_roster) | Squad of one team for one season: names, birth date, height, weight, nationality, position, jersey number. |
 | [cba_team_counts](cba/team.md#cba_team_counts) | Team counts of one season, keyed by match type. |
 | [cba_team_basic](cba/team.md#cba_team_basic) | A team's per-game averages or totals, one row per season of the team. |
 | [cba_team_four](cba/team.md#cba_team_four) | A team's four-factors table, one row per season of the team. |

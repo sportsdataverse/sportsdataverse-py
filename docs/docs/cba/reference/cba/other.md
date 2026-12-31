@@ -39,7 +39,7 @@ Every season of the CBA data site, newest first (the upcoming season is the defa
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -76,7 +76,7 @@ The match types (regular season, playoffs, preseason, all-star, relegation play-
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -114,7 +114,7 @@ Game count per day of one calendar month.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -176,7 +176,7 @@ The games of one day: ids, teams, status, score, round and the data flags.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -215,7 +215,7 @@ Points each side scored in each period of a finished game (up to seven periods).
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -269,7 +269,7 @@ The best player of each side in the game report.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -314,7 +314,7 @@ Single-category leaders of each side in the game report.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -387,7 +387,7 @@ Registered rosters of both sides with player bio fields (the season registration
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -424,7 +424,7 @@ Whether the game report page exists for the game.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 
@@ -479,7 +479,7 @@ Play-by-play of a finished game, every period merged, oldest first (Chinese text
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, or the game has no play-by-play (2009-10). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. The host answered 404, the game has no play-by-play (2009-10), or the team lists no player in that season. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. The fetch failed or the answer is not the one asked for (an unfinished game, a body that does not decrypt or an unencrypted error envelope, an empty body, a body for another game or season, a partial play-by-play set, a dead connection). |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 

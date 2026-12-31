@@ -7,6 +7,7 @@ Offline: each generated wrapper is called with its example args against a stub
 from __future__ import annotations
 
 import importlib
+import re
 from urllib.parse import urlencode
 
 import pytest
@@ -151,7 +152,10 @@ def test_cba_get_examples_show_the_wire_season():
     """CBA takes the START year in the URL; ``season=2026`` in a wrapper call is ``season=2025`` there."""
     fa = spec.load_flat_api(generate.ENDPOINTS / "cba.yaml", _PARAMS)
     views = [v for v in generate._flat_views(fa, league_prefix="cba") if v.example_args.get("season") == 2026]
-    assert views and all("season=2025" in v.valid_url for v in views), [v.valid_url for v in views]
+    wire = re.compile(r"[?&]season=2025\b|/seasons/2025/")  # the squad route has the season in its path
+    assert views and all(wire.search(v.valid_url) and "2026" not in v.valid_url for v in views), [
+        v.valid_url for v in views
+    ]
 
 
 def test_rst_normalisation_keeps_a_literal_that_starts_with_an_underscore():

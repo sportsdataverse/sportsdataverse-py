@@ -30,11 +30,13 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import math
 import os
 import re
 import shutil
 import sys
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -97,17 +99,38 @@ TUTORIALS: list[tuple[str, str, int]] = [
 ]
 
 
+CELL_TIMEOUT = 180  # seconds; tutorials-refresh.yml keeps the HTTP retries of one call under it
+# One notebook's share: the slowest took 99 seconds in December 2026, so this leaves room for a cell or two that stall.
+NOTEBOOK_LIMIT = 6 * 60
+# Every notebook stops here, second tries too: the workflow stops at 60 minutes, and pages not uploaded by then are lost.
+RUN_LIMIT = 50 * 60
+
+
 class NotebookCellError(RuntimeError):
     """A notebook has cells that raised or that show the reader an empty table."""
 
 
-def _execute(nb: NotebookNode) -> None:
-    """Execute a notebook in-memory; raise :class:`NotebookCellError` naming every bad cell, not only the first."""
+def _execute(nb: NotebookNode, run_ends: float = math.inf) -> None:
+    """Execute a notebook in-memory; raise :class:`NotebookCellError` naming every bad cell, not only the first.
+
+    A cell gets ``CELL_TIMEOUT`` at most, and less near the end of the notebook's ``NOTEBOOK_LIMIT`` or of the
+    run (``run_ends``, on ``time.monotonic()``'s clock): many slow cells would otherwise add up to hours."""
     from nbclient import NotebookClient
+
+    now = time.monotonic()
+    if now >= run_ends:
+        raise TimeoutError(f"not started: the run's {RUN_LIMIT // 60} minutes are used up")
+    ends = min(now + NOTEBOOK_LIMIT, run_ends)
+
+    def cell_limit(_cell: NotebookNode) -> int:
+        left = ends - time.monotonic()
+        if left <= 0:  # not returned: nbclient reads a limit of 0 or less as "no limit"
+            raise TimeoutError(f"stopped: out of time (a notebook gets {NOTEBOOK_LIMIT // 60} minutes)")
+        return min(CELL_TIMEOUT, math.ceil(left))
 
     # The kernel reads our matplotlibrc, not the machine's, so chart size and fonts don't depend on where this runs.
     env = {**os.environ, "MATPLOTLIBRC": str(CHART_STYLE)}
-    NotebookClient(nb, timeout=180, kernel_name="python3", allow_errors=True).execute(env=env)
+    NotebookClient(nb, timeout_func=cell_limit, kernel_name="python3", allow_errors=True).execute(env=env)
     if problems := _cell_problems(nb):
         raise NotebookCellError("; ".join(problems))
 
@@ -339,6 +362,37 @@ def relinked_pages(anchor_map: dict) -> dict:
     return out
 
 
+def _render(stem: str, label: str, position: int, *, execute: bool, run_ends: float = math.inf) -> bool:
+    """Write one tutorial page; False (the committed page stays as it is) when its notebook is missing or fails."""
+    import nbformat
+
+    src = NB_DIR / f"{stem}.ipynb"
+    if not src.exists():
+        print(f"  WARNING: missing {src}", file=sys.stderr)
+        return False
+    print(f"Rendering {stem} ...", flush=True)
+    nb = nbformat.read(src, as_version=4)
+    if execute:
+        try:
+            _execute(nb, run_ends)
+        except Exception as e:  # noqa: BLE001 -- surface which notebook broke
+            print(f"  EXECUTION FAILED for {stem}: {type(e).__name__}: {str(e)[:3000]}", file=sys.stderr)
+            return False
+    _clean_outputs(nb)
+    try:
+        body = _fix_links(_to_markdown(nb, stem))
+    except Exception as e:  # noqa: BLE001 -- one bad export must not stop the remaining notebooks
+        print(f"  RENDER FAILED for {stem}: {type(e).__name__}: {str(e)[:600]}", file=sys.stderr)
+        return False
+    (OUT_DIR / f"{stem}.md").write_text(
+        _normalize_md(_tidy_skips(_frontmatter(stem, label, position) + _with_links(stem, body))),
+        encoding="utf-8",
+        newline="\n",
+    )
+    print(f"  wrote {OUT_DIR / f'{stem}.md'}")
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--no-execute", action="store_true", help="render notebooks as-is (no live API calls)")
@@ -362,43 +416,19 @@ def main() -> int:
     # a missing ``jupyter_contrib_nbextensions`` preprocessor that breaks nbconvert). Set here, not at
     # import, so generate.py importing this module for relinked_pages() leaves the environment alone.
     os.environ["JUPYTER_CONFIG_DIR"] = tempfile.mkdtemp(prefix="sdv-nbrender-")
-    import nbformat
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
+    run_ends = time.monotonic() + RUN_LIMIT
     tutorials = [t for t in TUTORIALS if not args.only or t[0] in args.only]
-    failures = []
-    for stem, label, position in tutorials:
-        src = NB_DIR / f"{stem}.ipynb"
-        if not src.exists():
-            print(f"  WARNING: missing {src}", file=sys.stderr)
-            failures.append(stem)
-            continue
-        print(f"Rendering {stem} ...", flush=True)
-        nb = nbformat.read(src, as_version=4)
-        if not args.no_execute:
-            try:
-                _execute(nb)
-            except Exception as e:  # noqa: BLE001 -- surface which notebook broke
-                print(f"  EXECUTION FAILED for {stem}: {type(e).__name__}: {str(e)[:3000]}", file=sys.stderr)
-                failures.append(stem)
-                continue
-        _clean_outputs(nb)
-        try:
-            body = _fix_links(_to_markdown(nb, stem))
-        except Exception as e:  # noqa: BLE001 -- one bad export must not stop the remaining notebooks
-            print(f"  RENDER FAILED for {stem}: {type(e).__name__}: {str(e)[:600]}", file=sys.stderr)
-            failures.append(stem)
-            continue
-        (OUT_DIR / f"{stem}.md").write_text(
-            _normalize_md(_tidy_skips(_frontmatter(stem, label, position) + _with_links(stem, body))),
-            encoding="utf-8",
-            newline="\n",
-        )
-        print(f"  wrote {OUT_DIR / f'{stem}.md'}")
+    failures = [t for t in tutorials if not _render(*t, execute=not args.no_execute, run_ends=run_ends)]
+    if failures and not args.no_execute:
+        # Most failures are one site not answering for a minute. The other notebooks have run since, so ask once
+        # more. A notebook that is really broken fails again and stays in the list.
+        print(f"\nSecond try: {', '.join(t[0] for t in failures)}", flush=True)
+        failures = [t for t in failures if not _render(*t, execute=True, run_ends=run_ends)]
 
     if failures:
-        print(f"\nFAILED ({len(failures)}): {', '.join(failures)}", file=sys.stderr)
+        print(f"\nFAILED ({len(failures)}): {', '.join(t[0] for t in failures)}", file=sys.stderr)
         return 1
     print(f"\nrendered {len(TUTORIALS)} tutorial pages -> {OUT_DIR}")
     return 0

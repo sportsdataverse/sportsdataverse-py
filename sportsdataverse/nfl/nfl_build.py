@@ -66,7 +66,10 @@ if TYPE_CHECKING:
 #      (2015_16_IND_MIA: the only ESPN row 2002-2026 that changes; nflverse has pass 1).
 # 15 -> settle confirmed ties at 0.5 and keep return TDs on the starting team's WP scale.
 # 16 -> pointAfterAttempt.id / .value, penalty.yards and yardsAfterCatch are Int64 (they were Float64).
-PIPELINE_VERSION: int = 16
+# 17 -> a timeout or warning row carries the next play's win probability, an unreturned kickoff typed "Kickoff Return
+#      Touchdown" and a touchdown a foul or review took away are no touchdowns, an extra point booked on the next play is
+#      in its touchdown's score, and wp_after_naive of the last play names the winner after a turnover.
+PIPELINE_VERSION: int = 17
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

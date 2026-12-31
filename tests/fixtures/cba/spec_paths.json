@@ -25,5 +25,6 @@
  "/api/teams/basic-data",
  "/api/teams/four-elements",
  "/api/teams/schedule-four-elements",
- "/api/teams/teamList"
+ "/api/teams/teamList",
+ "/api/teams/{teamId}/seasons/{season}/players"
 ]

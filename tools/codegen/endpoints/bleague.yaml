@@ -29,15 +29,15 @@ docstring:
     the code tables are in ``bleague_codes``.'
   raises:
   - 'sportsdataverse.errors.NoDataError: B.LEAGUE has nothing for the request (a ScheduleKey
-    no source holds, a schedule day without games, HTTP 404).'
+    no source holds, a schedule day without games, an unknown player, HTTP 404).'
   - 'sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not
     the one asked for (an unfinished game, a context or page for another game, season,
     tab or day, an error or changed body, a truncated schedule list).'
   - 'ValueError: a non-integer or out-of-range argument, or HTTP 400 / 422.'
   raw_doc: 'the raw body (``dict``): the game context (``Game``, ``PlayByPlays``,
     ``HomeBoxscores``, ``AwayBoxscores``, ``Summaries`` and on v1 ``Leaders``, ``Points``)
-    stamped ``_request`` (``schedule_key``, ``feed``), or the schedule / standings
-    page record'
+    stamped ``_request`` (``schedule_key``, ``feed``), or the schedule, standings
+    or player page record'
   see_also:
   - name: B.LEAGUE
     note: the Japan Professional Basketball League site whose pages and game store
@@ -445,6 +445,22 @@ endpoints:
   short: standings
   summary: Standings of one season and division, per conference / division table and
     wild card.
+- example_args:
+    player_id: '10260'
+  extra_params:
+  - description: Required. B.LEAGUE player id, digits as text, e.g. 10260; ``player_id``
+      in bleague_player_box. One id is one person, across seasons and divisions.
+    name: player_id
+    query_key: PlayerID
+    required: true
+    type: str
+  host: https://www.bleague.jp
+  parser: parse_bleague_player
+  path: /roster_detail/
+  returns_schema: native/bleague/player
+  short: player
+  summary: 'Profile of one player as the site shows it today: names, position, birth
+    date, height, weight, nationality, birthplace, school and clubs.'
 getter_module: sportsdataverse.basketball.bleague.bleague_runtime
 host: https://b-league.s3.amazonaws.com/web_json
 module: bleague

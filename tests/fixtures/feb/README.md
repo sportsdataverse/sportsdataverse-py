@@ -30,3 +30,5 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | `game_info.json` | `feb_game_info(game_id=2535725)` |
 | `results.json` | `feb_results(group=1, season=2027)` |
 | `schedule.json` | `feb_schedule(group=1, season=2027)` |
+
+`equipo_900001.html` (a squad page, `feb_team_roster`) is **made up**: no real person or club, only the layout of the real page.

@@ -26,8 +26,10 @@ tests mutate these real bodies.
 | `player_1JbPozLB_hero.html`, `player_1P42uoZg_hero.html` | `/player/1JbPozLB`, `/player/1P42uoZg`, captured 2026-12-15 | The late-2026 "player hero" layout: the page cut to its `<title>`, the `section_player` block (hero photo `<img>` dropped), the `plg-career-table` / `easl-career-table` and the one-line `playerStatPage` script, whose `rid` is the page id (verbatim); each trim parses to the same record as the full page. Every completed season equals the older `player_*.html` capture's |
 | `player_1JbPozLB.html`, `player_1P42uoZg.html` | `/player/1JbPozLB` (several seasons plus an EASL block), `/player/1P42uoZg` (one season) | The profile section and the season tables |
 | `captures/*.json` | the maintainers' capture records | The PARSED capture records, every array cut to 3 rows. File names are the route slug, then `@<gid or key>` for all but the first sample. Includes the 2020-21 era-A box (`@13`) and the double-overtime game (`@206`) |
-| `spec_paths.json` | `pleague.openapi.yaml` | The spec's ten routes, written by `tools/codegen/gen_pleague.py` |
+| `spec_paths.json` | `pleague.openapi.yaml` | The spec's eleven routes, written by `tools/codegen/gen_pleague.py` |
 
 Personal data: officials appear by name only (as printed); the box and play-by-play carry player names and jersey
 numbers as printed. The player pages print a date of birth; the parser drops it and no frame carries it (the HTML
 fixtures are the public pages as served).
+
+`all_players.html` (the player list, `pleague_players`) is **made up**: no real person or club, only the layout of the real page.
