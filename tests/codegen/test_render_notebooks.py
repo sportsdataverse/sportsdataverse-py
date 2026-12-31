@@ -4,6 +4,7 @@ that moved to a family page goes to that page."""
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -182,7 +183,7 @@ def test_a_notebook_that_failed_gets_one_more_try_after_the_others(tmp_path, mon
     """2026-12-28: one stalled request timed out a soccer cell and failed the week's whole refresh."""
     calls = []
 
-    def flaky(nb):
+    def flaky(nb, run_ends):
         calls.append(nb)
         if len(calls) == 1:
             raise TimeoutError("A cell timed out while it was being executed, after 180 seconds.")
@@ -199,7 +200,7 @@ def test_a_notebook_that_failed_gets_one_more_try_after_the_others(tmp_path, mon
 def test_a_notebook_that_fails_twice_fails_the_run_and_keeps_its_page(tmp_path, monkeypatch, capsys):
     calls = []
 
-    def broken(nb):
+    def broken(nb, run_ends):
         calls.append(nb)
         raise rn.NotebookCellError("cell 1: KeyError: 'a'")
 
@@ -211,18 +212,52 @@ def test_a_notebook_that_fails_twice_fails_the_run_and_keeps_its_page(tmp_path, 
     assert f"FAILED (2): {', '.join(stems)}" in capsys.readouterr().err
 
 
-def test_no_second_try_starts_late_in_the_run(tmp_path, monkeypatch):
+def _sleeping_notebook(*seconds):
+    return nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(f"import time; time.sleep({s})") for s in seconds])
+
+
+def test_many_slow_cells_stop_at_the_notebook_limit(monkeypatch):
+    """Each cell stays under its own limit, so only a limit on the whole notebook ends this one."""
+    pytest.importorskip("nbclient")  # notebook tooling is 3.11+ only
+    pytest.importorskip("ipykernel")
+    monkeypatch.setattr(rn, "NOTEBOOK_LIMIT", 6)
+    nb = _sleeping_notebook(*[2] * 10)
+    # TimeoutError: CellTimeoutError (cut off inside a cell) is one too
+    with pytest.raises(TimeoutError):
+        rn._execute(nb)
+    assert nb.cells[-1].execution_count is None
+
+
+def test_a_slow_cell_that_answers_in_the_end_does_not_stop_the_notebook(monkeypatch):
+    pytest.importorskip("nbclient")
+    pytest.importorskip("ipykernel")
+    monkeypatch.setattr(rn, "NOTEBOOK_LIMIT", 60)
+    nb = _sleeping_notebook(3, 0)
+    rn._execute(nb)
+    assert nb.cells[-1].execution_count == 2
+
+
+def test_the_end_of_the_run_stops_a_notebook_that_has_started():
+    """A second try that starts just before the end must not run past it."""
+    pytest.importorskip("nbclient")
+    pytest.importorskip("ipykernel")
+    nb = _sleeping_notebook(120)
+    started = time.monotonic()
+    with pytest.raises(TimeoutError):
+        rn._execute(nb, started + 5)
+    assert time.monotonic() - started < 60
+
+
+def test_nothing_starts_once_the_run_is_out_of_time(tmp_path, monkeypatch, capsys):
     """A wide outage must not run the job into its time limit, which would lose the pages that did render."""
-    calls = []
-
-    def broken(nb):
-        calls.append(nb)
-        raise TimeoutError("stalled")
-
-    _stub_render(monkeypatch, tmp_path, broken)
-    monkeypatch.setattr(rn, "SECOND_TRY_WINDOW", -1)
+    pytest.importorskip("nbclient")
+    stems = _stub_render(monkeypatch, tmp_path, rn._execute)
+    monkeypatch.setattr(rn, "RUN_LIMIT", -1)
+    monkeypatch.setattr("nbclient.NotebookClient.execute", lambda *a, **k: pytest.fail("a kernel was started"))
     assert rn.main() == 1
-    assert len(calls) == 2
+    err = capsys.readouterr().err
+    assert err.count("TimeoutError: not started") == 4  # both notebooks, both tries
+    assert f"FAILED (2): {', '.join(stems)}" in err
 
 
 def _tutorial_routes(directory):
