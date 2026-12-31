@@ -1,0 +1,211 @@
+# MLB's own live feed (the StatsAPI) in the shared play-by-play record.
+# Read by sportsdataverse/mlb/_canon_adapt.py, whose tests fail when a field of the feed is missing here.
+version: 1
+source: mlb
+sport: baseball
+
+# The feed's `eventType` to a type of vocab_baseball.yaml, by family. The names are the same but for those in `renamed`.
+event_types:
+  pa:
+    [single, double, triple, home_run, walk, intent_walk, hit_by_pitch, catcher_interf, strikeout, strikeout_double_play,
+     strikeout_triple_play, sac_bunt, sac_bunt_double_play, sac_fly, sac_fly_double_play, field_error, fielders_choice,
+     field_out, force_out, grounded_into_double_play, double_play, triple_play, fan_interference, batter_interference]
+  baserunning:
+    [stolen_base_2b, stolen_base_3b, stolen_base_home, caught_stealing_2b, caught_stealing_3b, caught_stealing_home,
+     pickoff_1b, pickoff_2b, pickoff_3b, pickoff_caught_stealing_2b, pickoff_caught_stealing_3b,
+     pickoff_caught_stealing_home, pickoff_error_1b, pickoff_error_2b, pickoff_error_3b, defensive_indiff, wild_pitch,
+     passed_ball, balk, forced_balk, other_advance, other_out, error, runner_double_play, cs_double_play]
+renamed: {strike_out: strikeout, fielders_choice_out: fielders_choice, grounded_into_triple_play: triple_play}
+
+# Plate appearances that are no at-bat, and those with no ball in play. Interference by a batter or a fan can go either way.
+no_at_bat: [walk, intent_walk, hit_by_pitch, catcher_interf, sac_bunt, sac_bunt_double_play, sac_fly, sac_fly_double_play]
+not_in_play: [walk, intent_walk, hit_by_pitch, catcher_interf, strikeout, strikeout_double_play, strikeout_triple_play]
+play_unknown: [fan_interference, batter_interference]
+
+# `details.movementReason` of a steal or a pickoff to baseball_runner_movements.movement_reason. Any other is "play".
+steal_reasons:
+  r_stolen_base_2b: stolen_base_2b
+  r_stolen_base_3b: stolen_base_3b
+  r_stolen_base_home: stolen_base_home
+  r_caught_stealing_2b: caught_stealing_2b
+  r_caught_stealing_3b: caught_stealing_3b
+  r_caught_stealing_home: caught_stealing_home
+  r_pickoff_1b: pickoff_1b
+  r_pickoff_2b: pickoff_2b
+  r_pickoff_3b: pickoff_3b
+  r_pickoff_caught_stealing_2b: pickoff_caught_stealing_2b
+  r_pickoff_caught_stealing_3b: pickoff_caught_stealing_3b
+  r_pickoff_caught_stealing_home: pickoff_caught_stealing_home
+
+# A credit to the role of the fielder. `f_assist_of` repeats an assist, and the others are not in a box score.
+credits:
+  f_putout: putout
+  f_assist: assist
+  f_fielding_error: error
+  f_throwing_error: error
+  f_error_dropped_ball: error
+  c_catcher_interf: error
+  f_interference: error
+
+# `hitData.trajectory` to baseball_plays.trajectory. A name that starts with "bunt_" is a bunt.
+trajectories:
+  ground_ball: ground_ball
+  fly_ball: fly_ball
+  line_drive: line_drive
+  popup: popup
+  bunt_grounder: ground_ball
+  bunt_line_drive: line_drive
+  bunt_popup: popup
+
+# The pitch code to baseball_pitches.result, in the words the Retrosheet map uses. A code after "+" is a catcher's throw.
+pitches:
+  B: ball
+  "*B": ball
+  C: called_strike
+  F: foul
+  H: hit_by_pitch
+  I: intent_ball
+  K: strike_unknown
+  L: foul_bunt
+  M: missed_bunt
+  O: foul_tip_bunt
+  P: pitchout
+  Q: swinging_strike_pitchout
+  R: foul_pitchout
+  S: swinging_strike
+  W: swinging_strike
+  T: foul_tip
+  X: in_play
+  D: in_play
+  E: in_play
+  "Y": in_play_pitchout
+  J: in_play_pitchout
+  Z: in_play_pitchout
+  V: automatic_ball
+  VP: automatic_ball
+  VC: automatic_ball
+  VS: automatic_ball
+  VB: automatic_ball
+  A: automatic_strike
+  AC: automatic_strike
+  AB: automatic_strike
+  "1": pickoff_attempt_1b
+  "2": pickoff_attempt_2b
+  "3": pickoff_attempt_3b
+  "N": no_pitch
+  ".": no_pitch
+  PSO: step_off
+blocked: ["*B", W]
+bunts: [L, M, O]
+
+season_types:
+  R: regular
+  F: postseason
+  D: postseason
+  L: postseason
+  W: postseason
+  C: postseason
+  P: postseason
+  A: allstar
+  S: preseason
+  E: exhibition
+  I: exhibition
+# `status.codedGameState`. Any other (postponed, suspended, forfeited) has no status in the record yet.
+statuses: {F: final, O: final, I: in_progress}
+# `teams.home.sport.id`. Other sports of the feed (college, winter and national teams) have no league name yet.
+leagues: {1: mlb, 11: milb, 12: milb, 13: milb, 14: milb, 15: milb, 16: milb}
+
+# Where each field of a plate appearance goes: the first pattern that matches the whole name. "table.column" is its place.
+# "none" is a value with no place in the record, and why.
+plays:
+  - {field: "about.atBatIndex|atBatIndex", to: "events.source_event_id; it is in events.event_key"}
+  - {field: "about.inning", to: "events.period; with halfInning, also possessions.possession_key"}
+  - {field: "about.(halfInning|isTopInning)", to: events.half}
+  - {field: "about.isComplete", to: "none: a plate appearance still going on has no event of its own"}
+  - {field: "about.endTime|playEndTime", to: events.wallclock_utc}
+  - {field: "about.startTime", to: "none: the end of the event before it, or later"}
+  - {field: "about.(hasOut|isScoringPlay)|result.isOut", to: "none: they follow from the runners"}
+  - {field: "about.captivatingIndex", to: "none: a rating of the play"}
+  - {field: "(about.|playEvents.details.)hasReview|(playEvents.)?reviewDetails.*", to: "none: the record has no table of reviews; the play is the one after the review"}
+  - {field: "result.eventType", to: "events.event_type; events.source_type_id keeps the word"}
+  - {field: "result.event", to: events.source_type_text}
+  - {field: "result.rbi", to: baseball_plays.rbi}
+  - {field: "result.(away|home)Score", to: "events.home_score_after and away_score_after, counted from the runners"}
+  - {field: "result.(description|type)", to: "none: the sentence about the play, and always atBat"}
+  - {field: "count.outs", to: "baseball_plays.outs_after, counted from the runners"}
+  - {field: "count.(balls|strikes)", to: "none: the count after the last pitch; baseball_plays has the one before it"}
+  - {field: "matchup.(batter|pitcher).id", to: event_participants.player_key}
+  - {field: "matchup.batSide.code", to: baseball_plays.bat_side}
+  - {field: "matchup.pitchHand.code", to: baseball_plays.pitch_hand}
+  - {field: "matchup.postOn(First|Second|Third).id", to: "baseball_plays.b1_after, b2_after and b3_after, from the runners"}
+  - {field: "matchup.splits.*|matchup.*(HotColdZones|HotColdZoneStats).*", to: "none: they follow from the hands and the bases, or are season figures"}
+  - {field: "matchup.*.(description|fullName|link|nameSlug)", to: "none: names and links"}
+  - {field: "(action|pitch|runner)Index", to: "none: positions in the feed's own lists"}
+  - {field: "runners.movement.start", to: baseball_runner_movements.start_base}
+  - {field: "runners.movement.end", to: baseball_runner_movements.end_base}
+  - {field: "runners.movement.isOut", to: baseball_runner_movements.is_out}
+  - {field: "runners.movement.(originBase|outBase|outNumber)", to: "none: the start of the first step, where the out was made and which out it was"}
+  - {field: "runners.details.runner.id", to: baseball_runner_movements.runner_key}
+  - {field: "runners.details.movementReason", to: baseball_runner_movements.movement_reason}
+  - {field: "runners.details.responsiblePitcher(.id)?", to: "baseball_runner_movements.responsible_pitcher_key; the feed names one only for a run"}
+  - {field: "runners.details.earned", to: baseball_runner_movements.earned}
+  - {field: "runners.details.rbi", to: baseball_runner_movements.rbi}
+  - {field: "runners.details.teamUnearned", to: baseball_plays.team_unearned_runs}
+  - {field: "runners.details.isScoringEvent", to: baseball_runner_movements.is_scoring}
+  - {field: "runners.details.playIndex", to: "events.event_key of a base-running play"}
+  - {field: "runners.details.(event|eventType)", to: "events.event_type of a base-running play"}
+  - {field: "runners.credits.credit", to: "event_participants.role; f_fielded_ball gives baseball_plays.fielded_by"}
+  - {field: "runners.credits.player.id", to: event_participants.player_key}
+  - {field: "runners.credits.position.code", to: event_participants.position}
+  - {field: "runners.*.(fullName|link|nameSlug|name|type|abbreviation)", to: "none: names and links"}
+  - {field: "playEvents.index", to: "baseball_pitches.pitch_seq; events.event_key of a base-running play"}
+  - {field: "playEvents.details.(call.)?code", to: "baseball_pitches.code, result and blocked"}
+  - {field: "playEvents.isPitch", to: baseball_pitches.is_pitch}
+  - {field: "playEvents.type", to: "none: what is a pitch, a throw to a base or no pitch follows from the code"}
+  - {field: "playEvents.details.fromCatcher", to: baseball_pitches.pickoff_by_catcher}
+  - {field: "playEvents.details.runnerGoing", to: "baseball_pitches.runner_going; null where the feed says nothing"}
+  - {field: "playEvents.count.(balls|strikes)", to: "baseball_plays.balls and strikes: the count before the event's last pitch"}
+  - {field: "playEvents.count.outs", to: "none: counted from the runners"}
+  - {field: "playEvents.details.(event|eventType)", to: "events.event_type of a base-running play; other actions are no plays"}
+  - {field: "playEvents.details.(isBall|isStrike|isInPlay|isOut|isScoringPlay|awayScore|homeScore|description|call.description|violation.*|disengagementNum)", to: "none: they follow from the code, the runners or the score"}
+  - {field: "playEvents.details.(ballColor|trailColor)", to: "none: page data"}
+  - {field: "playEvents.details.type.*|playEvents.pitchData.*|playEvents.(pfxId|pitchNumber)", to: "none: pitch tracking, which mlb_api_pbp has"}
+  - {field: "playEvents.hitData.trajectory", to: "baseball_plays.trajectory and bunt"}
+  - {field: "playEvents.hitData.location", to: baseball_plays.hit_location}
+  - {field: "playEvents.hitData.*", to: "none: batted-ball tracking, which mlb_api_pbp has"}
+  - {field: "playEvents.playId", to: "events.source_row_key: the id of the event's last pitch"}
+  - {field: "playEvents.endTime", to: "events.wallclock_utc of a base-running play"}
+  - {field: "playEvents.(startTime|actionPlayId|isBaseRunningPlay)", to: "none: links between the feed's own rows"}
+  - {field: "playEvents.(player|replacedPlayer).id|playEvents.isSubstitution", to: "event_participants.player_key, also of a dropped foul, and the bases after a substitution"}
+  - {field: "playEvents.(base|battingOrder)|playEvents.position.*|playEvents.umpire.*|playEvents.injuryType", to: "none: the feed's substitutions are not mapped to baseball_lineup_stints yet"}
+  - {field: "playEvents.*.(fullName|link|nameSlug)", to: "none: names and links"}
+
+# The same for the fields around the plays.
+game:
+  - {field: "gamePk", to: games.game_key}
+  - {field: "gameData.game.season", to: games.season}
+  - {field: "gameData.game.type", to: "games.season_type, is_postseason and source_season_type"}
+  - {field: "gameData.game.(doubleHeader|gameNumber)", to: games.doubleheader_game}
+  - {field: "gameData.game.(pk|id|calendarEventID|gamedayType|seasonDisplay|tiebreaker)", to: "none: other names of the game, and how closely it is tracked"}
+  - {field: "gameData.datetime.officialDate", to: games.game_date}
+  - {field: "gameData.datetime.(dateTime|resumedFromDateTime)|gameData.status.startTimeTBD", to: "games.start_time_utc; null where the time is not known"}
+  - {field: "gameData.datetime.(time|ampm)", to: "games.start_time_local; null for a resumed game, where the feed has the time it went on"}
+  - {field: "gameData.datetime.dayNight", to: "games.day_night; null for a resumed game, for the same reason"}
+  - {field: "gameData.datetime.resumeDate", to: games.resumed_date}
+  - {field: "gameData.datetime.*", to: "none: the dates before a change of schedule, and the time a game went on"}
+  - {field: "gameData.status.codedGameState", to: games.status}
+  - {field: "gameData.status.*", to: "none: the same state in other words"}
+  - {field: "gameData.teams", to: "games.home_team_key, away_team_key and league"}
+  - {field: "gameData.venue", to: games.venue_key}
+  - {field: "gameData.weather.temp", to: games.temperature_f}
+  - {field: "gameData.weather.wind", to: "games.wind_mph and wind_direction, in the feed's words"}
+  - {field: "gameData.weather.condition", to: "games.sky, in the feed's words"}
+  - {field: "gameData.gameInfo.attendance", to: games.attendance}
+  - {field: "gameData.gameInfo.gameDurationMinutes", to: games.duration_minutes}
+  - {field: "gameData.gameInfo.*", to: "none: the first pitch and the length of delays"}
+  - {field: "gameData.(officialVenue|players|probablePitchers|alerts|moundVisits|absChallenges|review|flags|officialScorer|primaryDatacaster|secondaryDatacaster).*", to: "none: they belong to the players, to live coverage or to the staff"}
+  - {field: "liveData.plays", to: events.event_key}
+  - {field: "liveData.linescore", to: "games.home_final, away_final and scheduled_innings"}
+  - {field: "liveData.boxscore", to: "baseball_plays.batting_order_slot; its officials are not mapped to game_officials yet"}
+  - {field: "liveData.(decisions|leaders)", to: "none: not mapped to game_decisions yet; the leaders are figures"}
+  - {field: "copyright|link|metaData", to: "none: about the feed"}

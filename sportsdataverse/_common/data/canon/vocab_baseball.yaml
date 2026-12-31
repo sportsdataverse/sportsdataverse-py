@@ -16,6 +16,7 @@ families:
     catcher_interf: *play
     strikeout: {<<: *play, outcomes: [safe]}
     strikeout_double_play: *play
+    strikeout_triple_play: *play
     sac_bunt: *play
     sac_bunt_double_play: *play
     sac_fly: *play
@@ -27,6 +28,8 @@ families:
     grounded_into_double_play: *play
     double_play: *play
     triple_play: *play
+    fan_interference: *play
+    batter_interference: *play
   # a play during a plate appearance
   baserunning:
     stolen_base_2b: *play
@@ -41,11 +44,19 @@ families:
     pickoff_caught_stealing_2b: *play
     pickoff_caught_stealing_3b: *play
     pickoff_caught_stealing_home: *play
+    pickoff_error_1b: *play
+    pickoff_error_2b: *play
+    pickoff_error_3b: *play
     defensive_indiff: *play
     wild_pitch: *play
     passed_ball: *play
     balk: *play
+    forced_balk: *play
     other_advance: *play
+    other_out: *play
+    error: *play
+    runner_double_play: *play
+    cs_double_play: *play
     foul_error: *play
   substitution:
     game_advisory: {subtypes: [], outcomes: [], roles: []}
