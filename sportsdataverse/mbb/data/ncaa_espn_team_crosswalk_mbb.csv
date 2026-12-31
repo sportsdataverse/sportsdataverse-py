@@ -39,7 +39,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2009-10,51128,California,Pac-12,mbb:pac-12,25,California Golden Bears,California,Golden Bears,CAL,Pacific-10 Conference,21,exact
 2009-10,51133,Campbell,ASUN,mbb:asun,2097,Campbell Fighting Camels,Campbell,Fighting Camels,CAM,Atlantic Sun Conference,46,exact
 2009-10,51134,Canisius,MAAC,mbb:maac,2099,Canisius Golden Griffins,Canisius,Golden Griffins,CAN,Metro Atlantic Athletic Conference,13,exact
-2009-10,51135,Centenary (LA),Summit League,mbb:summit,2113,Centenary (LA) Gentlemen,Centenary (LA),Gentlemen,CTLA,The Summit League,49,alias
+2009-10,51135,Centenary (LA),Summit League,mbb:summit,2113,Centenary Louisiana Gentlemen,Centenary Louisiana,Gentlemen,CENT,The Summit League,49,alias
 2009-10,51416,Central Ark.,Southland,mbb:southland,2110,Central Arkansas Bears,Central Arkansas,Bears,CARK,Southland Conference,25,exact
 2009-10,51136,Central Conn. St.,NEC,mbb:nec,2115,Central Connecticut Blue Devils,Central Connecticut,Blue Devils,CCSU,Northeast Conference,19,dict
 2009-10,51138,Central Mich.,MAC,mbb:mac,2117,Central Michigan Chippewas,Central Michigan,Chippewas,CMU,Mid-American Conference,14,exact
@@ -337,7 +337,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2009-10,51403,Western Mich.,MAC,mbb:mac,2711,Western Michigan Broncos,Western Michigan,Broncos,WMU,Mid-American Conference,14,exact
 2009-10,51404,Wichita St.,MVC,mbb:mvc,2724,Wichita State Shockers,Wichita State,Shockers,WICH,Missouri Valley Conference,18,exact
 2009-10,51405,William & Mary,CAA,mbb:caa,2729,William & Mary Tribe,William & Mary,Tribe,W&M,Colonial Athletic Association,10,exact
-2009-10,51406,Winston-Salem,Independent,mbb:independents,2736,Winston-Salem State Rams,Winston-Salem State,Rams,WSSU,Division I Independents,43,alias
+2009-10,51406,Winston-Salem,Independent,mbb:independents,2736,Winston Salem Rams,Winston Salem,Rams,WSSU,Division I Independents,43,alias
 2009-10,51407,Winthrop,Big South,mbb:big-south,2737,Winthrop Eagles,Winthrop,Eagles,WIN,Big South Conference,6,exact
 2009-10,51409,Wisconsin,Big Ten,mbb:big-ten,275,Wisconsin Badgers,Wisconsin,Badgers,WIS,Big Ten Conference,7,exact
 2009-10,51427,Wofford,SoCon,mbb:socon,2747,Wofford Terriers,Wofford,Terriers,WOF,Southern Conference,24,exact
@@ -386,7 +386,7 @@ season,ncaa_team_id,ncaa_team,ncaa_conference,conference_id,espn_team_id,espn_di
 2010-11,28286,California,Pac-12,mbb:pac-12,25,California Golden Bears,California,Golden Bears,CAL,Pacific-10 Conference,21,exact
 2010-11,28291,Campbell,ASUN,mbb:asun,2097,Campbell Fighting Camels,Campbell,Fighting Camels,CAM,Atlantic Sun Conference,46,exact
 2010-11,28292,Canisius,MAAC,mbb:maac,2099,Canisius Golden Griffins,Canisius,Golden Griffins,CAN,Metro Atlantic Athletic Conference,13,exact
-2010-11,28293,Centenary (LA),Summit League,mbb:summit,2113,Centenary (LA) Gentlemen,Centenary (LA),Gentlemen,CTLA,The Summit League,49,alias
+2010-11,28293,Centenary (LA),Summit League,mbb:summit,2113,Centenary Louisiana Gentlemen,Centenary Louisiana,Gentlemen,CENT,The Summit League,49,alias
 2010-11,28573,Central Ark.,Southland,mbb:southland,2110,Central Arkansas Bears,Central Arkansas,Bears,CARK,Southland Conference,25,exact
 2010-11,28294,Central Conn. St.,NEC,mbb:nec,2115,Central Connecticut Blue Devils,Central Connecticut,Blue Devils,CCSU,Northeast Conference,19,dict
 2010-11,28296,Central Mich.,MAC,mbb:mac,2117,Central Michigan Chippewas,Central Michigan,Chippewas,CMU,Mid-American Conference,14,exact
