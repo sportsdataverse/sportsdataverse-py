@@ -178,7 +178,7 @@ endpoints:
     player_id: 21912
     season: 2026
   extra_params:
-  - description: 'Required. Player-season id (new every season; Jaylen Hoard = 21912
+  - description: 'Required. Player-season id (new every season; John Doe = 11111
       in 2025-26): ``player_id`` in ibba_players.'
     name: player_id
     query_key: player_id
@@ -250,7 +250,7 @@ endpoints:
     player_id: 21912
     season: 2026
   extra_params:
-  - description: 'Required. Player-season id (new every season; Jaylen Hoard = 21912
+  - description: 'Required. Player-season id (new every season; John Doe = 11111
       in 2025-26): ``player_id`` in ibba_players.'
     name: player_id
     query_key: player_id

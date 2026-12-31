@@ -766,7 +766,7 @@ def ibba_player(
     Example URL: https://basket.co.il/ws/ws.asmx/PlayerById?player_id=21912&cYear=2026
 
     Args:
-        player_id: Required. Player-season id (new every season; Jaylen Hoard = 21912 in 2025-26): ``player_id`` in ibba_players.
+        player_id: Required. Player-season id (new every season; John Doe = 11111 in 2025-26): ``player_id`` in ibba_players.
         season: Required. Season END year (2026 = 2025-26); sent to the host as ``cYear`` unchanged.
         return_parsed: parse the payload through parse_ibba_player -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the ASMX body ``{"<key>": [row, ...]}`` (every value a string) plus ``_request`` (the op and the wire parameters sent).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -963,7 +963,7 @@ def ibba_player_stats(
     Example URL: https://basket.co.il/ws/ws.asmx/PlayerStatsById?player_id=21912&cYear=2026&isAverages=False&isPlayOff=False
 
     Args:
-        player_id: Required. Player-season id (new every season; Jaylen Hoard = 21912 in 2025-26): ``player_id`` in ibba_players.
+        player_id: Required. Player-season id (new every season; John Doe = 11111 in 2025-26): ``player_id`` in ibba_players.
         season: Required. Season END year (2026 = 2025-26); sent to the host as ``cYear`` unchanged.
         is_averages: True returns per-game averages (decimals); False (default) the season totals.
         is_playoff: True returns the playoff games only; False (default) the regular season.

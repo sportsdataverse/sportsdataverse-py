@@ -127,7 +127,7 @@ One match's official player box score, one row per player line (period 0 = whole
 | `defensive_rebounds` | Int64 | Defensive rebounds in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `efficiency` | Int64 | Efficiency rating (PTS + REB + AST + STL + BLK - missed FG - missed FT - TOV) in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `field_goals_attempted` | Int64 | Field goals attempted in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
-| `field_goals_made` | Int64 | Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
+| `field_goals_made` | Int64 | Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two |
 | `field_goals_percentage` | Float64 | Field goals made / attempted, a 0-1 FRACTION. |
 | `fouls` | Int64 | Fouls committed (personal + technical + others) in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `free_throws_attempted` | Int64 | Free throws attempted in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
@@ -139,7 +139,7 @@ One match's official player box score, one row per player line (period 0 = whole
 | `offensive_rebounds` | Int64 | Offensive rebounds in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `participated` | Boolean | Player took part in the game. |
 | `period` | Int64 | Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred: fewer teams have each) |
-| `period_type` | String | Period type: regular (overtime unobserved) |
+| `period_type` | String | Period type: regular or overtime. The first overtime is period 11, the second 12. |
 | `personal_fouls` | Int64 | Personal fouls in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
 | `plus_minus` | Int64 | Point differential while on court in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
@@ -157,8 +157,8 @@ One match's official player box score, one row per player line (period 0 = whole
 | `two_points_percentage` | Float64 | Two-point field goals made / attempted, a 0-1 FRACTION. |
 | `rosetta_match_id` | String | Rosetta's match RECORD id (UUID v4) as carried by box-score and play-by-play rows; no route accepts it. Join on match_id. |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_first_name` | String | The player's given name, e.g. John. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_full_name` | String | Given and family name. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
@@ -209,7 +209,7 @@ One match's team box score by period, one row per team and period (0 = whole gam
 | `blocks` | Int64 | Blocks in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `defensive_rebounds` | Int64 | Defensive rebounds in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `field_goals_attempted` | Int64 | Field goals attempted in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
-| `field_goals_made` | Int64 | Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
+| `field_goals_made` | Int64 | Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two |
 | `field_goals_percentage` | Float64 | Field goals made / attempted, a 0-1 FRACTION. |
 | `fouls` | Int64 | Fouls committed (personal + technical + others) in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `free_throws_attempted` | Int64 | Free throws attempted in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
@@ -218,7 +218,7 @@ One match's team box score by period, one row per team and period (0 = whole gam
 | `minutes` | Float64 | Minutes played: "MM:SS" string in player_match_statistics, decimal minutes in calculated_player_statistics, player-minutes (integer, 5 x period length) in team rows; "00:00" or 0 where not recorded. |
 | `offensive_rebounds` | Int64 | Offensive rebounds in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `period` | Int64 | Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred: fewer teams have each) |
-| `period_type` | String | Period type: regular (overtime unobserved) |
+| `period_type` | String | Period type: regular or overtime. The first overtime is period 11, the second 12. |
 | `personal_fouls` | Int64 | Personal fouls in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `points` | Int64 | Points in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `rebounds` | Int64 | Total rebounds in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
@@ -275,20 +275,20 @@ One match's player box score by period (Rosetta-computed from the event log), on
 | `match_status` | String | Status of the match in Rosetta's words (complete for a finished game): box score and play-by-play of any other status are partial. |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_first_name` | String | The player's given name, e.g. John. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
 | `team_id` | String | DataCore id (UUID v1, Sportradar) of the team; stable across seasons and the id to join on across routes. |
 | `rosetta_team_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the team; routes that take this entity accept it as well as the DataCore id. |
 | `period` | Int64 | Period as a STRING: 0 = game or season total, 1-4 = quarters, 11/12/13 = first/second/third overtime (inferred: fewer teams have each) |
-| `period_type` | String | Period type: regular (overtime unobserved) |
+| `period_type` | String | Period type: regular or overtime. The first overtime is period 11, the second 12. |
 | `rosetta_match_id` | String | Rosetta's match RECORD id (UUID v4) as carried by box-score and play-by-play rows; no route accepts it. Join on match_id. |
 | `assists` | Int64 | Assists in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `blocks` | Int64 | Blocks in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `defensive_rebounds` | Int64 | Defensive rebounds in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `field_goals_attempted` | Int64 | Field goals attempted in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
-| `field_goals_made` | Int64 | Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
+| `field_goals_made` | Int64 | Field goals made in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp). On period rows of several older seasons it is 0 although two_points_made and three_points_made are filled; add those two |
 | `field_goals_percentage` | Float64 | Field goals made / attempted, a 0-1 FRACTION. |
 | `fouls` | Int64 | Fouls committed (personal + technical + others) in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
 | `free_throws_attempted` | Int64 | Free throws attempted in the match, or in the period on period rows; 0 where the era did not record it (results-only seasons before pbp) |
@@ -349,7 +349,7 @@ One match's play-by-play with shot x/y, oldest first (NBL 2025-26 included, whic
 | `match_status` | String | Status of the match in Rosetta's words (complete for a finished game): box score and play-by-play of any other status are partial. |
 | `action_id` | Int64 | Event number in the order the scorer entered it, within a period (a possession change can come just before the basket that caused it); some numbers repeat, NBL1 2020-21 and 2021-22 have none, and on backfilled seasons it does not follow the periods |
 | `period` | Int64 | Period number, an INTEGER here (1-4 = quarters) |
-| `period_type` | String | Period type: regular (overtime unobserved) |
+| `period_type` | String | Period type: regular or overtime. The first overtime is period 11, the second 12. |
 | `clock` | String | Game clock at the event, MM:SS remaining in the period; null on some feed-control events. |
 | `clock_seconds` | Float64 | Game clock at the event as seconds (parsed from clock, MM:SS); null for events without a clock. |
 | `shot_clock` | String | Shot clock at the event, MM:SS; in Genius-era matches it repeats the game clock (no shot-clock data) |

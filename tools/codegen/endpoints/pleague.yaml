@@ -213,7 +213,7 @@ endpoints:
   path: /player/{player_page_id}
   path_params:
   - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'
-      = Lai Ting-En); ``player_page_id`` in pleague_stat_player, ``random_id`` in
+      = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in
       pleague_box_players from 2022-23 (unreliable before).
     name: player_page_id
     required: true
@@ -235,7 +235,7 @@ endpoints:
   path: /player/{player_page_id}
   path_params:
   - description: Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB'
-      = Lai Ting-En); ``player_page_id`` in pleague_stat_player, ``random_id`` in
+      = Wang Da-Ming); ``player_page_id`` in pleague_stat_player, ``random_id`` in
       pleague_box_players from 2022-23 (unreliable before).
     name: player_page_id
     required: true

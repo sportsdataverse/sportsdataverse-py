@@ -452,8 +452,8 @@ _PLAYED = "Games played in the season (in the period rows, by the player or team
 LOCAL.update(
     {
         "venue_name": "Name of the venue (arena), e.g. RAC Arena.",
-        "player_first_name": "The player's given name, e.g. Elijah.",
-        "player_last_name": "The player's family name, e.g. Pepper.",
+        "player_first_name": "The player's given name, e.g. John.",
+        "player_last_name": "The player's family name, e.g. Doe.",
         "season_competition_name": "Name of the competition the season belongs to (e.g. NBL, WNBL, NBL1 North Men).",
         "season_competition_league_name": "Name of the league the competition belongs to (NBL, WNBL or NBL1).",
         "competition_league_name": "Name of the league the season's competition belongs to (NBL, WNBL or NBL1).",

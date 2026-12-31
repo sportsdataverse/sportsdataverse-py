@@ -285,8 +285,8 @@ Play-by-play (the site's text cast) of a final game, one row per event, from 199
 | `points` | Int64 | Points the event scored: 2 for a made two-point shot or dunk (201, 207), 3 for a made three (205), 1 for a made free throw (203); null otherwise. |
 | `substitution_code` | String | Substitution sub-type code on substitution-out (102) rows (e.g. '101_0'); table in the returns md. |
 | `substitution` | String | English meaning of substitution_code on substitution-out rows (e.g. 106_1 = fouled out, five fouls); null otherwise. |
-| `foul_code` | String | Foul type code (the site reads an f field; no sampled row carries it): PNF personal, TCF technical, FRF unsportsmanlike, FTF fighting, PCF punching, EBF elbow. |
-| `foul` | String | English meaning of foul_code (e.g. TCF = technical foul). No sampled row carries a foul code, so this is unverified. |
+| `foul_code` | String | Foul type code (null for an ordinary foul, so nearly always; other codes also occur, without a known meaning): PNF personal, TCF technical, FRF unsportsmanlike, FTF fighting, PCF punching, EBF elbow. |
+| `foul` | String | English meaning of foul_code (TCF = technical foul); null for an ordinary foul and for a code without a known meaning. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -618,7 +618,7 @@ The round MVPs of a season with their totals over the round.
 | `pcode` | String | KBL player code (six-digit string) of the round MVP (the wire's playerNo). |
 | `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `player_name` | String | Round MVP's name in Korean (kname). |
-| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리'). |
+| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동'). |
 | `game_count` | Int64 | Games played in the round. |
 | `total_seconds` | Int64 | Playing time over the round in seconds (totalHour * 3600 + totalMinute * 60 + totalSecond; only the seconds part is non-zero in the samples). |
 | `total_score` | Int64 | Points over the round. |
@@ -716,7 +716,7 @@ Current season leaders per category (no parameter): points, rebounds, assists, s
 | `game_count` | Int64 | Games played this season. |
 | `pcode` | String | KBL player code (6-digit string). Joins to `pcode` on every route and to `playerNo` in /league/round-mvp. |
 | `player_name` | String | Player name in Korean (foreign players in Hangul transliteration). |
-| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리'). |
+| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동'). |
 | `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `team_name` | String | Team short name (Korean, e.g. '창원 LG' = Changwon LG), as it was at the time. English names: /common/teamList `teamNameEn` / `teamNameFullEn`, joined on the team code. |
 | `back_num` | String | Jersey number (string). |

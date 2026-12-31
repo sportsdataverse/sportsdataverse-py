@@ -154,8 +154,8 @@ Play-by-play of a game (2016-17 onward): every shot, rebound, foul, turnover, su
 | `run_blocks` | Int64 | The acting player's running blocks AFTER this event (cumulative in the game). |
 | `run_personal_fouls` | Int64 | The acting player's running personal fouls AFTER this event (cumulative in the game). |
 | `run_fouls_drawn` | Int64 | The acting player's running fouls drawn AFTER this event (cumulative in the game). |
-| `series_wins` | Int64 | Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only. |
-| `series_losses` | Int64 | Home team's series losses, on the same event. |
+| `series_wins` | Int64 | Home team's wins, on the last event of a game. In 2025-26 it is there in the regular season too, and wins plus losses reach 35, so it looks like the record of the season, not of a series. Not confirmed. |
+| `series_losses` | Int64 | Home team's losses, on the last event of a game; see series_wins. |
 
 **`return_parsed=False`** — the raw body (`dict`): the route's JSON plus `_request` (the ids asked for, in snake_case, with `season` the END year).
 
@@ -210,7 +210,7 @@ Every field-goal and free-throw attempt of a game (2016-17 onward) with its cour
 | `score_home` | Int64 | Home score after the attempt. |
 | `score_away` | Int64 | Away score after the attempt. |
 | `player_id` | Int64 | ACB license number of the shooter. |
-| `player_name` | String | Shooter's short name from the game's shooter list (e.g. 'T. Martin'). |
+| `player_name` | String | Shooter's short name from the game's shooter list (e.g. 'J. Pérez'). |
 | `shirt_number` | String | Shooter's shirt number as a string, from the game's shooter list. |
 | `zone` | String | Shot zone (acb_codes.SHOT_ZONES: restricted_area, paint, mid_range_*, corner_three_*, wing_three_*, top_three); null on free throws; legacy zones (up to 2019-20) are unreliable. |
 | `made` | Boolean | True when the shot went in; null on some free throws. |
@@ -346,8 +346,8 @@ Players of a game with their game line, starters first.
 | `team_abbr` | String | Three-letter team abbreviation (BAR, RMB, VBC). |
 | `lineup_order` | Int64 | 1-based position of the player in the team's list (the feed lists the starters first, then the bench). |
 | `player_id` | Int64 | ACB license number of the player. |
-| `player_name` | String | Display (sporting) name ('Edy Tavares') |
-| `short_name` | String | Short display name ('T. Martin'). |
+| `player_name` | String | Display (sporting) name ('Juan Pérez') |
+| `short_name` | String | Short display name ('J. Pérez'). |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
 | `play_time` | String | Time on court in the game as 'mm:ss'. |
 | `seconds_played` | Int64 | Time on court in whole seconds (play_time parsed). |
@@ -508,8 +508,8 @@ Each team's season leaders before a game, by category.
 | `metric` | String | Leader category in snake_case (the API's key, e.g. rating, points, rebounds, assists). |
 | `rank` | Int64 | Place in the category list, 1 = the leader, in the order the feed lists them. |
 | `value` | Float64 | The player's season value in the category before this game (a total or an average depending on the category). |
-| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
-| `player_name` | String | Display (sporting) name ('Edy Tavares') |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20200001 = Juan Pérez. Older licenses start 2020..., recent ones 3000.... |
+| `player_name` | String | Display (sporting) name ('Juan Pérez') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
@@ -562,8 +562,8 @@ The games of the round (or week) around a game.
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
 | `current_quarter` | Int64 | Current or last quarter (0 before the match and in some finished rows) |
-| `home_score` | Int64 | Home points (null before the match) |
-| `away_score` | Int64 | Away points (null before the match) |
+| `home_score` | Int64 | Home points (0 before the match) |
+| `away_score` | Int64 | Away points (0 before the match) |
 | `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `home_wins` | Int64 | Home team's series wins before the game (playoff series only). |
 | `home_losses` | Int64 | Home team's series losses before the game (playoff series only). |
@@ -632,8 +632,8 @@ Games of one round (or week) with scores, status and broadcasters.
 | `match_id` | Int64 | Match id. Legacy ids (seasons up to 2019-20) sit below about 20000 (12559 = 2005-06 final, 17718 = 2016-17 final); from 2020-21 they start at about 100000 (102920 in 2021-22, 105401 in 2026-27). One key space across competitions: the matchId param of every matchdata route. |
 | `home_team_id` | Int64 | Home season-team entry id (new every season; joins the body's team list). |
 | `away_team_id` | Int64 | Away season-team entry id (new every season; joins the body's team list). |
-| `home_score` | Int64 | Home points (null before the match) |
-| `away_score` | Int64 | Away points (null before the match) |
+| `home_score` | Int64 | Home points (0 before the match) |
+| `away_score` | Int64 | Away points (0 before the match) |
 | `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
@@ -861,8 +861,8 @@ The games of every playoff series of a bracket, one row per game.
 | `match_id` | Int64 | Match id. Legacy ids (seasons up to 2019-20) sit below about 20000 (12559 = 2005-06 final, 17718 = 2016-17 final); from 2020-21 they start at about 100000 (102920 in 2021-22, 105401 in 2026-27). One key space across competitions: the matchId param of every matchdata route. |
 | `home_team_id` | Int64 | Home team. Season-team id: one team's entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid in Liga 2025-26). Changes every season and competition. Joins every `homeTeamId` / `awayTeamId` / `teamId` / `teamEditionId`. Not the club id. |
 | `away_team_id` | Int64 | Away team. Season-team id: one team's entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid in Liga 2025-26). Changes every season and competition. Joins every `homeTeamId` / `awayTeamId` / `teamId` / `teamEditionId`. Not the club id. |
-| `home_score` | Int64 | Home points (null before the match) |
-| `away_score` | Int64 | Away points (null before the match) |
+| `home_score` | Int64 | Home points (0 before the match) |
+| `away_score` | Int64 | Away points (0 before the match) |
 | `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |

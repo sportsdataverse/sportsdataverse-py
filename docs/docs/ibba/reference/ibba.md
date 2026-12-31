@@ -292,7 +292,7 @@ The roster of a team-season: jersey, names, position, height and birth date.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in 2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
+| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. John Doe = 11111 in 2025-26 and 22222 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
 | `jersey` | String | Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines. |
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `team_id` | Int64 | Team-season id (key space: IBBA team registrations; a NEW id every season for the same club, e.g. Maccabi Tel Aviv = 1109 in 2025-26 and 2111 in 2026-27). Joins ibba_teams, ibba_players, ibba_coaches, ibba_box_score and the games' home / away ids. |
@@ -332,7 +332,7 @@ One player-season row: jersey, team, names and photo.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. Player-season id (new every season; Jaylen Hoard = 21912 in 2025-26): ``player_id`` in ibba_players. |
+| `player_id` | `player_id` |  | `Y` |  | Required. Player-season id (new every season; John Doe = 11111 in 2025-26): ``player_id`` in ibba_players. |
 | `cYear` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26); sent to the host as ``cYear`` unchanged. |
 
 ### Returns {#ibba_player-returns}
@@ -341,7 +341,7 @@ One player-season row: jersey, team, names and photo.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in 2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
+| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. John Doe = 11111 in 2025-26 and 22222 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
 | `jersey` | String | Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines. |
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `team_id` | Int64 | Team-season id (key space: IBBA team registrations; a NEW id every season for the same club, e.g. Maccabi Tel Aviv = 1109 in 2025-26 and 2111 in 2026-27). Joins ibba_teams, ibba_players, ibba_coaches, ibba_box_score and the games' home / away ids. |
@@ -432,7 +432,7 @@ Box score of a finished game: player lines, a team-credited line per side and th
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in 2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
+| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. John Doe = 11111 in 2025-26 and 22222 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
 | `jersey` | String | Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines. |
 | `team_id` | Int64 | Team-season id (key space: IBBA team registrations; a NEW id every season for the same club, e.g. Maccabi Tel Aviv = 1109 in 2025-26 and 2111 in 2026-27). Joins ibba_teams, ibba_players, ibba_coaches, ibba_box_score and the games' home / away ids. |
 | `game_id` | Int64 | IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL game id (the ig_ space, e.g. 8888 for a pre-season game). |
@@ -492,7 +492,7 @@ A player-season's totals, or per-game averages with is_averages=True.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | Required. Player-season id (new every season; Jaylen Hoard = 21912 in 2025-26): ``player_id`` in ibba_players. |
+| `player_id` | `player_id` |  | `Y` |  | Required. Player-season id (new every season; John Doe = 11111 in 2025-26): ``player_id`` in ibba_players. |
 | `cYear` | `season` |  | `Y` |  | Required. Season END year (2026 = 2025-26); sent to the host as ``cYear`` unchanged. |
 | `isAverages` | `is_averages` |  |  | `Y` | True returns per-game averages (decimals); False (default) the season totals. |
 | `isPlayOff` | `is_playoff` |  |  | `Y` | True returns the playoff games only; False (default) the regular season. |
@@ -503,7 +503,7 @@ A player-season's totals, or per-game averages with is_averages=True.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in 2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
+| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. John Doe = 11111 in 2025-26 and 22222 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
 | `jersey` | String | Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two non-player lines. |
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `team_id` | Int64 | Team-season id (key space: IBBA team registrations; a NEW id every season for the same club, e.g. Maccabi Tel Aviv = 1109 in 2025-26 and 2111 in 2026-27). Joins ibba_teams, ibba_players, ibba_coaches, ibba_box_score and the games' home / away ids. |
@@ -610,7 +610,7 @@ The top five players of a season in one stat category, for all teams or one team
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `team_id` | Int64 | Team-season id of the leader's team. |
 | `jersey` | String | The leader's jersey number as a zero-padded string. |
-| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = 21912 in 2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
+| `player_id` | Int64 | Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. John Doe = 11111 in 2025-26 and 22222 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows. |
 | `player_name_he` | String | Player name in Hebrew, HTML-unescaped. |
 | `photo_path` | String | Site-relative path of the photo (team or player picture); prefix with https://www.basket.co.il. |
 

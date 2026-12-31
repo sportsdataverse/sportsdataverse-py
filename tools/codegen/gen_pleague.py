@@ -82,7 +82,7 @@ _PID_P = {
     "type": "str",
     "required": True,
     "description": (
-        "Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Lai Ting-En); ``player_page_id`` in "
+        "Required. The 8-character page id of /player/{id} (e.g. '1JbPozLB' = Wang Da-Ming); ``player_page_id`` in "
         "pleague_stat_player, ``random_id`` in pleague_box_players from 2022-23 (unreliable before)."
     ),
 }
@@ -431,13 +431,13 @@ LOCAL: Dict[str, str] = {
     "period": "Period label: Q1-Q4, then OT1, OT2 for overtime.",
     "period_no": "1-based position of the period: 1-4 for Q1-Q4, then 5 for OT1, 6 for OT2.",
     "player_id": "P. LEAGUE+ player-team membership id on the site (key space: the member id the player page passes to "
-    "trackPlayer(), e.g. 40 = Lai Ting-En), cast to an integer. NOT the 8-character page id. Join box rows on it, never "
+    "trackPlayer(), e.g. 40 = Wang Da-Ming), cast to an integer. NOT the 8-character page id. Join box rows on it, never "
     "on the printed name.",
     "person_id": "Preciser person uuid (key space: the analytics vendor's persons): the join between a box row and a "
     "pleague_preciser_shots row. Present on played rows from 2022-23; null on 2020-21 and 2021-22 rows and did-not-play "
     "rows (the refs notes report some 2025-26 finals boxes without it; gid 716 has it).",
     "random_id": "The 8-character page id of /player/{id} (same space as player_page_id). Reliable from 2022-23 only: on "
-    "2020-21 and 2021-22 rows it is wrong for most players (gid 13 gives Lai Ting-En the page of Kao Kuo-Hao), so never "
+    "2020-21 and 2021-22 rows it is wrong for most players (gid 13 gives Wang Da-Ming the page of Li Xiao-Ming), so never "
     "join across eras on it.",
     "player_page_id": "The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box random_id on 2022-23+ rows; "
     "NOT the box player_id.",
@@ -594,11 +594,11 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         f"finals of 2022-23 to 2025-26 and the first 16 games of 2026-27 ({len(P.ACTIONS)} phrases plus the blank row; an "
         f"unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese "
         f"phrase, events]: {ACTION_TABLE}.",
-        "action_zh": f"The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; '#35 辛巴 灌籃得分' = "
+        "action_zh": f"The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; '#35 王大明 灌籃得分' = "
         f"'#35 {{player}} dunk, made'); blank on an unlabeled row. The {len(P.ACTIONS)} observed phrases = action code (events): "
         f"{ACTION_ZH_TABLE}.",
         "action_en": "English meaning of the action code (see action); null for a code outside the observed table.",
-        "text_zh": "The whole printed text of the play, e.g. '#35 辛巴 灌籃得分' = '#35 {player} dunk, made'.",
+        "text_zh": "The whole printed text of the play, e.g. '#35 王大明 灌籃得分' = '#35 {player} dunk, made'.",
         "ft_number": "Which free throw of the trip this is (1, 2 or 3), from 第一罰 / 第二罰 / 第三罰; null on every other "
         "play.",
         "ft_awarded": "Free throws awarded in the trip (1, 2 or 3) from 得到一次罰球 / 得到兩次罰球 / 得到三次罰球; set only on "
@@ -680,7 +680,7 @@ SITE_BY: Dict[str, Dict[str, str]] = {
     },
     "player": {
         "player_id": "P. LEAGUE+ player-team membership id (the box player_id), read from the page's trackPlayer() "
-        "call, e.g. 40 = Lai Ting-En. NOT the 8-character page id.",
+        "call, e.g. 40 = Wang Da-Ming. NOT the 8-character page id.",
         "name_en": "Player name in Latin letters.",
         "team_zh": "Current team's short name in Traditional Chinese.",
         "team_en": "Current team's English name.",

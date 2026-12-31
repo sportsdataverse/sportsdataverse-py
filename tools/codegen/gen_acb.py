@@ -104,7 +104,7 @@ _D_CLUB = (
 )
 _D_PLAYER = (
     "Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). "
-    "20209407 = Edy Tavares, 20212243 = Olek Balcerowski."
+    "20200001 = Juan Pérez."
 )
 
 
@@ -805,7 +805,7 @@ LOCAL: Dict[str, str] = {
     "match_grouping": "How the list was grouped: round or week.",
     "player_id": "ACB license number: the person id everywhere (box score, play-by-play, shots, rosters, the player "
     "routes). Taken from the request when the body does not name the player.",
-    "player_name": "Player display name as the site shows it (the nickname field, e.g. 'Edy Tavares').",
+    "player_name": "Player display name as the site shows it (the nickname field, e.g. 'Juan Pérez').",
     "first_name": "Player's first name(s); null when the API does not send it.",
     "last_name": "Player's last name(s); null when the API does not send it.",
     "shirt_number": "Shirt number as a string ('0' and '00' differ); null when the API does not send it.",
@@ -871,8 +871,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "player_id": "ACB license number of the player; null on team and clock events.",
         "player_name": "Player display name; null on team and clock events.",
         "shirt_number": "Shirt number as a string; null on starting-lineup rows and on team events.",
-        "series_wins": "Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only.",
-        "series_losses": "Home team's series losses, on the same event.",
+        "series_wins": "Home team's wins, on the last event of a game. In 2025-26 it is there in the regular season too, and wins plus losses reach 35, so it looks like the record of the season, not of a series. Not confirmed.",
+        "series_losses": "Home team's losses, on the last event of a game; see series_wins.",
         **{
             f"run_{c}": f"The acting player's running {c.replace('_', ' ')} AFTER this event (cumulative in the game)."
             for c, _ in P._RUN_STATS
@@ -888,7 +888,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "play_type": "Event code (92 free throw made, 93 two made, 94 three made, 96 free throw missed, 97 two "
         "missed, 98 three missed, 100 dunk, 533 dunk missed).",
         "player_id": "ACB license number of the shooter.",
-        "player_name": "Shooter's short name from the game's shooter list (e.g. 'T. Martin').",
+        "player_name": "Shooter's short name from the game's shooter list (e.g. 'J. Pérez').",
         "shirt_number": "Shooter's shirt number as a string, from the game's shooter list.",
         "zone": "Shot zone (acb_codes.SHOT_ZONES: restricted_area, paint, mid_range_*, corner_three_*, wing_three_*, "
         "top_three); null on free throws; legacy zones (up to 2019-20) are unreliable.",
@@ -913,7 +913,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     },
     "lineup": {
         "player_id": "ACB license number of the player.",
-        "short_name": "Short display name ('T. Martin').",
+        "short_name": "Short display name ('J. Pérez').",
         "play_time": "Time on court in the game as 'mm:ss'.",
         "seconds_played": "Time on court in whole seconds (play_time parsed).",
         "is_playing": "True while the player is on court (false once the game is over).",
@@ -1243,7 +1243,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "kind": "player, team or coach.",
         "person_id": "ACB license number (players, coaches) or the team entry id (teams).",
         "name": "Display name (nickname) of a player or coach; the team name of a team.",
-        "short_name": "Short display name ('T. Martin').",
+        "short_name": "Short display name ('J. Pérez').",
         "club_id": "Stable club id of a team hit; null for players.",
         "edition_id": "Season id of the record; null in search results.",
     },

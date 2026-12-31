@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 > **Note:** Access: Segev Stats is the live-stats vendor behind basket.co.il's game pages; its JSON-RPC API is keyless, unofficial and not documented for outside use. The wrappers space requests at least one second apart and read only finished games; payloads are not redistributed as release assets. The host serves JSON as text/html.
 
-> **Note:** Games and ids. `game_id` is one flat Segev id space across seasons AND competitions: men's Winner League, Winner Cup, women's, Leumit, youth, school and pre-season games share it, so read `competition` from `ibba_segev_game_info` (team names do not separate men from women reliably). There is no game list: league game ids come from `ibba_games.segev_game_id` (filled from 2020-21), the women's league and Leumit from a scan or Genius Sports org IBBA. Segev team and player ids are stable across seasons (Jaylen Hoard = player 1000 in games 50 and 419), unlike the IBBA season registrations, and are not IBBA ids.
+> **Note:** Games and ids. `game_id` is one flat Segev id space across seasons AND competitions: men's Winner League, Winner Cup, women's, Leumit, youth, school and pre-season games share it, so read `competition` from `ibba_segev_game_info` (team names do not separate men from women reliably). There is no game list: league game ids come from `ibba_games.segev_game_id` (filled from 2020-21), the women's league and Leumit from a scan or Genius Sports org IBBA. Segev team and player ids are stable across seasons (John Doe = player 1000 in games 50 and 419), unlike the IBBA season registrations, and are not IBBA ids.
 
 > **Note:** Play-by-play: actions name the player by Segev id and by JERSEY number, `score` reads away-home, and shot `x` / `y` are one half-court frame (x 0-1470 across, basket near 735; y out from the baseline, rim near 112-140); which sideline is x = 0 and the metric scale are unverified. Segev renamed its team game stats between 2025-26 and 2026-27; the parsers unify them. Unfinished games and ids of another game are refused.
 
@@ -92,7 +92,7 @@ Both teams' game rosters with Segev player ids and names in English and Hebrew.
 | `game_id` | Int64 | Segev game id (key space: one flat sequence across seasons and competitions); equals the IBBA ibba_games segev_game_id (filled from 2020-21). Not an IBBA game id. |
 | `team_side` | String | Side of the game: home or away (the feed's homeTeam / awayTeam; an action's parameters.team 1 = home, 2 = away). |
 | `team_id` | Int64 | Segev team id of the roster's side (stable across seasons). |
-| `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
+| `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: John Doe = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
 | `jersey_number` | Int64 | Jersey number as an integer. |
 | `first_name` | String | First name in English, upper case. |
 | `last_name` | String | Last name in English, upper case. |
@@ -139,7 +139,7 @@ Per-player box score of a finished game, plus a team-credited line per side.
 | `team_side` | String | Side of the game: home or away (the feed's homeTeam / awayTeam; an action's parameters.team 1 = home, 2 = away). |
 | `team_id` | Int64 | Segev team id of the side (key space: Segev teams, stable across seasons). Not an IBBA team-season id; null on game-level actions. |
 | `row_type` | String | player (one player's line) or team (actions credited to the team and no player, such as team rebounds and turnovers). |
-| `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
+| `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: John Doe = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
 | `jersey_number` | Int64 | Jersey number as an integer. |
 | `starter` | Boolean | True when the player was in the starting five. |
 | `on_court` | Boolean | True when the player was on court at the final buzzer or the feed's last state. |
@@ -338,7 +338,7 @@ Play-by-play of a finished game: every action with shot coordinates, running sco
 | `type` | String | Action type: game, quarter, clock, substitution, shot, freeThrow, rebound, assist, steal, turnover, block, deflection, foul, foul-drawn or timeout. |
 | `subtype` | String | Subtype by type: shot jump-shot / lay-up / dunk; rebound offensive / defensive; turnover bad-pass, ball-handling, travelling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ... |
 | `team_id` | Int64 | Segev team id of the acting side (stable across seasons); null on game-level actions. |
-| `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
+| `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: John Doe = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
 | `team_side` | String | Side of the game: home or away (the feed's homeTeam / awayTeam; an action's parameters.team 1 = home, 2 = away). |
 | `jersey` | String | Jersey number (a string, not an id) of the acting player; null when none (team rebound, timeout). |
 | `score_away` | Int64 | Away running score after a scoring action (the feed's score reads away-home); null otherwise. |

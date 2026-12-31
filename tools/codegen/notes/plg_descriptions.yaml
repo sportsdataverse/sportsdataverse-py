@@ -63,7 +63,7 @@ pleague_box_players:
   played: True when the player has court time; false on a 'DNP' (did not play) row,
     whose statistics are null.
   player_id: 'P. LEAGUE+ player-team membership id on the site (key space: the member
-    id the player page passes to trackPlayer(), e.g. 40 = Lai Ting-En), cast to an
+    id the player page passes to trackPlayer(), e.g. 40 = Wang Da-Ming), cast to an
     integer. NOT the 8-character page id. Join box rows on it, never on the printed
     name.'
   plus_minus: 'Plus/minus: the team''s points minus the opponent''s while the player
@@ -73,7 +73,7 @@ pleague_box_players:
     'C' center); null on the rest and from 2022-23.
   random_id: 'The 8-character page id of /player/{id} (same space as player_page_id).
     Reliable from 2022-23 only: on 2020-21 and 2021-22 rows it is wrong for most players
-    (gid 13 gives Lai Ting-En the page of Kao Kuo-Hao), so never join across eras
+    (gid 13 gives Wang Da-Ming the page of Li Xiao-Ming), so never join across eras
     on it.'
   reb: Total rebounds (offensive plus defensive). Null on did-not-play rows.
   reb_def: Defensive rebounds. Null on did-not-play rows.
@@ -262,7 +262,7 @@ pleague_pbp:
   action_en: English meaning of the action code (see action); null for a code outside
     the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made;
-    ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabeled row. The
+    ''#35 王大明 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabeled row. The
     93 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,482); 下場休息 =
     sub_out (25,491); 替換上場 = sub_in (25,463); 造成對手犯規 = foul_drawn (17,112); 助攻 = ast
     (17,027); 三分球不進 = fg3_missed (16,870); 個人犯規 = foul_personal (15,802); 搶到進攻籃板 =
@@ -338,7 +338,7 @@ pleague_pbp:
     away or home column).'
   synergy_play_id: Synergy Sports play uuid of the clip (the site links Synergy);
     a string on every one of the 50,862 clips in the corpus.
-  text_zh: The whole printed text of the play, e.g. '#35 辛巴 灌籃得分' = '#35 {player}
+  text_zh: The whole printed text of the play, e.g. '#35 王大明 灌籃得分' = '#35 {player}
     dunk, made'.
   tryspot_player_id: Player id in the clip vendor's key space (an integer such as
     59476); NOT the box player_id.
@@ -379,7 +379,7 @@ pleague_player:
     players).
   nickname: Nickname (綽號); null when blank.
   player_id: P. LEAGUE+ player-team membership id (the box player_id), read from the
-    page's trackPlayer() call, e.g. 40 = Lai Ting-En. NOT the 8-character page id.
+    page's trackPlayer() call, e.g. 40 = Wang Da-Ming. NOT the 8-character page id.
   player_page_id: The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box
     random_id on 2022-23+ rows; NOT the box player_id.
   position: 'Position letter: G guard, F forward, C center.'

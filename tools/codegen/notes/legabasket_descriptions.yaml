@@ -520,7 +520,7 @@ lba_player:
     the team the row places the player on.
 lba_player_stats:
   aplus_dp: 'Per-game average of `aplus_dp`, an unverified metric (not plus-minus
-    or assists: Macura 2026-27 has 9 against plus-minus 8 and 3 assists) in that season,
+    or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists) in that season,
     competition and team.'
   assists: Per-game average of assists in that season, competition and team.
   avg_points: Per-game average of plus-minus, despite the name (see the game-log row,
@@ -787,11 +787,10 @@ lba_team_box_score:
     row))
   val_lega: LBA efficiency rating (`valutazione Lega`). (team totals (players + team
     row))
-  val_oer: OER = points / (FGA + turnovers + FTA / 2); verified on every 2026-27 sample
-    row. (team totals (players + team row))
+  val_oer: Points per possession of the team, as the league gives it. The players' formula (points / (FGA + turnovers + FTA / 2)) fits only a small part of the team rows.
 lba_team_players_stats:
   aplus_dp_sum: 'Season total of `aplus_dp`, an unverified metric (not plus-minus
-    or assists: Macura 2026-27 has 9 against plus-minus 8 and 3 assists).'
+    or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists).'
   assists_sum: Season total of assists.
   ball_stop_given_sum: Season total of blocks.
   ball_stop_received_sum: Season total of own shots blocked.

@@ -73,9 +73,7 @@ TEAM_ID = (
     "Required. Team-season id (new every season; Maccabi = 1109 in 2025-26): ``team_id`` in ibba_teams, "
     "ibba_games ``home_team_id`` / ``away_team_id`` or ibba_box_score."
 )
-PLAYER_ID = (
-    "Required. Player-season id (new every season; Jaylen Hoard = 21912 in 2025-26): ``player_id`` in ibba_players."
-)
+PLAYER_ID = "Required. Player-season id (new every season; John Doe = 11111 in 2025-26): ``player_id`` in ibba_players."
 GAME_ID = "Required. IBBA game id (e.g. 26392): ``game_id`` in ibba_games."
 IS_AVG = "True returns per-game averages (decimals); False (default) the season totals."
 IS_PO = "True returns the playoff games only; False (default) the regular season."
@@ -331,8 +329,8 @@ LOCAL: Dict[str, str] = {
     "about_he": "Club profile in Hebrew as HTML markup (honors, history); not stripped.",
     "about": "Club profile in English as HTML markup; null when the club has none.",
     "diary_url": "Calendar-subscription (add-to-diary) URL of the club's fixtures.",
-    "player_id": "Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. Jaylen Hoard = "
-    "21912 in 2025-26 and 25997 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, "
+    "player_id": "Player-season id (key space: IBBA player registrations; a NEW id every season, e.g. John Doe = "
+    "11111 in 2025-26 and 22222 in 2026-27; the ASMX host has no cross-season person id). Joins ibba_players, "
     "ibba_player, ibba_box_score and ibba_leaders; null on the team-credited and TOTAL box rows.",
     "jersey": "Jersey number as a zero-padded string ('02'); a box score also uses '_TEAM' and 'TOTAL' for its two "
     "non-player lines.",

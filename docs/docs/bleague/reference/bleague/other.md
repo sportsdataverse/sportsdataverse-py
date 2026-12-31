@@ -349,7 +349,7 @@ Team leaders per statistic and period category (v1 feed only).
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
-| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. Overtime codes are unverified. |
+| `period_category` | Int64 | Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. 5 to 8 = the first to fourth overtime, 17 = all overtimes together. |
 | `category` | Int64 | Leader category code, decoded by matching count to the box score: 1 points, 2 assists, 3 steals, 4 blocks, 5 rebounds, 8 shots blocked. |
 | `category_name` | String | English name of category (points, assists, steals, blocks, rebounds, blocks_received); null for an unknown code. |
 | `rank` | Int64 | Rank within the team for the category (1 = best; ties share a rank). |
@@ -357,7 +357,7 @@ Team leaders per statistic and period category (v1 feed only).
 | `team_side` | String | Side of the game the row belongs to: home or away. |
 | `team_id` | String | B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
 | `team_name_j` | String | Team name in Japanese (official name, e.g. アルバルク東京 = Alvark Tokyo). |
-| `player_id` | String | B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Makoto Hiejima = '8589'). A string on v2, an integer on v1; both are text here. Null where the row names no player. |
+| `player_id` | String | B.LEAGUE PlayerID as text (key space: B.LEAGUE persons, stable across seasons and clubs: Taro Yamada = '1234'). A string on v2, an integer on v1; both are text here. Null where the row names no player. |
 | `player_no` | String | Shirt number as text, so '00' and '0' stay distinct; null on team and game-level rows. |
 | `player_name_j` | String | Player name in Japanese (katakana for foreign players); null on team and game-level rows. |
 | `count` | Int64 | The player's value in the category for the period category. |

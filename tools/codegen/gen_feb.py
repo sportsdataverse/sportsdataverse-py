@@ -272,11 +272,11 @@ LOCAL: Dict[str, str] = {
     "('03058600'). Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
     "club_code": "Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable "
     "across seasons is unverified. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
-    "player_id": "FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). "
+    "player_id": "FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). "
     "Joins the box score, play-by-play, shots and leaders; not the per-season licence_id.",
     "shirt_number": "Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter "
     "by this number.",
-    "player": "Player name as 'I. SURNAME(S)', uppercase ('V. AGUILAR HERNANDEZ').",
+    "player": "Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA').",
     "starter": "True when the player was in the starting five (the page's I column), false when on the bench.",
     "captain": "True for the team captain. Null up to 2024-25, where the feed does not send it.",
     "seconds_played": "Seconds on court (the feed's min, an integer count of seconds: 1064 = 17:44; a team row sums "

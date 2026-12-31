@@ -47,7 +47,7 @@ IDS = (
     "Winner Cup, women's, Leumit, youth, school and pre-season games share it, so read ``competition`` from "
     "``ibba_segev_game_info`` (team names do not separate men from women reliably). There is no game list: league "
     "game ids come from ``ibba_games.segev_game_id`` (filled from 2020-21), the women's league and Leumit from a scan or "
-    "Genius Sports org IBBA. Segev team and player ids are stable across seasons (Jaylen Hoard = player 1000 in "
+    "Genius Sports org IBBA. Segev team and player ids are stable across seasons (John Doe = player 1000 in "
     "games 50 and 419), unlike the IBBA season registrations, and are not IBBA ids."
 )
 CAVEATS = (
@@ -147,7 +147,7 @@ LOCAL: Dict[str, str] = {
     "team_side": _SIDE,
     "team_id": "Segev team id of the side (key space: Segev teams, stable across seasons). Not an IBBA team-season id; "
     "null on game-level actions.",
-    "player_id": "Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 "
+    "player_id": "Segev player id (key space: Segev players, stable across seasons: John Doe = 1000 in games 50 "
     "and 419); null on team lines and on actions without a player. Not an IBBA player-season id.",
     "jersey_number": "Jersey number as an integer.",
     "first_name": "First name in English, upper case.",

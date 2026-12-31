@@ -257,8 +257,7 @@ wjbl_pbp:
     plays that carry no score.
   end_game_flg: 'End-of-game flag: 1 on the final ''試合終了'' line only (the site skips
     that row), else 0.'
-  end_period_flg: End-of-period flag (integer); 0 on every observed row, the period
-    end is the 'クォーターエンド' action instead.
+  end_period_flg: 1 on the end of a quarter or overtime (action1 'クォーターエンド'), else 0.
   home_away: 'Side of the acting team: 1 = home, 2 = away; null on period/game-end
     lines.'
   home_score: Home points after the play, parsed from score ('HOME-AWAY'); null on
@@ -270,7 +269,7 @@ wjbl_pbp:
     sequence across every league_id and season, e.g. 4243 = 2013-14 final, 7987 =
     2025-26 final). The play_schedule_id parameter of every game route and of the
     site''s /schedule_result/detail/*?play_schedule_id= pages.'
-  play_text: 'Display text in Japanese: ''#11 岡本 2Pシュート○(2点)''. Bracketed running
+  play_text: 'Display text in Japanese: ''#11 山田 2Pシュート○(2点)''. Bracketed running
     counts: shots ''(N点)'' = the player''s points so far, assists/steals/blocks/turnovers
     ''(N本)'' = count so far, rebounds ''(o-d-t)'' = the player''s offensive-defensive-total
     so far, fouls ''(a-b:c)'' = a the player''s personal fouls, b the team''s fouls
@@ -331,7 +330,7 @@ wjbl_player:
     graduating): 1 = yes, 0 = no.'
   player_facebook_url: Facebook URL; empty string in the sample.
   player_foreign_national_flg: 'Foreign national (外国籍 icon): 1 = yes, 0 = no.'
-  player_furigana: Name reading in hiragana ('おかもと みゆう').
+  player_furigana: Name reading in hiragana ('やまだ はなこ').
   player_height: Height with unit, a string ('179cm').
   player_height_cm: Height in whole centimeters, parsed from player_height ('179cm').
   player_home_town: Home prefecture, Japanese ('北海道' = Hokkaido).
@@ -342,7 +341,7 @@ wjbl_player:
     1 = retired / no longer registered, 0 = active.'
   player_instagram_url: Instagram URL; empty string in the sample.
   player_name: Name in Japanese, 'SURNAME GIVEN'.
-  player_name_en: Name in romaji, uppercase, 'SURNAME GIVEN' ('OKAMOTO MIYUU').
+  player_name_en: Name in romaji, uppercase, 'SURNAME GIVEN' ('YAMADA HANAKO').
   player_national_team: National-team history, Japanese free text ('ユニバ' = Universiade).
   player_naturalized_flg: 'Naturalized player (帰化 icon): 1 = yes, 0 = no.'
   player_nickname: Nickname, Japanese.

@@ -74,8 +74,10 @@ Most homes have a schedule or results, standings, box scores and play-by-play;
 many add shot charts, leaders and player pages. Three exceptions: `cebl` and `cibacopa`
 have no box scores or plays of their own (their games carry a Genius match id that opens
 them in `genius`), and `genius` has no standings. Each home also exports its parsers,
-named for the function prefix (`parse_cebl_*`, `parse_sportpress_*`). The league pages list every function with its parameters and
-Returns table: [EuroLeague](../../euroleague/index.md), [FIBA](../../fiba_hub/index.md), [Genius](../../genius/index.md),
+named for the function prefix (`parse_cebl_*`, `parse_sportpress_*`).
+
+The league pages list every function with its parameters and Returns table:
+[EuroLeague](../../euroleague/index.md), [FIBA](../../fiba_hub/index.md), [Genius](../../genius/index.md),
 [Atrium](../../atrium/index.md), [CEBL](../../cebl/index.md) and the rest under
 Basketball in the sidebar.
 
@@ -86,9 +88,10 @@ Basketball in the sidebar.
   EuroLeague and EuroCup take a code with the START year: `E2025` or `U2025` is 2025-26.
   FIBA national-team events use the year of the event.
 - **Check the id before you join seasons.** Player ids do not last in `ibba_*` (use the
-  `ibba_segev_*` ids, which last longer), `kls` or `plg`, and Genius games have none (`pno` is a number inside
-  one game): match on name, team and shirt number. Team ids are new each season in `ibba_*`,
-  `kls`, `feb` and `bnxt`. The column's description in the Returns table says what it is.
+  `ibba_segev_*` ids, which last longer), `kls` or `plg`, and Genius games have none (`pno`
+  is a number inside one game): match on name, team and shirt number. Team ids are new each
+  season in `ibba_*`, `kls`, `feb` and `bnxt`. The column's description in the Returns table
+  says what it is.
 - **Times are not all in one zone.** EuroLeague, ACB and NBL give UTC. Genius gives local
   time and does not say which zone. Read the column's description before you sort games
   across leagues.

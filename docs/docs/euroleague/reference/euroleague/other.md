@@ -541,7 +541,7 @@ Standings as of a round: basic (W-L, points, home/away/last-10 records), calenda
 
 | col_name | type | description |
 |---|---|---|
-| `position` | Int64 | Position code of the player (engine integer). |
+| `position` | Int64 | Place in the table, 1 = first. |
 | `position_change` | String | Movement since the previous round (Up, Down, Equal). |
 | `games_played` | Int64 | Games played. |
 | `games_won` | Int64 | Games won. |
@@ -570,7 +570,7 @@ Standings as of a round: basic (W-L, points, home/away/last-10 records), calenda
 
 | col_name | type | description |
 |---|---|---|
-| `position` | Int64 | Position code of the player (engine integer). |
+| `position` | Int64 | Place in the table, 1 = first. |
 | `position_change` | String | Movement since the previous round (Up, Down, Equal). |
 | `games_played` | Int64 | Games played. |
 | `games_won` | Int64 | Games won. |
@@ -590,7 +590,7 @@ Standings as of a round: basic (W-L, points, home/away/last-10 records), calenda
 
 | col_name | type | description |
 |---|---|---|
-| `position` | Int64 | Position code of the player (engine integer). |
+| `position` | Int64 | Place in the table, 1 = first. |
 | `position_change` | String | Movement since the previous round (Up, Down, Equal). |
 | `games_played` | Int64 | Games played. |
 | `games_won` | Int64 | Games won. |
@@ -618,7 +618,7 @@ Standings as of a round: basic (W-L, points, home/away/last-10 records), calenda
 
 | col_name | type | description |
 |---|---|---|
-| `position` | Int64 | Position code of the player (engine integer). |
+| `position` | Int64 | Place in the table, 1 = first. |
 | `position_change` | String | Movement since the previous round (Up, Down, Equal). |
 | `games_played` | Int64 | Games played. |
 | `games_won` | Int64 | Games won. |

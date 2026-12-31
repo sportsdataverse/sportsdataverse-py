@@ -1,6 +1,6 @@
 frames:
 - columns:
-  - description: Position code of the player (engine integer).
+  - description: Place in the table, 1 = first.
     name: position
     type: integer
   - description: Movement since the previous round (Up, Down, Equal).
@@ -75,7 +75,7 @@ frames:
     type: character
   section: basicstandings
 - columns:
-  - description: Position code of the player (engine integer).
+  - description: Place in the table, 1 = first.
     name: position
     type: integer
   - description: Movement since the previous round (Up, Down, Equal).
@@ -124,7 +124,7 @@ frames:
     type: character
   section: calendarstandings
 - columns:
-  - description: Position code of the player (engine integer).
+  - description: Place in the table, 1 = first.
     name: position
     type: integer
   - description: Movement since the previous round (Up, Down, Equal).
@@ -196,7 +196,7 @@ frames:
     type: character
   section: streaks
 - columns:
-  - description: Position code of the player (engine integer).
+  - description: Place in the table, 1 = first.
     name: position
     type: integer
   - description: Movement since the previous round (Up, Down, Equal).

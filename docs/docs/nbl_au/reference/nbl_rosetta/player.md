@@ -40,8 +40,8 @@ Roster rows of every team in a season: player bio, jersey, position and team.
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
 | `player_date_updated` | String | Record last-edit time, ISO 8601 UTC. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_first_name` | String | The player's given name, e.g. John. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_date_of_birth` | String | Date of birth, ISO date. |
 | `player_height` | Float64 | Height in centimeters. |
 | `player_weight` | Float64 | Weight in kilograms. |
@@ -148,8 +148,8 @@ A player's game log for a season: the box-score line of each game (period 0 = wh
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_first_name` | String | The player's given name, e.g. John. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `team_id` | String | DataCore id (UUID v1, Sportradar) of the team; stable across seasons and the id to join on across routes. |
 | `rosetta_team_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the team; routes that take this entity accept it as well as the DataCore id. |
 | `team_name` | String | Name of the team as Rosetta spells it, e.g. Perth Wildcats. |
@@ -258,9 +258,9 @@ A player's season totals and averages for every season, by period.
 | `steals_average` | Float64 | Steals per game. |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
+| `player_first_name` | String | The player's given name, e.g. John. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
 | `team_id` | String | DataCore id (UUID v1, Sportradar) of the team; stable across seasons and the id to join on across routes. |
 | `rosetta_team_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the team; routes that take this entity accept it as well as the DataCore id. |

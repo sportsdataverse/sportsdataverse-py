@@ -265,8 +265,7 @@ kzs_match:
     captured.
   sport_hall_name: Name of the venue (sports hall) where the game is played or the
     team is based.
-  status: 'Match status: FINISHED in every sample (the capture banks final games only);
-    the site also filters POSTPONED matches.'
+  status: 'Match status: SCHEDULED, CREATED or FINISHED; the site also filters POSTPONED matches. Only FINISHED games have a box score.'
   transferred: True when the match was carried over from an earlier phase (results
     transferred).
   without_stats: True when the match keeps no statistics.
@@ -387,8 +386,7 @@ kzs_matches:
     captured.
   sport_hall_name: Name of the venue (sports hall) where the game is played or the
     team is based.
-  status: 'Match status: FINISHED in every sample (POSTPONED filtered by the site
-    on other lists).'
+  status: 'Match status: SCHEDULED, CREATED or FINISHED (the site filters POSTPONED on other lists). Only FINISHED games have a box score.'
   transferred: True when the match was carried over from an earlier phase (results
     transferred).
 kzs_pbp:

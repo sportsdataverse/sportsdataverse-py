@@ -1011,7 +1011,7 @@ def parse_wjbl_player(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         Quick start::
 
             from sportsdataverse.basketball.wjbl import parse_wjbl_player
-            parse_wjbl_player({"player_id": 9799, "player_name": "岡本 美優", "player_height": "179cm", "player_weight": "77kg"})
+            parse_wjbl_player({"player_id": 9799, "player_name": "山田 花子", "player_height": "170cm", "player_weight": "60kg"})
     """
     body = _obj(raw)
     if body.get("player_id") is None:

@@ -101,8 +101,8 @@ Roster of one team in a season: player bio, jersey and position.
 | `team_gender` | String | Gender (MALE/FEMALE upper case on seasons and players, male/female lower case on competitions and divisions; UNKNOWN seen) |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_first_name` | String | The player's given name, e.g. John. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_full_name` | String | Given and family name. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
@@ -206,9 +206,9 @@ Player season totals of one team in a season, optionally one period and sorted.
 | `steals_average` | Float64 | Steals per game. |
 | `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
 | `rosetta_player_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the player; routes that take this entity accept it as well as the DataCore id. |
-| `player_first_name` | String | The player's given name, e.g. Elijah. |
+| `player_first_name` | String | The player's given name, e.g. John. |
 | `player_jersey_number` | String | Jersey number, a STRING. |
-| `player_last_name` | String | The player's family name, e.g. Pepper. |
+| `player_last_name` | String | The player's family name, e.g. Doe. |
 | `player_playing_position` | String | Playing position code (G, F, C, PG, SF, FC, ...); null when not recorded. |
 | `team_id` | String | DataCore id (UUID v1, Sportradar) of the team; stable across seasons and the id to join on across routes. |
 | `rosetta_team_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the team; routes that take this entity accept it as well as the DataCore id. |

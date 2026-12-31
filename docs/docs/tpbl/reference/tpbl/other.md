@@ -497,7 +497,7 @@ The registered roster of one team in one division.
 | `gohoops_event_id` | Int64 | GoHoops event id (key space: GoHoops events, one per TPBL season; 319 = 2024-25, 490 = 2025-26, 613 = 2026-27). Not the TPBL season id and not the GoHoops season id. |
 | `gohoops_season_id` | Int64 | GoHoops season id (key space: GoHoops seasons, the id system the API echoes beside its own; 101 = 2024-25, 213 = 2025-26, 275 = 2026-27). Not the TPBL season id. |
 | `player` | String | Player name (Traditional Chinese, or a transliteration for foreign players). |
-| `alt_name` | String | Romanized name (e.g. 'Chian Kuang-Chien'); '' when none. |
+| `alt_name` | String | Romanized name (e.g. 'Wang Da-Ming'); '' when none. |
 | `number` | String | Jersey number as text (so '0' and '00' stay distinct). |
 | `position` | String | Playing position as a PascalCase enum: PointGuard, ShootingGuard, SmallForward, PowerForward, Center, and the combinations PointGuardAndShootingGuard, ShootingGuardAndSmallForward, SmallForwardAndPowerForward and PowerForwardAndCenter; '' when unset. |
 | `birth_date` | Date | Date of birth; null when the API has none, or sends no YYYY-MM-DD date. |

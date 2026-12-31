@@ -2351,7 +2351,7 @@ def acb_player_advanced_stats(
 
     Args:
         match_id: Required. ACB match id (integer), one global sequence for every competition: legacy ids (seasons up to 2019-20) sit below about 20000 (12559 = the 2005-06 final); ids from 2020-21 start around 100000 (105401 = Barca 89-86 Valencia Basket, Liga 2026-27 round 3).
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         return_parsed: parse the payload through parse_acb_player_advanced_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -3817,7 +3817,7 @@ def acb_player_data(
     Example URL: https://api2.acb.com/api/seasondata/PlayerProfile/player-data?playerLicenceId=20209407
 
     Args:
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         return_parsed: parse the payload through parse_acb_player_data -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -3881,7 +3881,7 @@ def acb_player_stats(
     Example URL: https://api2.acb.com/api/seasondata/PlayerProfile/player-stats?playerLicenceId=20209407
 
     Args:
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         competition_id: Competition id: 1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10 Minicopa Endesa (youth). Omitted = the API's default competition.
         season: Season END year used as an UPPER bound: the rows keep the seasons up to this one (2026 drops the 2026-27 row). Omitted = all seasons.
         return_parsed: parse the payload through parse_acb_player_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
@@ -3949,7 +3949,7 @@ def acb_player_totals(
     Example URL: https://api2.acb.com/api/seasondata/PlayerProfile/player-stats?playerLicenceId=20209407
 
     Args:
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         competition_id: Competition id: 1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10 Minicopa Endesa (youth). Omitted = the API's default competition.
         season: Season END year used as an UPPER bound for the career rows. Omitted = all seasons.
         return_parsed: parse the payload through parse_acb_player_totals -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
@@ -4015,7 +4015,7 @@ def acb_career_stints(
     Example URL: https://api2.acb.com/api/seasondata/PlayerProfile/career?playerLicenceId=20209407
 
     Args:
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         return_parsed: parse the payload through parse_acb_career_stints -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -4077,7 +4077,7 @@ def acb_career_trophies(
     Example URL: https://api2.acb.com/api/seasondata/PlayerProfile/career?playerLicenceId=20209407
 
     Args:
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         return_parsed: parse the payload through parse_acb_career_trophies -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -4142,7 +4142,7 @@ def acb_player_matches(
     Example URL: https://api2.acb.com/api/seasondata/PlayerProfile/matches?playerLicenceId=20209407&season=2027
 
     Args:
-        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski.
+        player_id: Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20200001 = Juan Pérez.
         season: Season END year (2027 = 2026-27; the first ACB season, 1983-84, is 1984). ``acb_runtime`` sends the API's ``editionId`` = season - 1936. Omitted = the current season.
         return_parsed: parse the payload through parse_acb_player_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw body (``dict``): the route's JSON plus ``_request`` (the ids asked for, in snake_case, with ``season`` the END year).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.

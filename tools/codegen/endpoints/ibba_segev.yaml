@@ -12,7 +12,7 @@ docstring:
     do not separate men from women reliably). There is no game list: league game ids
     come from ``ibba_games.segev_game_id`` (filled from 2020-21), the women''s league
     and Leumit from a scan or Genius Sports org IBBA. Segev team and player ids are
-    stable across seasons (Jaylen Hoard = player 1000 in games 50 and 419), unlike
+    stable across seasons (John Doe = player 1000 in games 50 and 419), unlike
     the IBBA season registrations, and are not IBBA ids.'
   - 'Play-by-play: actions name the player by Segev id and by JERSEY number, ``score``
     reads away-home, and shot ``x`` / ``y`` are one half-court frame (x 0-1470 across,

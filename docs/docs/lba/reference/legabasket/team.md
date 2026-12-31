@@ -61,7 +61,7 @@ Team lines of a final game's box score: the team-booked stats and the totals of 
 | `stoppate_dat` | Int64 | Blocks (`stoppate date`). (team totals (players + team row)) |
 | `stoppate_sub` | Int64 | Own shots blocked (`stoppate subite`). (team totals (players + team row)) |
 | `ass` | Int64 | Assists. (team totals (players + team row)) |
-| `val_oer` | Float64 | OER = points / (FGA + turnovers + FTA / 2); verified on every 2026-27 sample row. (team totals (players + team row)) |
+| `val_oer` | Float64 | Points per possession of the team, as the league gives it. The players' formula (points / (FGA + turnovers + FTA / 2)) fits only a small part of the team rows. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -168,7 +168,7 @@ Season totals of each player of a team-season.
 | `done_fouls_sum` | Int64 | Season total of fouls committed. |
 | `suffered_fouls_sum` | Int64 | Season total of fouls drawn. |
 | `plus_minus_sum` | Int64 | Season total of plus-minus. |
-| `aplus_dp_sum` | Int64 | Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: Macura 2026-27 has 9 against plus-minus 8 and 3 assists). |
+| `aplus_dp_sum` | Int64 | Season total of `aplus_dp`, an unverified metric (not plus-minus or assists: one player of 2026-27 has 9 against plus-minus 8 and 3 assists). |
 | `slam_dunk_sum` | Int64 | Season total of dunks. |
 | `shots_2p_realized_sum` | Int64 | Season total of 2-point field goals made. |
 | `shots_2p_total_sum` | Int64 | Season total of 2-point field goals attempted. |

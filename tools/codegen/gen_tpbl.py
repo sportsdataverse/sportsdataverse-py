@@ -554,7 +554,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     "roster": {
         "team_id": TEAM_ID,
         "player": "Player name (Traditional Chinese, or a transliteration for foreign players).",
-        "alt_name": "Romanized name (e.g. 'Chian Kuang-Chien'); '' when none.",
+        "alt_name": "Romanized name (e.g. 'Wang Da-Ming'); '' when none.",
         "gohoops_event_id": GH_EVENT,
         "gohoops_season_id": GH_SEASON,
         "birth_date": "Date of birth; null when the API has none, or sends no YYYY-MM-DD date.",

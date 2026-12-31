@@ -208,7 +208,7 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | `family_name` | String | Family name in the competition's own script |
 | `international_first_name` | String | Given name in Latin script |
 | `international_family_name` | String | Family name in Latin script (often upper case) |
-| `scoreboard_name` | String | Short display name ('T. Nichols'), in the local script when the org enters one |
+| `scoreboard_name` | String | Short display name ('J. Doe'), in the local script when the org enters one |
 | `action_type` | String | Action type: 2pt, 3pt, freethrow, rebound, assist, turnover, steal, block, foul, foulon (foul drawn), substitution, timeout, jumpball, period, game, headcoachchallenge |
 | `sub_type` | String | Action subtype, free-text code per actionType: shot type for 2pt/3pt (layup, drivinglayup, jumpshot, pullupjumpshot, turnaroundjumpshot, ...), 'in'/'out' for substitutions, 'start'/'end' for period and game, foul kind for fouls; empty string when none |
 | `qualifier` | String | Qualifier codes of the action joined with commas (pointsinthepaint, fromturnover, 2ndchance, fastbreak, blocked, ...); null when none. |
@@ -264,12 +264,12 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | `match_id` | Int64 | Genius match id of the game. data.json does not carry it: it is the match_id asked for, stamped by the runtime (the global match sequence shared by every Genius customer). |
 | `tno` | Int64 | Team number within this game: 1 = the team listed first (home on the hosted schedule and widget), 2 = the other, 0 = no team. In-game only: not a team id. |
 | `pno` | Int64 | Player number within this game, the key of the team's player map; 0 = no player. In-game only: not a person id and not the shirt number. |
-| `name` | String | Display name ('T. Nichols') |
+| `name` | String | Display name ('J. Doe') |
 | `first_name` | String | Given name in the competition's own script and spelling (Greek, Hebrew, Czech, ... as entered) |
 | `family_name` | String | Family name in the competition's own script |
 | `international_first_name` | String | Given name in Latin script |
 | `international_family_name` | String | Family name in Latin script (often upper case) |
-| `scoreboard_name` | String | Short display name ('T. Nichols'), in the local script when the org enters one |
+| `scoreboard_name` | String | Short display name ('J. Doe'), in the local script when the org enters one |
 | `shirt_number` | String | Shirt number as a string ('0' and '00' differ) |
 | `playing_position` | String | Playing position code (PG, SG, SF, PF, C, G, F, ...); empty string when not entered |
 | `starter` | Int64 | 1 when the player started the game, else 0 |
@@ -649,7 +649,7 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | `family_name` | String | Family name in the competition's own script |
 | `international_first_name` | String | Given name in Latin script |
 | `international_family_name` | String | Family name in Latin script (often upper case) |
-| `scoreboard_name` | String | Short display name ('T. Nichols'), in the local script when the org enters one |
+| `scoreboard_name` | String | Short display name ('J. Doe'), in the local script when the org enters one |
 | `action_type` | String | Action type: 2pt, 3pt, freethrow, rebound, assist, turnover, steal, block, foul, foulon (foul drawn), substitution, timeout, jumpball, period, game, headcoachchallenge |
 | `sub_type` | String | Action subtype, free-text code per actionType: shot type for 2pt/3pt (layup, drivinglayup, jumpshot, pullupjumpshot, turnaroundjumpshot, ...), 'in'/'out' for substitutions, 'start'/'end' for period and game, foul kind for fouls; empty string when none |
 | `qualifier` | String | Qualifier codes of the action joined with commas (pointsinthepaint, fromturnover, 2ndchance, fastbreak, blocked, ...); null when none. |

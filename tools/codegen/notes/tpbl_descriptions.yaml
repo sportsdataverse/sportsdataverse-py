@@ -1297,7 +1297,7 @@ tpbl_referees:
     (umpire 2).'
   sequence: 'Position in the crew as the API lists it: 1 = the chief referee.'
 tpbl_roster:
-  alt_name: Romanized name (e.g. 'Chian Kuang-Chien'); '' when none.
+  alt_name: Romanized name (e.g. 'Wang Da-Ming'); '' when none.
   birth_date: Date of birth; null when the API has none, or sends no YYYY-MM-DD date.
   division_id: 'TPBL division id (key space: TPBL divisions, one competition phase
     of one season; 1, 2, 5, 6, 7 = 2024-25, 8, 9, 11, 12, 35 = 2025-26, 655, 656 =

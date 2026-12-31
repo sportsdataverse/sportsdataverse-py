@@ -720,7 +720,7 @@ def _player(name: str, text: str) -> str:
 
 
 def _split_text(text: str, has_xy: bool) -> tuple[str | None, str | None, str]:
-    """``'#35 辛巴 灌籃得分'`` -> ``('35', '辛巴', '灌籃得分')``; the action phrase is the longest known suffix."""
+    """``'#35 王大明 灌籃得分'`` -> ``('35', '王大明', '灌籃得分')``; the action phrase is the longest known suffix."""
     t = text.strip()
     best = max((a for a in ACTIONS if t.endswith(a)), key=len, default=None)
     if best is None:

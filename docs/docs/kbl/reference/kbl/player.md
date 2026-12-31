@@ -40,7 +40,7 @@ Player box score of a final game with the vendor's advanced rates, one row per p
 | `started` | Int64 | 1 when the player started the game, else 0. |
 | `pcode` | String | KBL player code (6-digit string). Joins to `pcode` on every route and to `playerNo` in /league/round-mvp. |
 | `player_name` | String | Player name in Korean (foreign players in Hangul transliteration). |
-| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리'). |
+| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동'). |
 | `team_name` | String | Team short name (Korean, e.g. '창원 LG' = Changwon LG), as it was at the time. English names: /common/teamList `teamNameEn` / `teamNameFullEn`, joined on the team code. |
 | `back_num` | String | Jersey number (string). |
 | `pos` | String | Position code (string): C center, FD forward, GD guard, FC forward-center, GF guard-forward; table in the returns md. |
@@ -81,7 +81,7 @@ Player box score of a final game with the vendor's advanced rates, one row per p
 | `play_min` | Int64 | Minutes of playing time; add `playSec` seconds. This game. |
 | `play_sec` | Int64 | Seconds part of the playing time (0-59), added to `playMin`. This game. |
 | `fo` | Int64 | Fouls drawn (the player rows of a team sum to the opponent's `foul`, checked on the 2025-26 sample game). This game. |
-| `margin_cn` | Int64 | Plus-minus: the point margin while the player was on court. This game. |
+| `margin_cn` | Int64 | Plus-minus: the point margin while the player was on court. This game. 999 means that there is no value. |
 | `offrtg` | Float64 | Offensive rating: points scored per 100 possessions (estimated). This game. |
 | `defrtg` | Float64 | Defensive rating: points allowed per 100 possessions (estimated). This game. |
 | `netrtg` | Float64 | Net rating: offrtg - defrtg. This game. |
@@ -144,7 +144,7 @@ Season player totals of one competition (every player with at least one game).
 | `glkey` | String | Competition key S{seasonCode}G{gameCode} (e.g. S47G01 = 2025-26 regular season): the id of the season routes. |
 | `pcode` | String | KBL player code (six-digit string). |
 | `player_name` | String | Player name in Korean (foreign players in Hangul transliteration). |
-| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리'). |
+| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동'). |
 | `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `team_name` | String | Team short name (Korean, e.g. '창원 LG' = Changwon LG), as it was at the time. English names: /common/teamList `teamNameEn` / `teamNameFullEn`, joined on the team code. |
 | `back_num` | String | Jersey number (string). |
@@ -225,7 +225,7 @@ The site's player directory (current and former players) with their current or l
 |---|---|---|
 | `pcode` | String | KBL player code (6-digit string). Joins to `pcode` on every route and to `playerNo` in /league/round-mvp. |
 | `player_name` | String | Player name in Korean (foreign players in Hangul transliteration). |
-| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. 'CJ 레슬리'). |
+| `player_name_en` | String | Player name in English / romanized (sometimes Hangul for former players, e.g. '홍길동'). |
 | `team_code` | String | Team code of the player's current or last team. KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `team_name` | String | Short name (Korean) of the player's current or last team. |
 | `team_name_en` | String | Current team short name in English (e.g. 'JUNG KWAN JANG'). |

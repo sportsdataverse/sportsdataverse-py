@@ -443,6 +443,7 @@ _PER_SHORT: Dict[str, Dict[str, str]] = {
         "quarter": "Current period of the game.",
         "date": "Game date (venue local, dd/mm/yyyy).",
     },
+    "standings": {"position": "Place in the table, 1 = first."},
 }
 
 # Container prefixes ``json_normalize`` bolts onto the nested EuroLeague objects,
