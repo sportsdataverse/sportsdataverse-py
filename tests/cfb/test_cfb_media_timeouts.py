@@ -20,8 +20,9 @@ pytestmark = pytest.mark.filterwarnings(
 
 
 def _processed(game_id: int, source: str = "espn", path: Path | None = None) -> pl.DataFrame:
-    raw = (path or FIX / f"{game_id}.json.gz").read_bytes()
-    summary = json.loads(raw if path else gzip.decompress(raw))
+    path = path or FIX / f"{game_id}.json.gz"
+    raw = path.read_bytes()
+    summary = json.loads(gzip.decompress(raw) if path.suffix == ".gz" else raw)
     game = CFBPlayProcess(game_id, join_participants=False, odds_override=ODDS)
     game.source = source
     game.espn_cfb_pbp(summary=summary)
@@ -48,7 +49,7 @@ def test_a_drive_break_is_not_charged_but_the_last_two_minutes_are():
     charged, rows = _charged(401636900)
     fox = {(1, "0:54"), (2, "5:34"), (2, "3:52"), (2, "0:24"), (3, "5:01"), (4, "2:10"), (4, "1:55"), (4, "0:15")}
     assert rows == 24
-    # one row too many (2nd, 10:15) and Fox's 4th-quarter 2:06 a second off; it was 11, five of them early
+    # one row too many (2nd, 10:15) and Fox's 4th-quarter 2:06 a second off; it was 11, six of them not Fox's
     assert fox <= set(charged) and len(charged) == 10
 
 
@@ -130,3 +131,11 @@ def test_two_late_timeouts_behind_one_snap_never_give_one_back():
     assert first[0] == second[0] == "Timeout" and snap[0] != "Timeout"
     assert snap[1:] == (2, 2, 1, 1) and first[1:] == (3, 2, 1, 1) and second[1:] == (2, 2, 2, 1)
     assert validate_game(plays, "cfb", source="espn").ok
+
+
+def test_a_timeout_that_shares_its_snaps_number_is_counted_first():
+    """401754585: California called time at 0:35 and snapped a minute of real time later, "(00:34)", both number 168."""
+    plays = _processed(401754585, path=FIX.parent / "summary_401754585_trimmed.json.gz")
+    rows = plays.filter(pl.col("id").is_in([401754585748, 401754585750]))
+    assert rows["type.text"].to_list()[1] == "Timeout" and rows["sequenceNumber"].n_unique() == 1
+    assert rows.select("start.awayTeamTimeouts", "end.awayTeamTimeouts").rows() == [(1, 1), (2, 1)]

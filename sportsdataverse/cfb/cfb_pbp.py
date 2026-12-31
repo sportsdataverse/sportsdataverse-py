@@ -3843,7 +3843,8 @@ def _timeout_count_order(plays: pl.DataFrame) -> list[int]:
     That feed gives a timeout a higher ``id`` than the snap that follows it, so in ``id`` order it comes one play late:
     3,233 of 3,570 timeouts in 332 games of 2026, 618 of 1,242 in 2025. The snap still read the timeout as unused.
     ``sequenceNumber`` has the order right (401856673735, Georgia at 5:15, is number 163, the snap at 5:15 is 164).
-    A foreign number can't carry a timeout past a snap that its own text starts at an earlier clock. This order only
+    A foreign number can't carry a timeout past a snap that its own text starts at an earlier clock. Where the two share
+    a number, the snap's stated clock and its ``wallclock`` must both be later (401754585750). This order only
     counts timeouts: EPA reads a play's neighbours, so the rows themselves stay where they are. Overtime has its own
     order (:func:`_merge_ot_sequence`).
     """
@@ -3859,6 +3860,7 @@ def _timeout_count_order(plays: pl.DataFrame) -> list[int]:
     period = plays["period.number"].cast(pl.Int64, strict=False).to_list()
     kinds, texts = plays["type.text"].to_list(), plays["text"].to_list()
     clocks = [_clock_seconds(c) for c in plays["clock.displayValue"].to_list()]
+    walls = plays["wallclock"].cast(pl.Utf8).to_list() if "wallclock" in plays.columns else [None] * plays.height
     order: list[int] = []
     for i, kind in enumerate(kinds):
         at, number, called, quarter = len(order), seq[i], clocks[i], period[i]
@@ -3867,7 +3869,9 @@ def _timeout_count_order(plays: pl.DataFrame) -> list[int]:
                 j = order[at - 1]
                 later, stated = seq[j], _SNAP_CLOCK_RE.match(texts[j] or "")
                 snapped = _clock_seconds(stated[1]) if stated else clocks[j]
-                if period[j] != quarter or later is None or later <= number or snapped is None or snapped > called:
+                if period[j] != quarter or later is None or later < number or snapped is None or snapped > called:
+                    break
+                if later == number and not (stated and snapped < called and (walls[i] or "~") < (walls[j] or "")):
                     break
                 at -= 1
         order.insert(at, i)
@@ -6352,7 +6356,7 @@ def _team_timeout_windows(
     filed = timed.drop("_repeat_timeout")[pl.Series(count_order, dtype=pl.UInt32).arg_sort()]
     # Two timeouts filed behind the snap they came before: the first is counted without the second, but the snap above
     # it already shows both used. Row by row the count never goes back up, so the first row takes the lower number
-    # (401856766), and a charged row still starts one above its end.
+    # (401856766), and a charged row still starts one above its end. Two of one team's read alike (401754598, both 2 to 1).
     for side in ("home", "away"):
         start, end = pl.col(f"start.{side}TeamTimeouts"), pl.col(f"end.{side}TeamTimeouts")
         lowest = end.cum_min().over(window)

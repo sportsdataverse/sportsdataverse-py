@@ -7069,6 +7069,9 @@ class NFLPlayProcess:
             return pl.when(stoppage).then(restated).otherwise(None).fill_null(pl.col(name)).alias(name)
 
         home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+        # pos_score_diff_end is the END team's margin: restate it for the team this column speaks for (260910005)
+        turned_over = (team != pl.col("end.pos_team.id")).fill_null(False)
+        final_margin = pl.when(turned_over).then(-pl.col("pos_score_diff_end")).otherwise(pl.col("pos_score_diff_end"))
         boards = [name for name in ("wp", "vegas_wp") if name in play_df.columns]
         return (
             play_df.with_columns(*[next_board(name) for name in boards])
@@ -7081,9 +7084,9 @@ class NFLPlayProcess:
             .with_columns(
                 wp_after_naive=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))
                 .then(pl.col("wp_before_naive"))
-                .when(completed.and_(last_play).and_(pl.col("pos_score_diff_end") > 0))
+                .when(completed & last_play & (final_margin > 0))
                 .then(1.0)
-                .when(completed.and_(last_play).and_(pl.col("pos_score_diff_end") < 0))
+                .when(completed & last_play & (final_margin < 0))
                 .then(0.0)
                 .when(team != naive_next_team)
                 .then(1.0 - naive_next_wb)
