@@ -354,6 +354,14 @@ def stat_line(
             else stat_state(seq, games[f"{s}_x"].to_numpy(), games[f"{s}_n"].to_numpy(), memories[s])
         )
         rate[s] = stat_rate(seq, st, rows, day, season, memories[s])
+    frame = _line_frame(games, seq, rows, rate)
+    return frame.to_pandas() if return_as_pandas else frame
+
+
+def _line_frame(
+    games: pl.DataFrame, seq: GameSequence, rows: np.ndarray, rate: Mapping[str, np.ndarray]
+) -> pl.DataFrame:
+    """The :func:`stat_line` frame of ``rows`` (each player's last game) from one league-relative rate per stat."""
     out: dict[str, np.ndarray | pl.Series] = {"player_id": pl.Series(seq.pid[rows], dtype=pl.Int64)}
     if rows.size:  # the newest day's league rates, to turn attempts and percentage into makes
         newest = int(rows[np.argmax(seq.day[rows])])
@@ -364,5 +372,4 @@ def stat_line(
     for c in STAT_LINE_COLUMNS:
         s = c.removesuffix("_rel")
         out[c] = rate["mpg"] if s == "mpg" else 100.0 * (fg3m if s == "fg3m" else rate[s])
-    frame = pl.DataFrame(out)
-    return frame.to_pandas() if return_as_pandas else frame
+    return pl.DataFrame(out)
