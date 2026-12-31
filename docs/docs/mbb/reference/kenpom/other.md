@@ -1,11 +1,11 @@
 ---
-title: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–conference_stats"
-sidebar_label: "Other: ratings–conference_stats"
+title: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–conference"
+sidebar_label: "Other: ratings–conference"
 sidebar_position: 4
-description: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–conference_stats — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–conference — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–conference_stats
+# Men's college basketball — KenPom (kenpom.com, subscription) — Other: ratings–conference
 
 **See also** (this API family):
 
@@ -333,7 +333,7 @@ GET /foul_trouble.php - team foul-trouble splits (minutes and efficiency with st
 | `conf` | String | character. |
 | `2_fp_pct` | Float64 | Percentage of the time starters spent in two-foul trouble that they were on the court (0 to 100), equal to `2_foul_time_on` divided by `2_foul_total_time`. |
 | `2_fp_pct_rk` | Int64 | Team's rank by `2_fp_pct`, where 1 is the highest percentage. |
-| `adj2_fp` | Float64 |  |
+| `adj2_fp` | Float64 | KenPom's adjusted two-foul participation, a signed number of percentage points above (positive) or below (negative) its baseline, such as +50.9 for a team whose `2_fp_pct` is 74.6. Higher means starters are left in more. |
 | `adj2_fp_rk` | Int64 | Team's rank by `adj2_fp`, where 1 is the highest value. |
 | `2_foul_total_time` | String | Total time the team's starters spent in two-foul trouble, whether on the court or on the bench, as minutes:seconds. |
 | `2_foul_total_time_rk` | Int64 | Team's rank by `2_foul_total_time`, where 1 is the most time. |
@@ -753,7 +753,7 @@ GET /history.php?c= - a coach's season-by-season history. Port of hoopR kp_coach
 | `defense_a_pct` | Float64 | Percentage of opponents' made field goals that were assisted against the coach's team that season, on a 0 to 100 scale. The rank is run on after the first decimal digit. |
 | `defense_apl` | Float64 | Average length of opponents' possessions against the coach's team that season, in seconds. The rank is run on after the first decimal digit. |
 | `defense_2_pad` | Float64 | Average distance of the opponents' two-point attempts that season (KenPom's 2PAD, available since 2021). |
-| `2_fp_pct` | Float64 |  |
+| `2_fp_pct` | Float64 | Percentage of the time the team's starters spent in two-foul trouble that season that they were on the court, on a 0 to 100 scale. |
 | `ncaa_seed` | Int64 | Ncaa seed. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
@@ -990,7 +990,7 @@ GET /conf.php - one conference's season page (standings, efficiency, per-team sp
 |---|---|---|
 | `stat` | String | Stat. |
 | `value` | Float64 | Numeric or string value field. |
-| `value_1` | Int64 |  |
+| `value_1` | Int64 | Conference's rank among all conferences in the row's `stat`. |
 
 **conf_table_6**
 
@@ -999,7 +999,7 @@ GET /conf.php - one conference's season page (standings, efficiency, per-team sp
 | `stat` | String | Stat. |
 | `stat_rk` | String | Games counted toward the `stat` out of total conference games considered, the fraction behind the percentage in `value`, such as (113 of 180). |
 | `value` | String | Numeric or string value field. |
-| `value_1` | Int64 |  |
+| `value_1` | Int64 | Conference's rank among all conferences in the row's `stat`. |
 
 **conf_table_rank**
 
@@ -1027,76 +1027,4 @@ GET /conf.php - one conference's season page (standings, efficiency, per-team sp
 
 ```python
 kenpom_conference(conf='ACC', year=2025)
-```
-
-## kenpom_conference_stats
-
-GET /confstats.php - league-wide conference comparison for one season. Port of hoopR kp_confstats().
-
-**Endpoint URL:** `GET https://kenpom.com/confstats.php`
-
-**Valid URL:** [https://kenpom.com/confstats.php?y=2025](https://kenpom.com/confstats.php?y=2025)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `y` | `year` |  | `Y` |  | Season as a 4-digit ENDING year. |
-
-### Returns {#kenpom_conference_stats-returns}
-
-**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**confrank_table**
-
-| col_name | type | description |
-|---|---|---|
-| `conf` | String | character. |
-| `eff` | Float64 | Eff. |
-| `eff_1` | Int64 | Conference's national rank in `eff`, where 1 is the highest efficiency. |
-| `tempo` | Float64 | Tempo. |
-| `tempo_1` | Int64 | Conference's national rank in `tempo`, where 1 is the fastest tempo. |
-| `e_fg_pct` | Float64 | E field goals percentage (0-1 decimal). |
-| `e_fg_pct_1` | Int64 | Conference's national rank in effective field goal percentage (`e_fg_pct`), where 1 is the highest. |
-| `to_pct` | Float64 | To percentage (0-1 decimal). |
-| `to_pct_1` | Int64 | Conference's national rank in turnover percentage (`to_pct`), where 1 is the lowest turnover rate. |
-| `or_pct` | Float64 | Or percentage (0-1 decimal). |
-| `or_pct_1` | Int64 | Conference's national rank in offensive rebounding percentage (`or_pct`), where 1 is the highest. |
-| `ftr` | Float64 | Free-throw rate (offense). |
-| `ftr_1` | Int64 | Conference's national rank in free-throw rate (`ftr`). |
-| `blk_pct` | Float64 | Blocks percentage (0-1 decimal). |
-| `blk_pct_1` | Int64 | Conference's national rank in block percentage (`blk_pct`), where 1 is the highest. |
-| `stl_pct` | Float64 | Steals percentage (0-1 decimal). |
-| `stl_pct_1` | Int64 | Conference's national rank in steal percentage (`stl_pct`), where 1 is the highest. |
-| `2_p_pct` | Float64 | Two-point field goal percentage for the conference, on a 0 to 100 scale. |
-| `2_p_pct_1` | Int64 | Conference's national rank in two-point field goal percentage (`2_p_pct`), where 1 is the highest. |
-| `3_p_pct` | Float64 | Three-point field goal percentage for the conference, on a 0 to 100 scale. |
-| `3_p_pct_1` | Int64 | Conference's national rank in three-point field goal percentage (`3_p_pct`), where 1 is the highest. |
-| `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `ft_pct_1` | Int64 | Conference's national rank in free throw percentage (`ft_pct`), where 1 is the highest. |
-| `3_pa_pct` | Float64 | Percentage of the conference's field goal attempts that were three-pointers, on a 0 to 100 scale. |
-| `3_pa_pct_1` | Int64 | Conference's national rank in the share of field goal attempts that were three-pointers (`3_pa_pct`), where 1 is the highest. |
-| `a_pct` | Float64 | A percentage (0-1 decimal). |
-| `a_pct_1` | Int64 | Conference's national rank in assist percentage (`a_pct`), where 1 is the highest. |
-| `home_w_l` | String | Home team's wins losses. |
-| `home_w_l_1` | Float64 | Home teams' winning percentage from the record in `home_w_l`, as a 0 to 1 decimal. |
-| `home_w_l_2` | Int64 | Conference's national rank in home teams' winning percentage (`home_w_l_1`), where 1 is the highest. |
-| `close` | String | Close. |
-| `close_1` | Int64 | Conference's national rank in the percentage of games that were close (`close`), where 1 is the highest share. |
-| `blowouts` | String | Blowouts. |
-| `blowouts_1` | Int64 | Conference's national rank in the percentage of games that were blowouts (`blowouts`), where 1 is the highest share. |
-
-**`return_parsed=False`** — the raw page HTML (`str`).
-
-### Raises {#kenpom_conference_stats-raises}
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-
-### Example {#kenpom_conference_stats-example}
-
-```python
-kenpom_conference_stats(year=2025)
 ```

@@ -83,7 +83,7 @@ GET /bifrost/v1/{sport}/league/header -- Fox Sports API league header.
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 | `content_uri` | String | Fox Sports content path for the league, made up of sport, league, content type and league id, such as football/nfl/league/1. |
 | `content_type` | String | Type of Fox Sports entity the header describes, such as league. |
-| `color` | String |  |
+| `color` | String | Color of the league, as four comma-separated numbers: an apparent alpha of 1, then red, green and blue from 0 to 255 (e.g., "1, 8, 31, 87"). |
 | `logo_url` | String | URL of the league logo image hosted by Fox Sports. |
 | `image_alt_text` | String | Alternative text for the league logo image, giving the league name, such as National Football League. |
 | `rank` | String |  |
@@ -266,8 +266,8 @@ GET /bifrost/v1/{sport}/league/polls -- Fox Sports API league polls.
 |---|---|---|
 | `section` | String | Name of the poll the ranking belongs to, such as ASSOCIATED PRESS. |
 | `ranking` | String | Team's rank in the poll named in `section`, stored as text, with 1 the highest. |
-| `v1` | String |  |
-| `v2` | String | Team name as displayed in the poll table, with any first-place votes in parentheses, such as Texas (61); same text as `team` in the poll row. |
+| `v1` | String | Depends on `section`. In the polls: places the team moved since the previous poll, as unsigned text (e.g. '3'), null when it did not move; `rank_change` gives the direction. On 'RPI RANKINGS' rows (college basketball): the team name. |
+| `v2` | String | Team name as displayed in the poll table, with any first-place votes in parentheses, such as Texas (61); same text as `team` in the poll row. Null on 'RPI RANKINGS' rows (college basketball), where the name is in `v1`. |
 | `pts` | String | Total voting points the team received in the poll, stored as text; higher is better. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 | `team` | String | Name of the ranked team, followed by its first-place votes in parentheses when shown, such as Texas (61). |
@@ -574,7 +574,7 @@ GET /bifrost/v1/{sport}/league/stats-con/{who}/{category}/{page} -- Fox Sports A
 | `entity_link_alternate_image_url` | String | URL of the alternate headshot image Fox Sports supplies for the player. |
 | `entity_link_analytics_name` | String | Lowercase hyphenated form of the player's name that Fox Sports supplies for analytics, such as jaxson-dart. |
 | `entity_link_analytics_sport` | String | Lowercase league code that Fox Sports supplies for analytics on the player link, such as nfl. |
-| `entity_link_color` | String |  |
+| `entity_link_color` | String | Color of the linked team or player, as four comma-separated numbers: an apparent alpha of 1, then red, green and blue from 0 to 255 (e.g., "1, 8, 31, 87"). |
 | `entity_link_content_type` | String | Kind of Fox Sports content the row's link points to, such as athlete. |
 | `entity_link_content_uri` | String | Fox Sports content path for the player, made up of sport, league, athletes and the player's Fox Sports id, such as football/nfl/athletes/328573. |
 | `entity_link_image_alt_text` | String | Alternative text for the player's headshot image, given as the player's full name. |
@@ -633,7 +633,7 @@ GET /bifrost/v1/{sport}/league/teamnav -- Fox Sports API league teamnav.
 | `content_uri` | String | Fox Sports content path for the team, made up of sport, league, `teams` and the team id, such as football/nfl/teams/15. |
 | `content_type` | String | Type of Fox Sports content the entry points to, such as team. |
 | `web_url` | String | Relative path of the team's page on the Fox Sports website, such as /nfl/dallas-cowboys-team. |
-| `color` | String |  |
+| `color` | String | Color of the team, as four comma-separated numbers: an apparent alpha of 1, then red, green and blue from 0 to 255 (e.g., "1, 8, 31, 87"). |
 | `logo_url` | String | URL of the team's logo image, hosted by Fox Sports. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

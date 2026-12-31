@@ -792,7 +792,7 @@ Player profile v2.
 | `vs_team_abbreviation` | String | Three-letter abbreviation of the opponent in the game where the season high was set, such as IND. |
 | `stat` | String | Stat. |
 | `stat_value` | Int64 | Stat value. |
-| `stat_order` | Int64 |  |
+| `stat_order` | Int64 | Position of the statistic in the player's list of season highs, starting at 1; it orders the `stat` categories and is not a league rank. |
 | `date_est` | String | Date of the game where the season high was set, as an ISO timestamp with the time part at midnight, such as 2026-06-24T00:00:00. |
 
 **CareerHighs**

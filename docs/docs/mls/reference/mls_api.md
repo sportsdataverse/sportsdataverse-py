@@ -826,7 +826,7 @@ Batch club detail by Sportec ids (sportapi).
 | `full_name` | String | Full name |
 | `slug` | String | URL slug. |
 | `short_name` | String | Short name |
-| `abbreviation` | String |  |
+| `abbreviation` | String | Club's abbreviation (e.g., "LAFC"). |
 | `background_color` | String | Brand background color (hex). |
 | `logo_bw_slug` | String | Asset slug for the black-and-white logo. |
 | `logo_color_slug` | String | Asset slug for the full-color logo. |

@@ -242,9 +242,9 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `birth_place_country` | String | Birth place country. |
 | `headshot_href` | String | Headshot image URL. |
 | `headshot_alt` | String | Alternative-text label for the headshot. |
-| `contracts_href` | String |  |
+| `contracts_href` | String | ESPN API hyperlink reference URL for the full list of the player's historical contract records. |
 | `experience_years` | Int64 | Experience years. |
-| `college_athlete_href` | String |  |
+| `college_athlete_href` | String | ESPN API hyperlink reference URL for the athlete's college profile resource. |
 | `status_id` | Int64 | Status identifier. |
 | `status_name` | String | Status label. |
 | `status_type` | String | Status type. |
@@ -258,7 +258,7 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `draft_round` | Int64 | Round of the draft selection. |
 | `draft_year` | Int64 | Draft year (4-digit). |
 | `draft_selection` | Int64 | Draft selection. |
-| `draft_team_href` | String |  |
+| `draft_team_href` | String | ESPN API hyperlink reference URL for the team that originally drafted this player. |
 | `citizenship` | String | Citizenship. |
 | `hand_type` | String | Hand type. |
 | `hand_abbreviation` | String | Hand abbreviation. |

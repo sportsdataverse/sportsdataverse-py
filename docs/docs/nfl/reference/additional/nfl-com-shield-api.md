@@ -317,9 +317,9 @@ A polars (or pandas) `DataFrame`, one row per game.
 | `broadcastInfo_streamingNetworks` | List | Serialized list of streaming platforms (e.g., Peacock, Amazon Prime Video) carrying the game. |
 | `broadcastInfo_territory` | String | Geographic territory or market designation for which this broadcast record applies. |
 | `broadcastInfo_audioNetworks` | List | Serialized list of radio networks carrying the game's audio broadcast. |
-| `venue_id` | String |  |
-| `venue_name` | String |  |
-| `venue_city` | String |  |
+| `venue_id` | String | NFL.com id of the game's venue, a UUID. |
+| `venue_name` | String | Name of the venue (e.g., "Arrowhead Stadium"). |
+| `venue_city` | String | City of the venue (e.g., "Kansas City"). |
 | `venue_country` | String | Country name or ISO code indicating where the game's venue is located. |
 
 **Example**

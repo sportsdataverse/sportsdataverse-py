@@ -92,7 +92,7 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
 | `athlete_name_1` | String | Name of the primary athlete on the play (e.g. shooter), matching `athlete_id_1`. |
 | `athlete_name_2` | String | Name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
-| `athlete_name_3` | String |  |
+| `athlete_name_3` | String | Display name of the third athlete in the ESPN play participants, when present. |
 | `media_id` | String | Media identifier (video / image). |
 | `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. By default it comes from day-by-day ratings that blend in a preseason prior; with pregame="weekly" it comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
 | `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |

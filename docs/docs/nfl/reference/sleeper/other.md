@@ -260,7 +260,7 @@ All NFL players (large; fetch at most once per day). Most players have no gsis_i
 | `birth_country` | String | Country of birth, where the source lists it. |
 | `team_abbr` | String | Abbreviation of the player's current team; null for a free agent or retired player. |
 | `rotoworld_id` | String | Rotoworld player id, as a string. |
-| `news_updated` | String |  |
+| `news_updated` | String | When the latest news on the player was updated, as Unix epoch milliseconds in text; null when there is none. |
 | `sportradar_id` | String | Sportradar player id (a UUID). |
 | `team_changed_at` | String |  |
 | `team` | String | Current team of the player as the source ships it (a nested team object, stringified, or a team code). |
@@ -284,7 +284,7 @@ All NFL players (large; fetch at most once per day). Most players have no gsis_i
 | `injury_start_date` | String |  |
 | `metadata` | String |  |
 | `height` | String | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimeters). |
-| `search_rank` | Int64 |  |
+| `search_rank` | Int64 | Player's rank in Sleeper's search order; 9999999 on the captured players, all inactive. |
 | `fantasy_data_id` | String | FantasyData player id, as a string. |
 | `espn_id` | String | ESPN athlete id, as a string. |
 | `sport` | String | Sport code for the player record, in lowercase, such as nfl. |
@@ -293,7 +293,7 @@ All NFL players (large; fetch at most once per day). Most players have no gsis_i
 | `hashtag` | String | Hashtag for the player built from the lowercase full name, league, team code and jersey number, such as #gjkinne-NFL-FA-2. |
 | `stats_id` | String | STATS (Stats Perform) player id, as a string. |
 | `practice_description` | String |  |
-| `oddsjam_id` | String |  |
+| `oddsjam_id` | String | Player's id at OddsJam; null for most players. |
 | `full_name` | String | Player's full name as the source lists it. |
 | `fantasy_positions` | String | Fantasy football positions listed for the player, as a JSON-stringified array of position abbreviations. |
 | `age` | Int64 | Player's age in years at capture (string), where the source lists it. |
@@ -400,7 +400,7 @@ Current NFL week and season state.
 | col_name | type | description |
 |---|---|---|
 | `week` | Int64 | Current week of the season. |
-| `leg` | Int64 |  |
+| `leg` | Int64 | Week number of the season type; the same as `week` in the capture (5). |
 | `season` | String | Season year, such as `2018`. |
 | `season_type` | String | Part of the season, such as `regular`. |
 | `league_season` | String | Season the Sleeper league year currently points at, as a string (e.g. '2026'). |
@@ -642,20 +642,20 @@ Leagues a user is in for a season.
 | `previous_league_id` | String | Sleeper league id of the prior season's league this one continues from; null when there is none. |
 | `sport` | String | Sport the league plays (e.g., "nfl"). |
 | `bracket_id` | String | Sleeper id of the league's winners playoff bracket. |
-| `bracket_overrides_id` | String |  |
+| `bracket_overrides_id` | String | Id of any manual overrides applied to the winners playoff bracket; null when none. |
 | `last_message_text_map` | String |  |
 | `status` | String | League status (e.g. 'pre_draft', 'drafting', 'in_season', 'complete'). |
 | `last_message_attachment` | String |  |
 | `display_order` | Int64 | Position of the bracket slot within its round, controlling top-to-bottom rendering. |
 | `league_id` | String | Sleeper league id, as a string. |
-| `last_author_is_bot` | String |  |
+| `last_author_is_bot` | String | Flag marking whether the most recent league chat message came from a bot; often null. |
 | `name` | String | Name of the fantasy league. |
 | `company_id` | String |  |
 | `last_author_id` | String | Sleeper user id of the author of the most recent league chat message, as a string. |
 | `roster_positions` | String | Roster slots in the league's lineup setup, as a JSON array string of position codes with one entry per slot. |
 | `last_message_time` | Int64 | Time of the most recent league chat message, as Unix epoch milliseconds. |
 | `last_read_id` | String | Sleeper id of the last league chat message marked as read, as a string. |
-| `loser_bracket_overrides_id` | String |  |
+| `loser_bracket_overrides_id` | String | Id of any manual overrides applied to the losers bracket; null when none. |
 | `last_author_avatar` | String | Avatar image hash of the author of the most recent league chat message. |
 | `last_transaction_id` | String | Sleeper id of the league's most recent transaction (trade, waiver or free-agent move). |
 | `shard` | Int64 | Sleeper backend shard number assigned to the league. |
@@ -664,11 +664,11 @@ Leagues a user is in for a season.
 | `metadata_trophy_winner` | String | Trophy artwork key awarded to the league champion (e.g., "winner5"). |
 | `metadata_trophy_winner_background` | String | Background artwork key for the champion's trophy display (e.g., "fireworks"). |
 | `metadata_trophy_winner_banner_text` | String | Banner text shown on the champion's trophy (e.g., "CHAMPION"). |
-| `settings_bench_lock` | Int64 |  |
+| `settings_bench_lock` | Int64 | Flag (1/0) for whether bench players lock once their games start. |
 | `settings_daily_waivers` | Int64 | Flag (1/0) for whether waivers process daily rather than weekly. |
-| `settings_daily_waivers_hour` | Int64 |  |
+| `settings_daily_waivers_hour` | Int64 | Hour of the day at which daily waivers process. |
 | `settings_draft_rounds` | Int64 | Number of rounds in the league draft. |
-| `settings_last_report` | Int64 |  |
+| `settings_last_report` | Int64 | Week number of the most recent league report. |
 | `settings_last_scored_leg` | Int64 | Most recent week (leg) for which matchups have been scored. |
 | `settings_league_average_match` | Int64 | Flag (1/0) for whether each team also plays a matchup against the league-average score. |
 | `settings_leg` | Int64 | Current week (leg) of the league season. |
@@ -686,14 +686,14 @@ Leagues a user is in for a season.
 | `settings_taxi_allow_vets` | Int64 | Flag (1/0) for whether veteran players may be placed on the taxi squad. |
 | `settings_taxi_deadline` | Int64 |  |
 | `settings_taxi_slots` | Int64 | Number of taxi squad roster slots per team. |
-| `settings_taxi_years` | Int64 |  |
+| `settings_taxi_years` | Int64 | Number of years of experience a player may have and still be eligible for the taxi squad. |
 | `settings_trade_deadline` | Int64 | Last week in which trades are allowed. |
 | `settings_trade_review_days` | Int64 | Number of days a pending trade is held for review before processing. |
-| `settings_type` | Int64 |  |
+| `settings_type` | Int64 | Integer code for the league type (e.g., 0 redraft, 1 keeper, 2 dynasty). |
 | `settings_waiver_budget` | Int64 | Free-agent acquisition budget each team starts with (e.g., 100). |
 | `settings_waiver_clear_days` | Int64 | Number of days a player stays on waivers before clearing. |
-| `settings_waiver_day_of_week` | Int64 |  |
-| `settings_waiver_type` | Int64 |  |
+| `settings_waiver_day_of_week` | Int64 | Integer day of the week on which waivers process. |
+| `settings_waiver_type` | Int64 | Integer code for the waiver system the league uses. |
 | `settings_was_auto_archived` | Int64 | Flag (1/0) for whether the league was automatically archived. |
 | `scoring_settings_sack` | Float64 | Fantasy points awarded per sack by a team defense. |
 | `scoring_settings_fgm_40_49` | Float64 | Fantasy points awarded per made field goal of 40-49 yards. |
@@ -750,7 +750,7 @@ Leagues a user is in for a season.
 | `metadata_trophy_loser` | String | Trophy artwork key given to the league's last-place finisher (e.g., "loser4"). |
 | `metadata_trophy_loser_background` | String | Background artwork key for the last-place trophy display (e.g., "flag"). |
 | `metadata_trophy_loser_banner_text` | String | Banner text shown on the last-place trophy, set by the league. |
-| `settings_playoff_type` | Int64 |  |
+| `settings_playoff_type` | Int64 | Integer code for the playoff bracket format. |
 | `scoring_settings_qb_hit` | Float64 | Fantasy points awarded per quarterback hit. |
 | `scoring_settings_bonus_rec_yd_100` | Float64 | Bonus fantasy points for a game with 100+ receiving yards. |
 | `scoring_settings_bonus_rush_yd_100` | Float64 | Bonus fantasy points for a game with 100+ rushing yards. |

@@ -40,7 +40,7 @@ GET /gameplan.php - a team's game-plan page (per-game four factors and personnel
 | `result_rk` | String | Game location code for the team, with `H` for a home game and `N` for a neutral-site game. |
 | `pace` | Int64 | Possessions per 48 minutes. |
 | `offense_eff` | Float64 | Points the team scored per 100 possessions in the game. |
-| `offense_eff_1` | Int64 |  |
+| `offense_eff_1` | Int64 | Rank KenPom prints beside the offensive efficiency (`offense_eff`). |
 | `offense_e_fg_pct` | Float64 | Team's effective field goal percentage in the game, counting made threes as 1.5 field goals, on a 0 to 100 scale. |
 | `offense_to_pct` | Float64 | Percentage of the team's possessions in the game that ended in a turnover, on a 0 to 100 scale. |
 | `offense_or_pct` | Float64 | Team's offensive rebounding percentage in the game, the share of available offensive rebounds it grabbed, on a 0 to 100 scale. |
@@ -51,7 +51,7 @@ GET /gameplan.php - a team's game-plan page (per-game four factors and personnel
 | `offense_3_p_pct_1` | Float64 | Team's three-point field goal percentage in the game, on a 0 to 100 scale. |
 | `offense_3_pa_pct` | Float64 | Percentage of the team's field goal attempts in the game that were three-pointers, on a 0 to 100 scale. |
 | `defense_eff` | Float64 | Points the team allowed per 100 possessions in the game; lower is better. |
-| `defense_eff_1` | Int64 |  |
+| `defense_eff_1` | Int64 | Rank KenPom prints beside the defensive efficiency (`defense_eff`). |
 | `defense_e_fg_pct` | Float64 | Opponent's effective field goal percentage in the game, counting made threes as 1.5 field goals, on a 0 to 100 scale. |
 | `defense_to_pct` | Float64 | Percentage of the opponent's possessions in the game that ended in a turnover, on a 0 to 100 scale. |
 | `defense_or_pct` | Float64 | Opponent's offensive rebounding percentage in the game, the share of its available offensive rebounds it grabbed, on a 0 to 100 scale. |

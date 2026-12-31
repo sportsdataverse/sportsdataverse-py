@@ -43,7 +43,7 @@ A polars (or pandas) DataFrame, one row per team-season, read from the `wnba_sta
 | `wins` | Int64 | Total wins. |
 | `losses` | Int64 | Total losses. |
 | `win_pct` | Float64 | Win percentage (0-1 decimal). |
-| `league_rank` | Int64 |  |
+| `league_rank` | Int64 | Team's rank within its conference in recent seasons, despite the name; 0 on every row of some older seasons (2010) and null in others (2003). |
 | `record` | String | Record string (e.g. '12-4'). |
 | `home` | String | Home. |
 | `road` | String | Road. |
@@ -71,8 +71,8 @@ A polars (or pandas) DataFrame, one row per team-season, read from the `wnba_sta
 | `clinched_division_title` | Int64 | Flag equal to 1 when the team has clinched its division title, otherwise 0. |
 | `clinched_playoff_birth` | Int64 | Flag equal to 1 when the team has clinched a playoff berth, otherwise 0. |
 | `clinched_play_in` | Int64 | Flag equal to 1 when the team has clinched a play-in spot, otherwise 0. |
-| `eliminated_conference` | Int64 |  |
-| `eliminated_division` | Int64 |  |
+| `eliminated_conference` | Int64 | 1 when the team missed the playoffs, else 0; some seasons are not filled (0 on every row of 2022, null in 2003). |
+| `eliminated_division` | Int64 | 1 when the team missed the playoffs, else 0, the same as `eliminated_conference`; some seasons are not filled (0 on every row of 2022, null in 2003). |
 | `ahead_at_half` | String | Win-loss record in games the team led at halftime. |
 | `behind_at_half` | String | Win-loss record in games the team trailed at halftime. |
 | `tied_at_half` | String | Win-loss record in games that were tied at halftime. |
@@ -116,7 +116,7 @@ A polars (or pandas) DataFrame, one row per team-season, read from the `wnba_sta
 | `opp_total_points` | Int64 | Total points opponents scored against the team over the season. |
 | `diff_total_points` | Int64 | Season point differential, `total_points` minus `opp_total_points`, positive when the team outscored its opponents. |
 | `league_games_back` | Float64 | Games the team trails the team with the best record in the league, with 0.0 for the leader. |
-| `playoff_seeding` | String |  |
+| `playoff_seeding` | String | Team's playoff seed, 1 to 8, as text; null for teams that missed the playoffs and for whole seasons the source does not fill. |
 | `clinched_post_season` | Int64 |  |
 | `neutral` | String | Neutral. |
 | `season` | Int64 | Season, the calendar year it is played in. |

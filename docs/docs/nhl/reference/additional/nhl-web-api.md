@@ -81,8 +81,8 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 | `series_status_bottom_seed_team_abbrev` | String | Three-letter abbreviation for the lower-seeded team in the playoff series context embedded in the scoreboard game entry. |
 | `series_status_bottom_seed_wins` | Int64 | Number of wins accumulated by the lower-seeded team in the current playoff series as of this scoreboard snapshot. |
 | `period_descriptor_ot_periods` | Float64 | Number of overtime periods played when the game extended beyond regulation, as reported in the scoreboard period descriptor. |
-| `away_team_record` | String |  |
-| `home_team_record` | String |  |
+| `away_team_record` | String | Away team's record as the feed gives it, wins then losses (e.g., "9-1"). |
+| `home_team_record` | String | Home team's record as the feed gives it, wins then losses (e.g., "9-1"). |
 | `away_team_common_name_fr` | String | Away team common name (French). |
 | `home_team_common_name_fr` | String | Home team common name (French). |
 | `away_team_sog` | Float64 | Away team shots on goal. |

@@ -14,3 +14,4 @@ pbpstats:     {bit: 10, sports: [basketball], ids: nba}
 retrosheet:   {bit: 11, sports: [baseball], ids: retrosheet}
 hockeytech:   {bit: 12, sports: [hockey], ids: hockeytech}
 nhl:          {bit: 13, sports: [hockey], ids: nhl}
+mlb:          {bit: 14, sports: [baseball], ids: mlb}

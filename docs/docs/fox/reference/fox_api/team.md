@@ -33,13 +33,13 @@ GET /bifrost/v1/{sport}/team/{team_id}/gamelog -- Fox Sports API team gamelog.
 
 | col_name | type | description |
 |---|---|---|
-| `emphasized` | Boolean |  |
+| `emphasized` | Boolean | Fox's display hint: true when the table column is shown with emphasis. |
 | `index` | Int64 | Zero-based position of the column header within the game log table, starting at 0. |
-| `priority` | Int64 |  |
+| `priority` | Int64 | Fox's display hint: order of importance of the table column, 1 first. |
 | `sortable` | String | Sort setting for the game log column, either `desc` for descending or `none` for no sorting. |
 | `template` | String | Fox Sports cell template type for the game log column, such as cell-number, cell-text or cell-entity. |
 | `text` | String | Header label shown for the game log column, such as YDS or REGULAR SEASON. |
-| `weight` | Float64 |  |
+| `weight` | Float64 | Fox's display hint: relative width of the table column. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

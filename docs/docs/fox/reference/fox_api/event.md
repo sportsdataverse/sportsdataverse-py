@@ -37,7 +37,7 @@ GET /bifrost/v1/{sport}/event/{event_id}/data -- Fox Sports API event data.
 | `entity_link_alternate_image_url` | String | URL of the alternate headshot image for the linked player, hosted by Fox Sports. |
 | `entity_link_analytics_name` | String | Lowercase, hyphenated name of the linked player used for analytics, such as `cj-henderson`. |
 | `entity_link_analytics_sport` | String | Lowercase league code for the linked player used for analytics, such as `nfl`. |
-| `entity_link_color` | String |  |
+| `entity_link_color` | String | Color of the linked team or player, as four comma-separated numbers: an apparent alpha of 1, then red, green and blue from 0 to 255 (e.g., "1, 8, 31, 87"). |
 | `entity_link_content_type` | String | Kind of Fox Sports content the row links to, such as `athlete`. |
 | `entity_link_content_uri` | String | Fox Sports content path for the linked player, made up of sport, league and athlete id, such as `football/nfl/athletes/21475`. |
 | `entity_link_image_alt_text` | String | Alternative text for the linked player's headshot, giving the player's full name. |

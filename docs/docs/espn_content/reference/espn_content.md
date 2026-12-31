@@ -178,8 +178,8 @@ One story (same envelope, one headline).
 |---|---|---|
 | `id` | Int64 | ESPN content id of the story (e.g., 49778940). |
 | `now_id` | String | ESPN Now feed identifier for the story, formed as a prefix and the content id (e.g., "1-49778940"). |
-| `content_key` | String |  |
-| `data_source_identifier` | String |  |
+| `content_key` | String | Composite content key combining the story id with version or type segments (e.g., "49778940-1-6-1"). |
+| `data_source_identifier` | String | Hexadecimal data-source identifier (DSI) ESPN assigns to the story (e.g., "57a453fcb27bb"). |
 | `publishedkey` | String | Published-content key of the story, carried as a string (e.g., "49778940"). |
 | `type` | String | Content type of the item (e.g., "Story"). |
 | `feed_display_type` | String | Display treatment the item gets in news feeds (e.g., "Default"). |

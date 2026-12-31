@@ -31,9 +31,9 @@ The input rows plus `exp_runs_remaining:Float64` (`proj_final - runs`, floored a
 | `runs` | Int64 | Runs the batting team has scored so far in the innings. |
 | `wickets` | Int64 | Wickets the batting team has lost so far in the innings. |
 | `balls_bowled` | Int64 | Balls bowled so far in the innings. |
-| `balls_total` | Int64 |  |
+| `balls_total` | Int64 | Total balls available to the innings (e.g., 120 for a T20). |
 | `target` | Int64 | Chase target in runs for the team batting in the 2nd innings, used there as the benchmark for win probability. |
-| `fmt` | String |  |
+| `fmt` | String | Lower-case match format slug, "t20" or "odi"; Test cricket is not supported and raises an error. |
 | `overs_left` | Int64 | Overs remaining in the innings, used as the divisor for `exp_run_rate`. |
 | `wickets_left` | Int64 | Wickets the batting team still has in hand in the innings. |
 | `resources_left` | Float64 | Batting resources remaining in the innings, based on the match format, overs left and wickets left. |
@@ -189,12 +189,12 @@ The input rows (sorted by `event_id, innings_number, balls_bowled`) plus `win_pr
 | `runs` | Int64 | Runs the batting team has scored in the innings as of this state. |
 | `wickets` | Int64 | Wickets the batting team has lost in the innings as of this state. |
 | `balls_bowled` | Int64 | Balls bowled in the innings as of this state. Rows are ordered by this value within each match and innings. |
-| `balls_total` | Int64 |  |
+| `balls_total` | Int64 | Total balls available to the innings (e.g., 120 for a T20). |
 | `target` | Int64 | Runs target for the team chasing in the second innings, used as the benchmark for its win probability. |
-| `fmt` | String |  |
+| `fmt` | String | Lower-case match format slug, "t20" or "odi"; Test cricket is not supported and raises an error. |
 | `overs_left` | Int64 | Whole overs remaining in the innings as of this state, rounded down. |
 | `wickets_left` | Int64 | Wickets the batting side still has in hand at this state. |
-| `resources_left` | Float64 |  |
+| `resources_left` | Float64 | Share of batting resources remaining, looked up from the bundled resource surface by format, regime, overs left and wickets left; 0.0 when no surface cell matches. |
 | `proj_final` | Float64 | Projected final run total for the batting team's innings as of this state. |
 | `win_prob_raw` | Float64 | Batting team's win probability before calibration, from 0 to 1, based on how the projected final total compares with the chase target or first-innings par score. |
 | `win_prob` | Float64 | Batting team's win probability at this state, from 0 to 1, after calibrating `win_prob_raw` to match empirical win rates. |

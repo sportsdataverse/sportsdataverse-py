@@ -175,10 +175,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks. Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
-| `players` | String |  |
+| `players` | String | Rank of the row's player on the board, as text; the player's name is in `v1`. |
 | `v1` | String | Unlabeled second column of the Fox table (blank header, so named by position): the player's abbreviated name, e.g. 'J. Allen'. |
 | `pts` | String |  |
-| `gp` | String |  |
+| `gp` | String | Games played, as text; null on boards that do not show it. |
 | `pts_g` | String | Points per game for the leader, as a one-decimal string (e.g. '24.0'); null on rows stacked in from a leader table that has no such column. |
 | `entity_id` | String | Fox id of the row's linked player or team as a string: the trailing number of the row's entityLink contentUri. |
 | `td` | String | Touchdowns credited to the leader, as an integer string (e.g. '4'); null on rows stacked in from a leader table that has no such column. |
@@ -238,14 +238,14 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `title` | String |  |
+| `title` | String | Name of the player the news item is about. |
 | `subtitle` | String | Player context line in 'TEAM #jersey - POSITION' form (e.g. 'HOU #12 - WR'). |
 | `headline` | String | Headline of the player news item. |
 | `description` | String | Free-text body of the news item, separate from the analysis in `impact`. |
 | `impact_title` | String | Heading Fox shows above the impact paragraph; always 'Impact' in sampled data. |
 | `impact` | String | Free-text analysis paragraph (headed by impact_title) on what the news means for the player's availability or role. |
-| `date` | String |  |
-| `source` | String |  |
+| `date` | String | When the item was published, as an ISO 8601 UTC timestamp. |
+| `source` | String | Outlet that supplied the item; "Rotowire" on every captured row. |
 | `athlete_id` | String | Fox Sports id of the player the news item is about, taken from the end of `content_uri`. |
 | `content_uri` | String | Fox Bifrost content path of the player the news item is about, in sport/league/entity-type/id form (e.g. 'football/nfl/athletes/22256'). |
 | `web_url` | String | Site-relative foxsports.com path of the player's page (not an absolute URL), e.g. '/nfl/nico-collins-player'. |
@@ -467,7 +467,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `drive_summary` | String | Subtitle Fox gives the drive group, a short text summary of the drive. |
 | `drive_team` | String | Title of the team entity linked to the drive group, as Fox displays it. |
 | `play_id` | String | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
-| `period` | String |  |
+| `period` | String | Quarter of the play as Fox labels it, such as "1ST" or "4TH"; null on some plays. |
 | `clock` | String | Game-clock time Fox stamps on the play, as display text. |
 | `field_position` | String | Ball spot expressed on Yahoo's 0-100 field scale, measured toward the offense's target goal line. |
 | `play_text` | String | Fox's narrative description of the play. |

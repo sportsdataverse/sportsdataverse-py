@@ -61,7 +61,7 @@ A single-row wide DataFrame (polars by default). Counts such as `batting_hits` a
 | `position_name` | String | Position name. |
 | `position_display_name` | String | Position display name. |
 | `position_abbreviation` | String | Position abbreviation. |
-| `college_name` | String |  |
+| `college_name` | String | Name of the athlete's college; null when ESPN links the college instead of naming it, or lists none. |
 | `status_id` | Int64 | Status id. |
 | `status_name` | String | Game status (e.g. 'STATUS_FINAL'). |
 | `batting_games_played` | Float64 | Team batting: batting games played. |
@@ -170,7 +170,7 @@ A single-row wide DataFrame (polars by default). Counts such as `batting_hits` a
 | `team_color` | String | Team primary color (hex, no leading '#'). |
 | `team_alternate_color` | String | Team alternate color (hex). |
 | `team_is_active` | Boolean | Team is active. |
-| `team_logo_href` | String |  |
+| `team_logo_href` | String | URL of the first logo image listed on the athlete's ESPN team node; null when the team has no logos or the team node was not found. |
 
 **Raises**
 

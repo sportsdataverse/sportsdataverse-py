@@ -189,16 +189,16 @@ One market.
 | `occurrence_datetime` | String | Time of the underlying occurrence the market refers to, as an ISO-8601 UTC timestamp string. |
 | `open_interest_fp` | String | Number of contracts outstanding in the market, as a fixed-point decimal string (e.g., "242310.93"). |
 | `open_time` | String | Time the market opened for trading, as an ISO-8601 UTC timestamp string. |
-| `previous_price_dollars` | String |  |
-| `previous_yes_ask_dollars` | String |  |
-| `previous_yes_bid_dollars` | String |  |
+| `previous_price_dollars` | String | Yes last-trade price at an earlier reference point, in dollars, as a decimal string. |
+| `previous_yes_ask_dollars` | String | Best Yes ask price as of the previous reference point, in dollars, as a decimal string. |
+| `previous_yes_bid_dollars` | String | Best Yes bid price as of the previous reference point, in dollars, as a decimal string. |
 | `price_level_structure` | String | Tick structure of the market's price levels (e.g., "linear_cent"). |
 | `price_ranges` | String | JSON-encoded list of price ranges, each with start, end and step prices in dollars as decimal strings (e.g., 0.0000 to 1.0000 in 0.0100 steps). |
 | `result` | String | Settlement result of the market; an empty string until the market is resolved. |
 | `rules_primary` | String | Primary rules text stating what makes the market resolve Yes. |
 | `rules_secondary` | String | Secondary rules text with additional settlement details for the market. |
-| `settlement_bounds_type` | String |  |
-| `settlement_timer_seconds` | Int64 |  |
+| `settlement_bounds_type` | String | Settlement bounds scheme applied to the market (e.g., "default"). |
+| `settlement_timer_seconds` | Int64 | Settlement timer in seconds, as reported by the API (e.g., 60). |
 | `status` | String | Current trading status of the market (e.g., "active"). |
 | `strike_type` | String | How the market's strike is defined (e.g., "structured"). |
 | `ticker` | String | Unique ticker of the market, extending the event ticker with an outcome suffix (e.g., "KXNFLGAME-26OCT08TBDAL-DAL"). |

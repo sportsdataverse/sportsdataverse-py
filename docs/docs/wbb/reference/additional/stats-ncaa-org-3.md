@@ -64,7 +64,7 @@ The pbp frame with shot columns attached (unmatched rows NA-filled).
 | `away_5` | String | Fifth of the five away players listed on the court at the event. |
 | `status` | String | Status label. |
 | `is_garbage_time` | Boolean | True when the event took place in garbage time, the late stretch of a game whose outcome is already decided. |
-| `sub_deviate` | Int64 |  |
+| `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
 | `second_chance` | Int8 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |
@@ -185,7 +185,7 @@ One row per player+team (+game when `multi_games=False`).
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
 | `mins` | Float64 | Minutes the player was on the court, derived from the play-by-play's ten on-court lineup columns. |
-| `o_poss` | Float64 |  |
+| `o_poss` | Float64 | Offensive possessions played: the count of distinct possession numbers during which the player was on the court and the player's team had the ball. |
 | `pts` | Float64 | Points scored. |
 | `orb` | Float64 | Offensive rebounds credited to the player (count of "Offensive Rebound" events). |
 | `drb` | Float64 | Defensive rebounds credited to the player (count of "Defensive Rebound" events). |
@@ -507,7 +507,7 @@ One row per scheduled game — see `~sportsdataverse.mbb.mbb_ncaa_schedule.parse
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away` | String | Away record. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `box_id` | String |  |
+| `box_id` | String | Game identifier from stats.ncaa.org, always the same value as `game_id`. |
 | `game_id` | String | Unique game identifier. |
 | `is_neutral` | Boolean | True when the game was played at a neutral site. |
 | `detail` | String | Detail. |
@@ -570,9 +570,9 @@ One row per team per game.
 | `d_fga` | Float64 | Field goal attempts by the opponent. |
 | `fgm` | Float64 | Field goals made. |
 | `d_fgm` | Float64 | Field goals made by the opponent. |
-| `tpa` | Float64 |  |
+| `tpa` | Float64 | Three-point field-goal attempts by the team. |
 | `d_tpa` | Float64 | Three-point field goal attempts by the opponent. |
-| `tpm` | Float64 |  |
+| `tpm` | Float64 | Three-point field goals made by the team. |
 | `d_tpm` | Float64 | Three-point field goals made by the opponent. |
 | `fta` | Float64 | Free throw attempts. |
 | `d_fta` | Float64 | Free throw attempts by the opponent. |
@@ -582,9 +582,9 @@ One row per team per game.
 | `d_rima` | Float64 | Shots attempted at the rim by the opponent, counted from rim-type shot events such as layups, dunks and tip-ins. |
 | `rimm` | Float64 | Shots made at the rim by the team. |
 | `d_rimm` | Float64 | Shots made at the rim by the opponent. |
-| `orb` | Float64 |  |
+| `orb` | Float64 | Offensive rebounds grabbed by the team. |
 | `d_orb` | Float64 | Offensive rebounds by the opponent. |
-| `drb` | Float64 |  |
+| `drb` | Float64 | Defensive rebounds grabbed by the team. |
 | `d_drb` | Float64 | Defensive rebounds by the opponent. |
 | `blk` | Float64 | Blocks. |
 | `d_blk` | Float64 | Blocks by the opponent. |

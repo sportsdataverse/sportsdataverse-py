@@ -94,10 +94,10 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `display_height` | String | Athlete's listed height as a formatted feet-and-inches display string (e.g., "6' 2\""). |
 | `age` | Int64 | Age as of last pipeline build, rounded to one decimal. Pipeline is built on a weekly basis. |
 | `date_of_birth` | String | Athlete's date of birth, stored as a string. |
-| `debut_year` | Int64 |  |
+| `debut_year` | Int64 | Four-digit year of the player's NFL debut. |
 | `slug` | String | URL-friendly slug of the athlete's name used in ESPN web paths. |
 | `jersey` | String | Athlete's jersey number, stored as a string. |
-| `linked` | Boolean |  |
+| `linked` | Boolean | Boolean flag ESPN carries on the athlete record; true on every captured row. |
 | `active` | Boolean | Whether ESPN's athlete resource lists the athlete as active; the roster entry's own active flag is dropped. |
 | `alternate_ids_sdr` | String | ESPN's alternate SDR identifier for the athlete, from the athlete resource's alternateIds node, stored as a string. |
 | `birth_place_city` | String | City where the athlete was born. |
@@ -111,13 +111,13 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `college_athlete_href` | String | ESPN API hyperlink reference URL for the athlete's college profile resource. |
 | `contract_href` | String | ESPN API hyperlink reference URL for the player's full contract resource. |
 | `contract_option_type` | Int64 |  |
-| `contract_salary` | Int64 |  |
+| `contract_salary` | Int64 | Player's salary in dollars for the contract's season. |
 | `contract_bonus` | Int64 | Signing or roster bonus amount (in dollars) associated with the player's current contract. |
-| `contract_years_remaining` | Int64 |  |
+| `contract_years_remaining` | Int64 | Number of years left on the player's contract, per ESPN. |
 | `contract_signed_through` | Int64 | Final year of the player's current contract, expressed as a four-digit season year. |
 | `contract_season_href` | String | ESPN API hyperlink reference URL for the specific season-level contract detail resource. |
 | `contract_team_href` | String | ESPN API hyperlink reference URL for the team associated with the player's contract. |
-| `contract_active` | Boolean |  |
+| `contract_active` | Boolean | Whether ESPN marks the player's contract as active. |
 | `status_id` | Int64 | ESPN numeric code for the athlete's roster status. |
 | `status_name` | String | Name of the athlete's roster status (e.g., "Active"). |
 | `status_type` | String | Type tag ESPN carries for the athlete's roster status. |
@@ -155,7 +155,7 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `team_slug` | String | URL-friendly slug of the team name used in ESPN web paths. |
 | `team_location` | String | Team's location or city name, the part before the nickname. |
 | `team_name` | String | Team's nickname without the location (e.g., "Chiefs"). |
-| `team_nickname` | String |  |
+| `team_nickname` | String | Team's nickname (e.g., "Chiefs"). |
 | `team_abbreviation` | String | Short team abbreviation (e.g., "KC"). |
 | `team_display_name` | String | Full team name combining location and nickname (e.g., "Kansas City Chiefs"). |
 | `team_short_display_name` | String | Shortened display name of the team, usually the nickname. |
@@ -435,7 +435,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `passing_yards_per_game` | Float64 | Gross passing yards per game (equivalent to passing_passing_yards_per_game; alternate label). |
 | `passing_yards_per_pass_attempt` | Float64 | Gross passing yards divided by total pass attempts, not penalizing for sacks. |
 | `passing_net_yards_per_pass_attempt` | Float64 | Net passing yards divided by total pass attempts including sacks, penalizing passers for yardage lost in the pocket. |
-| `passing_qbr` | Float64 |  |
+| `passing_qbr` | Float64 | Total QBR (ESPN 'passing' category): ESPN's rating of the quarterback on all play types, on a 0 to 100 scale. |
 | `passing_adj_qbr` | Float64 | ESPN's Adjusted Total Quarterback Rating, which adjusts raw QBR for opponent strength and clutch situations on a 0–100 scale. |
 | `passing_quarterback_rating` | Float64 | Alternate or supplemental quarterback rating value; may represent a different calculation context from passing_qb_rating (e.g., situational or opponent-adjusted). |
 | `rushing_avg_gain` | Float64 | Average yards gained per rushing attempt by the player. |
@@ -507,7 +507,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `defensive_passes_defended` | Float64 | Total number of passes the player broke up or deflected, including both pass deflections and interceptions. |
 | `defensive_qb_hits` | Float64 | Number of times the player legally hit the quarterback during or just after a pass attempt. |
 | `defensive_two_pt_returns` | Float64 | Number of two-point conversion attempts the player's defense returned for a defensive conversion score. |
-| `defensive_sacks` | Float64 |  |
+| `defensive_sacks` | Float64 | Sacks the player made (ESPN 'defensive' category). |
 | `defensive_sack_yards` | Float64 | Total yards lost by the opposing offense as a result of the player's sacks. |
 | `defensive_safeties` | Float64 | Number of safeties recorded by the player (tackling the ball carrier in their own end zone). |
 | `defensive_solo_tackles` | Float64 | Number of unassisted tackles credited solely to the player. |
@@ -606,11 +606,11 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `uid` | String | ESPN composite uid string for the game, built from sport, league and event segments joined by '~'. |
 | `date` | String | Scheduled start of the game as an ISO 8601 UTC timestamp at minute precision (e.g., "2025-01-16T00:00Z"). |
 | `attendance` | Int64 | Reported number of spectators at the game. |
-| `time_valid` | Boolean |  |
+| `time_valid` | Boolean | True when the kickoff time is set; false while it is still to be announced. |
 | `neutral_site` | Boolean | True when the game is played at a neutral venue rather than the home team's stadium. |
 | `conference_competition` | Boolean | True when ESPN flags the game as a conference matchup. |
 | `play_by_play_available` | Boolean | True when ESPN has play-by-play data for the game. |
-| `recent` | Boolean |  |
+| `recent` | Boolean | ESPN's flag for whether the game is a recent one. |
 | `start_date` | String | Competition start time as an ISO 8601 UTC timestamp, normally the same as date. |
 | `broadcast` | String | Broadcast label string ESPN attaches to the competition; empty when none is listed. |
 | `highlights` | List | List of ESPN highlight entries attached to the game, each with fields such as `id` and `source`; an empty list when there are none. |
@@ -647,7 +647,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `home_short_display_name` | String | Short display name of the home team, usually the nickname. |
 | `home_color` | String | Primary color of the home team as a six-digit hex code without the leading #. |
 | `home_alternate_color` | String | Alternate color of the home team as a six-digit hex code without the leading #. |
-| `home_is_active` | Boolean |  |
+| `home_is_active` | Boolean | Whether ESPN marks the home team as active. |
 | `home_venue_id` | Int64 | ESPN venue id of the home team's own home stadium, which can differ from venue_id for neutral-site games. |
 | `home_logo` | String | URL of the home team's logo image on ESPN's content server. |
 | `home_score` | String | The number of points the home team scored. Is NA for games which haven't yet been played. |
@@ -663,7 +663,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `away_short_display_name` | String | Short display name of the away team, usually the nickname. |
 | `away_color` | String | Primary color of the away team as a six-digit hex code without the leading #. |
 | `away_alternate_color` | String | Alternate color of the away team as a six-digit hex code without the leading #. |
-| `away_is_active` | Boolean |  |
+| `away_is_active` | Boolean | Whether ESPN marks the away team as active. |
 | `away_venue_id` | Int64 | ESPN venue id of the away team's own home stadium. |
 | `away_logo` | String | URL of the away team's logo image on ESPN's content server. |
 | `away_score` | String | The number of points the away team scored. Is NA for games which haven't yet been played. |
@@ -674,7 +674,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `season_type` | Int64 | REG or POST indicating if the timeframe belongs to regular or post season. |
 | `week` | Int64 | Season week. |
-| `format_overtime_periods` | Int64 |  |
+| `format_overtime_periods` | Int64 | Number of overtime periods in the game's format; null where ESPN does not send it. |
 | `home_logo_dark` | String | URL of the home team's logo variant for dark backgrounds. |
 | `away_logo_dark` | String | URL of the away team's logo variant for dark backgrounds. |
 | `home_winner` | Boolean | True when the home team won, from ESPN's winner flag; null before the game ends. |

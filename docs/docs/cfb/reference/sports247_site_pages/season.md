@@ -205,18 +205,18 @@ Recruit class rankings for a season (rich per-recruit rows with inlined Player).
 | `recruit_interest_count` | Int64 | Number of tracked school interests. |
 | `recruit_interests_url` | String | Site URL to the recruit's interest timeline. |
 | `player_key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `player_first_name` | String |  |
-| `player_last_name` | String |  |
-| `player_full_name` | String |  |
-| `player_height` | String |  |
-| `player_weight` | Float64 |  |
+| `player_first_name` | String | Recruit's first name. |
+| `player_last_name` | String | Recruit's last name. |
+| `player_full_name` | String | Recruit's full name. |
+| `player_height` | String | Recruit's height as feet and inches text (e.g., "6-5"). |
+| `player_weight` | Float64 | Recruit's weight in pounds. |
 | `player_bio` | String | Player biography text authored on 247Sports. |
 | `player_scout_evaluation` | String | 247Sports scouting evaluation text for the player. |
 | `player_birthdate` | String | Player's date of birth, per 247Sports. |
 | `player_modified_user` | String | 247Sports user who last modified the player record. |
 | `player_modified_date` | String | Date the player record was last modified. |
 | `player_cbs_key` | Int64 | Cross-reference key into the CBS Sports id space. |
-| `player_url` | String |  |
+| `player_url` | String | URL of the recruit's 247Sports page. |
 | `player_last_recruitment_player_institution` | Int64 | Nested player-institution record from the player's most recent recruitment (stringified). |
 | `player_current_player_institution` | Int64 | FK -> PlayerInstitution (current school). |
 | `player_twitter_contact` | Float64 | Nested 247Sports contact record for the player's Twitter/X account (stringified). |

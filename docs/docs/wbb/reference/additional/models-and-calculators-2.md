@@ -119,7 +119,7 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
 | `athlete_name_1` | String | Full name of the primary athlete on the play, such as the shooter or the player subbing in, matching `athlete_id_1`. |
 | `athlete_name_2` | String | Full name of the secondary athlete on the play, such as an assister, matching `athlete_id_2`; null when no second athlete is recorded. |
-| `athlete_name_3` | String |  |
+| `athlete_name_3` | String | Display name of the third athlete in the ESPN play participants, when present. |
 | `media_id` | Int64 | Where did you come from |
 | `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. By default it comes from ratings on the games before its date with a preseason prior blended in; with pregame="weekly", and for seasons through 2008, it comes from this season's games before the game's week alone. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
 | `home_win_prob` | Float64 | In-game probability (0 to 1) that the home team wins as of this play. It is scored by the bundled win-probability model from the pregame anchor, the score (carried forward), the time remaining with overtime on the period clock, and the possession. |

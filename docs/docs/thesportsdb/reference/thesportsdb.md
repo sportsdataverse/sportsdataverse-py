@@ -79,7 +79,7 @@ One event.
 | `str_video` | String | URL of a highlight video for the event (e.g., a YouTube link). |
 | `str_status` | String | Event status code (e.g., "FT" for full time). |
 | `str_postponed` | String | Whether the event was postponed, e.g. "no". |
-| `str_locked` | String |  |
+| `str_locked` | String | Lock state of the event record on TheSportsDB (e.g., "unlocked"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -284,7 +284,7 @@ Teams in a league (by league name).
 | `id_team` | String | TheSportsDB identifier of the team, stored as text. |
 | `id_espn` | String | ESPN identifier of the team as cross-referenced by TheSportsDB, stored as text; null when unmapped. |
 | `id_ap_ifootball` | String | API-Football identifier of the team as cross-referenced by TheSportsDB, stored as text; null when unmapped. |
-| `int_loved` | String |  |
+| `int_loved` | String | Number of TheSportsDB users who have marked the team as loved, stored as text (e.g., "10"). |
 | `str_team` | String | Full team name (e.g., "Arsenal"). |
 | `str_team_alternate` | String | Comma-separated alternate names and aliases for the team. |
 | `str_team_short` | String | Short team abbreviation (e.g., "ARS"). |
@@ -327,7 +327,7 @@ Teams in a league (by league name).
 | `str_description_nl` | String | Long-form Dutch description of the team; null when not translated. |
 | `str_description_hu` | String | Long-form Hungarian description of the team; null when not translated. |
 | `str_description_no` | String | Long-form Norwegian description of the team; null when not translated. |
-| `str_description_il` | String |  |
+| `str_description_il` | String | Hebrew-language text description of the team; null when no Hebrew text exists. |
 | `str_description_pl` | String | Long-form Polish description of the team; null when not translated. |
 | `str_colour1` | String | Primary team color as a hex RGB string with leading hash (e.g., "#EF0107"). |
 | `str_colour2` | String | Secondary team color as a hex RGB string with leading hash. |
@@ -421,7 +421,7 @@ One player.
 | `id_team2` | String | TheSportsDB identifier of a secondary team the player is attached to; null when there is none. |
 | `id_team_national` | String | TheSportsDB identifier of the national team the player represents; null when not set. |
 | `id_ap_ifootball` | String | Cross-reference identifier for the player in the API-Football service (e.g., "1917"). |
-| `id_player_manager` | String |  |
+| `id_player_manager` | String | Cross-reference player-manager id the provider stores for the player; null when not set. |
 | `id_wikidata` | String | Wikidata entity identifier for the player (e.g., "Q129700"). |
 | `id_transfer_mkt` | String | Cross-reference identifier for the player on Transfermarkt. |
 | `id_espn` | String | Cross-reference identifier for the player on ESPN. |
@@ -877,7 +877,7 @@ Players of a team.
 | `str_description_il` | String | Biography text for the player in the provider's "IL" language field; null when not provided. |
 | `str_description_pl` | String | Polish-language biography text for the player; null when not provided. |
 | `str_gender` | String | Player's gender label (e.g., "Male"). |
-| `str_side` | String |  |
+| `str_side` | String | Player's preferred side (e.g., "Right"). |
 | `str_position` | String | Player's position or roster role (e.g., "Assistant Coach"). |
 | `str_college` | String | College the player attended; null when not recorded. |
 | `str_facebook` | String | Facebook page URL or handle for the player; empty string when not set. |

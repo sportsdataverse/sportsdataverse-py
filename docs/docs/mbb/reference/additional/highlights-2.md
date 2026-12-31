@@ -66,7 +66,7 @@ Row-bound play-by-play for every game that scraped successfully (zero-row contra
 | `away_5` | String | Fifth listed of the five away team players on the court at the time of the play. |
 | `status` | String | Status label. |
 | `is_garbage_time` | Boolean | True from the first play that meets the garbage-time condition through the rest of the game. |
-| `sub_deviate` | Int64 |  |
+| `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
 | `second_chance` | Int8 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |

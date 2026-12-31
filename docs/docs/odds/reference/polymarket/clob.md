@@ -81,7 +81,7 @@ Markets on the CLOB host, cursor-paged.
 | `archived` | Boolean | Whether the market has been archived. |
 | `accepting_orders` | Boolean | Whether the order book is currently accepting new orders for the market. |
 | `accepting_order_timestamp` | String |  |
-| `minimum_order_size` | Int64 |  |
+| `minimum_order_size` | Int64 | Smallest order size the market accepts (e.g., 5). |
 | `minimum_tick_size` | Float64 | Smallest price increment allowed for orders, as a fraction of the $1 payout (e.g., 0.01). |
 | `condition_id` | String | Hex-encoded on-chain condition identifier of the market, the primary key used to query its order book and trades. |
 | `question_id` | String | Question identifier for the market; can be an empty string. |
@@ -91,9 +91,9 @@ Markets on the CLOB host, cursor-paged.
 | `end_date_iso` | String | Scheduled end or resolution date of the market as an ISO 8601 UTC timestamp. |
 | `game_start_time` | String | Scheduled start time of the underlying game for sports markets; null for markets not tied to a game. |
 | `seconds_delay` | Int64 |  |
-| `fpmm` | String |  |
-| `maker_base_fee` | Int64 |  |
-| `taker_base_fee` | Int64 |  |
+| `fpmm` | String | Address of the market's market-maker contract, as a hex string. |
+| `maker_base_fee` | Int64 | Base fee applied to maker orders, as an integer in the provider's units. |
+| `taker_base_fee` | Int64 | Base fee applied to taker orders, as an integer in the provider's units. |
 | `notifications_enabled` | Boolean | Whether notifications are enabled for the market. |
 | `neg_risk` | Boolean | Whether the market belongs to a negative-risk group, a multi-outcome event whose mutually exclusive markets are linked. |
 | `neg_risk_market_id` | String | Identifier of the negative-risk market group this market belongs to; empty string when the market is not part of a negative-risk group. |
