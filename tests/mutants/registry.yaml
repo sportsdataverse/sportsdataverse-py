@@ -19854,3 +19854,13 @@
   test: tests/cfb/test_cfb_takeover_states.py -k "review_took_back"
   expected: kill
   note: "A first down a review took back would count."
+
+- id: nfl-declined-beside-enforced
+  group: nfl-no-play
+  finding: NM-1058
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: "    & (pl.col(\"text\").str.contains(_NFL_WALKED_OFF_RE.pattern) == False)\n"
+  mutant: "    & pl.lit(True)\n"
+  test: tests/nfl/test_nfl_declined_beside_enforced.py
+  expected: kill
+  note: "A declined foul would put the ball back at the snap on a play another foul walked off."
