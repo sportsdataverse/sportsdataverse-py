@@ -463,7 +463,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `team_color` | String | Team primary color (hex without leading '#'). |
 | `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
 | `team_is_active` | Boolean | TRUE if the team is currently active. |
-| `team_logo_href` | String |  |
+| `team_logo_href` | String | URL of the first logo image listed on the athlete's ESPN team node; null when the team has no logos or the team node was not found. |
 
 **Raises**
 

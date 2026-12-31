@@ -196,7 +196,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `players` | String | Rank of the row's player on its leaderboard, from Fox's column headed players; the player's name is in `v1`. |
 | `v1` | String | Abbreviated player name, first initial plus surname (e.g. 'M. Alejado'), from Fox's untitled second column; the players column beside it holds the rank. |
 | `comp` | String | Pass completions as a string (e.g. '81'). Filled only on the 25 rows of Fox's COMP table; null on the rows of the other two top-25 tables stacked into the default passing frame. |
-| `gp` | String |  |
+| `gp` | String | Games played, as text; null on boards that do not show it. |
 | `entity_id` | String | Fox id of the row's linked player or team as a string: the trailing number of the row's entityLink contentUri. |
 | `patt` | String | Pass attempts as a string (e.g. '137'). Filled only on the 25 rows of Fox's PATT table; null on the rows of the other two top-25 tables stacked into the default passing frame. |
 | `att_g` | String | Pass attempts per game with one decimal as a string (e.g. '45.7'). Filled only on the 25 rows of Fox's ATT/G table; null on the rows of the other two top-25 tables stacked into the default passing frame. |
@@ -257,14 +257,14 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `title` | String |  |
+| `title` | String | Name of the player the news item is about. |
 | `subtitle` | String | Team abbreviation, jersey number and position of the player, formatted like 'LSU #10 - QB'. |
 | `headline` | String | Headline of the player news item. |
 | `description` | String | Text of the news item about the player. |
 | `impact_title` | String | Heading Fox shows above the impact paragraph; always 'Impact' in sampled data. |
 | `impact` | String | Fox's analysis paragraph under the 'Impact' heading, explaining what the news means for the player (e.g. 'Leavitt was listed as doubtful in LSU's initial injury report...'). |
 | `date` | String | Time the news item was published (ISO 8601, UTC). |
-| `source` | String |  |
+| `source` | String | Outlet that supplied the item; "Rotowire" on every captured row. |
 | `athlete_id` | String | Fox Sports athlete id of the player, stored as text; the trailing number of `content_uri`. |
 | `content_uri` | String | Fox Bifrost content path of the athlete the item is about (e.g. 'football/cfb/athletes/212300'); athlete_id is its trailing number. |
 | `web_url` | String | Site-relative foxsports.com path of the player's page (e.g. '/college-football/sam-leavitt-player'). |
@@ -688,8 +688,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `team_id` | String | ESPN team id. |
 | `section` | String | Title of the standings section this row came from, as given by Fox Sports. |
-| `atlantic_coast` | String |  |
-| `v1` | String |  |
+| `atlantic_coast` | String | Rank cell from the table's first column: the team's place in the conference table, as text (e.g., "1"). The column takes its name from that column's header, the conference name, so the name follows the requested team's conference (e.g., "atlantic_coast"). |
+| `v1` | String | Team name cell from the table's second column; the feed gives that column no header, so it is named by its position. |
 | `conf` | String | The team's record in conference games, as shown in the standings table. |
 | `w_l` | String | The team's overall win-loss record, as shown in the standings table. |
 | `home` | String | Home team name. |

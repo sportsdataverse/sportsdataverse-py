@@ -93,7 +93,7 @@ Common player info.
 | `player_slug` | String | Player's name as a lowercase, hyphenated slug, such as jahmir-young. |
 | `birthdate` | String | Player's date of birth as an ISO timestamp string (e.g. '1984-12-30T00:00:00'). |
 | `school` | String | School the player attended, such as Maryland. |
-| `country` | String |  |
+| `country` | String | Country the player is from, as listed (e.g., "USA"). |
 | `last_affiliation` | String | NBA or WNBA Stats value for last affiliation in the commonplayerinfo result set. |
 | `height` | String | Player's height as a feet-inches string, such as 6-0. |
 | `weight` | String | Player's weight in pounds, stored as a string. |
@@ -108,8 +108,8 @@ Common player info.
 | `team_code` | String | Lowercase slug of the player's current team used in stats.nba.com URLs (e.g. 'lakers'). |
 | `team_city` | String | City or region in the team's name, such as College Park. |
 | `playercode` | String | NBA or WNBA Stats value for playercode in the commonplayerinfo result set. |
-| `from_year` | Int64 |  |
-| `to_year` | Int64 |  |
+| `from_year` | Int64 | Player's first season in the source's listing, by its starting year. |
+| `to_year` | Int64 | Player's latest season in the source's listing, by its starting year. |
 | `dleague_flag` | String | Flag indicating dleague flag for the requested NBA or WNBA Stats context. |
 | `nba_flag` | String | Flag indicating NBA flag for the requested NBA or WNBA Stats context. |
 | `games_played_flag` | String | Flag indicating games played flag for the requested NBA or WNBA Stats context. |

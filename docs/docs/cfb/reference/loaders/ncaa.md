@@ -117,7 +117,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `clock.minutes` | Int64 | Minutes remaining on the game clock at the start of the play (cfbfastR schema column). |
 | `clock.seconds` | Int64 | Seconds remaining within the current minute on the game clock at the start of the play (cfbfastR schema column). |
 | `TimeSecsRem` | Int64 | Seconds remaining in regulation at the start of the play, counting down from 3600 across all four quarters. |
-| `Under_two` | Boolean | TRUE when under two minutes remain in the half. |
+| `Under_two` | Boolean | True when 120 or fewer seconds remain in the half (`TimeSecsRem`). |
 | `pos_team` | String | Name of the team with possession on the play. |
 | `def_pos_team` | String | Name of the team defending against the team with possession (`pos_team`). |
 | `offense_play` | String | Name of the team on offense for the play. |
@@ -131,7 +131,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `pos_score_diff` | Int64 | Score margin for the team with possession, `pos_team_score` minus `def_pos_team_score`, negative when it trails. |
 | `score_pts` | Int64 | Net points on the play for the team in `pos_team`, its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. |
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
-| `scoring` | Boolean | TRUE when the play results in a score (TD, FG, safety, two-point conversion). |
+| `scoring` | Boolean | True on a scoring play; the same value as `scoring_play`. |
 | `down` | Int64 | Down of the play, from 1 to 4. |
 | `distance` | Int64 | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
 | `yard_line` | String | Field position at the start of the play, as the abbreviation of the team whose side of the field it is on plus the yard line, such as ISU35. |
@@ -151,7 +151,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `completion` | Boolean | True when the play is a completed pass. |
 | `target` | Boolean | True when the play has a pass target, meaning a pass thrown to a receiver. |
 | `sack` | Boolean | True when the quarterback was sacked on the play. |
-| `sack_vec` | Boolean | Binary flag for a sack play. |
+| `sack_vec` | Boolean | True on a sack; the same value as `sack`. |
 | `int` | Boolean | True when a pass was intercepted on the play. |
 | `int_td` | Boolean | True when the play had both an interception and a touchdown. Which team scored is not checked. |
 | `turnover_vec` | Boolean | True when the play is flagged as a turnover. |
@@ -163,7 +163,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `punt` | Boolean | True when the play was a punt. |
 | `punt_play` | Boolean | True when the play was a punting play. |
 | `kickoff_play` | Boolean | True when the play was a kickoff. |
-| `kick_play` | Boolean | Binary flag for any kicking play (kickoff or field goal). |
+| `kick_play` | Boolean | True on field goal and extra point tries; kickoffs and punts are not counted. |
 | `fg_inds` | Boolean | True when the play was a field goal attempt. |
 | `fg_made` | Boolean | True when the field goal attempt was good, and False when it was not. |
 | `punt_blocked` | Boolean | True when the punt was blocked. |
@@ -244,7 +244,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `lead_play_type` | String | Play type description of the next play, such as Pass Incompletion. |
 | `lag_play_text` | String | Play description text of the previous play. |
 | `lead_play_text` | String | Play description text of the next play. |
-| `change_of_pos_team` | Boolean | Binary flag for change of possession-team on the play. |
+| `change_of_pos_team` | Boolean | True when `pos_team` differs from the previous play's (`lag_pos_team`). |
 | `play_after_turnover` | Boolean | True when the play comes right after a turnover. |
 | `n_plays_in_game` | UInt32 | Total number of plays in the game this row belongs to, repeated on every row for convenience. |
 | `espn_game_id` | String | ESPN game id matched to the NCAA contest; null when no match was found. |

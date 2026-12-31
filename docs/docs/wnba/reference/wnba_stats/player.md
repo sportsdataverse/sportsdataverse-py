@@ -609,7 +609,7 @@ Player career stats.
 | `vs_team_abbreviation` | String | Three-letter abbreviation of the opposing team in the game where the season high was set, such as IND. |
 | `stat` | String | Stat. |
 | `stat_value` | Int64 | Stat value. |
-| `stat_order` | Int64 |  |
+| `stat_order` | Int64 | Position of the statistic in the player's list of season highs, starting at 1; it orders the `stat` categories and is not a league rank. |
 | `date_est` | String | Date of the game where the season high was set, as an ISO 8601 timestamp with the time part at midnight, such as 2026-06-24T00:00:00. |
 
 **CareerHighs**
@@ -625,7 +625,7 @@ Player career stats.
 | `vs_team_abbreviation` | String | Three-letter abbreviation of the opponent in the game where the career high was recorded, such as IND. |
 | `stat` | String | Stat. |
 | `stat_value` | Int64 | Stat value. |
-| `stat_order` | Int64 |  |
+| `stat_order` | Int64 | Position of the statistic in the player's list of career highs, starting at 1; it orders the `stat` categories and is not a league rank. |
 | `date_est` | String | Date of the game where the career high was recorded, as an ISO 8601 timestamp with the time set to midnight, such as 2025-07-30T00:00:00. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

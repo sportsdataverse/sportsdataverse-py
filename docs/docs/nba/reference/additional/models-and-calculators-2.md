@@ -548,7 +548,7 @@ tech FT).
 | `start_seconds_remaining` | Float64 | Seconds left in the period at the possession's first play-by-play row, which can differ from the moment the ball changed hands. |
 | `end_seconds_remaining` | Float64 | Seconds left in the period when the possession ended. |
 | `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
+| `is_second_chance` | Boolean | True when an offensive rebound extended the possession, giving the offense a second chance. |
 | `number_in_period` | Int64 | Sequence number of the possession within its period, starting at 1. |
 | `possession_start_type` | String | How the possession started: `OffDeadball`, `OffTimeout`, `OffMadeShot`, `OffMissedShot` or `OffLiveBallTurnover`. |
 | `count_as_possession` | Boolean | True when the possession is counted as a possession in totals and filters. |

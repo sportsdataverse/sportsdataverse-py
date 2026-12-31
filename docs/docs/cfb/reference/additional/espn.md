@@ -97,7 +97,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `display_height` | String | Human-readable height (e.g. `6' 1"`). |
 | `slug` | String | URL slug for the team. |
 | `jersey` | String | Jersey number. |
-| `linked` | Boolean |  |
+| `linked` | Boolean | Boolean flag ESPN carries on the athlete record; true on every captured row. |
 | `active` | Boolean | `TRUE` if the player was active for the game. |
 | `alternate_ids_sdr` | String | Athlete's alternate ESPN id, taken from the `sdr` entry of the athlete's alternate ids; it can match `athlete_id`. |
 | `birth_place_city` | String | City where the athlete was born, as listed on ESPN's athlete resource. |

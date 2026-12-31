@@ -1,16 +1,88 @@
 ---
-title: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: conference_history–referee"
-sidebar_label: "Other: conference_history–referee"
+title: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: conference_stats–referee"
+sidebar_label: "Other: conference_stats–referee"
 sidebar_position: 5
-description: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: conference_history–referee — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — KenPom (kenpom.com, subscription) — Other: conference_stats–referee — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Men's college basketball — KenPom (kenpom.com, subscription) — Other: conference_history–referee
+# Men's college basketball — KenPom (kenpom.com, subscription) — Other: conference_stats–referee
 
 **See also** (this API family):
 
 - [hoopR](https://hoopR.sportsdataverse.org) — R sister package; this is the port of its kp_* family
 - [KenPom](https://kenpom.com) — data origin (subscription required)
+
+## kenpom_conference_stats
+
+GET /confstats.php - league-wide conference comparison for one season. Port of hoopR kp_confstats().
+
+**Endpoint URL:** `GET https://kenpom.com/confstats.php`
+
+**Valid URL:** [https://kenpom.com/confstats.php?y=2025](https://kenpom.com/confstats.php?y=2025)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `y` | `year` |  | `Y` |  | Season as a 4-digit ENDING year. |
+
+### Returns {#kenpom_conference_stats-returns}
+
+**`return_parsed=True`** (default) — A `dict` of polars DataFrames, one per HTML table on the page, keyed by the table's HTML id (a KenPom page often carries several -- `team.php` alone holds the schedule, roster, depth chart and lineup tables) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**confrank_table**
+
+| col_name | type | description |
+|---|---|---|
+| `conf` | String | character. |
+| `eff` | Float64 | Eff. |
+| `eff_1` | Int64 | Conference's national rank in `eff`, where 1 is the highest efficiency. |
+| `tempo` | Float64 | Tempo. |
+| `tempo_1` | Int64 | Conference's national rank in `tempo`, where 1 is the fastest tempo. |
+| `e_fg_pct` | Float64 | E field goals percentage (0-1 decimal). |
+| `e_fg_pct_1` | Int64 | Conference's national rank in effective field goal percentage (`e_fg_pct`), where 1 is the highest. |
+| `to_pct` | Float64 | To percentage (0-1 decimal). |
+| `to_pct_1` | Int64 | Conference's national rank in turnover percentage (`to_pct`), where 1 is the lowest turnover rate. |
+| `or_pct` | Float64 | Or percentage (0-1 decimal). |
+| `or_pct_1` | Int64 | Conference's national rank in offensive rebounding percentage (`or_pct`), where 1 is the highest. |
+| `ftr` | Float64 | Free-throw rate (offense). |
+| `ftr_1` | Int64 | Conference's national rank in free-throw rate (`ftr`). |
+| `blk_pct` | Float64 | Blocks percentage (0-1 decimal). |
+| `blk_pct_1` | Int64 | Conference's national rank in block percentage (`blk_pct`), where 1 is the highest. |
+| `stl_pct` | Float64 | Steals percentage (0-1 decimal). |
+| `stl_pct_1` | Int64 | Conference's national rank in steal percentage (`stl_pct`), where 1 is the highest. |
+| `2_p_pct` | Float64 | Two-point field goal percentage for the conference, on a 0 to 100 scale. |
+| `2_p_pct_1` | Int64 | Conference's national rank in two-point field goal percentage (`2_p_pct`), where 1 is the highest. |
+| `3_p_pct` | Float64 | Three-point field goal percentage for the conference, on a 0 to 100 scale. |
+| `3_p_pct_1` | Int64 | Conference's national rank in three-point field goal percentage (`3_p_pct`), where 1 is the highest. |
+| `ft_pct` | Float64 | Free throw percentage (0-1). |
+| `ft_pct_1` | Int64 | Conference's national rank in free throw percentage (`ft_pct`), where 1 is the highest. |
+| `3_pa_pct` | Float64 | Percentage of the conference's field goal attempts that were three-pointers, on a 0 to 100 scale. |
+| `3_pa_pct_1` | Int64 | Conference's national rank in the share of field goal attempts that were three-pointers (`3_pa_pct`), where 1 is the highest. |
+| `a_pct` | Float64 | A percentage (0-1 decimal). |
+| `a_pct_1` | Int64 | Conference's national rank in assist percentage (`a_pct`), where 1 is the highest. |
+| `home_w_l` | String | Home team's wins losses. |
+| `home_w_l_1` | Float64 | Home teams' winning percentage from the record in `home_w_l`, as a 0 to 1 decimal. |
+| `home_w_l_2` | Int64 | Conference's national rank in home teams' winning percentage (`home_w_l_1`), where 1 is the highest. |
+| `close` | String | Close. |
+| `close_1` | Int64 | Conference's national rank in the percentage of games that were close (`close`), where 1 is the highest share. |
+| `blowouts` | String | Blowouts. |
+| `blowouts_1` | Int64 | Conference's national rank in the percentage of games that were blowouts (`blowouts`), where 1 is the highest share. |
+
+**`return_parsed=False`** — the raw page HTML (`str`).
+
+### Raises {#kenpom_conference_stats-raises}
+
+| Exception | Description |
+|---|---|
+| `RuntimeError` | No KenPom credentials could be resolved (pass `email=`/`password=`, or set `KENPOM_EMAIL`/`KENPOM_PW`), or kenpom.com rejected them. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Also kenpom.com's login page (the session expired or another login replaced it; the cached session is dropped, so the next call logs in again), or its subscribers-only notice (the account is logged in but its subscription has lapsed; the session is kept, so renew the subscription or use another account). |
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+
+### Example {#kenpom_conference_stats-example}
+
+```python
+kenpom_conference_stats(year=2025)
+```
 
 ## kenpom_conference_history
 
@@ -108,7 +180,7 @@ GET /trends.php - national Division I trends by season (tempo, efficiency, shoot
 | `stl_pct` | Float64 | Steals percentage (0-1 decimal). |
 | `nst_pct` | Float64 | Non-steal turnover percentage across Division I for the season, on a 0 to 100 scale. |
 | `avg_ht` | Float64 | Average player height across Division I for the season, in inches. |
-| `cont` | Float64 |  |
+| `cont` | Float64 | Average minutes continuity across Division I for the season, on a 0 to 100 scale. |
 | `home_win_pct` | Float64 | Home win percentage (0-1 decimal). |
 | `ppg` | Float64 | Points per game. |
 
@@ -156,8 +228,8 @@ GET /hca.php - per-team home-court advantage estimates. Port of hoopR kp_hca().
 | `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pf_rk` | String | Rank of the team's home minus road difference in per-game personal foul margin, where 1 is the most negative difference. |
 | `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pts` | String | Home minus road difference in the team's per-game point margin over its last 60 home and road conference games; higher means a bigger home edge. |
 | `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_pts_rk` | String | Rank of the team's home minus road difference in per-game point margin, where 1 is the largest difference. |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_nst` | String |  |
-| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_nst_rk` | String |  |
+| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_nst` | String | Per-game difference between home and road margins in non-steal turnovers over the last 60 home and road conference games, as text. |
+| `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_nst_rk` | String | Team's rank in the non-steal turnover difference, as text. |
 | `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_blk` | String | Home minus road difference in the team's per-game blocked shot margin over its last 60 home and road conference games; higher means a bigger home edge. |
 | `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_blk_rk` | String | Rank of the team's home minus road difference in per-game blocked shot margin, where 1 is the largest difference. |
 | `model_inputs_based_on_last_60_home_and_road_conf_games_values_are_per_game_differences_between_home_and_road_margin_elev` | String | Elevation of the team's home location in feet, used as an input to the home-court advantage estimate. |
@@ -201,7 +273,7 @@ GET /arenas.php - arena reference (name, capacity, average attendance) by team. 
 
 | col_name | type | description |
 |---|---|---|
-| `column_0` | Int64 |  |
+| `column_0` | Int64 | Row number, in the order the page lists the arenas (largest capacity first). |
 | `team` | String | Team-side label or team identifier. |
 | `conf` | String | character. |
 | `arena` | String | Arena. |

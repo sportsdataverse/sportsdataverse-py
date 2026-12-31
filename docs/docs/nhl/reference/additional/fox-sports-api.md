@@ -175,7 +175,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks. Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
-| `players` | String |  |
+| `players` | String | Rank of the row's player on the board, as text; the player's name is in `v1`. |
 | `v1` | String | Abbreviated player name (e.g., 'A. Ovechkin'), from the leader table's unlabeled second column. |
 | `gp` | String |  |
 | `entity_id` | String | Fox id of the row's linked player or team as a string: the trailing number of the row's entityLink contentUri. |
@@ -457,8 +457,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `play_id` | String | ESPN play id (echoed from arg). |
 | `clock` | String | Game clock time remaining (MM:SS). |
 | `team` | String | Team name. |
-| `left_score_change` | Boolean |  |
-| `right_score_change` | Boolean |  |
+| `left_score_change` | Boolean | True when the play changed the score of the team Fox shows on the left. |
+| `right_score_change` | Boolean | True when the play changed the score of the team Fox shows on the right. |
 | `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team. A 0-0 score is null. In a shootout only goals carry it, and it stays at the tied score. |
 | `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team. A 0-0 score is null. In a shootout only goals carry it, and it stays at the tied score. |
 | `play_text` | String | Free-text description of the play as written in the play-by-play feed. |

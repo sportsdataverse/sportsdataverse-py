@@ -1162,7 +1162,7 @@ Per-player box rows (or per-player aggregates with `multi_games`).
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `box_id` | String |  |
+| `box_id` | String | NCAA contest id of the box-score page, kept as text; the parser stamps it with the same value as game_id. |
 | `player` | String | Player name. |
 | `clean_name` | String | Normalized form of the player's name. With multi_games it is a grouping key alongside player and team. |
 | `team` | String | Team-side label or team identifier. |
@@ -1187,7 +1187,7 @@ Per-player box rows (or per-player aggregates with `multi_games`).
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
 | `efg_pct` | Float64 | Effective field-goal percentage, (fgm + 0.5 * tpm) / fga, which credits made threes with extra weight. Under multi_games it is recomputed from summed totals, with NaN set to 0. |
 | `fouls` | Float64 | Personal fouls. |
-| `dq` | Float64 |  |
+| `dq` | Float64 | Disqualifications charged to the player (summed across games when `multi_games` aggregation is used). |
 | `tech` | Float64 | Technical fouls charged to the player; summed across games when multi_games aggregates. |
 
 **Raises**
@@ -1236,7 +1236,7 @@ One row per game — see the MBB sibling for the full `SCOREBOARD_SCHEMA` column
 | `start_time` | String | Scheduled start time of the game, stored as text. |
 | `home` | String | Home. |
 | `away` | String | Away record. |
-| `box_id` | String |  |
+| `box_id` | String | Contest id issued by stats.ncaa.org for the game's box score, identical to `game_id` and null for games without a box score. |
 | `game_id` | String | Unique game identifier. |
 | `home_score` | String | Home team score at the time of the play. |
 | `away_score` | String | Away team score at the time of the play. |

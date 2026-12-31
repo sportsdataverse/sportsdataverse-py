@@ -246,7 +246,7 @@ Frame with schema `RAPM_ORACLE_SCHEMA`. Zero rows (with that schema) when the fi
 | `player_id` | Int64 | Unique player identifier. |
 | `player_name` | String | Player name. |
 | `season` | String | Season year. |
-| `LA_RAPM` | Float64 |  |
+| `LA_RAPM` | Float64 | Player's combined (offense plus defense) luck-adjusted regularized adjusted plus-minus rating from Ryan Davis's published file, for the single season or multi-year window in season. |
 | `RAPM` | Float64 | Player's combined (offense plus defense) regularized adjusted plus-minus rating from Ryan Davis's published file, for the single season or multi-year window in season. |
 | `RA_EFG` | Float64 | Player's combined (offense plus defense) regularized adjusted rating on the effective field goal percentage four-factor component, from Ryan Davis's published RAPM file. |
 | `RA_FTR` | Float64 | Player's combined (offense plus defense) regularized adjusted rating on the free throw rate four-factor component, from Ryan Davis's published RAPM file. |

@@ -215,7 +215,7 @@ first base).
 | `delta_run_exp` | Float64 | Change in run expectancy on the play. |
 | `bat_speed` | Float64 | Bat speed at the point of contact (mph). |
 | `swing_length` | Float64 | Length of the swing path to contact (feet). |
-| `miss_distance` | Float64 |  |
+| `miss_distance` | Float64 | How far the bat missed the ball on a swing and miss (Savant bat tracking); null on every other pitch and before bat tracking. |
 | `estimated_slg_using_speedangle` | Float64 | Expected slugging based on exit velocity and launch angle. |
 | `delta_pitcher_run_exp` | Float64 | Change in run expectancy credited to the pitcher. |
 | `hyper_speed` | Float64 | Adjusted (90th-percentile) exit velocity (mph). |

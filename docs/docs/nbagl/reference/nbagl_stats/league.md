@@ -199,7 +199,7 @@ League lineup viz.
 | `off_rating` | Float64 | Points scored per 100 possessions with the lineup on the floor (offensive rating). |
 | `def_rating` | Float64 | Points allowed per 100 possessions with the lineup on the floor (defensive rating). |
 | `net_rating` | Float64 | Point differential per 100 possessions with the lineup on the floor, `off_rating` minus `def_rating` (net rating). |
-| `pace` | Float64 |  |
+| `pace` | Float64 | Pace with the lineup on the court, in possessions per 48 minutes. |
 | `ts_pct` | Float64 | True shooting percentage of the lineup, which accounts for two-pointers, three-pointers and free throws, as a decimal. |
 | `fta_rate` | Float64 | Free throw attempts per field goal attempt for the lineup. |
 | `tm_ast_pct` | Float64 | Percentage of the lineup's made field goals that were assisted, as a decimal. |

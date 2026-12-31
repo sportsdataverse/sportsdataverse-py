@@ -28,7 +28,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `team` | String | Team-side label or team identifier. |
-| `stat_group` | String |  |
+| `stat_group` | String | Label from the first header cell of the Fox boxscore table the row came from, naming the stat group of that table. It is the same for every player-stat row parsed from that table. |
 | `player` | String | Player name. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 | `stat` | String | Stat. |
@@ -485,8 +485,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
-| `left_score_change` | Boolean |  |
-| `right_score_change` | Boolean |  |
+| `left_score_change` | Boolean | True when the play changed the score of the team Fox shows on the left. |
+| `right_score_change` | Boolean | True when the play changed the score of the team Fox shows on the right. |
 | `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team, except at some neutral sites. A 0-0 score is null. |
 | `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team, except at some neutral sites. A 0-0 score is null. |
 | `play_text` | String | Play description text. |
@@ -595,11 +595,11 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `team_id` | String | Unique team identifier. |
 | `section` | String | Title of the Fox standings section the row was listed under, taken from the section's title field. |
-| `big_east` | String |  |
+| `big_east` | String | Rank cell from the table's first column: the team's place in the conference table, as text (e.g., "1"). The column takes its name from that column's header, the conference name, so the name follows the requested team's conference (e.g., "big_east"). |
 | `v1` | String | Team name as displayed in the standings row. |
 | `conf` | String | character. |
 | `w_l` | String | W l. |
-| `top_25` | String |  |
+| `top_25` | String | Team's win-loss record against Top 25 opponents, as "W-L" text. |
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `pf` | String | Personal fouls. |
@@ -707,7 +707,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `position_group` | String | Label of the roster group the player is listed under, taken from the group's title or, when there is none, the first header cell of the group's table. |
 | `player` | String | Player name. |
 | `pos` | String | Position. |
-| `cls` | String |  |
+| `cls` | String | Player's class year (FR, SO, JR or SR). |
 | `ht` | String | Listed height. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 

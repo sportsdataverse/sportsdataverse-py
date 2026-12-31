@@ -56,8 +56,8 @@ Player index.
 | `draft_round` | Int64 | Round of the draft in which the player was selected. |
 | `draft_number` | Int64 | Overall pick the player was selected with, as a string; 'Undrafted' when never drafted. |
 | `roster_status` | Float64 | Roster status flag: 1 when the player is on a current roster, 0 otherwise. |
-| `from_year` | String |  |
-| `to_year` | String |  |
+| `from_year` | String | Player's first season in the source's listing, by its starting year, as text (e.g., "2021"). |
+| `to_year` | String | Player's latest season in the source's listing, by its starting year, as text (e.g., "2023"). |
 | `pts` | Float64 | Points scored per game. |
 | `reb` | Float64 | Total rebounds per game. |
 | `ast` | Float64 | Assists per game. |
@@ -738,7 +738,7 @@ Player vs player.
 | `display_fi_last` | String | Player's name written as first initial, period and last name, such as J. Young. |
 | `birthdate` | String | Date of birth as an ISO timestamp string (e.g. '1984-12-30T00:00:00'). |
 | `school` | String | School the player attended, such as Maryland. |
-| `country` | String |  |
+| `country` | String | Country the player is from, as listed (e.g., "USA"). |
 | `last_affiliation` | String | Player's last affiliation before the pros, written as school and country separated by a slash, such as Maryland/USA. |
 
 **VsPlayerInfo**

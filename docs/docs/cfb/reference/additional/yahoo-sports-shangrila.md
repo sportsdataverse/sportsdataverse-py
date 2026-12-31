@@ -105,12 +105,12 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `team_abbreviation` | String | Team abbreviation. |
 | `passing_completions` | String | Pass completions (split from CFBD's `C/ATT` field). |
 | `rushing_attempts_per_game` | String |  |
-| `sacks_yards_lost` | String |  |
+| `sacks_yards_lost` | String | Yards lost on sacks, as negative text (e.g., "-135"). |
 | `solo_tackles` | String |  |
 | `kickoff_return_touchdowns` | String |  |
 | `field_goals_30_to_39` | String |  |
 | `longest_punt` | String |  |
-| `passing_touchdowns` | String |  |
+| `passing_touchdowns` | String | Touchdown passes thrown, as text. |
 | `field_goals_20_to_29` | String |  |
 | `kickoff_returns` | String |  |
 | `field_goals_made_20_29` | String |  |
@@ -145,22 +145,22 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `longest_reception` | String |  |
 | `rushing_yards` | String | Team rushing yards. |
 | `games_kicking` | String |  |
-| `passing_yards_per_attempt` | String |  |
+| `passing_yards_per_attempt` | String | Passing yards per attempt, as text. |
 | `rushing_yards_per_attempt` | String |  |
-| `completion_percentage` | String |  |
+| `completion_percentage` | String | Percentage of passes completed, on a 0 to 100 scale, as text. |
 | `total_tackles` | String |  |
 | `games_punting` | String |  |
-| `passing_yards_per_game` | String |  |
+| `passing_yards_per_game` | String | Passing yards per game, as text. |
 | `passes_defended` | String |  |
 | `longest_pass` | String |  |
 | `points_scored_kicking` | String |  |
 | `passing_yards` | String | Passing yards the player threw for during the season. |
 | `receiving_yards_per_game` | String |  |
 | `rushing_attempts` | String | Team rushing attempts. |
-| `games_passing` | String |  |
+| `games_passing` | String | Games counted in the player's passing line, as text. |
 | `field_goal_attempts_50_plus` | String |  |
 | `targets` | String | Passes thrown to the player as the intended receiver during the season. |
-| `qb_rating` | String |  |
+| `qb_rating` | String | Passer rating for the season, as text (e.g., "168.7"). |
 | `games_receiving` | String |  |
 | `longest_kickoff_return` | String |  |
 | `safeties` | String |  |
@@ -185,7 +185,7 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `receiving_touchdowns` | String |  |
 | `extra_point_percentage` | String |  |
 | `tackles_for_loss` | String | Team tackles for a loss. |
-| `passing_interceptions` | String |  |
+| `passing_interceptions` | String | Interceptions thrown, as text. |
 | `return_yards_per_punt` | String |  |
 | `season` | Int64 | Season (4-digit year). |
 

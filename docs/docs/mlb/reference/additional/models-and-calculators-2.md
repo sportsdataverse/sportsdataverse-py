@@ -1,10 +1,48 @@
 ---
-title: "MLB — additional Python functions — Models and calculators: pearson_corr–spearman_corr"
-sidebar_label: "Models and calculators: pearson_corr–spearman_corr"
+title: "MLB — additional Python functions — Models and calculators: pbp_base–spearman_corr"
+sidebar_label: "Models and calculators: pbp_base–spearman_corr"
 sidebar_position: 13
-description: "MLB — additional Python functions — Models and calculators: pearson_corr–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Models and calculators: pbp_base–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Models and calculators: pearson_corr–spearman_corr
+# MLB — additional Python functions — Models and calculators: pbp_base–spearman_corr
+
+### pbp_base_out_states {#pbp_base_out_states}
+
+`pbp_base_out_states(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Reconstruct pre-play base-out state from statsapi play-by-play.
+
+Within each `(game_id, inning, half)` half-inning, ordered by the
+game-global `at_bat_index`: `base_state`/`outs_start` before PA
+*i* are the post-occupancy / out-count of PA *i-1* (empty/0 at the
+half's first PA -- occupancy and outs both reset at every half-inning
+boundary), except that an extra half-inning's automatic runner starts on
+2nd (`"_2_"`; see `_pre_on_second`). `runs_on_play` is the score delta since the
+*previous PA in the game* (`over("game_id")`, **not** reset per
+half-inning -- the score itself carries across the half-inning
+boundary even though outs/bases do not).  `runs_rest_of_inning` is
+the suffix-sum of `runs_on_play` within the half. A PA repeated under
+the same `(game_id, about_at_bat_index)` (a game collected twice)
+counts once.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Parsed `mlb_play_by_play` frame (optionally concatenated across games), carrying `game_id`, `about_inning`, `about_half_inning`, `about_at_bat_index`, `count_outs`, `result_home_score`, `result_away_score`, `matchup_post_on_{first,second,third}_id`; optionally `matchup_batter_id` and `runners` (extra-inning runner). |
+
+**Returns**
+
+one row per plate appearance. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | inning | Int64 | Inning number | | half | Utf8 | `"top"` or `"bottom"` | | at_bat_index | Int64 | Game-global sequential PA index | | base_state | Utf8 | 3-char occupancy before the PA (`"1_3"` etc.) | | outs_start | Int64 | Outs before the PA (0-2) | | runs_on_play | Int64 | Runs scored on this PA | | runs_rest_of_inning | Int64 | Runs scored from this PA through the half's end | | score_diff | Int64 | home - away score at the start of the PA |
+
+No returns table is published for this function: no capture: its play-by-play input comes from statsapi.mlb.com, which answers HTTP 406 to the datacenter IP the docs are built on, and load_mlb_pbp lacks its game_id / about_* columns.
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
+states = pbp_base_out_states(pbp)
+```
 
 ### pearson_corr {#pearson_corr}
 

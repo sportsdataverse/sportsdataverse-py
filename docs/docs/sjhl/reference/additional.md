@@ -293,7 +293,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `goals_against` | String | Goals against. |
 | `goals_diff` | String | Goal differential, goals_for minus goals_against (feed header 'Goal Differential'), as a signed integer string such as '14' or '-10'. |
 | `percentage` | String | Points percentage (feed header 'Percentage'): points earned divided by the maximum points available from games played, as a three-decimal string, e.g. '0.833' for 5 of 6 possible points; '0.000' before a team has played. |
-| `overall_rank` | String |  |
+| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
 | `games_played` | String | Games played. |
 | `team_rank` | Int64 | Team rank in the standings. |
 | `past_10` | String | Record over the team's most recent 10 games (feed header 'Past 10 Games') as a hyphenated string: W-L-OTL-SOL when four parts are shipped (e.g. '2-0-0-1'), W-L-OTL when three are (e.g. '0-2-1'). |

@@ -1191,7 +1191,7 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `game_json_url` | String | URL of the game's JSON file in the sportsdataverse `hoopR-mbb-raw` repository on GitHub. |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
 | `date` | Date | Date in YYYY-MM-DD format. |
-| `PBP` | Boolean |  |
+| `PBP` | Boolean | True when play-by-play is available for the game. |
 | `team_box` | Boolean | Team box. |
 | `player_box` | Boolean | Player box. |
 

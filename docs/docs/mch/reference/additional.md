@@ -34,12 +34,12 @@ One row per team: `team_id, adj_off, adj_def, adj_net, raw_off, raw_def, games`.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `adj_off` | Float64 |  |
-| `adj_def` | Float64 |  |
+| `team_id` | String | ESPN team identifier taken from the scoreboard events, one row per team that appears in the fetched games. |
+| `adj_off` | Float64 | Opponent-adjusted offensive rating in goals per game: the team's goals for, corrected for the strength of the defenses it faced and for home-ice edge. |
+| `adj_def` | Float64 | Opponent-adjusted defensive rating in goals per game: the team's goals against, corrected for the strength of the offenses it faced and for home-ice edge. Lower is better. |
 | `adj_net` | Float64 | Opponent-adjusted goal-margin rating for the team, built from its completed games on the scoreboard dates supplied, where higher is better. |
-| `raw_off` | Float64 |  |
-| `raw_def` | Float64 |  |
+| `raw_off` | Float64 | Average goals scored per game across the team's fetched games, with no correction for opponent strength or home ice. |
+| `raw_def` | Float64 | Average goals allowed per game across the team's fetched games, with no correction for opponent strength or home ice. |
 | `games` | Int64 | Number of completed games for the team found on the scoreboard dates supplied, which feed its ratings. |
 
 **Example**

@@ -720,7 +720,7 @@ Retrieve shift-chart data.
 | `end_time` | String | Shift end time (MM:SS countdown clock). |
 | `event_description` | String | Text description of an event tied to the shift record, such as a goal. Null when no event is associated with the shift. |
 | `event_details` | String | Serialized details describing the on-ice event associated with the shift, such as play type and participants. |
-| `event_number` | Int64 |  |
+| `event_number` | Int64 | The feed's event number for the shift. |
 | `first_name` | String | Player first name. |
 | `game_id` | Int64 | Unique game identifier. |
 | `hex_value` | String | Hexadecimal color code associated with the event or team, used for display rendering. |

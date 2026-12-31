@@ -63,9 +63,9 @@ The subset of `df` with `df[date_col] < cutoff_date`.
 | `opp_team` | String | Name of the opposing team in the game. |
 | `is_home` | Boolean | Home-team flag. |
 | `neutral_site` | Boolean | Whether the game is at a neutral site. |
-| `xgf` | Float64 |  |
-| `xga` | Float64 |  |
-| `gf` | Int64 |  |
+| `xgf` | Float64 | Expected goals for `team` in the game. |
+| `xga` | Float64 | Expected goals against `team` in the game. |
+| `gf` | Int64 | Goals `team` scored in the game. |
 | `ga` | Int64 | Goals against (goalies). |
 
 **Example**

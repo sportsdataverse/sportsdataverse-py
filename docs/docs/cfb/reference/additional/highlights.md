@@ -567,7 +567,7 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `athlete_id` | Int64 | ESPN athlete id. |
 | `athlete_uid` | String | ESPN composite unique identifier string for the athlete, encoding sport, league and athlete id segments. |
 | `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete. |
-| `athlete_type` | String |  |
+| `athlete_type` | String | Sport of the ESPN athlete record, from the resource's `type` field: "football". |
 | `first_name` | String | Athlete first name. |
 | `last_name` | String | Athlete last name. |
 | `full_name` | String | Venue full name (e.g. `Tenney Stadium`). |
@@ -900,7 +900,7 @@ Polars dataframe containing teams available.
 | `color` | String | Primary team color (hex, no `#`). |
 | `alt_color` | String | Team color (alternate). |
 | `logo` | String | URL of the team's logo image. |
-| `logo_dark` | String |  |
+| `logo_dark` | String | URL of the team's logo for dark backgrounds. |
 
 **Example**
 

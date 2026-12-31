@@ -157,7 +157,7 @@ Group / league-phase standings of a UEFA competition season.
 | `group_id` | String | UEFA group id the standings row belongs to; null for a league-phase table. |
 | `group_meta_data_group_name` | String | Group name from the group's metadata block (e.g., "League"). |
 | `group_meta_data_group_short_name` | String | Short group name from the group's metadata block (e.g., "League"). |
-| `group_order` | Int64 |  |
+| `group_order` | Int64 | Order number of the group in the round; 1 in the single-table league phase. |
 | `group_phase` | String | Competition phase the group sits in (e.g., "TOURNAMENT"). |
 | `group_round_id` | String | Id of the round that contains the group; it matches round_id. |
 | `group_season_year` | String | Season-year label of the group as a string (e.g., "2026"). |

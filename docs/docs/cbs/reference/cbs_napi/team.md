@@ -102,7 +102,7 @@ Get player resources on a team.
 | `nick_name` | String |  |
 | `height` | String | Player's listed height as text in feet and inches separated by a hyphen, such as 6-1. |
 | `weight` | Int64 | Player's listed weight in pounds. |
-| `experience` | Int64 |  |
+| `experience` | Int64 | Years of experience; null for some players. |
 | `school` | String | College the player attended, such as Auburn. |
 | `home_town` | String | Player's home town as a single string of city, state abbreviation and country code, such as Memphis, TN, USA. |
 | `debut` | String | Date of the player's debut for the team as CBS records it; null for every player in the captured leagues, so the shipped format is unverified. |
@@ -299,7 +299,7 @@ Get standings for a particular team.
 |---|---|---|
 | `season_year` | Int64 | Year of the season the standings row belongs to, e.g. 2024. |
 | `season_type` | String | Type of season the standings row belongs to, such as pre for preseason or regular for the regular season. |
-| `streak` | String |  |
+| `streak` | String | Current streak as JSON text with its kind and number of games (e.g., {"kind": "winning", "games": 9}). |
 | `win_loss_record` | String | JSON-encoded array of the team's split records, one object per split carrying wins, losses, ties (plus shootout and overtime splits in the NHL) with a name and a type such as home, away, division, conference or last5. |
 | `season_id` | Int64 | CBS numeric identifier for the season, which is specific to a season year and season type (e.g., regular or pre). |
 | `wins_number` | Int64 | Wins the team recorded over the season and season type of this row. |
@@ -382,8 +382,8 @@ Get standings for a particular team.
 | `points_against_per_game_points` | Float64 | Points the team conceded per game, on the NBA standings shape, e.g. 107.6. |
 | `conference_seed_seed` | String | Team's current seeding within its conference bracket. |
 | `conference_eos_seed_seed` | Int64 | Team's end-of-season conference seed, CBS's settled bracket position once the regular season is complete. |
-| `points_for` | String |  |
-| `points_against` | String |  |
+| `points_for` | String | Points the team has scored, as JSON text (e.g., {"number": 372}). |
+| `points_against` | String | Points the team has allowed, as JSON text in the same form as `points_for`. |
 | `won_conference_tournament_won` | Boolean | Whether the team won its conference tournament, on the NCAA standings shape. |
 | `rpi_rank` | Int64 | Team's national rank by the rpi_rpi rating, 1 being best. |
 | `rpi_rpi` | String | Ratings Percentage Index for the team on the NCAA standings shape, a leading-dot four-decimal string such as .4021. |

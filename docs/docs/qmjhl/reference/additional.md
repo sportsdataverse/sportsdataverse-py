@@ -585,7 +585,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `ot_wins` | String | Overtime wins. |
 | `shootout_wins` | String | Shootout wins. |
 | `shootout_losses` | String | Shootout losses. |
-| `row` | String |  |
+| `row` | String | Games won in regulation or overtime, so shootout wins are left out. |
 | `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `streak` | String | Current streak value. |
@@ -593,7 +593,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `goals_against` | String | Goals against. |
 | `goals_diff` | String | Goals-for minus goals-against differential for the team through the current point in the QMJHL season. |
 | `percentage` | String | Points percentage representing the fraction of available points earned by the team in the QMJHL standings. |
-| `overall_rank` | String |  |
+| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
 | `games_played` | String | Games played. |
 | `team_rank` | Int64 | Team rank in the standings. |
 | `past_10` | String | Win-loss-overtime record string for the team over its most recent ten games (e.g., "7-2-1"). |
@@ -763,8 +763,8 @@ One row per rostered player: `player_id`, `person_id`, names (`first_name`, `las
 | `nhlteam` | String | Name or abbreviation of the NHL team that holds the player's NHL rights, if applicable. |
 | `player_id_1` | String | Primary alternate player identifier used by the HockeyTech system to cross-reference player records. |
 | `is_rookie` | String | Whether the player is a rookie. |
-| `h` | String |  |
-| `w` | String |  |
+| `h` | String | Listed height in feet and inches, as text (e.g., "5'10"). |
+| `w` | String | Listed weight in pounds, as text; "0" means no weight is listed. |
 | `draft_status` | String | Description of the player's NHL or league draft eligibility or draft history (e.g., "Drafted", "Eligible"). |
 | `name` | String | Team mascot name. |
 | `player_image` | String | URL of the player's headshot or profile image as stored in the HockeyTech roster feed. |

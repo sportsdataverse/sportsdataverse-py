@@ -100,7 +100,7 @@ Release: [mbb_player_value](https://github.com/sportsdataverse/sportsdataverse-d
 | `box_obpm` | Float64 | Box-score offensive plus/minus for the player, the offensive half of box BPM. |
 | `box_dbpm` | Float64 | Box-score defensive plus/minus for the player, the defensive half of box BPM. |
 | `box_bpm` | Float64 | Total box plus/minus in points per 100 possessions above an average player, exactly box_obpm plus box_dbpm (verified to zero residual across all 9,805 rows of 2025). |
-| `qualified` | Boolean |  |
+| `qualified` | Boolean | True when the player has at least 300 minutes (`min`) in the season. |
 
 ```python
 load_mbb_player_value(seasons=2025)

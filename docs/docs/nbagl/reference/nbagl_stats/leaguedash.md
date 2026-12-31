@@ -183,7 +183,7 @@ League dash player bio stats.
 | `player_height_inches` | Int64 | NBA or WNBA Stats value for player height inches in the leaguedashplayerbiostats result set. |
 | `player_weight` | String | Player weight in pounds, as a string. |
 | `college` | String | College the player attended, such as Duke. |
-| `country` | String |  |
+| `country` | String | Country the player is from, as listed (e.g., "USA"). |
 | `draft_year` | String | Year the player was drafted, as a string; 'Undrafted' when never drafted. |
 | `draft_round` | String | Draft round the player was selected in, as a string; 'Undrafted' when never drafted. |
 | `draft_number` | String | Overall pick the player was selected with, as a string; 'Undrafted' when never drafted. |

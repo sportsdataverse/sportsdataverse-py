@@ -582,7 +582,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `ot_losses` | String | Overtime losses. |
 | `shootout_losses` | String | Shootout losses. |
 | `regulation_wins` | String | Wins in regulation. |
-| `row` | String |  |
+| `row` | String | Games won in regulation or overtime, so shootout wins are left out. |
 | `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `streak` | String | Current streak value. |
@@ -590,7 +590,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `goals_against` | String | Goals against. |
 | `games_remaining` | String | Games remaining in the season. |
 | `percentage` | String | Points percentage earned by the team (points divided by maximum possible points), expressed as a decimal between 0 and 1. |
-| `overall_rank` | String |  |
+| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
 | `games_played` | String | Games played. |
 | `team_rank` | Int64 | Team rank in the standings. |
 | `past_10` | String | Win-loss-overtime record across the team's most recent 10 games, typically formatted as W-L-OTL. |

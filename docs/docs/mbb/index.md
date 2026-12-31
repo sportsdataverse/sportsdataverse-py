@@ -442,7 +442,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`kenpom_coach_history`](reference/kenpom/other#kenpom_coach_history) | [`kp_coach_history`](https://hoopR.sportsdataverse.org/reference/kp_coach_history.html) |
 | [`kenpom_conference`](reference/kenpom/other#kenpom_conference) | [`kp_conf`](https://hoopR.sportsdataverse.org/reference/kp_conf.html) |
 | [`kenpom_conference_history`](reference/kenpom/other-2#kenpom_conference_history) | [`kp_confhistory`](https://hoopR.sportsdataverse.org/reference/kp_confhistory.html) |
-| [`kenpom_conference_stats`](reference/kenpom/other#kenpom_conference_stats) | [`kp_confstats`](https://hoopR.sportsdataverse.org/reference/kp_confstats.html) |
+| [`kenpom_conference_stats`](reference/kenpom/other-2#kenpom_conference_stats) | [`kp_confstats`](https://hoopR.sportsdataverse.org/reference/kp_confstats.html) |
 | [`kenpom_efficiency`](reference/kenpom/other#kenpom_efficiency) | [`kp_efficiency`](https://hoopR.sportsdataverse.org/reference/kp_efficiency.html) |
 | [`kenpom_fan_match`](reference/kenpom/other#kenpom_fan_match) | [`kp_fanmatch`](https://hoopR.sportsdataverse.org/reference/kp_fanmatch.html) |
 | [`kenpom_foul_trouble`](reference/kenpom/other#kenpom_foul_trouble) | [`kp_foul_trouble`](https://hoopR.sportsdataverse.org/reference/kp_foul_trouble.html) |

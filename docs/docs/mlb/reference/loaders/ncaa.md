@@ -49,7 +49,7 @@ All seasons were parsed again from the play text on 2026-12-30. The 1,687 games 
 | `outs_on_play` | Int64 | Number of outs recorded on the play (0-3). |
 | `is_scoring_play` | Boolean | Flag indicating that the play put points on the board (1 = scoring play, 0 = not). |
 | `description` | String | Long-form description text. |
-| `source` | String | Source. |
+| `source` | String | Where the row came from: "capture" when parsed from the saved stats.ncaa.org page, "legacy_r" when carried over from the older R-built files (2017 to 2023 only). |
 | `espn_game_id` | String |  |
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
@@ -148,7 +148,7 @@ Release: [ncaa_baseball_linescore](https://github.com/sportsdataverse/sportsdata
 | `game_date` | String | Game date (YYYY-MM-DD). |
 | `venue` | String |  |
 | `attendance` | Int64 | Reported attendance (NA on the redesigned page). |
-| `source` | String | Source. |
+| `source` | String | Where the row came from: "capture" when parsed from the saved stats.ncaa.org page, "legacy_r" when carried over from the older R-built files (2017 to 2023 only). |
 | `espn_game_id` | String |  |
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
 | `location` | String | Team city/region (e.g. "Los Angeles"). |
@@ -173,7 +173,7 @@ Release: [ncaa_baseball_team_stats](https://github.com/sportsdataverse/sportsdat
 | `away_value` | String | Away team's value for the stat named by the row, as a string (the table is long/tidy, one stat per row). |
 | `home_team` | String | Home team name. |
 | `home_value` | String | Home team's value for the stat named by the row, as a string (the table is long/tidy, one stat per row). |
-| `source` | String | Source. |
+| `source` | String | Where the row came from: "capture" when parsed from the saved stats.ncaa.org page, "legacy_r" when carried over from the older R-built files (2017 to 2023 only). |
 | `espn_game_id` | String |  |
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
@@ -217,7 +217,7 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 | `ibb` | String | Intentional bases on balls drawn by the batter. |
 | `kl` | String | Strikeouts looking -- called third strikes, as opposed to swinging strikeouts. |
 | `category` | String | Category label. |
-| `source` | String | Source. |
+| `source` | String | Where the row came from: "capture" when parsed from the saved stats.ncaa.org page, "legacy_r" when carried over from the older R-built files (2017 to 2023 only). |
 | `espn_game_id` | String |  |
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
@@ -323,7 +323,7 @@ Release: [ncaa_baseball_situational_stats](https://github.com/sportsdataverse/sp
 | `bases_empty` | String | Situational split as a 'successes-opportunities' pair string (e.g. '5-13'), not a numeric rate -- plate appearances with the bases empty. |
 | `bases_loaded` | String | Situational split as a 'successes-opportunities' pair string (e.g. '5-13'), not a numeric rate -- plate appearances with the bases loaded. |
 | `category` | String | Category label. |
-| `source` | String | Source. |
+| `source` | String | Where the row came from: "capture" when parsed from the saved stats.ncaa.org page, "legacy_r" when carried over from the older R-built files (2017 to 2023 only). |
 | `espn_game_id` | String |  |
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
@@ -352,9 +352,9 @@ Release: [ncaa_baseball_games](https://github.com/sportsdataverse/sportsdatavers
 |---|---|---|
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
 | `contest_id` | String | NCAA contest identifier for the game, issued by the NCAA and holding the same kind of id as `game_key`. |
-| `game_pbp_id` | Int64 | stats.ncaa.org play-by-play (contest) identifier. |
+| `game_pbp_id` | Int64 | NCAA id of the game's play-by-play page; filled only on `legacy_r` rows, null on `capture` rows. |
 | `season` | Int64 | Season year. |
-| `source` | String | Source. |
+| `source` | String | Where the row came from: "capture" when parsed from the saved stats.ncaa.org page, "legacy_r" when carried over from the older R-built files (2017 to 2023 only). |
 | `espn_game_id` | String |  |
 | `away_team` | String | Away team name. |
 | `away_final` | Int64 | Final runs scored by the away team. |

@@ -266,7 +266,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `shootout_wins` | String | Shootout wins. |
 | `shootout_losses` | String | Shootout losses. |
 | `regulation_wins` | String | Wins in regulation. |
-| `row` | String |  |
+| `row` | String | Games won in regulation or overtime, so shootout wins are left out. |
 | `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `streak` | String | Current streak value. |

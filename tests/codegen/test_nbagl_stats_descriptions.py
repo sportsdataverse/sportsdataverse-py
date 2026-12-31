@@ -31,7 +31,7 @@ def test_committed_text_is_what_the_generator_writes():
     rows = [{"schema": s, "section": sec, "col": col} for s, sec, col in _written()]
     out, skipped = gen.compose(rows)
     # The rest have no rule here: they were written one by one from the captures and sit in the same blocks.
-    assert (len(rows) - sum(skipped.values()), sum(skipped.values())) == (3798, 452)
+    assert (len(rows) - sum(skipped.values()), sum(skipped.values())) == (3798, 462)
     committed = generate._manual_col_descs()
     assert {k: {c: committed[k].get(c) for c in out[k]} for k in out} == out
 

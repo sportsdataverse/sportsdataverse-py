@@ -28,7 +28,7 @@ Pull the play-by-play feed for one NHL game.
 | `event_id` | Int64 | ESPN event id (echoed from arg). |
 | `time_in_period` | String | Time elapsed in the period when the shot occurred. |
 | `time_remaining` | String | Time left in the current period when the play event occurred, as MM:SS counting down, such as 14:15. |
-| `situation_code` | String |  |
+| `situation_code` | String | Four digits: away goalie in net (1 or 0), away skaters, home skaters, home goalie in net (e.g., "1551" at five on five). |
 | `home_team_defending_side` | String | Ice end ('left' or 'right') that the home team is defending in the current period, used to orient x/y coordinates in the NHL api-web play-by-play feed. |
 | `type_code` | Int64 | Numeric event-type code identifying the category of play (e.g., goal, shot, hit, penalty, faceoff) in the NHL api-web play-by-play feed. |
 | `type_desc_key` | String | String key describing the event type category (e.g., 'goal', 'shot-on-goal', 'hit', 'faceoff') in the NHL api-web play-by-play feed. |

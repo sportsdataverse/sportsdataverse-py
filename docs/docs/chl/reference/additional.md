@@ -289,7 +289,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `shootout_wins` | String | Shootout wins. |
 | `shootout_losses` | String | Shootout losses. |
 | `regulation_wins` | String | Wins in regulation. |
-| `row` | String |  |
+| `row` | String | Games won in regulation or overtime, so shootout wins are left out. |
 | `points` | Int64 | Standings points earned by the team. |
 | `penalty_minutes` | String | Penalty minutes. |
 | `streak` | String | Current streak value. |
@@ -300,7 +300,7 @@ One row per team: `team`, `team_code`, `team_rank` and `wins` (Int64), and `game
 | `games_remaining` | String | Games remaining in the season. |
 | `gpct` | String | Share of all goals in the team's games scored by the team, goals_for / (goals_for + goals_against), as a three-decimal string (e.g. '0.769' for 20 GF and 6 GA); the feed titles it 'Goal Differential Percentage' and ships '0' before any games. |
 | `percentage` | String | Points percentage (feed header 'Percentage'): points earned divided by the maximum points available from games played, as a three-decimal string, e.g. '0.833' for 5 of 6 possible points; '0.000' before a team has played. |
-| `overall_rank` | String |  |
+| `overall_rank` | String | Team's overall position in the league standings, kept as the text string the HockeyTech standings feed ships rather than converted to a number. |
 | `games_played` | String | Games played. |
 | `div_percentage` | String | Division percentage as a three-decimal string (feed header label 'PCT'); '0.000' in every sampled row while in_div was '0-0-0', so its formula could not be verified. |
 | `team_rank` | Int64 | Team rank in the standings. |

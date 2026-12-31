@@ -28,7 +28,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `team` | String | Team-side label or team identifier. |
-| `stat_group` | String |  |
+| `stat_group` | String | Label from the first header cell of the Fox boxscore table the row came from, naming the stat group of that table. It is the same for every player-stat row parsed from that table. |
 | `player` | String | Player name. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 | `stat` | String | Stat. |
@@ -258,7 +258,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `impact_title` | String | Heading label Fox shows above the impact note; always 'Impact' in sampled data. |
 | `impact` | String | Fox's free-text impact note for the item, describing the player's availability or outlook (e.g. games missed with an injury and the next chance to play). |
 | `date` | String | Date in YYYY-MM-DD format. |
-| `source` | String |  |
+| `source` | String | Outlet that supplied the item; "Rotowire" on every captured row. |
 | `athlete_id` | String | Unique athlete identifier (ESPN). |
 | `content_uri` | String | Fox Bifrost content URI of the athlete the item is about, shaped 'basketball/wnba/athletes/<athlete_id>'. |
 | `web_url` | String | Site-relative foxsports.com path of the player's page (e.g. '/wnba/kahleah-copper-player'). |
@@ -482,8 +482,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `play_id` | String | Unique play identifier within a game. |
 | `clock` | String | Game clock value. |
 | `team` | String | Team-side label or team identifier. |
-| `left_score_change` | Boolean |  |
-| `right_score_change` | Boolean |  |
+| `left_score_change` | Boolean | True when the play changed the score of the team Fox shows on the left. |
+| `right_score_change` | Boolean | True when the play changed the score of the team Fox shows on the right. |
 | `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team. A 0-0 score is null. |
 | `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team. A 0-0 score is null. |
 | `play_text` | String | Play description text. |

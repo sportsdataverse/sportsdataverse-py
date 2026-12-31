@@ -98,7 +98,7 @@ The season's `load_wnba_pbp` frame (every column preserved) with the two WP colu
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
 | `athlete_name_1` | String | Full name of the primary athlete on the play (e.g. shooter), matching `athlete_id_1`. |
 | `athlete_name_2` | String | Full name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
-| `athlete_name_3` | String |  |
+| `athlete_name_3` | String | Display name of the third athlete in the ESPN play participants, when present. |
 | `type_abbreviation` | String | Play type abbreviation |
 | `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings built only on games before the game's week, so it repeats on every play of the game. Games without an as-of rating for both teams get the home-court-advantage-only probability. |
 | `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled in-game win-probability model. It uses the game's pregame_home_prob anchor along with game state such as score and time remaining. |

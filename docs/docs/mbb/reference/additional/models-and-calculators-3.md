@@ -532,8 +532,8 @@ Score each shot with `xmake` / `xpoints` from the cell table.
 | `made` | Boolean | Whether the shot went in (true) or was missed (false). |
 | `point_value` | Int64 | Points the shot is worth if made, 2 or 3. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Float64 |  |
-| `source` | String |  |
+| `sec_left` | Float64 | Seconds remaining on the period clock at the time of the shot, passed through from the input shots. |
+| `source` | String | Provider the shot was loaded from, passed through from the input shots; "espn" for shots from `mbb_shot_data`. |
 | `xmake` | Float64 | Expected make probability for the shot's zone-by-type cell. It is the cell's raw make rate shrunk toward its parent-zone mean by n / (n + k) pseudo-attempts, and is null when the cell is absent from the model. |
 | `xpoints` | Float64 | Expected points for the shot's zone-by-type cell: xmake times the cell's modal point value. It is null when the cell is absent from the model. |
 

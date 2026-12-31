@@ -62,11 +62,11 @@ see the core function's Returns table.
 | `half` | String | Half of the inning in which the play took place: `top` or `bottom`. |
 | `base_state` | String | Bases occupied before the play, as three characters for first, second and third, with an underscore for an empty base (such as `1_3`). |
 | `outs` | Int64 | Number of outs in the half-inning, paired with `base_state` to give the base-out state for the play. |
-| `runs_before` | Int64 |  |
-| `runs_after` | Int64 |  |
+| `runs_before` | Int64 | Runs both teams together had scored before the plate appearance. |
+| `runs_after` | Int64 | Runs both teams together had scored after the plate appearance. |
 | `batting_team_id` | String | ESPN identifier for the team at bat. |
 | `play_seq` | Int64 | Sequence number giving the play's place in the play order. |
-| `score_diff` | Int64 |  |
+| `score_diff` | Int64 | Home team's runs minus the away team's before the plate appearance. |
 
 **Example**
 
