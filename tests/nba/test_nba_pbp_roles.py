@@ -164,3 +164,38 @@ def test_a_malformed_action_gives_no_role() -> None:
     assert roles.columns == list(ROLE_COLUMNS)
     assert roles.null_count().row(0) == (2,) * 6
     assert play_roles([]).schema == pl.Schema(ROLE_COLUMNS)
+
+
+def test_two_teammates_of_one_name_are_two_whatever_rows_they_have() -> None:
+    """2052100022 has two Smiths on one team: with only the fouls and turnovers of one left, no id is guessed."""
+    actions = _read(PLAYS["2052100022"])["game"]["actions"]
+    events = ("REBOUND ", "BLOCK ", "STEAL ", "Free Throw ")
+    kept = [
+        a
+        for a in actions
+        if a["personId"] != 1630765
+        or not (a["description"].startswith("MISS ") or a["shotDistance"] or any(e in a["description"] for e in events))
+    ]
+    assert 0 < sum(a["personId"] == 1630765 for a in kept) < sum(a["personId"] == 1630765 for a in actions)
+    smith = play_roles(kept).filter(pl.col("assistPlayerName") == "Smith")
+    assert smith.height == 4 and smith["assistPersonId"].null_count() == 4
+
+
+@pytest.mark.parametrize(
+    "person", ["9" * 5000, "9" * 19, 2**63, -(2**63) - 1], ids=["5000 digits", "19 digits", "over", "under"]
+)
+def test_a_number_no_column_holds_gives_no_id(person: int | str) -> None:
+    """One bad cell in a real game costs that cell, not the frame."""
+    actions = _read(PLAYS["0022200001"])["game"]["actions"]
+    before = play_roles(actions)
+    after = play_roles([{**actions[0], "personId": person}, *actions[1:]])
+    assert after.equals(before)
+
+
+def test_a_game_without_a_play_has_the_role_columns() -> None:
+    game = _read(PLAYS["0022200001"])["game"]
+    plays = parse_nba_stats_result_sets({"game": {**game, "actions": []}})
+    assert plays.height == 0 and "game_id" in plays.columns
+    assert {c: plays.schema.get(c) for c in COLUMNS} == dict(zip(COLUMNS, [pl.Int64, pl.String] * 3, strict=True))
+    # with nothing at all the frame has no column, so the wrapper gives its whole documented table
+    assert parse_nba_stats_result_sets({"game": {"actions": []}}).columns == []

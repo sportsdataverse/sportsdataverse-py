@@ -227,13 +227,13 @@ def _play_by_play_v3_result_set(game: dict) -> dict:
         {**meta, **{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in a.items()}} for a in actions
     ]
     headers = list(dict.fromkeys([*meta, *(k for r in rows for k in r)]))
-    roles = [c for c in ROLE_COLUMNS if c not in headers] if rows else []
+    roles = [c for c in ROLE_COLUMNS if c not in headers] if headers else []
     cells = play_roles(actions).select(roles).rows() if roles else [()] * len(rows)
     return {
         "name": "PlayByPlay",
         "headers": [*headers, *roles],
         "rowSet": [[*(r.get(h) for h in headers), *role] for r, role in zip(rows, cells, strict=True)],
-        # a game without a block still has the columns' types
+        # a game without a block, or without a play yet, still has the columns and their types
         "dtypes": {underscore(c): ROLE_COLUMNS[c] for c in roles},
     }
 
@@ -477,8 +477,8 @@ def _to_frame(rs: dict) -> pl.DataFrame:
         ``_HEADER_ALIASES`` renamed to the documented ones; a header that is not
         a string takes its text, a null or blank one ``column_<position>``). Rows whose
         width differs from the headers are dropped. Returns an empty DataFrame
-        when ``headers`` is absent, and a zero-row frame of ``Utf8`` columns when
-        no row is left or the frame cannot be built (duplicate headers, say),
+        when ``headers`` is absent, and a zero-row frame of ``Utf8`` columns (``dtypes``
+        aside) when no row is left or the frame cannot be built (duplicate headers, say),
         the last with a schema-drift warning.
     """
     headers = _canonical_headers(
@@ -488,6 +488,7 @@ def _to_frame(rs: dict) -> pl.DataFrame:
         ]
     )
     rows = rs.get("rowSet", []) or []
+    added: dict = rs.get("dtypes") or {}
     if not headers:
         return pl.DataFrame()
     # Never interpret a string as a sequence of cells or a mapping as a row of its keys.
@@ -513,11 +514,11 @@ def _to_frame(rs: dict) -> pl.DataFrame:
             # payload into an empty frame (observed: WNBA 1998 leaguegamelog,
             # PLUS_MINUS null until late in the season).
             return pl.DataFrame(
-                norm, schema=headers, schema_overrides=rs.get("dtypes"), orient="row", infer_schema_length=None
+                norm, schema=headers, schema_overrides=added, orient="row", infer_schema_length=None
             )
         except (TypeError, ValueError, pl.exceptions.PolarsError) as exc:  # e.g. duplicate headers
             _warn_schema_drift(f"parse_nba_stats_result_sets: {rs.get('name', 'resultSet')}.rowSet", exc)
-    return pl.DataFrame(schema=dict.fromkeys(headers, pl.Utf8))
+    return pl.DataFrame(schema=dict.fromkeys(headers, pl.Utf8) | {c: t for c, t in added.items() if c in headers})
 
 
 def parse_nba_stats_result_sets(

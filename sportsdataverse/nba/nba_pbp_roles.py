@@ -51,9 +51,10 @@ def _cell(value: Any, dtype: type[pl.DataType]) -> int | str | None:
     """The value as the column's type, null where the feed sent something else (a malformed row never raises)."""
     if dtype == pl.Utf8:
         return value if isinstance(value, str) else None
-    if isinstance(value, str) and value.isdecimal():
-        return int(value)
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
+    if isinstance(value, str) and len(value) < 20 and value.isdecimal():
+        value = int(value)
+    whole = isinstance(value, int) and not isinstance(value, bool)
+    return value if whole and -(2**63) <= value < 2**63 else None
 
 
 def _paired(df: pl.DataFrame, word: str, targets: tuple[str, ...]) -> pl.DataFrame:
@@ -86,18 +87,20 @@ def _by_own_rows(df: pl.DataFrame, name: pl.Series, person: pl.Series) -> pl.Ser
 
     ``player_name`` is the name of today, the description the name of the day: Enes Freedom's 2018 rows read
     "Kanter REBOUND (Off:1 Def:0)". Only rows with the event straight after the name count, since "Smith Jr." and
-    "Smith Davis" are not "Smith". A name that opens two teammates' rows stays null.
+    "Smith Davis" are not "Smith". A name that opens two teammates' rows stays null, and so does one the feed lists
+    for another teammate, whichever rows he has: two Smiths, one with nothing but a foul, are still two.
     """
     asked = df.select("_row", "team_id", _name=name, _known=person).filter(
         pl.col("_known").is_null(), pl.col("_name").is_not_null()
     )
     own = df.filter(pl.col("person_id") > 0, pl.col("person_id") != pl.col("team_id")).select(
-        "team_id", "person_id", _text=pl.col("description").str.strip_prefix("MISS ")
+        "team_id", "person_id", "player_name", _text=pl.col("description").str.strip_prefix("MISS ")
     )
+    opens = (pl.col("_rest") != pl.col("_text")) & pl.col("_rest").str.contains(_EVENT)
     found = (
         asked.join(own, on="team_id")
         .with_columns(_rest=pl.col("_text").str.strip_prefix(pl.col("_name")))
-        .filter(pl.col("_rest") != pl.col("_text"), pl.col("_rest").str.contains(_EVENT))
+        .filter(opens | (pl.col("player_name") == pl.col("_name")))
         .group_by("_row")
         .agg(pl.col("person_id").unique())
         .filter(pl.col("person_id").list.len() == 1)
