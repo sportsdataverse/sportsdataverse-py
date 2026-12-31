@@ -6349,7 +6349,17 @@ def _team_timeout_windows(
         (allotted - (home_used.cum_sum() - home_used).over(window)).clip(lower_bound=0).alias("start.homeTeamTimeouts"),
         (allotted - (away_used.cum_sum() - away_used).over(window)).clip(lower_bound=0).alias("start.awayTeamTimeouts"),
     )
-    return timed.drop("_repeat_timeout")[pl.Series(count_order, dtype=pl.UInt32).arg_sort()], timeouts
+    filed = timed.drop("_repeat_timeout")[pl.Series(count_order, dtype=pl.UInt32).arg_sort()]
+    # Two timeouts filed behind the snap they came before: the first is counted without the second, but the snap above
+    # it already shows both used. Row by row the count never goes back up, so the first row takes the lower number
+    # (401856766), and a charged row still starts one above its end.
+    for side in ("home", "away"):
+        start, end = pl.col(f"start.{side}TeamTimeouts"), pl.col(f"end.{side}TeamTimeouts")
+        lowest = end.cum_min().over(window)
+        filed = filed.with_columns(
+            lowest.alias(end.meta.output_name()), (lowest + start - end).alias(start.meta.output_name())
+        )
+    return filed, timeouts
 
 
 def _play_clock_and_possession(plays: pl.DataFrame, init: dict) -> tuple[pl.DataFrame, int | None]:

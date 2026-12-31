@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _media_timeout, _timeout_count_order
+from sportsdataverse.validation import validate_game
 
 FIX = Path(__file__).parent / "fixtures" / "media_timeouts"
 ODDS = {"gameSpread": 2.5, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
@@ -18,8 +19,9 @@ pytestmark = pytest.mark.filterwarnings(
 )
 
 
-def _processed(game_id: int, source: str = "espn") -> pl.DataFrame:
-    summary = json.loads(gzip.decompress((FIX / f"{game_id}.json.gz").read_bytes()))
+def _processed(game_id: int, source: str = "espn", path: Path | None = None) -> pl.DataFrame:
+    raw = (path or FIX / f"{game_id}.json.gz").read_bytes()
+    summary = json.loads(raw if path else gzip.decompress(raw))
     game = CFBPlayProcess(game_id, join_participants=False, odds_override=ODDS)
     game.source = source
     game.espn_cfb_pbp(summary=summary)
@@ -101,13 +103,8 @@ def test_a_timeout_is_counted_before_the_snap_it_was_called_ahead_of():
 
 def test_the_late_row_keeps_its_place_and_the_snap_reads_the_timeout():
     """401856682: Ohio State stopped the clock at 1:30, and ESPN files that row after the snap it was called for."""
-    summary = json.loads((FIX.parent / "summary_401856682.json").read_text(encoding="utf-8"))
-    game = CFBPlayProcess(401856682, join_participants=False, odds_override=ODDS)
-    game.espn_cfb_pbp(summary=summary)
-    game.run_processing_pipeline()
-    rows = game.plays_frame.sort("game_play_number").filter(
-        pl.col("id").is_between(401856682802, 401856682808), pl.col("type.text").is_not_null()
-    )
+    plays = _processed(401856682, path=FIX.parent / "summary_401856682.json")
+    rows = plays.filter(pl.col("id").is_between(401856682802, 401856682808), pl.col("type.text").is_not_null())
     assert rows.select("id", "start.awayTeamTimeouts", "end.awayTeamTimeouts").rows() == [
         (401856682802, 2, 2),
         (401856682806, 1, 1),
@@ -121,3 +118,15 @@ def test_another_feeds_timeouts_all_count():
     assert (len(espn[0]), espn[1]) == (7, 19)
     assert (len(other[0]), other[1]) == (10, 19)
     assert (1, "8:37") in other[0] and (1, "8:37") not in espn[0]
+
+
+def test_two_late_timeouts_behind_one_snap_never_give_one_back():
+    """401856766: both teams' timeouts are filed after the snap, which already shows both used."""
+    plays = _processed(401856766, path=FIX.parent / "summary_401856766.json")
+    counts = ["start.homeTeamTimeouts", "end.homeTeamTimeouts", "start.awayTeamTimeouts", "end.awayTeamTimeouts"]
+    snap, first, second = (
+        plays.filter(pl.col("id").is_in([401856766373, 401856766375, 401856766376])).select("type.text", *counts).rows()
+    )
+    assert first[0] == second[0] == "Timeout" and snap[0] != "Timeout"
+    assert snap[1:] == (2, 2, 1, 1) and first[1:] == (3, 2, 1, 1) and second[1:] == (2, 2, 2, 1)
+    assert validate_game(plays, "cfb", source="espn").ok

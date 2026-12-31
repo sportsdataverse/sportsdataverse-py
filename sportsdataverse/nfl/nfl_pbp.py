@@ -7040,6 +7040,9 @@ class NFLPlayProcess:
         spread-adjusted series the page reads. The CFB processor publishes the
         spread-free series under ``*_naive`` names; this emits the same names
         from ``wp`` so a consumer can read either league identically.
+
+        A clock stoppage has no state of its own, so its ``wp`` and ``vegas_wp`` (and the sides cut from ``wp``)
+        come from the next live play first, as nflfastR fills them up and as ``calculate_wpa`` does for ``wp_before``.
         """
         if "wp" not in play_df.columns:
             return play_df
@@ -7058,15 +7061,22 @@ class NFLPlayProcess:
         # other team's", so those rows do not move.
         team = pl.col("start.pos_team.id")
         naive_next_team, naive_next_wb = _next_play(team, stoppage), _next_play(pl.col("wp_before_naive"), stoppage)
+
+        def next_board(name: str) -> pl.Expr:
+            following = _next_play(pl.col(name), stoppage)
+            restated = pl.when(team == naive_next_team).then(following)
+            restated = restated.when(team != naive_next_team).then(1.0 - following)
+            return pl.when(stoppage).then(restated).otherwise(None).fill_null(pl.col(name)).alias(name)
+
+        home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+        boards = [name for name in ("wp", "vegas_wp") if name in play_df.columns]
         return (
-            play_df.with_columns(wp_before_naive=pl.col("wp").cast(pl.Float64))
-            # a stoppage has no state of its own: it sits on the next live play's board, as in calculate_wpa
+            play_df.with_columns(*[next_board(name) for name in boards])
             .with_columns(
-                wp_before_naive=pl.when(stoppage & (team == naive_next_team))
-                .then(naive_next_wb)
-                .when(stoppage & (team != naive_next_team))
-                .then(1.0 - naive_next_wb)
-                .fill_null(pl.col("wp_before_naive"))
+                def_wp=1.0 - pl.col("wp"),
+                home_wp=pl.when(home).then(pl.col("wp")).otherwise(1.0 - pl.col("wp")),
+                away_wp=pl.when(home).then(1.0 - pl.col("wp")).otherwise(pl.col("wp")),
+                wp_before_naive=pl.col("wp").cast(pl.Float64),
             )
             .with_columns(
                 wp_after_naive=pl.when(pl.col("type.text").is_in(clock_stoppage_vec))

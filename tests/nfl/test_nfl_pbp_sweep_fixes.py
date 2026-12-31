@@ -1133,6 +1133,23 @@ def test_each_live_play_reads_past_a_timeout_or_quarter_marker(game_id, ids, pau
     assert before["home_wp_after"] == pytest.approx(snap["home_wp_before"], abs=1e-6)
 
 
+def test_a_stoppage_row_carries_the_next_plays_win_probability_in_every_view() -> None:
+    """nflfastR fills wp, vegas_wp and home_wp of a non-play up from the next play; the site charts wp_before."""
+    plays = _process(240919004)
+    stop = pl.col("type.text").is_in(["Timeout", "Official Timeout", "Two-minute warning"])
+    ours = pl.col("start.pos_team.id") == pl.col("homeTeamId")
+    home = {"home_wp": pl.col("home_wp"), "vegas": pl.when(ours).then("vegas_wp").otherwise(1 - pl.col("vegas_wp"))}
+    views = plays.with_columns(**{f"_{name}": view for name, view in home.items()}).with_columns(
+        **{f"_{name}_next": pl.when(~stop).then(view).backward_fill() for name, view in home.items()}
+    )
+    rows = views.filter(stop, pl.col("_home_wp_next").is_not_null())
+    assert rows.height >= 5
+    for name in home:
+        assert (rows[f"_{name}"] - rows[f"_{name}_next"]).abs().max() < 1e-6
+    assert (rows["wp"] - rows["wp_before_naive"]).abs().max() < 1e-9
+    assert (rows["wp"] + rows["def_wp"] - 1).abs().max() < 1e-9
+
+
 def test_dead_ball_penalty_before_try_and_quarter_marker_have_no_wpa() -> None:
     plays = _process(240919004)
     marker, penalty = plays.filter(pl.col("id").is_in([2409190040906, 2409190042102])).to_dicts()
