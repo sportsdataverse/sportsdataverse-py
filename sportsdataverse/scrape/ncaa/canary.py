@@ -170,11 +170,10 @@ _REAL_CHROME_UA = (
 )
 
 
-def _stop_on_session_denial(transport: Any, label: str, status: int, text: str, url: str) -> None:
+def _stop_on_session_denial(label: str, status: int, text: str, url: str) -> None:
     """Re-solving cannot lift an Akamai session denial (see mbb_ncaa_fetch._is_session_denied):
-    close the session so the next call starts fresh, and raise at once."""
+    raise at once (the transport drops its session on any error)."""
     if _is_session_denied(status, text):
-        transport.close()
         raise _SessionDeniedError(f"{label}: Akamai denied this browser session (HTTP 403 Access Denied): {url}")
 
 
@@ -273,6 +272,15 @@ class _PatchrightTransport:
 
     def __call__(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         self._ensure(proxies)
+        try:
+            return self._solve(url)
+        except Exception:
+            # Drop the session, so the caller's retry starts a new browser: a pool of one proxy "rotates" onto
+            # itself, and a crashed page or a session that stopped clearing the check would fail every retry.
+            self.close()
+            raise
+
+    def _solve(self, url: str) -> tuple[int, str]:
         # Navigate ONCE (this triggers + solves the challenge), then poll the raw
         # in-page fetch until _abck is minted -- the proven pattern. Re-navigating
         # per attempt through a slow residential proxy is what timed the solve out.
@@ -281,12 +289,9 @@ class _PatchrightTransport:
         for _ in range(self.solve_attempts):
             self._page.wait_for_timeout(self.challenge_wait_ms)
             status, text = _raw_fetch(self._page, url, self.nav_timeout_ms)
-            _stop_on_session_denial(self, "patchright", status, text, url)
+            _stop_on_session_denial("patchright", status, text, url)
             if not _browser_response_unsolved(text):
                 return status, text
-        # Retire the (likely aged-out) session so the caller's retry relaunches
-        # on a freshly-minted sticky id instead of re-failing the same IP.
-        self.close()
         raise RuntimeError(
             f"patchright: bm-verify not passed after {self.solve_attempts} attempts ({len(text)}-byte body)"
         )
@@ -356,12 +361,21 @@ class _ManagedCdpTransport:
 
     def __call__(self, url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         self._ensure()
+        try:
+            return self._solve(url)
+        except Exception:
+            # Drop the session, so the caller's retry starts a new browser: a pool of one proxy "rotates" onto
+            # itself, and a crashed page or a session that stopped clearing the check would fail every retry.
+            self.close()
+            raise
+
+    def _solve(self, url: str) -> tuple[int, str]:
         status, text = 0, ""
         for _ in range(self.solve_attempts):
             self._page.goto(url, wait_until="domcontentloaded", timeout=self.nav_timeout_ms)
             self._page.wait_for_timeout(self.challenge_wait_ms)
             status, text = _raw_fetch(self._page, url, self.nav_timeout_ms)
-            _stop_on_session_denial(self, "managed_cdp", status, text, url)
+            _stop_on_session_denial("managed_cdp", status, text, url)
             if not _browser_response_unsolved(text):
                 return status, text
         raise RuntimeError(
