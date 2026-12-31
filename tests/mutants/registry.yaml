@@ -8666,7 +8666,7 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py -k "reads_past_a_timeout_or_quarter_marker"
   expected: kill
   note: >-
-    Read from the next ROW, the play before an untyped "Start of 4th quarter" row (231221029) hands over that marker's
+    Read from the next ROW, the play before an untyped "Start of the 4th quarter." row (231221029) hands over that marker's
     own model wp_before, not the next snap's. A Timeout no longer tells the two apart: since #2360 it carries the next
     live play's board itself, so the half-end captures (400791590) read the same number either way.
 
