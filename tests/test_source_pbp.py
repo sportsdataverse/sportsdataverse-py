@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -45,6 +46,11 @@ def test_seasons_are_combined_by_column_name(urls):
     assert all(n == old.height for n in df.filter(season=2004).select(lacks).null_count().row(0))
 
 
+def test_a_season_asked_for_twice_is_read_once(urls):
+    twice = load_source_pbp("espn_wbb", [2004, 2004])
+    assert len(urls) == 1 and twice.equals(load_source_pbp("espn_wbb", 2004))
+
+
 def test_a_season_without_a_file_is_skipped_with_a_warning(urls):
     with pytest.warns(UserWarning, match=r"load_source_pbp\(espn_mbb\): no data for season\(s\) \[2004, 2005\]"):
         df = load_source_pbp("espn_mbb", range(2003, 2006))
@@ -81,6 +87,7 @@ def test_a_failed_fetch_is_an_error_not_a_missing_season(monkeypatch):
 
 def test_pandas_keeps_whole_numbers(urls):
     df = load_source_pbp("espn_wbb", [2004, 2026], return_as_pandas=True)
+    assert isinstance(df, pd.DataFrame)
     want = load_source_pbp("espn_wbb", [2004, 2026])
     assert list(df.columns) == want.columns and len(df) == want.height
     ints = [c for c, t in want.schema.items() if t == pl.Int64]

@@ -105,7 +105,7 @@ def load_source_pbp(
         raise ValueError(
             f"load_source_pbp: unknown source {source!r} -- known sources: {', '.join(SOURCE_PBP_FIRST_SEASONS)}"
         )
-    wanted, first = _as_season_list(seasons), SOURCE_PBP_FIRST_SEASONS[source]
+    wanted, first = list(dict.fromkeys(_as_season_list(seasons))), SOURCE_PBP_FIRST_SEASONS[source]
     if wanted and min(wanted) < first:
         raise SeasonNotFoundError(f"load_source_pbp: {source} starts in {first}")
     frames, missing = [], []

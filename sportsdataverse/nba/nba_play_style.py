@@ -558,7 +558,7 @@ def _seasons(seasons: int | list[int], side: str, entity: str) -> list[int]:
         raise ValueError(f"side must be 'offense' or 'defense' and entity 'player' or 'team', got {(side, entity)}")
     first = NBA_PLAY_STYLE_FIRST_SEASON[(side, entity)]
     wanted = [seasons] if isinstance(seasons, int) else list(seasons)
-    return [int(s) for s in wanted if int(s) >= first]
+    return [s for s in dict.fromkeys(map(int, wanted)) if s >= first]
 
 
 class _SeasonOptions(_TypedDict):

@@ -186,8 +186,23 @@ def test_covered_only_reaches_the_public_frames(monkeypatch):
     feats = nps.nba_play_style_features(2025, covered_only=True)
     assert feats.columns[-1] == "syn_coverage" and "syn_coverage" not in nps.nba_play_style_features(2025).columns
     empty = nps.nba_play_style_features(2010, covered_only=True)
-    assert empty.columns == feats.select(empty.columns).columns and empty.schema["syn_coverage"] == pl.Float64
+    assert empty.schema == feats.schema and empty.height == 0
     assert nps.nba_player_play_styles(2010, covered_only=True).columns == new.columns
+
+
+def test_a_season_asked_for_twice_is_loaded_once(monkeypatch):
+    """The two sides are joined on (player_id, season), so a repeated season used to give each player four rows."""
+    loads = []
+
+    def load(season, side, entity, covered_only=False):
+        loads.append((season, side))
+        return _corpus(side, entity).filter(pl.col("season") == season)
+
+    monkeypatch.setattr(nps, "_load_season", load)
+    once = nps.nba_player_play_styles(2025)
+    loads.clear()
+    assert nps.nba_player_play_styles([2025, 2025]).equals(once)
+    assert loads == [(2025, "offense"), (2025, "defense")]
 
 
 def test_offense_player_builder_reproduces_the_corpus():
