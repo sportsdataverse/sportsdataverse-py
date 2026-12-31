@@ -123,7 +123,10 @@ ENDPOINTS: Dict[str, Entry] = {
     "box_players": _game(P.parse_proa_box_players, "The player box score of one finished ProA game."),
     "box_teams": _game(P.parse_proa_box_teams, "The team box score of one finished ProA game."),
     "pbp": _game(P.parse_proa_pbp, "The play-by-play of one finished ProA game, with the points of every play."),
-    "shots": _game(P.parse_proa_shots, "Every field-goal attempt of one finished ProA game with its position."),
+    "shots": _game(
+        P.parse_proa_shots,
+        "Every field-goal attempt of one finished ProA game with its position, except a play the site left without a kind.",
+    ),
     "schedule": _form(
         "/spielplan/",
         P.parse_proa_schedule,
@@ -272,7 +275,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "home_score": "Home team's running score after the play, as the site gives it.",
         "away_score": "Away team's running score after the play, as the site gives it.",
         "side": "home or away; null on a period mark and on a play of no team.",
-        "event": "Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end.",
+        "event": "Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end. Null on a play that the site left without a kind.",
         "qualifier": "Detail of the event: shot type, free-throw number, turnover or foul kind, or team.",
         "points": "Points the play scored: 1, 2 or 3 for a made shot, else 0.",
         "related_player_id": "Second player: the passer on a made field goal or free throw, the player coming in on a substitution, at times a teammate on a jump ball won.",
@@ -283,6 +286,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "info3": "The site's third detail code of the play, raw; the running team-foul count on a foul.",
     },
     "shots": {
+        "side": "Team's side in the game: home or away; null on a missed shot that the site gives no valid team.",
         "shot_value": "Points the shot is worth: 2 or 3.",
         "shot_type": "jump_shot, layup, dunk, alley_oop or tip_in; null when the site names none.",
         "made": "Whether the shot went in.",

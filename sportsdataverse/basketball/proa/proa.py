@@ -613,7 +613,7 @@ def proa_shots(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every field-goal attempt of one finished ProA game with its position.
+    """Every field-goal attempt of one finished ProA game with its position, except a play the site left without a kind.
 
     Endpoint: ``GET https://live.2basketballbundesliga.de/init/{game_id}``
     Example URL: https://live.2basketballbundesliga.de/init/2005820
