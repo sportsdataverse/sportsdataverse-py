@@ -365,6 +365,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [ConcurrentClump](additional/analytics.md#ConcurrentClump) | A clump of concurrent raw events, together with the lineups that end |
+| [NcaaTwoForOneRule](additional/analytics.md#NcaaTwoForOneRule) | One rule era: its first season (the ending year), shot clock, go floor and regulation's last period. |
 | [PossState](additional/analytics.md#PossState) | Running state threaded through `calculate_possessions_by_event` |
 | [apply_relative_positional_overrides](additional/analytics.md#apply_relative_positional_overrides) | Recursively re-shuffle an ordered lineup per `RELATIVE_POSITION_FIXES`. |
 | [assign_to_right_lineup](additional/analytics.md#assign_to_right_lineup) | Assign a clump's possessions to the lineup(s) ending in it |
@@ -457,6 +458,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_team_box_count_rows](additional/analytics-8.md#ncaa_team_box_count_rows) | Map `ncaa_{mbb,wbb}_team_box` rows onto the four-factor count frame. |
 | [ncaa_team_coaches](additional/analytics-8.md#ncaa_team_coaches) | Every team-season's head coach from a raw-repo tree of stats.ncaa.org roster pages. |
 | [ncaa_team_game_counts](additional/analytics-8.md#ncaa_team_game_counts) | Each team's shots, free throws, rebounds and turnovers per game, whole and with garbage time split out. |
+| [ncaa_two_for_one_flags](additional/analytics-8.md#ncaa_two_for_one_flags) | Append the 2-for-1 choice and its end-of-period outcome to college possessions. |
+| [ncaa_two_for_one_summary](additional/analytics-8.md#ncaa_two_for_one_summary) | How often college teams shoot early near a period's end, and what the rest of the period brings. |
 | [order_lineup](additional/analytics-8.md#order_lineup) | Order a 5-man lineup `X1_X2_X3_X4_X5` into PG/SG/SF/PF/C slot order. |
 | [pos_class_to_score](additional/analytics-8.md#pos_class_to_score) | Ordinal "positional weight" for a position class, PG=1000..C=8000. |
 | [project_bracket](additional/analytics-8.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |
