@@ -61,3 +61,35 @@ uv run --frozen python tools/gate_stat_memory.py priors OUT --published box_prio
 uv run --frozen python tools/fit_current_impact.py fit OUT/stat
 uv run --frozen python tools/gate_stat_memory.py gate OUT --raw RAW
 ```
+
+## The combining step
+
+`sportsdataverse/nba/nba_stat_combine.py` blends each stat's decay average, its Kalman estimate, the last ten games
+and the player's age, height and schedule into one estimate: a ridge regression, then boosted trees on what the ridge
+missed. Each season's combiner learns from the seasons before it. It is off by default. `--version combine` puts its
+lines through the same rating test, with box priors refitted on them and `NBA_STAT_MEMORY_PARAMS` unchanged.
+
+Rule for 2026-27, written on 2026-12-31 before any 2026-27 result was read:
+
+- Score it **once**, after the regular season's last game, on the weekly dates from **2027-01-01** on, pooled.
+- It passes only if its gain is above zero against **both** the per-stat version and the published rating. One season
+  cannot be resampled, so there is no range and no group rule.
+- The step scored is the one merged with this rule. A changed one needs a later start date and its own rule.
+- 2014-2026 stays used up: the tool refuses it for this version too.
+
+Development result, 2007 to 2013 (`gate --version combine` with its default seasons), in basis points of squared error
+removed, with 95% ranges from resampled seasons:
+
+| Compared with | Gain | 95% range | Seasons better |
+|---|---|---|---|
+| the published rating | 1.12 | 0.64 to 1.60 | 7 of 7 |
+| the per-stat version | 0.41 | 0.23 to 0.59 | 7 of 7 |
+
+This is not a holdout. The step was chosen on these seasons, and the per-stat memories were fitted on them too. It is
+the reason to score the step on 2026-27, not evidence to publish it.
+
+```sh
+uv run --frozen python tools/gate_stat_memory.py models OUT --version combine --d38 D38 --poss-dir POSS --raw RAW
+uv run --frozen python tools/gate_stat_memory.py priors OUT --version combine --poss-dir POSS --raw RAW
+uv run --frozen python tools/gate_stat_memory.py gate OUT --version combine --raw RAW --seasons 2027 2027 --since 2027-01-01
+```

@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import importlib.util
 import json
+import pickle
 from dataclasses import asdict
 from pathlib import Path
 
@@ -103,6 +104,42 @@ def test_used_seasons_are_refused(tmp_path, seasons) -> None:
 def test_the_forward_check_starts_when_the_version_was_frozen(tmp_path, since) -> None:
     with pytest.raises(SystemExit, match="from 2026-12-22 on"):
         gate.main(["gate", str(tmp_path), "--raw", str(tmp_path), "--seasons", "2027", "2027", *since])
+
+
+@pytest.mark.parametrize("seasons", [("2014", "2026"), ("2007", "2027")])
+def test_the_combining_step_gets_no_used_season(tmp_path, seasons) -> None:
+    with pytest.raises(SystemExit, match="scored once"):
+        gate.main(["gate", str(tmp_path), "--version", "combine", "--raw", str(tmp_path), "--seasons", *seasons])
+
+
+@pytest.mark.parametrize("since", [(), ("--since", "2026-12-31")])
+def test_the_combining_steps_forward_check_starts_after_its_rule(tmp_path, since) -> None:
+    args = ["gate", str(tmp_path), "--version", "combine", "--raw", str(tmp_path), "--seasons", "2027", "2027", *since]
+    with pytest.raises(SystemExit, match="2027-01-01 on"):
+        gate.main(args)
+
+
+def test_the_combining_step_is_nba_only(tmp_path) -> None:
+    with pytest.raises(SystemExit):
+        gate.main(["gate", str(tmp_path), "--version", "combine", "--league", "wnba", "--raw", str(tmp_path)])
+
+
+def test_two_named_versions_compare_the_same_way(scores) -> None:
+    """The comparison follows the names it is given, and swapping them flips the gain."""
+    part = scores.filter(pl.col("season").is_between(2007, 2013))
+    gain = gate.compare(part, "all")["gain_bp"]
+    named = part.with_columns(pl.col("version").replace({"published": "stat", "stat": "combine"}))
+    assert gate.judge(named, "stat", "combine")["groups"]["all"]["gain_bp"] == gain > 0
+    assert gate.compare(part, "all", "stat", "published")["gain_bp"] == pytest.approx(-gain)
+
+
+def test_a_combiner_that_read_its_own_season_is_refused(tmp_path) -> None:
+    (tmp_path / "combiners").mkdir()
+    for season, trained_on in ((2013, (2012, 2013)), (2012, (2011,))):
+        fitted = gate.StatCombiner(season=season, trained_on=trained_on, models={})
+        (tmp_path / "combiners" / "2013.pkl").write_bytes(pickle.dumps(fitted))
+        with pytest.raises(ValueError, match="2013.pkl is season"):
+            gate.load_combiner(tmp_path, 2013)
 
 
 def test_moved_and_rookie_flags() -> None:

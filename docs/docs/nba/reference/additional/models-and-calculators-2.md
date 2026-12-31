@@ -1,10 +1,207 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: game_excitement–nba_draft"
-sidebar_label: "Models and calculators: game_excitement–nba_draft"
+title: "NBA — additional Python functions — Models and calculators: expected_possessions–nba_darko"
+sidebar_label: "Models and calculators: expected_possessions–nba_darko"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: game_excitement–nba_draft — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: expected_possessions–nba_darko — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: game_excitement–nba_draft
+# NBA — additional Python functions — Models and calculators: expected_possessions–nba_darko
+
+### expected_possessions {#expected_possessions}
+
+`expected_possessions(home_pace: 'float', away_pace: 'float', *, league_id: 'str' = '00', avg_pace: 'float | None' = None) -> 'float'`
+
+Expected regulation possessions for a matchup: `home_pace * away_pace / avg_pace`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `home_pace` | `float` |  | Home team's adjusted pace (possessions per regulation game). |
+| `away_pace` | `float` |  | Away team's adjusted pace. |
+| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League -- selects the default average pace. |
+| `avg_pace` | `float \| None` | `None` | The season's average pace. `None` uses the league constant, the 2024 average. |
+
+**Returns**
+
+Expected possessions for the matchup in regulation.
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_game_predict import expected_possessions
+expected_possessions(100.0, 98.0)
+```
+
+### external_validity {#external_validity}
+
+`external_validity(ratings: 'pl.DataFrame', oracle: 'pl.DataFrame', *, rating_col: 'str', oracle_col: 'str', join: 'str' = 'id', ratings_id_col: 'str' = 'player_id', oracle_id_col: 'str' = 'player_id', ratings_name_col: 'str' = 'player_name', oracle_name_col: 'str' = 'player_name', n_permutations: 'int' = 200, seed: 'int' = 0) -> 'ExternalValidityResult'`
+
+Oracle 5: correlate a model's ratings against a published external metric.
+
+`join="id"` inner-joins on `ratings_id_col`/`oracle_id_col` (both
+cast to Int64 defensively, per the project's join-key dtype discipline).
+`join="name"` normalizes both name columns with
+`~sportsdataverse.nba.nba_oracle_data.normalize_player_name` and
+inner-joins on the normalized key -- the DARKO-family case: no shared id,
+a brittle display-name join whose `coverage_pct` is the signal to watch.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ratings` | `DataFrame` |  | The model's own per-player ratings frame (from `nba_rapm`, `nba_adj_rapm`, `nba_spm`, `nba_darko`, etc.). |
+| `oracle` | `DataFrame` |  | A tidy oracle frame from one of the `nba_oracle_data` loaders. |
+| `rating_col` | `str` |  | Column in `ratings` holding the model's rating value. |
+| `oracle_col` | `str` |  | Column in `oracle` holding the published metric value. |
+| `join` | `str` | `'id'` | `"id"` (default) or `"name"`. |
+| `ratings_id_col` | `str` | `'player_id'` | Player-id column name in `ratings` (`join="id"`). |
+| `oracle_id_col` | `str` | `'player_id'` | Player-id column name in `oracle` (`join="id"`). |
+| `ratings_name_col` | `str` | `'player_name'` | Player-name column name in `ratings` (`join="name"`). |
+| `oracle_name_col` | `str` | `'player_name'` | Player-name column name in `oracle` (`join="name"`). |
+| `n_permutations` | `int` | `200` | Number of random shuffles for the self-computed null ceiling. |
+| `seed` | `int` | `0` | RNG seed for the permutation shuffle. |
+
+**Returns**
+
+`ExternalValidityResult`. `corr` and `permutation_p95` are `nan` when fewer than 3 rows matched; `coverage_pct` is `0.0` when `ratings` is empty.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `join` is not `"id"` or `"name"`. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_oracle_data import load_rapm_ryan_davis
+from sportsdataverse.nba.nba_model_validation import external_validity
+
+oracle = load_rapm_ryan_davis(f"{oracle_dir}/rapm_ryan_davis.csv").filter(
+    pl.col("season") == "2022-23"
+)
+res = external_validity(ratings, oracle, rating_col="rapm", oracle_col="RAPM")
+print(res.corr, res.coverage_pct)
+
+# A name-keyed family (DARKO)
+
+res = external_validity(
+    ratings, darko_oracle, rating_col="projected_rating", oracle_col="dpm",
+    join="name", ratings_name_col="player_name", oracle_name_col="player_name",
+)
+```
+
+### fit_aging_curve {#fit_aging_curve}
+
+`fit_aging_curve(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, smooth: 'int' = 3) -> 'AgingCurve'`
+
+Fit the aging curve by the delta method: avg YoY rating change grouped by starting age.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `panel` | `DataFrame` |  | `player_id`, `season`, `rating` (per-player-season ratings). |
+| `ages` | `DataFrame` |  | `player_id`, `season`, `age`. |
+| `smooth` | `int` | `3` | Positive odd window for a centered moving average over observed ages. A window of one or a window wider than the series leaves the raw means intact. At the edges of a smoothed series, missing neighbors contribute zero. |
+
+**Returns**
+
+An `AgingCurve` mapping each integer starting age to its mean YoY delta.
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_darko import fit_aging_curve
+
+panel = pl.DataFrame({"player_id": [1, 1], "season": [2020, 2021], "rating": [10.0, 11.0]})
+ages = pl.DataFrame({"player_id": [1, 1], "season": [2020, 2021], "age": [24.0, 25.0]})
+curve = fit_aging_curve(panel, ages, smooth=1)
+print(curve.delta(24))  # ~1.0
+```
+
+### fit_reml_prior_ridge {#fit_reml_prior_ridge}
+
+`fit_reml_prior_ridge(X: 'csr_matrix', y: 'np.ndarray', prior_mean: 'np.ndarray', *, lambdas: 'tuple[float, float] | None' = None, bounds: 'tuple[float, float]' = (10.0, 10000000.0)) -> 'RemlFit'`
+
+Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML.
+
+The model is `y = c + X b + e`, `e ~ N(0, s2)`, with each offensive coefficient
+`b_j ~ N(prior_j, s2 / lambda_o)` and each defensive one `~ N(prior_j, s2 / lambda_d)`, and a flat
+prior on the intercept `c`. The restricted (REML) likelihood integrates `b` and `c` out; with
+`s2` profiled, `-2` times it is, up to a constant,
+
+.. code-block:: text
+
+    (n - 1) log RSS + log |M| - P log lambda_o - P log lambda_d,
+    M = Xc'Xc + diag(lambda),  RSS = min_d |yc' - Xc d|^2 + d' diag(lambda) d,
+
+`Xc` / `yc'` the centered design and prior-residualized response. Its gradient in
+`log lambda_o` is `lambda_o ((n - 1) |d_o|^2 / RSS + tr_o(M^-1)) - P` (and likewise for defense),
+so a bounded quasi-Newton search finds the pair in a few dozen `2P x 2P` Cholesky factorizations.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `X` | `csr_matrix` |  | Sparse design `(n, 2P)` from `~sportsdataverse.nba.nba_rapm.build_rapm_design`. |
+| `y` | `ndarray` |  | Possession points `(n,)`. |
+| `prior_mean` | `ndarray` |  | Prior mean per possession `(2P,)` (offense `o / 100`, defense `-d / 100`). |
+| `lambdas` | `tuple[float, float] \| None` | `None` | `(lambda_o, lambda_d)` to fit at instead of the REML choice. |
+| `bounds` | `tuple[float, float]` | `(10.0, 10000000.0)` | Search bounds on each penalty. |
+
+**Returns**
+
+A `RemlFit`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `X` has no rows or an odd number of columns, or a given penalty is not positive. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_rapm import build_rapm_design
+from sportsdataverse.nba.nba_reml_rapm import fit_reml_prior_ridge
+X, y, pids = build_rapm_design(possessions)
+fit = fit_reml_prior_ridge(X, y, prior_mean)
+print(fit.lambda_o, fit.lambda_d)
+```
+
+### fit_stat_combiner {#fit_stat_combiner}
+
+`fit_stat_combiner(inputs: 'CombineInputs', season: 'int', *, first: 'int' = 2000, min_seasons: 'int' = 3, stats: 'Sequence[str] | None' = None) -> 'StatCombiner | None'`
+
+Fit a season's combiner on every earlier season.
+
+Each training row is a player's game: the features as of that day against what came next, weighted by the
+game's exposure. The ridge's penalty is chosen by cross-validation, and the trees stop early on a held-out tenth.
+The trees are seeded, so the same games give the same model to rounding.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `inputs` | `CombineInputs` |  | The games' `CombineInputs`. |
+| `season` | `int` |  | The season (end year) to forecast. Its games are not read. |
+| `first` | `int` | `2000` | The first season to learn from. |
+| `min_seasons` | `int` | `3` | Fewer finished seasons than this gives `None`. |
+| `stats` | `Sequence[str] \| None` | `None` | Fit only these stats (default all, which `combined_stat_line` needs). |
+
+**Returns**
+
+A `StatCombiner`, or `None` when there are too few earlier seasons.
+
+**Example**
+
+```python
+combiner = fit_stat_combiner(CombineInputs(games, bio), 2013)
+print(combiner.trained_on)
+```
 
 ### game_excitement {#game_excitement}
 
@@ -955,133 +1152,4 @@ No returns table is published for this function: no capture: its input is a mult
 from sportsdataverse.nba import nba_darko, nba_player_ages
 proj = nba_darko(rating_panel, ages_panel)
 print(proj.sort("projected_rating", descending=True).head())
-```
-
-### nba_decay_rapm {#nba_decay_rapm}
-
-`nba_decay_rapm(possessions: 'pl.DataFrame', *, asof: 'datetime.date | None' = None, half_life_days: 'float' = 180.0, alphas: 'np.ndarray | None' = None, league_id: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Time-decay RAPM: ridge weighted by `0.5 ** (days_ago / half_life_days)`.
-
-The fit uses plain `~sportsdataverse.nba.nba_rapm.nba_rapm`'s own penalty
-(`~sportsdataverse.nba.nba_rapm.rapm_penalty`, the league's fixed value).
-`asof=None` disables decay: every possession is weighted `1.0`, so the ratings
-equal plain RAPM's. When `asof` is set, possessions dated after `asof` are
-dropped and the rest are down-weighted exponentially by age.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Multi-season possession+lineup frame. Must carry a `game_date` (`pl.Date`) column when `asof` is not `None`. |
-| `asof` | `date \| None` | `None` | Reference date; `None` -> unweighted, plain-RAPM-equivalent fit. |
-| `half_life_days` | `float` | `180.0` | Weight half-life in days (default 180). |
-| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override. `None` (default) is the league's fixed penalty. A grid is cross-validated: 5 folds (`ORACLE_RAPM_CV`) when `asof` is set, sklearn's leave-one-out otherwise. |
-| `league_id` | `str \| None` | `None` | `"00"` / `"10"` / `"20"`, the league whose penalty the fit uses; `None` reads it from the `game_id` prefix (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-Frame with `DECAY_RAPM_SCHEMA`. Empty input, or an `asof` that drops every possession, -> zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `o_decay_rapm` | Float64 | Offensive component of the player's time-decay RAPM, in points per 100 possessions (the ridge coefficient on points scored × 100). When an as-of date is given, later possessions are dropped and the rest are weighted by 0.5^(days_ago / half_life_days); with no as-of date every possession is weighted equally and the fit matches plain RAPM. |
-| `d_decay_rapm` | Float64 | Defensive component of the player's time-decay RAPM, in points per 100 possessions, added to `o_decay_rapm` to give `decay_rapm`. |
-| `decay_rapm` | Float64 | Total time-decay RAPM, computed as the sum of the offensive and defensive components (o_decay_rapm + d_decay_rapm). |
-| `off_poss` | Int64 | Count of offensive possessions the player appeared in among the possessions used in the fit, after any as-of date cutoff. |
-| `def_poss` | Int64 | Count of defensive possessions the player appeared in among the possessions used in the fit, after any as-of date cutoff. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `asof` is not `None` but *possessions* lacks a `game_date` column; or, without `alphas`, the possessions span more than one league or belong to another league than `league_id`. |
-
-**Example**
-
-```python
-import datetime
-from sportsdataverse.nba.nba_rapm_variants import nba_decay_rapm
-
-df = nba_decay_rapm(season_poss, asof=datetime.date(2024, 3, 1), half_life_days=120.0)
-print(df.sort("decay_rapm", descending=True).head())
-
-# Plain-RAPM-equivalent (no decay)
-
-df = nba_decay_rapm(season_poss)  # asof=None
-```
-
-### nba_draft_model {#nba_draft_model}
-
-`nba_draft_model(draft_year: 'int | list[int]', *, league: 'str' = 'nba', pre_draft_features: 'bool' = False, college_prior: 'pl.DataFrame | None' = None, gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Project each draft pick's NBA career value from where he was picked.
-
-Reads the class from the `nba_stats_draft` release (no stats.nba.com call) and applies the
-bundled pick curve `proj_career_value = intercept + b1*log(pick) + b2*(pick/60)`, fit on
-classes 2003-2015 against realized career box value (`tools/models/nba_draft/fit_pick_curve.py`).
-It ranks a class exactly as the pick does, so it ties the pick baseline by construction (2016-2019
-holdout, 240 picks: Spearman 0.571 for both) and only adds a value scale. No pre-draft measurement
-(combine drills, college BPM / RAPM / seasons, EuroLeague production) beat the pick.
-
-`proj_value_4y` is the same kind of curve on a fixed horizon (box value over the four seasons
-after the draft) with an 80% interval `proj_value_4y_p10` / `_p90`. **Read values as ranks:**
-in the pre-registered re-gate (`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) it ran 28%
-low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
-from era inflation of the value label. Coverage held (0.783) around that low center. The level
-gate FAILED, and the column ships with that known bias.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `draft_year` | `int \| list[int]` |  | A draft year (e.g. `2019`) or a list of years. |
-| `league` | `str` | `'nba'` | `"nba"` only. The WNBA has `sportsdataverse.wnba.wnba_draft_model.wnba_draft_model`; any other value raises `ValueError`. |
-| `pre_draft_features` | `bool` | `False` | When `True`, attach the pre-draft college and EuroLeague columns (`college_espn_id` ... `euro_top`, see Returns) from the college player-value spine, the ESPN college bios, college RAPM and the EuroLeague API. Information only: the curve never reads them. Before the draft, see `sportsdataverse.mbb.mbb_draft_projection.mbb_draft_projection`. |
-| `college_prior` | `DataFrame \| None` | `None` | Optional frame keyed on `player_id:Utf8`, left-joined as extra columns. It does not change `proj_career_value`. |
-| `gleague_bridge` | `bool` | `False` | When `True`, left-join G-League (`league_id="20"`) `gleague_pts` / `gleague_gp` / `gleague_min` for the draft year's season (live stats.nba.com, best-effort, never raises). It does not change `proj_career_value`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per pick (1-60) of each class. |col_name |type | |:-----------------|:-------| |player_id |String | |draft_year |Int64 | |overall_pick |Int64 | |player_name |String | |organization |String | |proj_career_value |Float64 | |proj_value_4y |Float64 | |proj_value_4y_p10 |Float64 | |proj_value_4y_p90 |Float64 | |projected_pick |Int64 | |pro_tier |String | With `pre_draft_features=True` it adds: `college_espn_id`, `college_match` (`"id"` / `"name"`), `col_bpm_last`, `col_obpm_last`, `col_dbpm_last`, `col_min_last`, `col_bpm_career`, `col_min_career`, `col_seasons`, `col_team_adj_em`, `col_rapm_last`, `euro_code`, `euro_min`, `euro_pir40`, `euro_pts40` and `euro_top`. Each is null where the pick has no link to that source. - `projected_pick` equals the pick order (the curve is monotone). - `proj_value_4y_p10 <= proj_value_4y <= proj_value_4y_p90`; the level runs low (see above). - `pro_tier` is `lottery` (1-14), `first_round` (15-30) or `second_round`. - A year with no published class, or an empty `draft_year` list, returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | stats.nba.com person id of the pick (string). |
-| `draft_year` | Int64 | Draft year (the June the class was picked; the 2019 draft is 2019). |
-| `overall_pick` | Int64 | Overall pick number, 1-60. |
-| `player_name` | String | Name of the pick as the draft history publishes it. |
-| `organization` | String | College, club or school the pick was drafted from. |
-| `proj_career_value` | Float64 | Projected career box value (summed post-draft season value above replacement) from the pick curve intercept + b1*log(pick) + b2*(pick/60), fit on draft classes 2003-2015. It ties the pick as a ranking. |
-| `proj_value_4y` | Float64 | Projected box value over the four seasons after the draft, from a pick curve fit on classes 2003-2015. Read it as a rank: it ran 28% low on 2016-2019 (bias -0.284, failing the 15% level gate) and 42% low on 2020-2022 (-0.424), likely from era inflation of the value label. |
-| `proj_value_4y_p10` | Float64 | Lower end of the 80% interval of proj_value_4y (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.783) but around a center that runs low. |
-| `proj_value_4y_p90` | Float64 | Upper end of the 80% interval of proj_value_4y (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.783) but around a center that runs low. |
-| `projected_pick` | Int64 | Rank of proj_career_value within the class; equal to the pick order because the curve is monotone. |
-| `pro_tier` | String | Pick band: lottery (1-14), first_round (15-30) or second_round (31-60). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `league` is not `"nba"`. |
-| `SeasonNotFoundError` | A draft year before 1996 (the draft release starts there). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba import nba_draft_model
-board = nba_draft_model(2019)
-print(board.select("overall_pick", "player_name", "proj_career_value").head())
-
-# With the pre-draft college and EuroLeague columns
-
-board = nba_draft_model(2019, pre_draft_features=True)
-
-# Pipeline next step (one line)
-
-board.filter(pl.col("pro_tier") == "lottery")
 ```

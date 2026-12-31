@@ -87,6 +87,12 @@ from sportsdataverse.nba.nba_stat_memory import (
     player_stat_games,
     stat_line,
 )
+from sportsdataverse.nba.nba_stat_combine import (
+    CombineInputs,
+    StatCombiner,
+    combined_stat_line,
+    fit_stat_combiner,
+)
 from sportsdataverse.nba.nba_player_ages import nba_player_ages  # noqa: F401
 from sportsdataverse.nba.nba_darko import (  # noqa: F401
     AgingCurve,

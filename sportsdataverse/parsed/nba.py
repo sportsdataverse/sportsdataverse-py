@@ -156,6 +156,7 @@ from sportsdataverse.nba import yahoo_nba_pbp as _raw_yahoo_nba_pbp
 from sportsdataverse.nba import AdjRapmModel as AdjRapmModel  # noqa: F401
 from sportsdataverse.nba import AgingCurve as AgingCurve  # noqa: F401
 from sportsdataverse.nba import BoxPriorModel as BoxPriorModel  # noqa: F401
+from sportsdataverse.nba import CombineInputs as CombineInputs  # noqa: F401
 from sportsdataverse.nba import CurrentImpactFilter as CurrentImpactFilter  # noqa: F401
 from sportsdataverse.nba import CurrentImpactParams as CurrentImpactParams  # noqa: F401
 from sportsdataverse.nba import ExternalValidityResult as ExternalValidityResult  # noqa: F401
@@ -168,6 +169,7 @@ from sportsdataverse.nba import RemlFit as RemlFit  # noqa: F401
 from sportsdataverse.nba import RidgeRapmModel as RidgeRapmModel  # noqa: F401
 from sportsdataverse.nba import SeasonGram as SeasonGram  # noqa: F401
 from sportsdataverse.nba import SpmCoefficients as SpmCoefficients  # noqa: F401
+from sportsdataverse.nba import StatCombiner as StatCombiner  # noqa: F401
 from sportsdataverse.nba import StatMemory as StatMemory  # noqa: F401
 from sportsdataverse.nba import ValidationReport as ValidationReport  # noqa: F401
 from sportsdataverse.nba import WalkForwardResult as WalkForwardResult  # noqa: F401
@@ -206,6 +208,7 @@ from sportsdataverse.nba import calibrate_replacement_level as calibrate_replace
 from sportsdataverse.nba import career_rapm_target as career_rapm_target  # noqa: F401
 from sportsdataverse.nba import center_current_impact as center_current_impact  # noqa: F401
 from sportsdataverse.nba import clutch_delta as clutch_delta  # noqa: F401
+from sportsdataverse.nba import combined_stat_line as combined_stat_line  # noqa: F401
 from sportsdataverse.nba import compile_nba_season as compile_nba_season  # noqa: F401
 from sportsdataverse.nba import current_impact_prior as current_impact_prior  # noqa: F401
 from sportsdataverse.nba import darko_forecast_accuracy as darko_forecast_accuracy  # noqa: F401
@@ -223,6 +226,7 @@ from sportsdataverse.nba import expected_possessions as expected_possessions  # 
 from sportsdataverse.nba import external_validity as external_validity  # noqa: F401
 from sportsdataverse.nba import fit_aging_curve as fit_aging_curve  # noqa: F401
 from sportsdataverse.nba import fit_reml_prior_ridge as fit_reml_prior_ridge  # noqa: F401
+from sportsdataverse.nba import fit_stat_combiner as fit_stat_combiner  # noqa: F401
 from sportsdataverse.nba import flag_garbage_time as flag_garbage_time  # noqa: F401
 from sportsdataverse.nba import flag_heave_possessions as flag_heave_possessions  # noqa: F401
 from sportsdataverse.nba import flatten_json_iterative as flatten_json_iterative  # noqa: F401
@@ -610,6 +614,7 @@ __all__ = [
     "AdjRapmModel",
     "AgingCurve",
     "BoxPriorModel",
+    "CombineInputs",
     "CurrentImpactFilter",
     "CurrentImpactParams",
     "ExternalValidityResult",
@@ -622,6 +627,7 @@ __all__ = [
     "RidgeRapmModel",
     "SeasonGram",
     "SpmCoefficients",
+    "StatCombiner",
     "StatMemory",
     "ValidationReport",
     "WalkForwardResult",
@@ -660,6 +666,7 @@ __all__ = [
     "career_rapm_target",
     "center_current_impact",
     "clutch_delta",
+    "combined_stat_line",
     "compile_nba_season",
     "current_impact_prior",
     "darko_forecast_accuracy",
@@ -796,6 +803,7 @@ __all__ = [
     "external_validity",
     "fit_aging_curve",
     "fit_reml_prior_ridge",
+    "fit_stat_combiner",
     "flag_garbage_time",
     "flag_heave_possessions",
     "flatten_json_iterative",

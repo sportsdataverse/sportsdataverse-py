@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml"
-sidebar_label: "Models and calculators: AdjRapmModel–fit_reml"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–decay_weights"
+sidebar_label: "Models and calculators: AdjRapmModel–decay_weights"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–decay_weights — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–fit_reml
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–decay_weights
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -131,6 +131,56 @@ A cross-fitted box prior: one offense and one defense linear rule per player fol
 | `d_intercept` | `ndarray` |  | `(folds,)`. |
 | `season` | `int` |  | The season the prior is for. |
 | `train_seasons` | `list[int]` |  | The seasons it learned from. |
+
+### CombineInputs {#CombineInputs}
+
+`CombineInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', *, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}) -> 'None'`
+
+Everything a combiner reads, computed once per games table.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | `~sportsdataverse.nba.nba_stat_memory.player_stat_games` output (sorted by player, then date). |
+| `bio` | `DataFrame` |  | One row per player and season with `player_id`, `season`, `age` and `height_in`. A player who is absent gets the average player's age and height. |
+| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}` | The decaying average per stat. |
+| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}` | The Kalman filter per stat. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a stat has no memory in either form. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_stat_combine import CombineInputs, combined_stat_line, fit_stat_combiner
+inputs = CombineInputs(games, bio)
+combiner = fit_stat_combiner(inputs, 2013)
+line = combined_stat_line(inputs, combiner, dt.date(2013, 1, 15), 2013)
+```
+
+**Methods**
+
+#### CombineInputs.features
+
+`CombineInputs.features(rows: 'np.ndarray', day: 'np.ndarray | int', season: 'np.ndarray | int') -> 'dict[str, np.ndarray]'`
+
+Each stat's feature matrix at `day` from `rows`, each player's last game before it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rows` | `ndarray` |  | Game rows. |
+| `day` | `ndarray \| int` |  | Days since 1970-01-01, one or per row. |
+| `season` | `ndarray \| int` |  | The season (end year) of `day`, one or per row. |
+
+**Returns**
+
+`{stat: matrix}`. The first two columns are the decaying average and the Kalman rate.
 
 ### CurrentImpactFilter {#CurrentImpactFilter}
 
@@ -523,6 +573,39 @@ Fitted SPM coefficients (box features -> offense/defense RAPM, per-100).
 | `o_intercept` | `float` |  | Intercept for the offense regression. |
 | `d_intercept` | `float` |  | Intercept for the defense regression. |
 | `feature_names` | `list[str]` |  | Ordered list of feature column names corresponding to the coefficient vectors. |
+
+### StatCombiner {#StatCombiner}
+
+`StatCombiner(season: 'int', trained_on: 'tuple[int, ...]', models: 'Mapping[str, tuple[float, np.ndarray, Any, Any, Any]]') -> None`
+
+A fitted combiner: one ridge and one set of trees per stat, for one season.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season (end year) it forecasts. It has read nothing of that season or later. |
+| `trained_on` | `tuple[int, ...]` |  | The seasons it was fitted on. |
+| `models` | `Mapping[str, tuple[float, ndarray, Any, Any, Any]]` |  | Per stat, the forecast's scale, the features' fill values and the fitted scaler, ridge and trees. |
+
+**Methods**
+
+#### StatCombiner.predict
+
+`StatCombiner.predict(features: 'Mapping[str, np.ndarray]', *, trees: 'bool' = True) -> 'dict[str, np.ndarray]'`
+
+The league-relative rate of every row of `CombineInputs.features`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `features` | `Mapping[str, ndarray]` |  | `{stat: matrix}`. |
+| `trees` | `bool` | `True` | Add the trees' part. `False` gives the ridge alone. |
+
+**Returns**
+
+`{stat: rates}`.
 
 ### StatMemory {#StatMemory}
 
@@ -1059,6 +1142,40 @@ cur = center_current_impact(nba_current_impact(possessions, priors, "2025-03-01"
 print(cur.sort("current_impact", descending=True).head())
 ```
 
+### combined_stat_line {#combined_stat_line}
+
+`combined_stat_line(inputs: 'CombineInputs', combiner: 'StatCombiner | None', as_of: 'dt.date', season: 'int', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every player's combined, league-relative box line as of a date.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `inputs` | `CombineInputs` |  | The games' `CombineInputs`. |
+| `combiner` | `StatCombiner \| None` |  | The season's `fit_stat_combiner` output. `None` gives the `~sportsdataverse.nba.nba_stat_memory.stat_line` of `NBA_STAT_MEMORY`. |
+| `as_of` | `date` |  | The date; only games before it count. |
+| `season` | `int` |  | The season (end year) the date belongs to. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`player_id` (Int64) and `~sportsdataverse.nba.nba_stat_memory.STAT_LINE_COLUMNS` (Float64), as `stat_line` returns them.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the combiner was fitted for another season, or lacks a stat. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_box_prior import box_prior_features
+line = combined_stat_line(inputs, combiner, dt.date(2013, 1, 15), 2013)
+feats = box_prior_features(logs_p, logs_t, possessions, bio, line=line)
+```
+
 ### current_impact_prior {#current_impact_prior}
 
 `current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -1177,170 +1294,4 @@ from sportsdataverse.nba.nba_rapm_variants import decay_weights
 dates = pl.Series("game_date", [datetime.date(2023, 1, 1)])
 w = decay_weights(dates, datetime.date(2023, 1, 31), half_life_days=30.0)
 print(round(float(w[0]), 3))  # 0.5
-```
-
-### expected_possessions {#expected_possessions}
-
-`expected_possessions(home_pace: 'float', away_pace: 'float', *, league_id: 'str' = '00', avg_pace: 'float | None' = None) -> 'float'`
-
-Expected regulation possessions for a matchup: `home_pace * away_pace / avg_pace`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `home_pace` | `float` |  | Home team's adjusted pace (possessions per regulation game). |
-| `away_pace` | `float` |  | Away team's adjusted pace. |
-| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League -- selects the default average pace. |
-| `avg_pace` | `float \| None` | `None` | The season's average pace. `None` uses the league constant, the 2024 average. |
-
-**Returns**
-
-Expected possessions for the matchup in regulation.
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_predict import expected_possessions
-expected_possessions(100.0, 98.0)
-```
-
-### external_validity {#external_validity}
-
-`external_validity(ratings: 'pl.DataFrame', oracle: 'pl.DataFrame', *, rating_col: 'str', oracle_col: 'str', join: 'str' = 'id', ratings_id_col: 'str' = 'player_id', oracle_id_col: 'str' = 'player_id', ratings_name_col: 'str' = 'player_name', oracle_name_col: 'str' = 'player_name', n_permutations: 'int' = 200, seed: 'int' = 0) -> 'ExternalValidityResult'`
-
-Oracle 5: correlate a model's ratings against a published external metric.
-
-`join="id"` inner-joins on `ratings_id_col`/`oracle_id_col` (both
-cast to Int64 defensively, per the project's join-key dtype discipline).
-`join="name"` normalizes both name columns with
-`~sportsdataverse.nba.nba_oracle_data.normalize_player_name` and
-inner-joins on the normalized key -- the DARKO-family case: no shared id,
-a brittle display-name join whose `coverage_pct` is the signal to watch.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | The model's own per-player ratings frame (from `nba_rapm`, `nba_adj_rapm`, `nba_spm`, `nba_darko`, etc.). |
-| `oracle` | `DataFrame` |  | A tidy oracle frame from one of the `nba_oracle_data` loaders. |
-| `rating_col` | `str` |  | Column in `ratings` holding the model's rating value. |
-| `oracle_col` | `str` |  | Column in `oracle` holding the published metric value. |
-| `join` | `str` | `'id'` | `"id"` (default) or `"name"`. |
-| `ratings_id_col` | `str` | `'player_id'` | Player-id column name in `ratings` (`join="id"`). |
-| `oracle_id_col` | `str` | `'player_id'` | Player-id column name in `oracle` (`join="id"`). |
-| `ratings_name_col` | `str` | `'player_name'` | Player-name column name in `ratings` (`join="name"`). |
-| `oracle_name_col` | `str` | `'player_name'` | Player-name column name in `oracle` (`join="name"`). |
-| `n_permutations` | `int` | `200` | Number of random shuffles for the self-computed null ceiling. |
-| `seed` | `int` | `0` | RNG seed for the permutation shuffle. |
-
-**Returns**
-
-`ExternalValidityResult`. `corr` and `permutation_p95` are `nan` when fewer than 3 rows matched; `coverage_pct` is `0.0` when `ratings` is empty.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `join` is not `"id"` or `"name"`. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_oracle_data import load_rapm_ryan_davis
-from sportsdataverse.nba.nba_model_validation import external_validity
-
-oracle = load_rapm_ryan_davis(f"{oracle_dir}/rapm_ryan_davis.csv").filter(
-    pl.col("season") == "2022-23"
-)
-res = external_validity(ratings, oracle, rating_col="rapm", oracle_col="RAPM")
-print(res.corr, res.coverage_pct)
-
-# A name-keyed family (DARKO)
-
-res = external_validity(
-    ratings, darko_oracle, rating_col="projected_rating", oracle_col="dpm",
-    join="name", ratings_name_col="player_name", oracle_name_col="player_name",
-)
-```
-
-### fit_aging_curve {#fit_aging_curve}
-
-`fit_aging_curve(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, smooth: 'int' = 3) -> 'AgingCurve'`
-
-Fit the aging curve by the delta method: avg YoY rating change grouped by starting age.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `panel` | `DataFrame` |  | `player_id`, `season`, `rating` (per-player-season ratings). |
-| `ages` | `DataFrame` |  | `player_id`, `season`, `age`. |
-| `smooth` | `int` | `3` | Positive odd window for a centered moving average over observed ages. A window of one or a window wider than the series leaves the raw means intact. At the edges of a smoothed series, missing neighbors contribute zero. |
-
-**Returns**
-
-An `AgingCurve` mapping each integer starting age to its mean YoY delta.
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_darko import fit_aging_curve
-
-panel = pl.DataFrame({"player_id": [1, 1], "season": [2020, 2021], "rating": [10.0, 11.0]})
-ages = pl.DataFrame({"player_id": [1, 1], "season": [2020, 2021], "age": [24.0, 25.0]})
-curve = fit_aging_curve(panel, ages, smooth=1)
-print(curve.delta(24))  # ~1.0
-```
-
-### fit_reml_prior_ridge {#fit_reml_prior_ridge}
-
-`fit_reml_prior_ridge(X: 'csr_matrix', y: 'np.ndarray', prior_mean: 'np.ndarray', *, lambdas: 'tuple[float, float] | None' = None, bounds: 'tuple[float, float]' = (10.0, 10000000.0)) -> 'RemlFit'`
-
-Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML.
-
-The model is `y = c + X b + e`, `e ~ N(0, s2)`, with each offensive coefficient
-`b_j ~ N(prior_j, s2 / lambda_o)` and each defensive one `~ N(prior_j, s2 / lambda_d)`, and a flat
-prior on the intercept `c`. The restricted (REML) likelihood integrates `b` and `c` out; with
-`s2` profiled, `-2` times it is, up to a constant,
-
-.. code-block:: text
-
-    (n - 1) log RSS + log |M| - P log lambda_o - P log lambda_d,
-    M = Xc'Xc + diag(lambda),  RSS = min_d |yc' - Xc d|^2 + d' diag(lambda) d,
-
-`Xc` / `yc'` the centered design and prior-residualized response. Its gradient in
-`log lambda_o` is `lambda_o ((n - 1) |d_o|^2 / RSS + tr_o(M^-1)) - P` (and likewise for defense),
-so a bounded quasi-Newton search finds the pair in a few dozen `2P x 2P` Cholesky factorizations.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `X` | `csr_matrix` |  | Sparse design `(n, 2P)` from `~sportsdataverse.nba.nba_rapm.build_rapm_design`. |
-| `y` | `ndarray` |  | Possession points `(n,)`. |
-| `prior_mean` | `ndarray` |  | Prior mean per possession `(2P,)` (offense `o / 100`, defense `-d / 100`). |
-| `lambdas` | `tuple[float, float] \| None` | `None` | `(lambda_o, lambda_d)` to fit at instead of the REML choice. |
-| `bounds` | `tuple[float, float]` | `(10.0, 10000000.0)` | Search bounds on each penalty. |
-
-**Returns**
-
-A `RemlFit`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `X` has no rows or an odd number of columns, or a given penalty is not positive. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_rapm import build_rapm_design
-from sportsdataverse.nba.nba_reml_rapm import fit_reml_prior_ridge
-X, y, pids = build_rapm_design(possessions)
-fit = fit_reml_prior_ridge(X, y, prior_mean)
-print(fit.lambda_o, fit.lambda_d)
 ```
