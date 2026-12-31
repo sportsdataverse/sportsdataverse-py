@@ -1150,9 +1150,15 @@ def test_a_stoppage_row_carries_the_next_plays_win_probability_in_every_view() -
     assert (rows["wp"] + rows["def_wp"] - 1).abs().max() < 1e-9
 
 
-def test_the_last_play_ends_with_the_winner_in_both_views_after_a_turnover() -> None:
-    """260910005: the home team lost 14-19 and the game ended on the other team's ball; the naive view read 1.0."""
-    last = _process(260910005, "era_play_order/summary").tail(1).to_dicts()[0]
+@pytest.mark.parametrize(
+    ("game_id", "folder"),
+    [
+        (260910005, "era_play_order/"),  # lost 14-19, the other team's ball at the end: it read 1.0
+        (231116002, ""),  # lost 10-12 on a closing safety, whose margin is already the starting team's
+    ],
+)
+def test_the_last_play_ends_with_the_winner_in_both_views(game_id: int, folder: str) -> None:
+    last = _process(game_id, f"{folder}summary").tail(1).to_dicts()[0]
     assert last["start.pos_team.id"] != last["end.pos_team.id"] and last["end.homeScore"] < last["end.awayScore"]
     assert last["home_wp_after"] == last["home_wp_after_naive"] == 0.0
 

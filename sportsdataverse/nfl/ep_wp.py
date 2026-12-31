@@ -2707,8 +2707,8 @@ def _wp_dead_penalty(stop: pl.Expr, following: tuple[str, ...] | list[str]) -> p
     return penalty & _next_play(kind.is_in(following).fill_null(False), stop | penalty).fill_null(False)
 
 
-def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
-    """Return the start team's end margin, game-over mask and result."""
+def _start_team_margin(df: pl.DataFrame) -> pl.Expr:
+    """Return the score margin after each play, for the team that started it."""
     # The margin for the team that STARTED the play. For frames without
     # score columns use the end team's margin, negated when the team flipped.
     # A null on either side makes the `==` null, which `when` reads as False -- the
@@ -2716,10 +2716,11 @@ def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, p
     # and the game-over branch below published wp_after 0.0 for the winner. Null in,
     # null out: the `> 0` / `< 0` tests go null, no game-over branch fires, and the
     # row keeps the model's own wp_after.
+    end_team = pl.col("end.pos_team.id" if "end.pos_team.id" in df.columns else "start.pos_team.id")
     margin = (
-        pl.when(pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
+        pl.when(pl.col("start.pos_team.id") == end_team)
         .then(pl.col("pos_score_diff_end"))
-        .when(pl.col("start.pos_team.id").is_not_null().and_(pl.col("end.pos_team.id").is_not_null()))
+        .when(pl.col("start.pos_team.id").is_not_null().and_(end_team.is_not_null()))
         .then(-pl.col("pos_score_diff_end"))
         .otherwise(None)
     )
@@ -2730,7 +2731,13 @@ def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, p
         home = pl.col("homeScore").cast(pl.Int64) - pl.col("awayScore").cast(pl.Int64)
         own = pl.col("start.pos_team.id") == pl.col("homeTeamId")
         observed = pl.when(own).then(home).when(~own).then(-home)
-        margin = pl.coalesce(pl.when(pl.col("end.pos_team.id").is_not_null()).then(observed), margin)
+        margin = pl.coalesce(pl.when(end_team.is_not_null()).then(observed), margin)
+    return margin
+
+
+def _wp_result(df: pl.DataFrame, stoppage: pl.Expr) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
+    """Return the start team's end margin, game-over mask and result."""
+    margin = _start_team_margin(df)
 
     # A completed game may end with an untyped try summary (2312210302906)
     # or timeout. Resolve the last live play, then carry that result through

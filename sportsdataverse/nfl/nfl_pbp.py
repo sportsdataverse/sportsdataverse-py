@@ -125,6 +125,7 @@ from sportsdataverse.nfl.ep_wp import (
     _newest_live_play,
     _newest_play_flipped,
     _next_play,
+    _start_team_margin,
     _value_newest_score,
     _wp_dead_penalty,
     _wp_placeholder,
@@ -7069,10 +7070,8 @@ class NFLPlayProcess:
             return pl.when(stoppage).then(restated).otherwise(None).fill_null(pl.col(name)).alias(name)
 
         home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
-        # pos_score_diff_end is the END team's margin: restate it for the team this column speaks for (260910005)
-        end_team = pl.col("end.pos_team.id") if "end.pos_team.id" in play_df.columns else team
-        turned_over = (team != end_team).fill_null(False)
-        final_margin = pl.when(turned_over).then(-pl.col("pos_score_diff_end")).otherwise(pl.col("pos_score_diff_end"))
+        # the scoreboard's word, as in calculate_wpa: pos_score_diff_end can speak for either team (260910005, 231116002)
+        final_margin = _start_team_margin(play_df)
         boards = [name for name in ("wp", "vegas_wp") if name in play_df.columns]
         return (
             play_df.with_columns(*[next_board(name) for name in boards])

@@ -461,6 +461,7 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
 
     home_running, away_running = 0, 0
     seq = 0
+    period: int | None = None
     drives_out: list[dict[str, Any]] = []
 
     for s in secs:
@@ -488,6 +489,9 @@ def fox_to_espn_summary(fox_data: dict[str, Any]) -> dict[str, Any]:
                         final_score=(post_home, post_away) if idx == len(group_plays) - 1 else None,
                     )
                 )
+                # Fox leaves the period off its timeout and end-of-period rows: they belong to the play before
+                period = plays_out[-1]["period"]["number"] or period
+                plays_out[-1]["period"]["number"] = period
             _link_play_states(plays_out)
             home_running, away_running = post_home, post_away
             drives_out.append(_fox_drive(g, plays_out, off_name, home_abbr if off_id == home_id else away_abbr))
@@ -584,6 +588,7 @@ def fox_cfb_play_process(
         odds_override=odds_override or _NEUTRAL_ODDS,
         join_participants=False,
     )
+    proc.source = "fox"  # ESPN's rules for its own rows, such as television breaks filed as timeouts, are not Fox's
     proc.json = summary
     result = proc.run_processing_pipeline() if process else proc.run_cleaning_pipeline()
     if isinstance(result, dict):

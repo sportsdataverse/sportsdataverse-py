@@ -14,6 +14,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.cfb.cfb_pbp import _team_timeout_windows
 from sportsdataverse.cfb.cfb_pbp_fox import fox_cfb_play_process, fox_to_espn_summary
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
@@ -101,6 +102,35 @@ def test_fox_cfb_pbp_full_pipeline(monkeypatch):
     by = dict(zip(epa["pos_team"].to_list(), epa["epa"].to_list()))
     assert len(by) == 2  # both teams have possessions
     assert by[3] > by[67]  # FSU (winner) out-EPAs Kent State
+
+
+@pytest.mark.parametrize(
+    ("capture", "charged"),
+    [
+        ("fox_cfb_event_41616_data.json", [(2, 2, 3), (2, 1, 3), (3, 3, 2)]),
+        (
+            "fox/fox_cfb_401856679.json",
+            [(2, 3, 2), (2, 2, 2), (3, 2, 3), (4, 2, 2), (4, 2, 1), (4, 2, 0), (4, 1, 0)],
+        ),
+    ],
+)
+def test_every_fox_timeout_is_charged(monkeypatch, capture, charged):
+    """(period, home left, visitors left) after each "Timeout #<n> by <team>" row, as Fox numbers them.
+
+    Fox leaves the period off these rows, and it never logs a television break as a timeout (ESPN does from 2023 on).
+    """
+    monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp_fox._fox_get", lambda path, **kw: _load_fox(capture))
+    feeds = []
+
+    def counted(*args, espn_feed=True):
+        feeds.append(espn_feed)
+        return _team_timeout_windows(*args, espn_feed=espn_feed)
+
+    monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp._team_timeout_windows", counted)
+    plays = pl.DataFrame(fox_cfb_play_process(41616)["plays"], infer_schema_length=None)
+    assert feeds == [False]
+    rows = plays.filter(pl.col("text").str.starts_with("Timeout #"))
+    assert rows.select("period.number", "end.homeTeamTimeouts", "end.awayTeamTimeouts").rows() == charged
 
 
 def test_int_play_dtypes_types_float_columns_back_to_int():
