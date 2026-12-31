@@ -19,7 +19,13 @@ and writes what it returns, one file per league and season. What each league nee
 **Home venues.** A few seasons put some games in a third club's building (:data:`WRONG_BUILDINGS`); those count
 as unnamed. Where a season names the venue of fewer than half of a team's home games, ESPN's own fallback is
 the team's building of today. The team's home in its nearest season that does name them is used instead (the later
-one on a tie): the 2003 Detroit Shock play in Auburn Hills, not in Tulsa.
+one on a tie): the 2003 Detroit Shock play in Auburn Hills, not in Tulsa. ``tools/data/former_homes.csv`` names the
+home of a team that has no such season, or had moved by then: the Sacramento Monarchs folded before ESPN named one.
+
+**Sites the schedule leaves out.** ``tools/data/game_sites.csv`` places neutral college games of 2011-12 and 2012-13
+the schedules name no site for. ESPN's page of each game names the arena, and a second source agrees: the event's
+Wikipedia article, or a school at home there within a day. An arena only ESPN names is left out. Both tables give
+their source on every row.
 
 Run::
 
@@ -63,6 +69,10 @@ NOTES: Final = (
 )
 #: Leagues whose venue ids are their own, not ESPN's, and the table that places them.
 OWN_VENUES: Final = {lg: Path(__file__).parent / "data" / f"{lg}_venues.csv" for lg in ("mlb", "pwhl")}
+#: Homes a team's nearest named season gets wrong or cannot give, one row per team and spell of seasons.
+FORMER_HOMES: Final = Path(__file__).parent / "data" / "former_homes.csv"
+#: Sites of games whose schedule names none, by league and the schedule's game id.
+GAME_SITES: Final = Path(__file__).parent / "data" / "game_sites.csv"
 SCOREBOARD: Final = "https://site.web.api.espn.com/apis/site/v2/sports/{path}/scoreboard"
 
 #: Share of games whose site the venue table may lack: it is refreshed weekly, so a new venue is missing for days.
@@ -291,12 +301,6 @@ WRONG_ARENAS: Final[tuple[tuple[str, int, int, int | None, int, int | None], ...
     ("wbb", 2649, 684, 2116, 2012, 2013),  # Toledo
     ("wbb", 2674, 3373, 2159, 2012, 2013),  # Valparaiso
     ("wbb", 2934, 4042, 2112, 2012, 2013),  # Cal State Bakersfield
-)
-
-#: Homes that a team's nearest named season gets wrong, because it had moved by then: league, team, venue, first and last
-#: season.
-FORMER_HOMES: Final[tuple[tuple[str, int, int, int, int], ...]] = (
-    ("nfl", 11, 3888, 2006, 2007),  # Indianapolis: the RCA Dome. ESPN names 1 of its 19 home games there
 )
 
 #: ESPN's abbreviations for NHL clubs that differ from the NHL's; a club that moved keeps one name on both sides.
@@ -543,6 +547,16 @@ def _own_building(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _known_sites(league: str, df: pl.DataFrame) -> pl.DataFrame:
+    """With the venue :data:`GAME_SITES` gives a game that has none; a site the schedule names stays."""
+    sites = pl.read_csv(GAME_SITES).filter(pl.col("league") == league).select("game_id", known="venue_id")
+    return (
+        df.join(sites, on="game_id", how="left", validate="m:1", maintain_order="left")
+        .with_columns(pl.col("venue_id").fill_null(pl.col("known")))
+        .drop("known")
+    )
+
+
 def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame | None = None) -> pl.DataFrame:
     """A league's schedule in :data:`COLUMNS`, one row per game that counts.
 
@@ -581,6 +595,7 @@ def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame |
         df = df.with_columns(
             pl.col("game_id").replace_strict(PLAYED_AT[league], default=pl.col("venue_id")).alias("venue_id")
         )
+    df = _known_sites(league, df)
     for lg, year, venues, start in BUBBLES:
         if (lg, year) == (league, season):
             bubble = pl.col("venue_id").is_in(venues) & (pl.col("game_date") >= start)
@@ -633,7 +648,7 @@ def _host_homes(games: pl.DataFrame) -> pl.DataFrame:
 def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 10) -> pl.DataFrame:
     """Home venues for the teams whose own season does not name them, from their nearest season that does.
 
-    A team in :data:`FORMER_HOMES` takes that home instead.
+    A team that :data:`FORMER_HOMES` lists for the season takes that home instead.
 
     Args:
         league: A key of :data:`LEAGUES`.
@@ -653,7 +668,10 @@ def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 1
         hosts = set(games.filter(~pl.col("neutral_site").fill_null(False))["home_id"])
         listed = set(games.drop_nulls("home_venue_id")["home_id"]) | set(games.drop_nulls("away_venue_id")["away_id"])
         need -= listed - hosts
-        found |= {team: own for lg, team, own, first, last in FORMER_HOMES if lg == league and first <= season <= last}
+        former = pl.read_csv(FORMER_HOMES).filter(
+            pl.col("league") == league, pl.lit(season).is_between("first_season", "last_season")
+        )
+        found |= dict(former.select("team_id", "venue_id").iter_rows())
         need -= set(found)
         for step in range(1, reach + 1):
             for other in (season + step, season - step):

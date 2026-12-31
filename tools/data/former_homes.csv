@@ -1,0 +1,9 @@
+league,team_id,team,venue_id,venue_name,first_season,last_season,source
+nfl,11,Indianapolis Colts,3888,RCA Dome,2006,2007,ESPN scoreboard: the one home game it names of 2006 and 2007
+wnba,1,Charlotte Sting,4043,Charlotte Coliseum,2002,2005,Wikipedia: Charlotte Sting (revision 1390158298)
+wnba,1,Charlotte Sting,1893,Spectrum Center,2006,2006,Wikipedia: Charlotte Sting (revision 1390158298)
+wnba,4,Houston Comets,1394,Toyota Center (Houston),2004,2007,Wikipedia: Houston Comets (revision 1393957778)
+wnba,5,Indiana Fever,2183,Gainbridge Fieldhouse,2002,2002,Wikipedia: Indiana Fever (revision 1392188953)
+wnba,10,Orlando Miracle,4042,Amway Arena,2002,2002,Wikipedia: Orlando Miracle (revision 1382178259)
+wnba,13,Sacramento Monarchs,2247,Sleep Train Arena,2002,2009,Wikipedia: Sacramento Monarchs (revision 1391536050)
+wnba,15,Utah Starzz,3093,Delta Center,2002,2002,Wikipedia: Utah Starzz (revision 1382178197)
