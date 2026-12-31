@@ -66,6 +66,7 @@ __all__ = [
     "parse_pleague_periods",
     "parse_pleague_player",
     "parse_pleague_player_seasons",
+    "parse_pleague_players",
     "parse_pleague_schedule",
     "parse_pleague_standings",
     "parse_pleague_stat_player",
@@ -1340,12 +1341,55 @@ def _player_record(html: str, pid: str) -> dict[str, Any]:
     }
 
 
+_PLAYERS_HEADER = [
+    "#", "球員", "護照姓名", "最後註冊球隊", "背號", "位置", "身高", "體重", "狀態", "年資", "備註",
+]  # fmt: skip
+
+
+def _players_record(html: str) -> dict[str, Any]:
+    table = _need(_dom(html).find("table", id="main-table"), "player list")
+    trs = list(table.findall("tr"))
+    head = [c.text() for c in trs[0].findall("th")] if trs else []
+    if head != _PLAYERS_HEADER:
+        raise _NotParsed(f"layout drift: player list header {head}")
+    players = []
+    for tr in trs[1:]:
+        cells = list(tr.findall("td"))
+        link = cells[1].find("a") if len(cells) == len(head) else None
+        page_id = re.fullmatch(r"/player/([A-Za-z0-9]{4,16})", (link.attrs.get("href") or "") if link else "")
+        if link is None or page_id is None:
+            raise _NotParsed("layout drift: a player list row without its page link")
+        text = [None if c.text() in ("", "-") else c.text() for c in cells]
+        if any(t is not None and not re.fullmatch(r"\d+(\.\d+)?", t) for t in (text[6], text[7], text[9])):
+            raise _NotParsed("layout drift: a player list height, weight or season count in another format")
+        first = re.fullmatch(r"首季 (\d{4})-(\d{2})", cells[9].attrs.get("title") or "")
+        players.append(
+            {
+                "player_page_id": page_id.group(1),
+                "name_zh": link.text(),
+                "name_en": text[2],
+                "team_zh": text[3],
+                "jersey": text[4],
+                "position": text[5],
+                "height_cm": _num_text(text[6]),
+                "weight_kg": _num_text(text[7]),
+                "status_zh": text[8],
+                "seasons_played": int(text[9]) if text[9] else None,
+                "first_season": int(first.group(1)) + 1 if first else None,
+                "remark_zh": text[10],
+            }
+        )
+    if not players:
+        raise _NotParsed("the player list has no players", empty=True)
+    return {"players": players}
+
+
 def record_for(kind: str, html: str, **want: Any) -> dict[str, Any]:
     """Parse one HTML page into its record and check it against the request.
 
     Args:
         kind: ``schedule`` (``stage``, ``season`` slug), ``game`` (``gid``), ``standings`` (``season`` slug),
-            ``stat_player`` (``season`` slug, ``stage_sn``) or ``player`` (``pid``).
+            ``stat_player`` (``season`` slug, ``stage_sn``), ``player`` (``pid``) or ``players`` (no scope).
         html: the page text.
         **want: the request's scope, per ``kind``.
 
@@ -1366,6 +1410,8 @@ def record_for(kind: str, html: str, **want: Any) -> dict[str, Any]:
             return _stat_player_record(html, want["season"], want["stage_sn"])
         if kind == "player":
             return _player_record(html, want["pid"])
+        if kind == "players":
+            return _players_record(html)
     except _NotParsed:
         raise
     except (RecursionError, Exception) as exc:  # an odd page is a refusal, never a crash
@@ -2523,6 +2569,57 @@ def parse_pleague_player_seasons(
     return _frame(rows, _PLAYER_SEASON_SPEC, columns, return_as_pandas)
 
 
+_PLAYERS_SPEC: Spec = {
+    "player_page_id": S,
+    "name_zh": S,
+    "name_en": S,
+    "team_zh": S,
+    "jersey": S,
+    "position": S,
+    "height_cm": F,
+    "weight_kg": F,
+    "status_zh": S,
+    "seasons_played": INT,
+    "first_season": INT,
+    "remark_zh": S,
+}
+
+
+def parse_pleague_players(raw: Any, *, return_as_pandas: bool = False, columns: Sequence[str] | None = None) -> Frame:
+    """Every player the P. LEAGUE+ has registered since its first season, with last club, position, height and weight.
+
+    Args:
+        raw: the record a ``pleague_players`` wrapper returns with ``return_parsed=False``.
+        return_as_pandas: return a pandas frame instead of polars.
+        columns: documented columns to guarantee (added as nulls when missing).
+
+    Returns:
+        One row per player. The site keeps one list, so club, jersey, height and weight are the latest ones, not those
+        of a season. ``player_page_id`` is the page id of ``pleague_player``; the box score's ``random_id`` is the same
+        id from 2022-23 on only. Zero rows for an empty or malformed input.
+
+    Raises:
+        This parser does not raise on a malformed input; it returns a zero-row frame typed from the returns schema.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.basketball.plg import pleague_players, parse_pleague_players
+
+            raw = pleague_players(return_parsed=False)
+            players = parse_pleague_players(raw)
+    """
+    players = _rec(raw).get("players")
+    rows = []
+    for r in players if isinstance(players, list) else []:
+        if isinstance(r, dict) and _s(r.get("player_page_id")):
+            row = {c: (_f(r.get(c)) if t == F else _s(r.get(c))) for c, t in _PLAYERS_SPEC.items() if t != INT}
+            rows.append(
+                {**row, "seasons_played": _i(r.get("seasons_played")), "first_season": _i(r.get("first_season"))}
+            )
+    return _frame(rows, _PLAYERS_SPEC, columns, return_as_pandas)
+
+
 #: Each parser's column dtypes, keyed by wrapper short, for the generator and the tests.
 SPECS: dict[str, Spec] = {
     "schedule": _SCHEDULE_SPEC,
@@ -2536,4 +2633,5 @@ SPECS: dict[str, Spec] = {
     "stat_player": _STAT_PLAYER_SPEC,
     "player": _PLAYER_SPEC,
     "player_seasons": _PLAYER_SEASON_SPEC,
+    "players": _PLAYERS_SPEC,
 }

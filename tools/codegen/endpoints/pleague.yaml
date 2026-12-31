@@ -36,9 +36,9 @@ docstring:
     the one asked for (a page or body for another game, an unfinished game, a body
     that does not match its game page, layout drift, a play-by-play phrase outside
     the observed vocabulary).'
-  raw_doc: 'the raw record (``dict``): the page record (the refs capture shape), the
-    box body as the site sends it, or the parsed play-by-play record, plus ``_request``
-    (kind and the season, stage, game or player asked for)'
+  raw_doc: 'the raw record (``dict``): the page record, the box body as the site sends
+    it, or the parsed play-by-play record, plus ``_request`` (kind and the season,
+    stage, game or player asked for)'
   see_also:
   - name: P. LEAGUE+
     note: the league site whose pages and PHP routes these wrappers read
@@ -222,6 +222,13 @@ endpoints:
   short: player
   summary: 'One player''s profile: names, club, jersey, position, height, weight and
     birthplace.'
+- example_args: {}
+  parser: parse_pleague_players
+  path: /all-players
+  returns_schema: native/pleague/players
+  short: players
+  summary: 'Every player registered since 2020-21: names, last club, jersey, position,
+    height, weight and first season.'
 - example_args:
     player_page_id: 1JbPozLB
   parser: parse_pleague_player_seasons

@@ -26062,6 +26062,28 @@ aba_standings:
     Joins every frame that carries it; the calendar has club names only.'
   team_name: Club name as the site prints it now (see the match page's game.home_team).
   wins: Games won in this table (the W column).
+aba_team_roster:
+  birth_date: Date of birth; null when the page has none.
+  club: Club name and city, the heading of the club page ('Club, City').
+  height_cm: Height in centimeters as the page prints it; null when empty or 0. A
+    few are typing errors of the site.
+  jersey: Jersey number as text; mostly filled in the season under way, nearly always
+    empty before it.
+  league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the
+    wrapper''s league argument.'
+  league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
+  name: Player name, 'First Last' (the box score prints 'Last F.'). Join on player_id,
+    never on the name.
+  nationality: Nationality, a three-letter code ('SRB') or a pair of them ('USA/SRB');
+    null when empty.
+  player_id: ABA player id (global), from the player link; the player_id of aba_box_players.
+  position: Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach'
+    on the row of the club's coach, which only the season under way has; null when
+    empty.
+  season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus
+    2001.'
+  team_id: 'ABA club id (global: one club keeps one id across seasons and both leagues),
+    as in aba_standings.'
 acb_box_info:
   arena: Arena where the game was played; repeats on both team rows.
   assistant_coaches: Assistant coaches' names joined with '; '.
@@ -28196,6 +28218,28 @@ bleague_period_scores:
     in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not
     a player id.'
   team_side: 'Side of the game the row belongs to: home or away.'
+bleague_player:
+  birth_date: Date of birth (生年月日).
+  birthplace: 'Birthplace in Japanese (出身地): a prefecture or a country; null when
+    empty.'
+  club_history: Seasons and clubs (クラブ所属履歴), each 'YYYY-YY club', in the page's order,
+    joined with '; '.
+  first_name: First name in Latin letters, as the page prints it.
+  height_cm: Height in centimeters as the page says today (身長), not a season's value;
+    null when not given.
+  last_name: Last name in Latin letters, as the page prints it.
+  nationality: Nationality registered with the league, in Japanese (リーグ登録国籍). It may
+    differ from the player's own, the page says.
+  player_id: B.LEAGUE player id, text; the player_id of bleague_player_box. The page
+    has to name the same id.
+  player_name_j: Player name in Japanese (a foreign player's in katakana), the heading
+    of the profile.
+  player_no: Jersey number today, text; null for a player who is not registered now.
+  position: Position or positions today ('PG', 'SF/PF'); null for a player who is
+    not registered now.
+  school: Last school or college in Japanese (出身校); null when empty.
+  weight_kg: Weight in kilograms as the page says today (体重), not a season's value;
+    null when not given.
 bleague_player_box:
   assists: Assists credited to the player or team (AS).
   ast_to: Assist-to-turnover ratio (0 when no turnovers). v2 from 2022-23 only; null on half rows.
@@ -29634,6 +29678,66 @@ cba_team_overview:
     teamId -> English glossary in cba_glossary.yaml.
   win_num: Wins in that season (match type of the request), a number typed as float (33.0).
   win_rate: Win rate. A FRACTION 0-1 (the API sends a percent string such as '39.4%').
+cba_team_roster:
+  age: Age in years as the site gives it; 0 in a few rows. Not checked against birth_date.
+  birth_date: Date of birth as text, 'YYYY-MM-DD'.
+  body_data: JSON string of physical-testing results as the league stores it (wingspan,
+    standing reach, vertical reach, hand size); null when there is no record. Many
+    records hold only the player's name and ids.
+  cn_alias: Player short name (Chinese).
+  cn_alias_show: Display name (Chinese); '---' for a placeholder row.
+  cn_name: Player full name (Chinese; may include a first-name form for foreigners).
+  first_name: 'Name in Latin letters as registered: the full name on nearly every
+    row, where last_name is empty.'
+  has_jpg: Always null in the seasons checked; meaning unverified.
+  height: Height in cm (integer); 0 in a few rows means unknown.
+  id: 'Internal row id of the (player, team, season) registration, a 19-digit integer
+    beyond 2^53: read it as a string/int64, never as a JS number. Not the playerId.'
+  is_captain: Team captain flag; true in few rows, so most squads have none marked.
+  is_injury: Injury flag; almost always false, so it is not maintained.
+  is_three: Flag, 2 in nearly every row and 1 in the others; meaning unverified.
+  last_name: Family name in Latin letters; empty on nearly every row, see first_name.
+  match_type_id: Match type id (1 = regular season) of the registration.
+  nationality: Nationality as a Chinese country name (中国 = China, 美国 = United States,
+    加拿大 = Canada, 尼日利亚 = Nigeria and about 40 more); an empty string when not given.
+  number: Jersey number as a string.
+  player_cba_id: A registration id from the league's own system; 0 when unset (about
+    one row in five). Not the player_id.
+  player_id: 'playerId (key space: CBA persons, stable across seasons and clubs; 3-9
+    digits, older players have short ids (393433) and newer ones 100xxxxxx). Joins
+    the player box routes, the season player lists and getPlayersByScheduleId. Not
+    a team id.'
+  player_pic: Absolute URL of the player's photo; null when there is none.
+  position: Playing position, nearly always the Chinese label (控球后卫 = point guard,
+    得分后卫 = shooting guard, 小前锋 = small forward, 大前锋 = power forward, 中锋 = center,
+    前锋 = forward, 后卫 = guard; pairs joined with '/').
+  position_description: 'Playing position a second time: the Chinese label in two
+    rows of three, a Latin code (PG, SG, SF, PF, C or a pair such as PG/SG) in the
+    others.'
+  position_string: Position number, 0 to 5; 0 is rare. Meaning unverified beyond that.
+  season: Season START year (2025 = the 2025-26 season). The sdv season key is the
+    END year = season + 1; map at the boundary.
+  season_id: Season start year of the registration; on rare rows an older season than
+    the season column.
+  season_name: 'Unobserved: null in every sample.'
+  season_year: 'Unobserved: null in every sample.'
+  team_cba_id: 'The team''s id in the league''s own register, as text: mostly the
+    number of team_id, else a code (Te or NTe with digits) or another number.'
+  team_cn_alias: Team short name (Chinese) in that season.
+  team_cn_name: Team full legal name (Chinese), e.g. 浙江广厦雄狮俱乐部浙商证券篮球队 'Zhejiang Guangsha
+    Lions Club Zheshang Securities basketball team'.
+  team_en_alias: 'Team code or English city name as registered: a three-letter code
+    on recent rows (''ZGL'', ''SBW''), an English city name on older ones (''Guangdong'',
+    ''Sichuan''), '''' when none.'
+  team_en_name: Team English name as the league registers it (the sample reads 'GUANG
+    SHA').
+  team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing
+    clubs, 9 digits for newer ones (100074683 = Ningbo); stable across seasons and
+    club renames, but the display name changes with the sponsor: 29128 = 浙江广厦 ''Zhejiang
+    Guangsha'' under many sponsor names, 浙江浙商证券 in 2025-26). Joins getTeam / teamList
+    and the team and player routes. Not a player or schedule id.'
+  weight: Weight in kg (integer); 0 in a few rows means unknown, and a rare one is
+    a typing error (857).
 cba_team_shots:
   bout_no_points_sort: 'Unobserved: null in every sample (numeric value behind 百回合失分 points allowed per 100 possessions).
     Typed Float64 like the family''s other routes.'
@@ -33130,6 +33234,31 @@ feb_standings:
   team_id: Team-season id (new every season; joins the schedule and game wrappers).
   win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead.
   won: Games won (PG); null in the final classification.
+feb_team_roster:
+  birth_date: Player's date of birth as registered with the federation; a rare one
+    is a typing error.
+  birth_place: Birthplace as printed after the birth date, e.g. 'Ciudad (País)'; null
+    on about two thirds of rows.
+  competition: Competition as the page title names it, e.g. 'SEGUNDA FEB'; a cup when
+    that was the team's last one.
+  height_cm: Height in centimeters as printed; null when the page has a dash. A few
+    are typing errors of the site (3 or 8).
+  jersey: Jersey number as text ('00' and '0' differ); null when not given.
+  nationality: Country of nationality in Spanish capitals, e.g. 'ESPAÑA', 'ESTADOS
+    UNIDOS'.
+  player: Player's full name as registered, in capitals.
+  player_id: FEB person id (c= of the player link). Not the box score's player_id,
+    which is another number.
+  position: 'Position in Spanish as typed by the club, spelling not uniform: Base,
+    Escolta, Alero, Ala-Pívot / A-Pívot, Pívot; null when not given.'
+  season: Season END year read from the page title (2026 = 2025-26).
+  team: Club name in Spanish, as the page prints it for that season.
+  team_id: 'FEB team id: one club in one season, the same id as in the box score and
+    the schedule.'
+  trained_in_spain: 'The page''s Formación flag: true (SI) when the player counts
+    as trained in the country, else false.'
+  weight_kg: Weight in kilograms; the page almost always has a dash, so it is nearly
+    always null. Sometimes the height was typed here.
 feb_team_stats:
   assist: Assists (asistencias; integer as a string).
   bench: 'Bench points. Null on every sampled game: the federation''s stat crews do not fill it.'
@@ -39366,6 +39495,25 @@ pleague_player_seasons:
   stl: Steals (total / per game; 抄截).
   table: 'totals (the 累計 table: season totals) or averages (the 平均 table: per game).'
   tov: Turnovers (total / per game; 失誤).
+pleague_players:
+  first_season: Season END year of the first season in the league (2021 = 2020-21);
+    null when not given.
+  height_cm: Height in centimeters as the list shows it now, not that of a season.
+  jersey: Jersey number of the last registration, as text ('00' and '0' differ).
+  name_en: Name in Latin letters as in the passport; null when the list has none.
+  name_zh: Player's name in Traditional Chinese.
+  player_page_id: The 8-character page id of /player/{id}, as pleague_player takes
+    it. The box random_id is the same id on 2022-23 and later rows only.
+  position: 'Position of the last registration: PG, SG, SF, PF, C, G or F, or two
+    joined by ''/''; null when not given.'
+  remark_zh: The list's remark, e.g. 退役 (retired); null on almost every row.
+  seasons_played: Seasons since the first one, the season under way included, as the
+    list counts them. It keeps growing for players who have left the league, so it
+    is not the number of seasons played; null when not given.
+  status_zh: 'Whether the player is registered now: 現役 (active) or 非現役 (not active).'
+  team_zh: Club of the player's last registration, short name in Traditional Chinese;
+    null when none is given.
+  weight_kg: Weight in kilograms as the list shows it now, not that of a season.
 pleague_preciser_injury:
   color: Team color as a CSS hex string.
   game_uuid: 'Preciser game uuid (key space: the vendor''s games, a version-1 uuid), the uuid asked for; ``uuid`` of pleague_game.'

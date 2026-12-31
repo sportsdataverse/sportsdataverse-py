@@ -11,6 +11,7 @@ import gzip
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
@@ -219,9 +220,9 @@ def test_every_public_parser_documents_args_returns_raises_example(short):
 # --------------------------------------------------------------------------- the YAML
 def test_the_yaml_lists_every_route_and_shape():
     paths = set(json.loads((FIX / "spec_paths.json").read_text(encoding="utf-8")))
-    assert {"/game_detail/", "/schedule/", "/standings/"} <= paths and len(paths) == 7
+    assert {"/game_detail/", "/roster_detail/", "/schedule/", "/standings/"} <= paths and len(paths) == 8
     eps = DOC["endpoints"]
-    assert len(eps) == 14 == len({e["short"] for e in eps}) == len(gen_bleague.ENDPOINTS)
+    assert len(eps) == 15 == len({e["short"] for e in eps}) == len(gen_bleague.ENDPOINTS)
     for e in eps:
         tokens = re.findall(r"\{([^}]+)\}", e["path"])
         assert not {"league", "sport"} & set(tokens)
@@ -236,7 +237,7 @@ def test_the_yaml_lists_every_route_and_shape():
 
 def test_descriptions_are_complete_translated_and_not_in_schemas():
     notes = yaml.safe_load((ROOT / "tools/codegen/notes/bleague_descriptions.yaml").read_text(encoding="utf-8"))
-    assert len(notes) == 14
+    assert len(notes) == 15
     for short in gen_bleague.ENDPOINTS:
         cols = yaml.safe_load((ROOT / "tools/codegen/schemas/native/bleague" / f"{short}.yaml").read_text())["columns"]
         block = notes[f"bleague_{short}"]
@@ -671,3 +672,67 @@ def test_an_event_that_was_not_held_is_no_data(monkeypatch):
         with pytest.raises(P._NotParsed, match="selected event") as refused:
             P._schedule_record(wrong, 2, 2025, 11, 4, 4)
         assert not refused.value.empty
+
+
+# ---------------------------------------------------------------- the player page (made-up players)
+PLAYER_URL = f"{SITE}/roster_detail/"
+
+
+def test_player_profile_registered_and_former():
+    page = _html("roster_detail_900001.html")
+    rec = P._player_record(page, "900001")
+    assert rec == json.loads((FIX / "captures" / "roster_detail.json").read_text(encoding="utf-8"))
+    assert "血液型" in page and "A型" not in json.dumps(rec, ensure_ascii=False)  # personal: never read
+    row = P.parse_bleague_player(rec).row(0, named=True)
+    assert row == {
+        "player_id": "900001",
+        "player_name_j": "見本 太郎",
+        "first_name": "TARO",
+        "last_name": "MIHON",
+        "player_no": "12",
+        "position": "PG/SG",
+        "birth_date": date(2000, 2, 29),
+        "height_cm": 183,
+        "weight_kg": 80,
+        "nationality": "日本",
+        "birthplace": "見本県",
+        "school": "見本大学",
+        "club_history": "2022-23 見本クラブA; 2023-24 見本クラブB",
+    }
+    former = P.parse_bleague_player(P._player_record(_html("roster_detail_900002.html"), "900002")).row(0, named=True)
+    empty = {k for k, v in former.items() if v is None}
+    assert empty == {"player_no", "position", "height_cm", "weight_kg", "birthplace", "school"}
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("var playerId = '900001'", "var playerId = '900002'", "out of scope: player id"),
+        ("var playerId", "var other", "out of scope: player id"),
+        ("rosterDetail-kv-playerProfile-name", "other", "without a name"),
+        ("身長／体重", "別", r"without \['size'\]"),
+        ("2000年2月29日", "2000-02-29", "birth date in another format"),
+        ("183cm／80kg", "183 cm / 80 kg", "height and weight in another format"),
+        ("js-player-first-name", "other", "without its name parts"),
+        ("rosterDetail-kv-playerInfo-num", "other", "without its name parts"),
+        ("c-history-pc", "other", "without its name parts"),
+    ],
+)
+def test_player_page_drift_is_refused(old, new, why):
+    page = _html("roster_detail_900001.html")
+    assert old in page
+    with pytest.raises(P._NotParsed, match=why):
+        P._player_record(page.replace(old, new), "900001")
+
+
+def test_player_wrapper_asks_for_one_id_and_refuses_another(site):
+    a = site(_page(PLAYER_URL, _html("roster_detail_900001.html")))
+    assert api.bleague_player(player_id="900001").height == 1
+    assert a.calls[0].url == f"{PLAYER_URL}?PlayerID=900001"
+    with pytest.raises(AssetFetchError, match="not the page asked for"):
+        api.bleague_player(player_id="900002")
+    with pytest.raises(ValueError, match="player_id must be an integer"):
+        api.bleague_player(player_id="x")
+    site(lambda req: (404, {}, b""))
+    with pytest.raises(NoDataError):
+        api.bleague_player(player_id="1")

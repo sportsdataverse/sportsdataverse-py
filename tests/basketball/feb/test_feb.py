@@ -16,6 +16,7 @@ import json
 import re
 import sys
 import time
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs
@@ -30,6 +31,7 @@ from requests.adapters import HTTPAdapter
 import sportsdataverse.basketball.feb as feb_pkg
 from sportsdataverse import dl_utils
 from sportsdataverse.basketball import basketball_runtime
+from sportsdataverse.basketball.feb import feb_html as H
 from sportsdataverse.basketball.feb import feb_parsers as P
 from sportsdataverse.basketball.feb import feb_runtime as R
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -281,8 +283,12 @@ def test_yaml_lists_every_spec_route():
     doc = _yaml()
     got = {(e["short"], e["path"]) for e in doc["endpoints"]}
     assert got == {(s, e[1]) for s, e in gen_feb.ENDPOINTS.items()}
-    assert len(doc["endpoints"]) == 11 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
-    assert {e["path"] for e in doc["endpoints"] if e.get("host")} == {"/calendario.aspx", "/resultados.aspx"}
+    assert len(doc["endpoints"]) == 12 and set(P.SPECS) == {e["short"] for e in doc["endpoints"]}
+    assert {e["path"] for e in doc["endpoints"] if e.get("host")} == {
+        "/calendario.aspx",
+        "/equipo/{team_id}",
+        "/resultados.aspx",
+    }
 
 
 def test_no_path_token_named_league_or_sport():
@@ -913,3 +919,89 @@ def test_no_fixture_holds_a_bearer_token():
         if path.is_file():
             text = gzip.open(path, "rt", encoding="utf-8").read() if path.suffix == ".gz" else path.read_text("utf-8")
             assert not R.JWT_RE.search(text), path
+
+
+# -------------------------------------------------------------- the squad page (made-up club and players)
+TEAM_PAGE = "equipo_900001.html"
+TEAM_URL = "https://baloncestoenvivo.feb.es/equipo/900001"
+
+
+def test_squad_rows_and_nothing_of_the_office_or_the_coach():
+    page = _html(TEAM_PAGE)
+    rec = H._team_record(page, 900001)
+    assert page.count("not-read") == 5 and "not-read" not in json.dumps(rec)
+    df = P.parse_feb_team_roster(rec)
+    assert dict(df.schema) == P.SPECS["team_roster"] and df.height == 3
+    assert df.select("season", "competition", "team_id", "team").unique().rows() == [
+        (2026, "SEGUNDA FEB", 900001, "CB EJEMPLO")
+    ]
+    assert df.drop("season", "competition", "team_id", "team").rows() == [
+        (9000011, "EJEMPLO UNO, ANA", "Base", "7", date(2000, 2, 1), None, "ESPAÑA", True, 181, 75),
+        (
+            9000012,
+            "EJEMPLO DOS, EVA",
+            "A-Pívot",
+            "00",
+            date(1996, 2, 29),
+            "Ciudad Ejemplo (País Ejemplo)",
+            "ITALIA",
+            False,
+            None,
+            None,
+        ),
+        (9000013, "EJEMPLO TRES, PAZ", None, None, date(2004, 12, 31), None, "ESPAÑA", True, None, None),
+    ]
+
+
+@pytest.mark.parametrize(
+    "old, new, why",
+    [
+        ('action="/equipo/900001"', 'action="/equipo/900002"', "not team 900001"),
+        ("i=900001&c=9000012'>EJ", "i=900002&c=9000012'>EJ", "another team"),
+        ("SEGUNDA FEB 2025/2026", "SEGUNDA FEB 2025/2027", "names no season"),
+        ("SEGUNDA FEB 2025/2026", "SEGUNDA FEB", "names no season"),
+        ("<th>Altura</th>", "<th>Talla</th>", "header drift"),
+        ("01/02/2000", "31/02/2000", "not a date"),
+        (">181<", ">181 cm<", "another format"),
+        (">75<", ">75.5<", "another format"),
+        ('SI</td>\n<td class="altura">181<', 'SÍ</td>\n<td class="altura">181<', "another format"),
+    ],
+)
+def test_a_changed_squad_page_is_refused(old, new, why):
+    page = _html(TEAM_PAGE)
+    assert page.count(old) == 1
+    with pytest.raises(H._NotParsed, match=why) as exc:
+        H._team_record(page.replace(old, new), 900001)
+    assert not exc.value.empty
+
+
+def test_squad_wrapper_and_its_errors(site, waits):
+    page = _html(TEAM_PAGE)
+    adapter = site(_page_site(page))
+    assert feb_pkg.feb_team_roster(team_id=900001).height == 3
+    raw = feb_pkg.feb_team_roster(team_id="900001", return_parsed=False)
+    assert [c.url for c in adapter.calls] == [TEAM_URL] * 2 and raw["_request"] == {"team_id": 900001}
+    site(_page_site(page))
+    with pytest.raises(AssetFetchError, match="not the page asked for"):
+        feb_pkg.feb_team_roster(team_id=900002)
+    site(_page_site(page, "https://baloncestoenvivo.feb.es/"))
+    with pytest.raises(AssetFetchError, match="final URL"):
+        feb_pkg.feb_team_roster(team_id=900001)
+    site(_page_site(page, "https://baloncestoenvivo.feb.es/error"))
+    with pytest.raises(NoDataError, match="no team"):
+        feb_pkg.feb_team_roster(team_id=900001)
+    nobody = re.sub(r"<tr>\n.*?</tr>\n", "", page, flags=re.S)
+    site(_page_site(nobody))
+    with pytest.raises(NoDataError, match="lists no player"):
+        feb_pkg.feb_team_roster(team_id=900001)
+    adapter = site(_page_site(page))
+    with pytest.raises(ValueError, match="team_id"):
+        feb_pkg.feb_team_roster(team_id="x")
+    assert not adapter.calls
+    for bad in (None, {}, [], {"players": "x"}, {"players": [1]}):
+        assert dict(P.parse_feb_team_roster(bad).schema) == P.SPECS["team_roster"]
+        assert P.parse_feb_team_roster(bad).height == 0
+    hand_made = {"team_id": "900001", "players": [{"player_id": "1", "jersey": 0}, {"player_id": "x"}, {}]}
+    df = P.parse_feb_team_roster(hand_made)
+    assert dict(df.schema) == P.SPECS["team_roster"]
+    assert df.select("team_id", "player_id", "jersey").rows() == [(900001, 1, "0")]

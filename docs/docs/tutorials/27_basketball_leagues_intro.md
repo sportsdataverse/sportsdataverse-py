@@ -29,7 +29,7 @@ pip install "sportsdataverse[all]" matplotlib
 | Korea, KBL | `kbl` | [`kbl_schedule`](../kbl/reference/kbl/other.md#kbl_schedule), [`kbl_player_totals`](../kbl/reference/kbl/player.md#kbl_player_totals) |
 | Canada, CEBL | `cebl` | [`cebl_games`](../cebl/reference/cebl.md#cebl_games), [`cebl_player_stats`](../cebl/reference/cebl.md#cebl_player_stats) |
 | Eastern Europe, VTB United League | `vtb` | [`vtb_infobasket_calendar`](../vtb/reference/vtb_infobasket/other.md#vtb_infobasket_calendar) |
-| Taiwan, TPBL and P. LEAGUE+ | `tpbl`, `plg` | [`tpbl_games`](../tpbl/reference/tpbl/other.md#tpbl_games), [`pleague_schedule`](../plg/reference/pleague.md#pleague_schedule) |
+| Taiwan, TPBL and P. LEAGUE+ | `tpbl`, `plg` | [`tpbl_games`](../tpbl/reference/tpbl/other.md#tpbl_games), [`pleague_schedule`](../plg/reference/pleague/other.md#pleague_schedule) |
 
 Japan (`bleague`), China (`cba`), Belgium and the Netherlands (`bnxt`), Slovenia (`kzs`) and Denmark (`dbl`) have modules too. A season is always
 the year it ends, so 2025-26 is `2026`. Requests to one site are spaced a second apart, so give a whole season a few seconds.

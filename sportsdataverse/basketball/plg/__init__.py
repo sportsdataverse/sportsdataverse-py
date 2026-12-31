@@ -2,7 +2,7 @@
 
 Two keyless sources behind one league:
 
-* ``pleague`` (``pleagueofficial.com``, 11 wrappers): schedules, standings and player tables from 2020-21, the game
+* ``pleague`` (``pleagueofficial.com``, 12 wrappers): schedules, standings and player tables from 2020-21, the game
   page, box score and the shot-located play-by-play (from 2022-23). Behind Cloudflare: the runtime needs
   ``curl_cffi``. Seasons are END years (2025 = ``"2024-25"``); a game is keyed by ``gid``, ONE global integer
   sequence over every stage and season. Only finished games are served. Traditional Chinese text is translated in the

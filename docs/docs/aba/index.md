@@ -9,13 +9,13 @@ description: "sdv-py ABA League: endpoint references, dataset loaders and parser
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ABA League](#aba-league) | `www.aba-liga.com` | 12 | none |
+| [ABA League](#aba-league) | `www.aba-liga.com` | 13 | none |
 
 ## ABA League {#aba-league}
 
 | Reference | Functions |
 |---|---:|
-| [ABA League sites (aba-liga.com, Adriatic: ABA League and ABA League 2)](reference/aba) | 12 |
+| [ABA League sites (aba-liga.com, Adriatic: ABA League and ABA League 2)](reference/aba) | 13 |
 
 ## Examples
 

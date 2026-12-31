@@ -4,7 +4,7 @@ Idempotent: same spec + same fixtures -> byte-identical output. Modeled on ``gen
 with the shared plumbing in ``gen_soccer_common.py``). Reads the frozen spec and the returns md from the
 maintainers' private reference checkout (``$SDV_REFS_REPO``) and emits:
 
-* ``tools/codegen/endpoints/aba.yaml`` -- 12 wrappers over the spec's 7 routes. One route feeds several frames
+* ``tools/codegen/endpoints/aba.yaml`` -- 13 wrappers over the spec's 8 routes. One route feeds several frames
   (the match page feeds ``game``, ``periods``, ``box_players``, ``box_teams`` and ``pbp``; the player page feeds
   ``player`` and ``player_games``), each with its own parser; :data:`ENDPOINTS` is the source of truth. The wrappers
   take ``season`` (END year) and ``league`` (``aba`` / ``aba2``); ``aba_runtime`` maps them to the site's
@@ -118,6 +118,25 @@ def _player_fields() -> Dict[str, Any]:
         ],
         "extra_params": [dict(LEAGUE)],
         "example_args": {"player_id": 4807, "season": SEASON_EXAMPLE},
+    }
+
+
+def _team_fields() -> Dict[str, Any]:
+    return {
+        "path_params": [
+            {
+                "name": "team_id",
+                "type": "int",
+                "required": True,
+                "description": (
+                    "Required. ABA club id (global: one club keeps one id across seasons and both leagues), e.g. 22 "
+                    "(Partizan); ``team_id`` in aba_standings."
+                ),
+            },
+            dict(_SEASON_P),
+        ],
+        "extra_params": [dict(LEAGUE)],
+        "example_args": {"team_id": 22, "season": SEASON_EXAMPLE},
     }
 
 
@@ -268,6 +287,15 @@ ENDPOINTS: Dict[str, Entry] = {
         "One player's game log for one season and league: one row per game with the box-score stats.",
         _player_fields(),
     ),
+    "team_roster": (
+        "/team/{teamId}/{sez}/{lea}/0/{slug}/",
+        "/team/{team_id}/{season}/",
+        P.parse_aba_team_roster,
+        _capture("team__teamId"),
+        (),
+        "The squad of one club for one season and league: position, height, birth date and nationality of every person listed.",
+        _team_fields(),
+    ),
 }
 # ``_helper("captures/...")`` above reads under tests/fixtures/aba/; the JSON helper captures are bare lists.
 
@@ -381,6 +409,18 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "after the groups (Top8, Play-out, playoffs) and where the page has no Group column.",
     },
 }
+LOCAL_BY["team_roster"] = {
+    "team_id": "ABA club id (global: one club keeps one id across seasons and both leagues), as in aba_standings.",
+    "club": "Club name and city, the heading of the club page ('Club, City').",
+    "player_id": "ABA player id (global), from the player link; the player_id of aba_box_players.",
+    "jersey": "Jersey number as text; mostly filled in the season under way, nearly always empty before it.",
+    "name": "Player name, 'First Last' (the box score prints 'Last F.'). Join on player_id, never on the name.",
+    "position": "Playing position in English ('Guard', 'Power Forward', 'Center'); 'Coach' on the row of the "
+    "club's coach, which only the season under way has; null when empty.",
+    "height_cm": "Height in centimeters as the page prints it; null when empty or 0. A few are typing errors of the site.",
+    "birth_date": "Date of birth; null when the page has none.",
+    "nationality": "Nationality, a three-letter code ('SRB') or a pair of them ('USA/SRB'); null when empty.",
+}
 LOCAL_BY["score_difference"] = LOCAL_BY["score_flow"]
 for _short in ("shots", "score_flow", "score_difference"):
     LOCAL_BY[_short]["game_no"] = LOCAL["game_no"]
@@ -472,11 +512,12 @@ def main() -> None:
         "runtime_imports": ["_get"],
         "docstring": {
             "example_import": True,
-            "raw_doc": "the raw record (``dict``): the page record (the refs capture shape) or, for the three live-match "
-            "helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game or player asked for)",
+            "raw_doc": "the raw record (``dict``): the page record (game, calendar, standings, player or club page) or, for the three live-match "
+            "helpers, ``{'rows': [...]}``, plus ``_request`` (kind, season, sez, league and the game, player or club asked for)",
             "raises": [
                 "sportsdataverse.errors.NoDataError: the site has nothing for the request (an unknown game or "
-                "season, a season before 2001-02, a helper with no data before 2017-18).",
+                "season, a club outside this season and league, a season before 2001-02, a helper with no data before "
+                "2017-18).",
                 "sportsdataverse.errors.AssetFetchError: the fetch failed or the answer is not the one asked for "
                 "(a page for another game, season or league, an unfinished game, a helper that does not belong "
                 "to the game, layout drift).",

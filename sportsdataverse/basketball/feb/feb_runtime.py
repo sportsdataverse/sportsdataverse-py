@@ -25,8 +25,8 @@ Two hosts, one provider (the Spanish Basketball Federation). Measured against th
     the game id).
 
 * **Error vocabulary.** ``NoDataError``: HTTP 404 (an unknown game, or one outside the API's
-  2020-21 onward coverage: ``application/problem+json``), an unknown group, phase or round, a schedule page with no
-  games, an empty ``/overview`` window. ``ValueError``: HTTP 400 / 422, a game id, group,
+  2020-21 onward coverage: ``application/problem+json``), an unknown group, phase, round or team, a schedule page with no
+  games, a team page with no players, an empty ``/overview`` window. ``ValueError``: HTTP 400 / 422, a game id, group,
   season, phase or round that is not an integer. ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts,
   spaced by ``dl_utils.download`` and honoring ``Retry-After``), a dead connection, a bearer token
   the API still rejects after one renewal, a non-JSON or non-HTML body, an error envelope, a
@@ -48,7 +48,14 @@ from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball.basketball_runtime import SESSION
-from sportsdataverse.basketball.feb.feb_parsers import _choice, _NotParsed, _page_record, _same, _shown_games
+from sportsdataverse.basketball.feb.feb_html import (
+    _choice,
+    _NotParsed,
+    _page_record,
+    _same,
+    _shown_games,
+    _team_record,
+)
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -357,6 +364,25 @@ def _schedule(path: str, params: dict[str, Any]) -> dict[str, Any]:
     return rec
 
 
+def _team(team_id: int) -> dict[str, Any]:
+    want = f"/equipo/{team_id}"
+    url = SITE + want
+    resp = _text(url)
+    final = urlsplit(str(getattr(resp, "url", "") or ""))
+    if final.path.rstrip("/") == "/error":
+        raise NoDataError(f"{_rt._where(url)}: the site has no team {team_id} (redirected to /error)")
+    if final.netloc != urlsplit(SITE).netloc or final.path.rstrip("/") != want:
+        raise _fail(f"{_rt._where(url)}: final URL {_rt._where(str(final.geturl()))} is not {want}")
+    try:
+        rec = _team_record(resp.text, team_id)
+    except _NotParsed as exc:
+        if exc.empty:
+            raise NoDataError(f"{_rt._where(url)}: {exc}") from None
+        raise _fail(f"{_rt._where(url)}: not the page asked for: {exc}") from None
+    rec[REQUEST_KEY] = {"team_id": team_id}
+    return rec
+
+
 # ------------------------------------------------------------------------------ the getter
 @_rt._no_content_is_empty
 def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
@@ -364,7 +390,7 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
 
     Args:
         url: the URL a generated wrapper built (``intrafeb.feb.es/LiveStats.API/api/v1/{route}[/{gameId}]``
-            or ``baloncestoenvivo.feb.es/{calendario|resultados}.aspx``).
+            or ``baloncestoenvivo.feb.es/{calendario|resultados}.aspx`` or ``/equipo/{teamId}``).
         params: query parameters; only the schedule pages use them: ``group`` (the site's menu group),
             ``season`` (END year, mapped to the site's START-year ``t``), and ``phase_id`` and ``round_id`` (one
             of the page's menus). ``None`` values are dropped.
@@ -372,7 +398,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
 
     Returns:
         The parsed JSON envelope (all ten blocks) or the schedule page record (the capture record shape), with
-        ``_request`` = ``{"game_id"}`` or ``{"group", "season", "season_start"}``, with the phase and round asked for.
+        ``_request`` = ``{"game_id"}``, ``{"team_id"}`` or ``{"group", "season", "season_start"}``, with the phase and
+        round asked for.
 
     Raises:
         NoDataError: see the module docstring (HTTP 404, an unknown group, phase or round, an empty page or window).
@@ -386,6 +413,8 @@ def _get(url: str, params: dict | None = None, **kwargs: Any) -> dict[str, Any]:
     parts = urlsplit(url)
     if parts.netloc == urlsplit(SITE).netloc and parts.path in _PAGES:
         return _schedule(parts.path, q)
+    if parts.netloc == urlsplit(SITE).netloc and parts.path.startswith("/equipo/"):
+        return _team(_int_arg(parts.path[len("/equipo/") :], "team_id"))
     if parts.netloc == urlsplit(API).netloc and parts.path.startswith(urlsplit(API).path + "/"):
         rest = parts.path[len(urlsplit(API).path) + 1 :].strip("/").split("/")
         if rest[0] in _API_ROUTES and rest[0] != "overview" and len(rest) == 2:

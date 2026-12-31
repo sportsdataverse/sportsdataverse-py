@@ -93,7 +93,9 @@ def test_every_parser_gives_a_typed_non_empty_frame(short):
             df.schema[col] == {"i": pl.Int64, "f": pl.Float64, "p": pl.Float64, "b": pl.Boolean, "s": pl.String}[code]
         ), (short, col)
     for c in df.columns:
-        if re.search(r"(^|_)id$", c):
+        if (short, c) == ("team_roster", "team_cba_id"):  # a code (Te001) on part of the rows
+            assert df.schema[c] == pl.String
+        elif re.search(r"(^|_)id$", c):
             assert df.schema[c] == pl.Int64, (short, c)
     assert "created_by" not in df.columns and "last_modified_by" not in df.columns
 
@@ -248,16 +250,17 @@ def test_pbp_has_text_and_no_ids():
 def test_yaml_lists_every_route_and_all_are_gets():
     doc = yaml.safe_load(YAML_PATH.read_text(encoding="utf-8"))
     spec_paths = json.loads((FIXTURES / "spec_paths.json").read_text(encoding="utf-8"))
-    assert len(doc["endpoints"]) == len(spec_paths) == 27 == len(P.ROUTES)
+    assert len(doc["endpoints"]) == len(spec_paths) == 28 == len(P.ROUTES)
     assert not [e["short"] for e in doc["endpoints"] if e.get("method", "get") != "get" or "body" in e]
     assert doc["getter_module"].endswith("cba.cba_runtime")
     for e in doc["endpoints"]:
         assert not {"league", "sport"} & {p["name"] for p in e.get("path_params", [])}
         assert (SCHEMA_DIR / f"{e['short']}.yaml").exists() and e["parser"] == f"parse_cba_{e['short']}"
     assert {"/api" + e["path"] if not e["path"].startswith("/api") else e["path"] for e in doc["endpoints"]} or True
-    assert {p.split("/api", 1)[1].replace("{scheduleId}", "{schedule_id}") for p in spec_paths} == {
-        e["path"] for e in doc["endpoints"]
-    }
+    assert {
+        p.split("/api", 1)[1].replace("{scheduleId}", "{schedule_id}").replace("{teamId}", "{team_id}")
+        for p in spec_paths
+    } == {e["path"] for e in doc["endpoints"]}
 
 
 def test_descriptions_are_complete_and_schemas_stay_blank():
@@ -276,7 +279,7 @@ def test_descriptions_are_complete_and_schemas_stay_blank():
 def test_package_exports_every_wrapper_and_parser():
     for s in P.ROUTES:
         assert callable(getattr(cba_pkg, f"cba_{s}")) and callable(getattr(cba_pkg, f"parse_cba_{s}"))
-    assert len(cba_pkg.__all__) == 54
+    assert len(cba_pkg.__all__) == 56
 
 
 # ------------------------------------------------------------------------------------------ runtime
@@ -704,3 +707,43 @@ def test_direct_override_keeps_the_retries_and_the_full_timeout(site, monkeypatc
 def test_dl_utils_and_the_shared_session_are_the_transport():
     assert R.SESSION is basketball_runtime.SESSION and isinstance(R.SESSION, basketball_runtime.PoliteSession)
     assert dl_utils is not None
+
+
+# --------------------------------------------------------------------- a team's squad (made-up players)
+SQUAD = "teams__teamId__seasons__season__players"
+
+
+def test_squad_parses_and_the_end_year_is_sent_as_the_start_year(site):
+    adapter = site(_answers({"teams/29128/seasons/2025/players": _cap(SQUAD)}))
+    df = _call("team_roster", team_id=29128, season=2026)
+    assert len(adapter.calls) == 1 and adapter.calls[0].url.endswith("/api/teams/29128/seasons/2025/players")
+    cols = ["player_id", "cn_name", "number", "birth_date", "height", "position", "team_cba_id", "team_id", "season_id"]
+    assert df.select(cols).rows() == [
+        (900001, "范例一", "7", "2000-01-02", 185, "控球后卫", "Te900", 29128, 2025),
+        (900002, "范例·二", "00", "1996-02-29", 211, "中锋", "Te900", 29128, 2025),
+        (900003, "范例三", "11", None, 0, "", None, 29128, 2025),
+    ]
+    assert "standingreach" in df["body_data"][0]
+
+
+@pytest.mark.parametrize("change", [{"teamId": 29129}, {"season": 2024}, {"teamId": None}])
+def test_squad_of_another_team_or_season_is_refused(site, change):
+    body = _cap(SQUAD)
+    site(_answers({"teams/29128/seasons/2025/players": [body[0], {**body[1], **change}]}))
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        _call("team_roster", team_id=29128, season=2026)
+
+
+def test_squad_needs_whole_numbers_and_a_list(site):
+    adapter = site(_answers())
+    for bad in ({"team_id": "x", "season": 2026}, {"team_id": 29128, "season": "x"}):
+        with pytest.raises(ValueError):
+            _call("team_roster", **bad)
+    assert not adapter.calls
+    for other in ({"message": "x"}, {"records": _cap(SQUAD), "total": 2}):  # the parser reads a bare list only
+        site(_answers({"teams/29128/seasons/2025/players": other}))
+        with pytest.raises(AssetFetchError, match="no "):
+            _call("team_roster", team_id=29128, season=2026)
+    site(_answers({"teams/29128/seasons/2025/players": []}))
+    with pytest.raises(NoDataError, match="no players"):
+        _call("team_roster", team_id=29128, season=2026)
