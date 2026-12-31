@@ -1,1 +1,3 @@
-- **`mlb_stuff_plus()` and `mlb_command_plus()` now say that their bundled models fail a check.** The tests compared the scores with Savant's run value turned upside down, so both models passed. Compared the right way, the scores of 42 held-out 2024 arsenals fall as the pitch's real value to the pitcher rises (rank correlation -0.22 for Stuff+ and -0.06 for Command+). The scores themselves have not changed. Do not rank pitchers with Stuff+ until the model is replaced (issue #1894). (#2359)
+- **MLB:** `mlb_stuff_plus()` and `mlb_command_plus()` now say that their bundled models fail a check: over 42 held-out
+  2024 arsenals the scores fall as a pitch's real value rises (rank correlation -0.22 and -0.06; issue #1894). The
+  scores have not changed. Do not rank pitchers with Stuff+ until the model is replaced. (#2359)
