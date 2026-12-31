@@ -282,6 +282,14 @@ def _stat_player_route(season: str, stage_sn: str) -> dict[str, Any]:
     return rec
 
 
+def _player_route(pid: str) -> dict[str, Any]:
+    if not _PAGE_ID.match(pid):
+        raise ValueError(f"player_page_id must be the 8-character page id of /player/{{id}}; got {pid!r}")
+    rec = _page(f"{HOST}/player/{pid}", "player", pid=pid)
+    rec[REQUEST_KEY] = {"kind": "player", "player_page_id": pid}
+    return rec
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, Any]:
     """GET a P. LEAGUE+ route, refuse every wrong answer, return the record with the request stamped.
@@ -329,12 +337,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> dict[str, An
     if len(seg) == 3 and seg[0] == "stat-player":
         return _stat_player_route(seg[1], seg[2])
     if len(seg) == 2 and seg[0] == "player":
-        pid = seg[1]
-        if not _PAGE_ID.match(pid):
-            raise ValueError(f"player_page_id must be the 8-character page id of /player/{{id}}; got {pid!r}")
-        rec = _page(f"{HOST}/player/{pid}", "player", pid=pid)
-        rec[REQUEST_KEY] = {"kind": "player", "player_page_id": pid}
-        return rec
+        return _player_route(seg[1])
     if seg == ("all-players",):
         rec = _page(f"{HOST}/all-players", "players")
         rec[REQUEST_KEY] = {"kind": "players"}

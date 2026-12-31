@@ -492,26 +492,30 @@ def _check_player_list(rows: list[dict[str, Any]], q: dict[str, Any], where: str
         raise AssetFetchError(f"{where}: out of scope: a row is another team than {q['teamId']}")
 
 
+def _check_squad(body: Any, want: tuple[int, int], where: str) -> None:
+    if not isinstance(body, list) or not all(isinstance(r, dict) for r in body):  # the parser reads a bare list
+        raise AssetFetchError(f"{where}: no player list")
+    if not body:
+        raise NoDataError(f"{where}: no players listed for this team and season")
+    got = {(r.get("teamId"), r.get("season")) for r in body}  # seasonId is an older season on two saved rows
+    if got - {want}:
+        raise AssetFetchError(f"{where}: out of scope: a player of another team or season")
+
+
 def _scope_list(route: str, body: Any, q: dict[str, Any]) -> None:
     """Season / team / day echo checks for the non-game routes."""
     where = f"{urlsplit(API).netloc}/api/{route}"
     rows: Any = body.get("records") if isinstance(body, dict) else body
-    if route in _PLAYER_LISTS or route in ("team-match-datas/team-entirety-list", "team-match-datas/team-shoot-list"):
-        if not isinstance(rows, list):
-            raise AssetFetchError(f"{where}: no records list")
+    team_list = route in ("team-match-datas/team-entirety-list", "team-match-datas/team-shoot-list")
+    if (route in _PLAYER_LISTS or team_list) and not isinstance(rows, list):
+        raise AssetFetchError(f"{where}: no records list")
     if route in _PLAYER_LISTS:
         _check_player_list(rows, q, where)
-    elif route in ("team-match-datas/team-entirety-list", "team-match-datas/team-shoot-list"):
+    elif team_list:
         if _ids(rows, "teamId") - {q.get("teamId")}:
             raise AssetFetchError(f"{where}: out of scope: a row is another team than {q.get('teamId')}")
     elif squad := _ROSTER.fullmatch(route):
-        if not isinstance(body, list) or not all(isinstance(r, dict) for r in body):  # the parser reads a bare list
-            raise AssetFetchError(f"{where}: no player list")
-        if not rows:
-            raise NoDataError(f"{where}: no players listed for this team and season")
-        got = {(r.get("teamId"), r.get("season")) for r in rows}  # seasonId is an older season on two saved rows
-        if got - {(int(squad[1]), int(squad[2]))}:
-            raise AssetFetchError(f"{where}: out of scope: a player of another team or season")
+        _check_squad(body, (int(squad[1]), int(squad[2])), where)
     elif route in ("teams/basic-data", "teams/four-elements"):
         if not isinstance(rows, list) or _ids(rows, "teamId") - {q.get("targetId")}:
             raise AssetFetchError(f"{where}: out of scope: a row is another team than {q.get('targetId')}")
