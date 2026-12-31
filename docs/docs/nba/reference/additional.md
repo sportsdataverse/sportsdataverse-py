@@ -418,6 +418,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [nba_bbref_player_ids](additional/ids-and-crosswalks.md#nba_bbref_player_ids) | Basketball-Reference player id for each nba.com player id. |
 | [nba_crosswalks_from_archive](additional/ids-and-crosswalks.md#nba_crosswalks_from_archive) | Build the NBA team, schedule and player crosswalks for a past season, offline. |
 | [nba_player_crosswalk](additional/ids-and-crosswalks.md#nba_player_crosswalk) | Build the NBA cross-source player crosswalk (ESPN / NBA Stats / Fox). |
 | [nba_schedule_crosswalk](additional/ids-and-crosswalks.md#nba_schedule_crosswalk) | Build the NBA cross-source schedule crosswalk (ESPN / NBA Stats / Fox). |

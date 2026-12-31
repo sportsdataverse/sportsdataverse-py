@@ -1,10 +1,34 @@
 ---
-title: "MLB — additional Python functions — Models and calculators: prop_over–spearman_corr"
-sidebar_label: "Models and calculators: prop_over–spearman_corr"
+title: "MLB — additional Python functions — Models and calculators: pearson_corr–spearman_corr"
+sidebar_label: "Models and calculators: pearson_corr–spearman_corr"
 sidebar_position: 13
-description: "MLB — additional Python functions — Models and calculators: prop_over–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Models and calculators: pearson_corr–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Models and calculators: prop_over–spearman_corr
+# MLB — additional Python functions — Models and calculators: pearson_corr–spearman_corr
+
+### pearson_corr {#pearson_corr}
+
+`pearson_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
+
+Pearson correlation coefficient between two 1-D arrays.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `ndarray` |  | First sample array. |
+| `b` | `ndarray` |  | Second sample array, same length as `a`. |
+
+**Returns**
+
+Pearson's r. `nan` if either input has zero variance.
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_run_values import pearson_corr
+r = pearson_corr(mine["framing_runs"].to_numpy(), sav["runs_extra_strikes"].to_numpy())
+```
 
 ### prop_over_prob {#prop_over_prob}
 

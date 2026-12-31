@@ -7,10 +7,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
 from sportsdataverse.analytics import chain_maps as cm
+from sportsdataverse.analytics.chain_adjust import _other_games, chain_adjusted_splits
 from sportsdataverse.mlb.mlb_run_expectancy import mlb_base_out_transitions, mlb_markov_run_expectancy
 
 FIX = Path(__file__).parent / "fixtures" / "chain_maps"
@@ -388,6 +390,107 @@ def test_football_nodes_and_endings(steps):
     coarse = cm.football_chain_steps(raw, "nfl", nodes="distance")
     assert fine.height == coarse.height == s.height
     assert "1st and long, own end" in fine["node"].to_list() and "1st and long" in coarse["node"].to_list()
+
+
+def test_football_nodes_by_yards_to_the_end_zone(steps):
+    raw = _read("nfl_pbp")
+    bands = cm.football_chain_steps(raw, "nfl", nodes="yards_to_endzone")
+    both = cm.football_chain_steps(raw, "nfl", nodes="distance_yards_to_endzone")
+    same = ["game_id", "unit", "step", "edge", "points", "points_against"]
+    assert bands.select(same).equals(steps["nfl"].select(same)) and both.select(same).equals(bands.select(same))
+    snaps = bands.filter(pl.col("node").str.contains(" down, "))
+    yards = snaps["node"].str.extract(r"(\d+) to \d+ yards out", 1).cast(pl.Int64)
+    zones = steps["nfl"].filter(pl.col("node").str.contains(" down, "))["node"]
+    # the ten-yard bands sit inside the three zones, so nothing moved
+    want = ["red zone" if y <= 20 else "midfield" if y <= 60 else "own end" for y in yards]
+    assert [z.split(", ")[1] for z in zones] == want and len(want) > 200
+    row = {"start.down": 1}
+    names = [cm._football_node(row | {"start.yardsToEndzone": y}, "long", "yards_to_endzone") for y in (1, 10, 11, 99)]
+    where = ["1 to 10", "1 to 10", "11 to 20", "91 to 99"]
+    assert names == [f"1st down, {w} yards out" for w in where]
+    assert "1st and long, 71 to 80 yards out" in both["node"].to_list()
+
+
+@pytest.fixture(scope="module")
+def division() -> pl.DataFrame:
+    return cm.football_chain_steps(_read("nfl_division_pbp"), "nfl", teams=True)
+
+
+def test_football_steps_name_both_teams_only_when_asked(division):
+    plain = cm.football_chain_steps(_read("nfl_division_pbp"), "nfl")
+    assert plain.columns == [*cm.STEP_SCHEMA, *cm._FB_SPLITS]
+    assert division.drop("offense", "defense").equals(plain)
+    on = division.filter(pl.col("unit").is_not_null())
+    assert on.select("offense", "defense").null_count().row(0) == (0, 0)
+    assert on.filter(pl.col("offense") == pl.col("defense")).height == 0
+    assert set(on["offense"]) == set(on["defense"]) == {7, 12, 13, 24}
+
+
+@pytest.mark.parametrize("by", ["score_state", "where_started", "how_started"])
+def test_adjusted_splits_rate_teams_on_their_other_games(division, by):
+    got = chain_adjusted_splits(division, by)
+    raw = cm.chain_starts(division, by).select("split_value", "units", "points_per_unit").unique().sort("split_value")
+    assert got.select("split_value", "units").equals(raw.select("split_value", "units"))
+    assert got["points_per_unit"].to_list() == pytest.approx(raw["points_per_unit"].to_list())
+    # the same thing the long way: refit without each game, then take the two ratings off its drives
+    u = cm._on_chain(division).filter(pl.col("step") == 0)
+    teams, values = sorted(u["offense"].unique()), sorted(u[by].unique())
+    x = np.array([[r[by] == v for v in values] + [r[c] == t for c in ("offense", "defense") for t in teams]
+                  for r in u.iter_rows(named=True)], dtype=float)  # fmt: skip
+    y, game, rest = u["tail"].to_numpy(), u["game_id"].to_numpy(), np.empty(u.height)
+    for g in set(game):
+        fit = np.linalg.lstsq(x[game != g], y[game != g], rcond=None)[0]
+        off, dfn = fit[len(values) :].reshape(2, 4)
+        rating = np.concatenate([0 * fit[: len(values)], off - off.mean(), dfn - dfn.mean()])
+        rest[game == g] = y[game == g] - x[game == g] @ rating
+    want = [rest[u[by].to_numpy() == v].mean() - rest.mean() + y.mean() for v in values]
+    assert got["adjusted_points_per_unit"].to_list() == pytest.approx(want, abs=1e-5)
+    weighted = (got["units"] * got["adjusted_points_per_unit"]).sum() / got["units"].sum()
+    assert weighted == pytest.approx(y.mean())
+
+
+def test_a_game_never_rates_its_own_teams(division):
+    # 100 points on every drive of one game change what other games are adjusted by, never what that game is
+    u = cm._on_chain(division).filter(pl.col("step") == 0)
+    code = u.select(pl.col("score_state", "game_id", "offense", "defense").rank("dense").cast(pl.Int64) - 1)
+    split, game, *sides = (code[c].to_numpy() for c in ("score_state", "game_id", "offense", "defense"))
+    y = u["tail"].to_numpy()
+    before = _other_games(y, split, sides, game)
+    after = _other_games(y + 100 * (game == 0), split, sides, game)
+    assert after[game == 0].tolist() == pytest.approx(before[game == 0].tolist(), abs=1e-3)
+    assert abs(after[game != 0] - before[game != 0]).max() > 1
+
+
+def test_a_team_with_no_other_game_counts_as_average():
+    # eight teams meet once each, a ninth plays one game, and every drive is worth 2: nobody is above average
+    pairs = [(a, b) for a in range(8) for b in range(a + 1, 8)] + [(0, 8)]
+    game, off, dfn = np.array([(g, *p) for g, (a, b) in enumerate(pairs) for p in ((a, b), (b, a)) * 5]).T
+    got = _other_games(np.full(len(game), 2.0), np.zeros(len(game), dtype=int), [off, dfn], game)
+    assert got.tolist() == pytest.approx([0.0] * len(game), abs=1e-3)
+
+
+def test_a_split_seen_in_one_game_has_no_standard_error(division):
+    first = pl.col("game_id") == pl.col("game_id").min()
+    marked = division.with_columns(score_state=pl.when(first).then(pl.lit("here")).otherwise(pl.lit("elsewhere")))
+    got = {r["split_value"]: r for r in chain_adjusted_splits(marked, "score_state").iter_rows(named=True)}
+    assert (got["here"]["games"], got["here"]["std_error"]) == (1, None)
+    assert got["elsewhere"]["std_error"] > 0
+
+
+def test_adjusted_splits_refuse_what_they_cannot_adjust(division, steps):
+    with pytest.raises(ValueError, match="teams=True"):
+        chain_adjusted_splits(steps["nfl"], "score_state")
+    with pytest.raises(ValueError, match="changes inside a drive"):
+        chain_adjusted_splits(division, "distance_at_snap")
+    with pytest.raises(ValueError, match="is a team"):
+        chain_adjusted_splits(division, "offense")
+    with pytest.raises(ValueError, match="at least 2"):
+        chain_adjusted_splits(division, "score_state", min_games=1)
+    with pytest.raises(ValueError, match="no team has 7 games"):
+        chain_adjusted_splits(division, "score_state", min_games=7)
+    one = division.filter(pl.col("offense") == pl.col("offense").min()).with_columns(defense=None)
+    with pytest.raises(ValueError, match="no team has"):
+        chain_adjusted_splits(one, "score_state")
 
 
 def test_mlb_inning_values_are_the_run_expectancy(steps):

@@ -8,12 +8,14 @@ fields renamed (``details.zoneCode`` -> ``zone_code``,
 plus ``game_id``, ``season``, ``event_idx`` and ``home_team_id``. This module
 builds that frame.
 
-The converter reads the raw api-web payload rather than the released
-``load_nhl_pbp_full`` frame on purpose: the released frame has no zone code,
-no situation code, no team ids and no penalty type code, and the microstat
-constants (faceoff zone weights, zone-entry and penalty values) were fitted on
-the api-web fields themselves. Rebuilding those fields from the release's
-coordinates would be a heuristic, not the contract.
+The converter reads the raw api-web payload, not the released
+``load_nhl_pbp_full`` frame. That frame has carried the zone code, situation
+code, team ids and penalty type code since its December 2026 rebuild, but it is
+not in this contract: its events are named differently (``FACEOFF``, not
+``faceoff``), its ids are integers, most of its players are in
+``event_player_1_id`` to ``event_player_3_id``, and it adds line-change rows.
+The microstat constants (faceoff zone weights, zone-entry and penalty values)
+were fitted on the api-web fields themselves.
 
 Example:
     Quick start::

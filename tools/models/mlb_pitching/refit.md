@@ -58,9 +58,11 @@ batter. Across pitcher and pitch-type groups with at least 10 pitches,
 groups in the existing fixture. Across each of the six pitch types
 with at least 20 league matches, correlations range from −0.99933 to
 −0.99762. Savant's rate already rewards pitchers.
-The legacy tests negate that rate, reversing the sign of the correlations
-below. They remain separate compatibility checks. Changing the centering
-constants cannot correct the sign.
+The tests in `tests/mlb/` compare with that rate as published. Until
+December 2026 they negated it, which turned the sign of the correlations below
+over and let both bundled models pass. Both now fail and are marked as strict
+expected failures (issue #1894). Changing the centering constants cannot
+correct the sign.
 
 | 2024 fixture | Pitches | Mean +, bundled → candidate | Spearman vs Savant, bundled → candidate | Floor |
 |---|---:|---:|---:|---:|

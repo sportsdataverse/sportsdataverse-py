@@ -1,0 +1,18 @@
+schema: nba_bbref_player_ids
+kind: dataframe
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: bbref_player_id
+  type: character
+  description: ''
+- name: match_method
+  type: character
+  description: ''
+- name: note
+  type: character
+  description: ''

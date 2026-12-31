@@ -21,7 +21,9 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 | [Wyscout open event data](#wyscout-open-event-data) | `doi.org` | 2 | none (files you download, CC BY 4.0, credit Pappalardo and others, 2019) |
 | [reep football id register](#reep-football-id-register) | `github.com` | 1 | none (bundled table, CC0 1.0) |
 | [Transfermarkt dataset (CC0)](#transfermarkt-dataset-cc0) | `github.com` | 7 | none (public CSV files, CC0 1.0) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 27 | — |
+| [International soccer results (CC0)](#international-soccer-results-cc0) | `github.com` | 4 | none (public CSV files, CC0 1.0) |
+| [Football Charts open dataset (CC BY 4.0)](#football-charts-open-dataset-cc-by-4-0) | `football-charts.com` | 1 | none (one public CSV on Zenodo, CC BY 4.0, credit required) |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 32 | — |
 
 ## ESPN {#espn}
 
@@ -97,6 +99,18 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 | Reference | Functions |
 |---|---:|
 | [Hand-written wrappers](reference/additional/transfermarkt-dataset-cc0) | 7 |
+
+## International soccer results (CC0) {#international-soccer-results-cc0}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/international-soccer-results-cc0) | 4 |
+
+## Football Charts open dataset (CC BY 4.0) {#football-charts-open-dataset-cc-by-4-0}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/football-charts-open-dataset-cc-by-4-0) | 1 |
 ## Tools and helpers
 
 ### Analytics {#analytics}

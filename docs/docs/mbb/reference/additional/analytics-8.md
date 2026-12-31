@@ -276,6 +276,199 @@ from sportsdataverse.mbb.mbb_situational import ncaa_team_game_counts
 ncaa_team_game_counts(load_ncaa_mbb_pbp(2026)).filter(split="not_garbage_time").head()
 ```
 
+### ncaa_two_for_one_flags {#ncaa_two_for_one_flags}
+
+`ncaa_two_for_one_flags(possessions: 'pl.DataFrame', pbp: 'pl.DataFrame', *, league: 'str') -> 'pl.DataFrame'`
+
+Append the 2-for-1 choice and its end-of-period outcome to college possessions.
+
+The college version of `~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags`, with the same
+columns, for `ncaa_mbb_possessions` and `ncaa_wbb_possessions`. A possession is in the window when the ball
+changed hands with this many seconds left in the period, `(lo, hi]`:
+
+* men: `(47, 60]` through 2014-15 (35-second shot clock), `(42, 55]` since 2015-16 (30 seconds);
+* women: `(40, 53]` through 2018-19, `(41, 54]` since 2019-20 (30 seconds throughout).
+
+In the window it is `went` when the first shot leaves at least the era's go floor (41, 36, 34 and 35 seconds in
+the order above), `held` when not and the possession ends with a shot clock or less left, else `other` (an
+early turnover or trip to the line, or a possession that ended between the two). Every period counts: the men's
+halves, the women's quarters (halves through 2014-15) and overtimes. Seasons before 2010-11 get no flag.
+
+What the data cannot tell:
+
+* **Intent.** The window is the NBA's moved to the college floor, because no second of the clock shows college
+  teams shooting clearly sooner than usual. Treat `went` as "shot early enough", not as a decision.
+* **Fractions of a second.** The clock is whole seconds, also in the last minute, and a possession starts at the
+  last reading of the one before. The shot clock itself, and its reset, are not in the data.
+* **Late fouling.** In a close men's second half a trailing team fouls to get the ball back, which looks like an
+  extra possession. `ncaa_two_for_one_summary` leaves out regulation's last period and overtimes.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows, any subset: the clocks and the rest of the period are read from `pbp`. |
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows of the same contests, whole contests in the release's row order. |
+| `league` | `str` |  | `"mens"` or `"womens"`: which rules apply. |
+
+**Returns**
+
+`possessions` in its own row order with `change_clock`, `first_shot_clock`, `two_for_one`, `extra_possession`, `sequence_points`, `sequence_points_allowed`, `sequence_net` and `margin_at_change` appended. Points are each team's own on its own possessions.
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home` | String | Home. |
+| `away` | String | Away record. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `poss_num` | Int64 | Sequential possession number within the game. |
+| `poss_team` | String | Name of the team in possession. |
+| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `pts` | Int64 | Points scored. |
+| `is_assisted` | Int64 | Count of the possession's events that carry an assisting second player (0, 1, rarely 2) -- a count, not a flag, kept from the R source for parity. |
+| `is_transition` | Int64 | 1 for transition possessions, else 0. |
+| `is_garbage_time` | Int64 | 1 for possessions in garbage time under the score-margin and clock rule, else 0. |
+| `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event. |
+| `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |
+| `first_shot_type` | String | stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
+| `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
+| `last_event_type` | String | Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound). |
+| `contest_id` | String | NCAA contest (game) identifier for the game the possession belongs to, stored as a string. |
+| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
+| `home_espn_team_id` | String | ESPN home team id (NA for bart-only rows). |
+| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
+| `away_espn_team_id` | String | ESPN away team id (NA for bart-only rows). |
+| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
+| `poss_team_espn_team_id` | String | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
+| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
+| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
+| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
+| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
+| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
+| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
+| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
+| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
+| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
+| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
+| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
+| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
+| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
+| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
+| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
+| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
+| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
+| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
+| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
+| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
+| `espn_game_id` | String | ESPN game id (NA for bart-only rows). |
+| `season` | Int64 | Season year. |
+| `change_clock` | Float64 | Seconds left in the period, whole seconds, at the change of possession (the previous possession's last play-by-play row; a period's first possession uses its own first row). Set on every possession. |
+| `first_shot_clock` | Float64 | Seconds left in the period at the possession's first field-goal attempt; null when it has none. |
+| `two_for_one` | String | The 2-for-1 choice, null outside the league and season's window (the NBA window moved to the college floor) and before 2010-11. went when the first shot leaves at least the go floor (men 41 seconds through 2014-15 and 36 since; women 34 through 2018-19 and 35 since), held when not and the possession ends with a shot clock or less left, other otherwise (an early turnover or foul trip, or an end between the two). What happened, not what the team meant. |
+| `extra_possession` | Boolean | In the window, whether the offense has the ball again after the defense has had it, in the same period, on a possession whose change clock is above 0 (keeping the ball does not count); null outside it. |
+| `sequence_points` | Int64 | In the window, the offense's points on this possession and its later ones in the period; null outside it. |
+| `sequence_points_allowed` | Int64 | In the window, the defense's points on its possessions after this one in the period; null outside it. |
+| `sequence_net` | Int64 | sequence_points minus sequence_points_allowed; null outside the window. |
+| `margin_at_change` | Int64 | The offense's score minus the defense's at the change of possession, from the play-by-play running score. Set on every possession. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is unknown, a needed column is missing, a column it would write exists, `contest_id` differs in dtype between the frames, or a possession is not in `pbp`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_possessions, ncaa_two_for_one_flags
+poss = ncaa_two_for_one_flags(load_ncaa_mbb_possessions(2026), load_ncaa_mbb_pbp(2026), league="mens")
+print(poss.group_by("two_for_one").len())
+
+# The women's game
+
+from sportsdataverse.wbb import load_ncaa_wbb_pbp, load_ncaa_wbb_possessions
+w = ncaa_two_for_one_flags(load_ncaa_wbb_possessions(2026), load_ncaa_wbb_pbp(2026), league="womens")
+```
+
+### ncaa_two_for_one_summary {#ncaa_two_for_one_summary}
+
+`ncaa_two_for_one_summary(flagged: 'pl.DataFrame', *, league: 'str', by: 'tuple[str, ...]' = ('poss_team',), exclude_garbage: 'bool' = True, late_margin_max: 'int | None' = None, n_boot: 'int' = 1000, ci: 'float' = 0.9, seed: 'int' = 0) -> 'pl.DataFrame'`
+
+How often college teams shoot early near a period's end, and what the rest of the period brings.
+
+The columns of `~sportsdataverse.nba.nba_possession_flags.two_for_one_summary`, from
+`ncaa_two_for_one_flags` rows. Descriptive, not causal: `net_diff` is not the value of going 2-for-1, and in
+college an early shot is mostly just an early shot (see the flags' notes).
+
+Kept by default: possessions with a `two_for_one` value in the periods before regulation's last one, outside
+garbage time. The NBA summary keeps close last periods; here late fouling fills them, so `late_margin_max=10` has
+to be asked for.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `flagged` | `DataFrame` |  | `ncaa_two_for_one_flags` output with every possession of each contest. |
+| `league` | `str` |  | `"mens"` or `"womens"`: which period is regulation's last. |
+| `by` | `tuple[str, ...]` | `('poss_team',)` | Group columns; `()` for one league row. Default `("poss_team",)`. |
+| `exclude_garbage` | `bool` | `True` | Drop `is_garbage_time` possessions. Default True. |
+| `late_margin_max` | `int \| None` | `None` | Keep regulation's last period and overtimes when `\|margin_at_change\|` is up to this. Default None: leave those periods out. |
+| `n_boot` | `int` | `1000` | Bootstrap replicates, at least 1. Default 1000. |
+| `ci` | `float` | `0.9` | Interval coverage, strictly between 0 and 1. Default 0.90. |
+| `seed` | `int` | `0` | Bootstrap seed. Default 0. |
+
+**Returns**
+
+One row per group, sorted by `by`: the `by` columns, then `games`, `n_went`, `n_held`, `n_other`, `go_rate`, the `extra_rate_*` and `net_*` columns and `net_diff` with its interval. Zero rows when no possession is kept.
+
+| col_name | type | description |
+|---|---|---|
+| `poss_team` | String | Name of the offense (the default by group). |
+| `games` | Int64 | Contests with at least one kept window possession for the group. |
+| `n_went` | Int64 | Kept window possessions whose first shot left at least the go floor. |
+| `n_held` | Int64 | Kept window possessions that used the clock down and left the opponent the last shot. |
+| `n_other` | Int64 | Kept window possessions that were neither (an early turnover or foul trip, or an end between the shot clock and the floor). |
+| `go_rate` | Float64 | n_went over n_went plus n_held; null when the group has neither. |
+| `extra_rate_went` | Float64 | Share of went possessions whose offense got the ball back after the opponent's possession. |
+| `extra_rate_held` | Float64 | Share of held possessions whose offense got the ball back after the opponent's possession. |
+| `extra_rate_1s_went` | Float64 | As extra_rate_went, counting the ball back only with 1 second or more on its change clock. The college clock is whole seconds, so it equals extra_rate_went. |
+| `extra_rate_1s_held` | Float64 | As extra_rate_held, counting the ball back only with 1 second or more on its change clock. The college clock is whole seconds, so it equals extra_rate_held. |
+| `net_went` | Float64 | Mean sequence_net (the offense's rest-of-period points minus the defense's) of went possessions. |
+| `net_held` | Float64 | Mean sequence_net of held possessions. |
+| `net_other` | Float64 | Mean sequence_net of other possessions (a sensitivity; not in the comparison). |
+| `net_diff` | Float64 | Went minus held sequence_net within 1-second change_clock bins, averaged with each bin weighted by its went plus held count. Early turnovers and foul trips are other, so not in it. Descriptive, not the value of an early shot. |
+| `net_diff_lo` | Float64 | Lower end of net_diff's interval (90% by default) from a bootstrap that resamples whole games. |
+| `net_diff_hi` | Float64 | Upper end of net_diff's interval (90% by default) from a bootstrap that resamples whole games. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is unknown, a needed column is missing, `n_boot` is below 1, or `ci` is not strictly between 0 and 1. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import ncaa_two_for_one_summary
+# poss: ncaa_two_for_one_flags output
+print(ncaa_two_for_one_summary(poss, league="mens", by=("season",)))
+
+# Per team
+
+ncaa_two_for_one_summary(poss, league="mens").sort("n_went", descending=True).head()
+```
+
 ### order_lineup {#order_lineup}
 
 `order_lineup(player_codes_and_ids: 'list[dict[str, str]]', players_by_id: 'dict[str, dict[str, Any]]', team_season: 'str') -> 'list[dict[str, str]]'`

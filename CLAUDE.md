@@ -1440,7 +1440,8 @@ event data, the open Wyscout event data (`wyscout_open`, CC BY 4.0: the one open
 fitted on, since StatsBomb's terms forbid commercial use of anything derived), the reep football id register (`reep`, the bundled ESPN soccer team-id crosswalk), the CC0 Transfermarkt dataset
 (`transfermarkt_datasets`: clubs, players, market values, transfers; snapshot to 2026-07-06, read from the
 `soccer_transfermarkt` release mirror with the original files as fallback, plus bundled ESPN team and athlete
-bridges to Transfermarkt ids), Football-Data.co.uk (`football_data`), OpenLigaDB (`openligadb`),
+bridges to Transfermarkt ids), men's international results since 1872 (`international_results`, martj42's CC0 repository, read live), Football
+Charts' open results and goal times (`football_charts`, CC BY 4.0: show the credit line; read from Zenodo at its newest version), Football-Data.co.uk (`football_data`), OpenLigaDB (`openligadb`),
 openfootball's World Cup files (CC0, read from the `soccer_world_cup` release that `tools/build_soccer_world_cup.py`
 builds), TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the venue weather sources (Iowa Environmental
 Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR

@@ -26,6 +26,8 @@ from sportsdataverse.soccer.match_measures import *  # noqa: F401,F403
 from sportsdataverse.soccer.team_xg import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_reep_crosswalk import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_transfermarkt import *  # noqa: F401,F403
+from sportsdataverse.soccer.soccer_international_results import *  # noqa: F401,F403
+from sportsdataverse.soccer.soccer_football_charts import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_game_story import *  # noqa: F401,F403
 
 # Generated release loaders of ``sportsdataverse.soccer``.

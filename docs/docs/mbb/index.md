@@ -17,7 +17,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 423 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 426 | — |
 
 ## ESPN {#espn}
 
@@ -202,6 +202,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 ### Analytics {#analytics}
 
 - [`ConcurrentClump`](reference/additional/analytics#ConcurrentClump)
+- [`NcaaTwoForOneRule`](reference/additional/analytics#NcaaTwoForOneRule)
 - [`PossState`](reference/additional/analytics#PossState)
 - [`apply_relative_positional_overrides`](reference/additional/analytics#apply_relative_positional_overrides)
 - [`assign_to_right_lineup`](reference/additional/analytics#assign_to_right_lineup)
@@ -294,6 +295,8 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`ncaa_team_box_count_rows`](reference/additional/analytics-8#ncaa_team_box_count_rows)
 - [`ncaa_team_coaches`](reference/additional/analytics-8#ncaa_team_coaches)
 - [`ncaa_team_game_counts`](reference/additional/analytics-8#ncaa_team_game_counts)
+- [`ncaa_two_for_one_flags`](reference/additional/analytics-8#ncaa_two_for_one_flags)
+- [`ncaa_two_for_one_summary`](reference/additional/analytics-8#ncaa_two_for_one_summary)
 - [`order_lineup`](reference/additional/analytics-8#order_lineup)
 - [`pos_class_to_score`](reference/additional/analytics-8#pos_class_to_score)
 - [`project_bracket`](reference/additional/analytics-8#project_bracket)

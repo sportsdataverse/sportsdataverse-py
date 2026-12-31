@@ -397,6 +397,7 @@ from sportsdataverse.nba import most_recent_nba_season as most_recent_nba_season
 from sportsdataverse.nba import nba_adj_rapm as nba_adj_rapm  # noqa: F401
 from sportsdataverse.nba import nba_aging_curve as nba_aging_curve  # noqa: F401
 from sportsdataverse.nba import nba_availability as nba_availability  # noqa: F401
+from sportsdataverse.nba import nba_bbref_player_ids as nba_bbref_player_ids  # noqa: F401
 from sportsdataverse.nba import nba_box_events as nba_box_events  # noqa: F401
 from sportsdataverse.nba import nba_box_logs as nba_box_logs  # noqa: F401
 from sportsdataverse.nba import nba_bpm as nba_bpm  # noqa: F401
@@ -976,6 +977,7 @@ __all__ = [
     "nba_adj_rapm",
     "nba_aging_curve",
     "nba_availability",
+    "nba_bbref_player_ids",
     "nba_box_events",
     "nba_box_logs",
     "nba_bpm",

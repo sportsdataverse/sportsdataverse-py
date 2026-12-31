@@ -468,7 +468,8 @@ TWO_FOR_ONE_GO_FLOOR: Final[float] = 27.0
 #: 30-second clock, 34-35 for the women's), but the rule behind :data:`TWO_FOR_ONE_WINDOW` does not transfer: no
 #: change-clock bin has its 5-point excess over mid-period possessions in any rule era (the men's best is 3.8, the
 #: NBA's above 25), so it gives no window. The men's excess over the whole window is growing (about 0 through
-#: 2018-19, 2.9 in 2025-26): rerun it each season. The WNBA
+#: 2018-19, 2.9 in 2025-26): rerun it each season. ``sportsdataverse.mbb.ncaa_two_for_one_flags`` marks what college
+#: teams did over the NBA window moved to the college floors, and says how little that shows about intent. The WNBA
 #: uses the NBA's window on weaker evidence: on its own data the same rule gives only (41, 42].
 TWO_FOR_ONE_SHOT_CLOCK: Final[float] = 24.0
 
@@ -788,13 +789,21 @@ def _margin_at_change(p: pl.DataFrame, ev: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _choice(rules: str, window: tuple[float, float], go_floor: float) -> pl.Expr:
-    """``went`` / ``held`` / ``other``, null outside the window, under the sdv or strict_window rules."""
+def _choice(
+    rules: str,
+    window: tuple[float | pl.Expr, float | pl.Expr],
+    go_floor: float | pl.Expr,
+    shot_clock: float | pl.Expr = TWO_FOR_ONE_SHOT_CLOCK,
+) -> pl.Expr:
+    """``went`` / ``held`` / ``other``, null outside the window, under the sdv or strict_window rules.
+
+    The college flags pass their rules as columns (a frame can span rule eras); ``shot_clock`` is for ``"sdv"`` only.
+    """
     c, end = pl.col("change_clock"), pl.col("end_seconds_remaining")
     if rules == "sdv":
         in_window = (c > window[0]) & (c <= window[1])
         went = pl.col("first_shot_clock") >= go_floor
-        held = end <= TWO_FOR_ONE_SHOT_CLOCK
+        held = end <= shot_clock
     else:
         sts = pl.col("seconds_to_first_shot")
         late_ok = (pl.col("period") != 4) | (pl.col("margin_at_change").abs() <= _STRICT_LATE_MARGIN)
@@ -903,14 +912,23 @@ def two_for_one_summary(
         See Also:
             * :func:`add_two_for_one_flags` -- the flags this summarizes.
     """
+    _check_boot(n_boot, ci)
+    keys = list(by)
+    return _summarize(_summary_rows(flagged, keys, exclude_garbage, late_margin_max), keys, n_boot, ci, seed)
+
+
+def _check_boot(n_boot: int, ci: float) -> None:
+    """The summary's bootstrap arguments (see its ``Raises``)."""
     if n_boot < 1:
         raise ValueError(f"n_boot must be at least 1, not {n_boot}")
     if not 0 < ci < 1:
         raise ValueError(f"ci must be strictly between 0 and 1, not {ci}")
-    keys = list(by)
-    w = _summary_rows(flagged, keys, exclude_garbage, late_margin_max)
+
+
+def _summarize(w: pl.DataFrame, keys: list[str], n_boot: int, ci: float, seed: int) -> pl.DataFrame:
+    """:func:`two_for_one_summary`'s table from the window possessions :func:`_summary_rows` kept."""
     if w.is_empty():
-        return pl.DataFrame(schema={**{k: flagged.schema[k] for k in keys}, **TWO_FOR_ONE_SUMMARY_SCHEMA})
+        return pl.DataFrame(schema={**{k: w.schema[k] for k in keys}, **TWO_FOR_ONE_SUMMARY_SCHEMA})
 
     def rate(col: str, choice: str) -> pl.Expr:
         return pl.col(col).filter(pl.col("two_for_one") == choice).cast(pl.Float64).mean()
@@ -934,11 +952,17 @@ def two_for_one_summary(
     return out.select(*keys, *(pl.col(c).cast(t) for c, t in TWO_FOR_ONE_SUMMARY_SCHEMA.items())).sort(keys or "games")
 
 
-def _summary_rows(flagged: pl.DataFrame, keys: list[str], exclude_garbage: bool, late_margin_max: int) -> pl.DataFrame:
+def _summary_rows(
+    flagged: pl.DataFrame,
+    keys: list[str],
+    exclude_garbage: bool,
+    late_margin_max: int,
+    last_period: int | pl.Expr = 4,
+) -> pl.DataFrame:
     """The window possessions :func:`two_for_one_summary` keeps, with ``_extra_1s`` and the clock ``_bin``.
 
     ``_bin`` is ``ceil(change_clock)``: bin ``b`` holds ``(b - 1, b]``, the window's own shape and
-    the calibration script's bins.
+    the calibration script's bins. ``last_period`` is regulation's last period, where the margin gate starts.
     """
     need = [*keys, *_SEQ_KEYS, "possession_number", "defense_team_id", "points", *TWO_FOR_ONE_SCHEMA]
     if exclude_garbage:
@@ -946,7 +970,7 @@ def _summary_rows(flagged: pl.DataFrame, keys: list[str], exclude_garbage: bool,
     missing = [c for c in dict.fromkeys(need) if c not in flagged.columns]
     if missing:
         raise ValueError(f"flagged is missing columns {missing}")
-    late_ok = (pl.col("period") < 4) | (pl.col("margin_at_change").abs() <= late_margin_max)
+    late_ok = (pl.col("period") < last_period) | (pl.col("margin_at_change").abs() <= late_margin_max)
     f = flagged.with_row_index("_row")
     # the sensitivity: the ball back only with 1.0 s or more on its change clock
     back_1s = _after_opponent(f, pl.col("change_clock") >= 1.0).select("_row", pl.col("_back").alias("_extra_1s"))

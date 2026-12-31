@@ -414,6 +414,8 @@ def load_nba_stats_synergy(
 
     Since 2024-25 stats.nba.com leaves a traded player's later team out of most play types (offensive ``cut``, ``misc``,
     ``offrebound``, ``spotup``, ``transition``; defensive ``isolation``, ``prballhandler``, ``spotup``): never sum them.
+    A few one-team players who signed during the season have the same gap, and 2023-24 lacks rows of any type for about
+    a third of players. ``poss / poss_pct`` gives a player's full possessions with a team, so it shows what is missing.
 
     Args:
         seasons (int | Iterable[int]): Season START year(s), e.g. ``2024`` for
@@ -434,17 +436,15 @@ def load_nba_stats_synergy(
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: One row per player per play type per type grouping per
-        season type per per mode. ``season`` is the END year (``2025`` for 2024-25), the published
-        assets' own stamp; ``season_id`` is stats.nba.com's code (``22024``).
-        An empty frame when no requested season is published.
+        pl.DataFrame: One row per player per play type per type grouping per season type per per mode. ``season`` is
+        the END year (``2025`` for 2024-25), the published assets' own stamp; ``season_id`` is stats.nba.com's code
+        (``22024``). An empty frame when no requested season is published.
 
     Raises:
         ValueError: If a filter value is unknown, or if ``play_type`` and
             ``type_grouping`` select no published file (e.g. a defensive ``cut``).
         SeasonNotFoundError: If any requested season is below 2015.
-        AssetFetchError: If a release asset request fails (a 403 or an exhausted
-            retry budget) -- distinct from an absent season, which is skipped.
+        AssetFetchError: If a release asset request fails (a 403 or an exhausted retry budget), unlike an absent season.
 
     Example:
         Quick start::

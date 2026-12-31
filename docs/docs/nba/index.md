@@ -20,7 +20,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 326 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 327 | — |
 
 ## ESPN {#espn}
 
@@ -338,6 +338,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 
 ### IDs and crosswalks {#ids-and-crosswalks}
 
+- [`nba_bbref_player_ids`](reference/additional/ids-and-crosswalks#nba_bbref_player_ids)
 - [`nba_crosswalks_from_archive`](reference/additional/ids-and-crosswalks#nba_crosswalks_from_archive)
 - [`nba_player_crosswalk`](reference/additional/ids-and-crosswalks#nba_player_crosswalk)
 - [`nba_schedule_crosswalk`](reference/additional/ids-and-crosswalks#nba_schedule_crosswalk)

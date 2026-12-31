@@ -3,12 +3,12 @@ sportsdataverse-py NOTICE
 
 sportsdataverse-py is distributed under the MIT License (see LICENSE).
 
-It contains code and test-only fixtures derived from the following third-party
-projects. Their copyright and attribution notices are retained below: per
-Apache-2.0 Section 4 for the projects licensed under the Apache License,
-Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0), and the MIT
-permission notice for nflfastR. None of the upstream projects ships a NOTICE
-file of its own.
+It contains code, one data file and test-only fixtures derived from the
+following third-party projects. Their copyright and attribution notices are
+retained below: per Apache-2.0 Section 4 for the projects licensed under the
+Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0), and
+the MIT permission notice for nflfastR. None of the upstream projects ships a
+NOTICE file of its own.
 
 -------------------------------------------------------------------------------
 cbb-on-off-analyzer  —  https://github.com/Alex-At-Home/cbb-on-off-analyzer
@@ -97,6 +97,16 @@ Lahman Baseball Database  —  https://sabr.org/lahman-database/
   distributed wheel or sdist. The load_mlb_lahman_* functions download the
   tables, which keep that license too: credit SABR, and share anything adapted
   from them under the same license.
+
+-------------------------------------------------------------------------------
+sport_analytics_tools  —  https://github.com/shufinskiy/sport_analytics_tools
+  Copyright (c) shufinskiy and contributors. Licensed under Apache-2.0.
+
+  The player id list mapping_nba_ids/mapping_nba_ids.csv was used to make:
+      sportsdataverse/nba/data/nba_bbref_player_ids.csv
+  It was changed: only the ids and the nba.com name are kept, a match-method
+  and a note column were added, and seventeen ids were removed.
+  nba_bbref_player_ids.md beside the file lists them with the reasons.
 
 -------------------------------------------------------------------------------
 Each port is a faithful translation of the upstream logic; documented

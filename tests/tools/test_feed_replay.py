@@ -45,7 +45,7 @@ def test_direct_adapter_and_reader_comparisons(tmp_path):
         ]
         total = sum(len(v["frames"][""]) for v in direct)
         total += sum(len(f) for k, f in panel("espn.event_eras")[0].items() if k.endswith(mode))
-        assert total == 1496
+        assert total == 1617
         for section in ("boxscore_player", "boxscore_team", "plays", "winprobability"):
             assert any(
                 v["frames"][""].height and v["native"]

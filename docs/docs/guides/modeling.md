@@ -145,6 +145,7 @@ constant, so you can load only those.
 | `basketball_percentiles` | `basketball_team_games`, `basketball_percentiles` | The 1st to 99th percentile of 24 team-game rates for an NBA, WNBA or college season |
 | `defense_vs_position` | `defense_vs_position` | EPA per play, success and explosive rates each defense allowed to QBs, RBs, WRs and TEs |
 | `chain_maps` | `nba_chain_steps`, `ncaa_basketball_chain_steps`, `football_chain_steps`, `nhl_chain_steps`, `mlb_inning_chain_steps`, `mlb_count_chain_steps`, then `chain_transitions`, `chain_starts`, `chain_game_check` | How a possession, drive, stretch between whistles, half-inning or at-bat moves from state to state, how often, and what each state is worth |
+| `chain_adjust` | `chain_adjusted_splits` | Points a drive by score or drive start with the offense and defense taken out |
 | `fantasy_luck` | `espn_fantasy_season` or `sleeper_fantasy_season`, then `fantasy_luck`, `fantasy_playoff_odds` | Expected wins, luck and playoff odds for every team in a public head-to-head points fantasy league |
 
 The football functions take CFB or NFL; `shot_events` / `shot_attempts` take NBA or
@@ -201,6 +202,18 @@ from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, chain_transit
 steps = football_chain_steps(cfb_pbp.select(FOOTBALL_COLUMNS["cfb"]), "cfb")
 table = chain_transitions(steps, league="CFB", season="2024", provider="ESPN", producer="sdv-py")
 print(table.filter(pl.col("node") == "4th down, red zone").select("edge", "next_node", "share", "value_from_node"))
+```
+
+Two football options are off unless you ask. `nodes="yards_to_endzone"` reads the field in ten-yard bands, which cuts
+the error of a state's value about in half against the three field zones. `teams=True` adds the two teams, and
+`chain_adjusted_splits` then takes both out of a split. In the 2025 college season, teams leading by 9 or more scored
+2.76 points a drive and teams trailing by 9 or more 1.54; against equal opposition those are 2.02 and 2.21.
+
+```python
+from sportsdataverse.analytics.chain_adjust import chain_adjusted_splits
+
+steps = football_chain_steps(cfb_pbp.select(FOOTBALL_COLUMNS["cfb"]), "cfb", teams=True)
+print(chain_adjusted_splits(steps, "score_state").select("split_value", "points_per_unit", "adjusted_points_per_unit"))
 ```
 
 Import from the modules themselves (`from sportsdataverse.analytics.paper_index import ...`):

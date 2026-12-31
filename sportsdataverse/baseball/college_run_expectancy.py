@@ -293,11 +293,22 @@ def college_baseball_state(plays: dict[str, Any], *, league: str) -> pl.DataFram
     return _state_frame(recs, game_id, before)
 
 
+def _first_cut_bottom(league: str, run_rule: bool) -> int:
+    """First inning whose bottom half RE24 leaves out: the last scheduled one, or the run-ahead rule's first."""
+    constants = get_college_baseball_constants(league)
+    if not run_rule:
+        return constants.innings
+    if constants.run_rule_inning is None:
+        raise ValueError(f"run_rule=True needs a league-wide run-ahead rule, and {league!r} has none")
+    return constants.run_rule_inning
+
+
 def college_baseball_re24(
     seasons: int | list[int] | None = None,
     *,
     league: str,
     state: pl.DataFrame | None = None,
+    run_rule: bool = False,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Empirical RE24 run-expectancy matrix by base-out state, for one college league.
@@ -308,6 +319,12 @@ def college_baseball_re24(
     beyond (:attr:`CollegeBaseballConstants.innings` -- 9 for baseball, 7 for
     softball; same selection-bias exclusion MLB's RE24 applies at inning 9).
     Computed on demand; no bundled artifact.
+
+    A softball game also ends when the home team goes eight runs ahead in the
+    bottom of the 5th or 6th, which cuts that half short. By default those
+    halves stay in. ``run_rule=True`` drops the bottom of every inning from the
+    5th on, whether or not the rule ended it: dropping only the halves it ended
+    would throw out big innings and nothing else.
 
     Args:
         seasons: One season (int) or a list of seasons. Currently unused --
@@ -321,6 +338,8 @@ def college_baseball_re24(
         state: Pre-built :func:`college_baseball_state` output (optionally
             ``pl.concat``-ed across many games) -- skips the (currently
             unimplemented) network path; primarily for tests / offline reuse.
+        run_rule: Also drop the bottom of every inning the run-ahead rule can
+            end early (softball only).
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -333,6 +352,10 @@ def college_baseball_re24(
         | run_expectancy | Float64 | Mean runs scored through the end of the half-inning |
         | n | Int64 | Number of plate appearances observed in this state |
 
+    Raises:
+        ValueError: ``league`` is unknown, or ``run_rule=True`` for baseball, which has
+            no run-ahead rule that every conference plays.
+
     Example:
         Quick start::
 
@@ -344,7 +367,7 @@ def college_baseball_re24(
 
             matrix.filter(pl.col("base_state") == "___").sort("outs")
     """
-    constants = get_college_baseball_constants(league)
+    first_cut_bottom = _first_cut_bottom(league, run_rule)
     if state is None or state.height == 0:
         out = pl.DataFrame(schema=_MATRIX_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
@@ -357,7 +380,7 @@ def college_baseball_re24(
         state.filter(
             pl.col("half").is_in(["top", "bottom"])
             & (pl.col("inning") > 0)
-            & ~((pl.col("half") == "bottom") & (pl.col("inning") >= constants.innings))
+            & ~((pl.col("half") == "bottom") & (pl.col("inning") >= first_cut_bottom))
         )
         .with_columns(valid_state.fill_null(False).alias("_valid_state"))
         .sort(["game_id", "play_seq", "_valid_state"], maintain_order=True)

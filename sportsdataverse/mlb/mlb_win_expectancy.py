@@ -45,7 +45,7 @@ _WE_TABLE_SCHEMA = {
 }
 _WE_SCHEMA = {"game_id": pl.Utf8, "at_bat_index": pl.Int64, "half": pl.Utf8, "home_win_exp": pl.Float64}
 _WPA_SCHEMA = {"game_id": pl.Utf8, "at_bat_index": pl.Int64, "wpa": pl.Float64}
-_LI_SCHEMA = {**{k: v for k, v in _WE_TABLE_SCHEMA.items() if k != "home_win_exp"}, "leverage_index": pl.Float64}
+_LI_SCHEMA = {**{k: _WE_TABLE_SCHEMA[k] for k in _WE_KEY}, "leverage_index": pl.Float64}
 
 
 def _inning_capped() -> pl.Expr:
@@ -383,7 +383,8 @@ def leverage_index(
             li = leverage_index(states, table, results=results)
     """
     if states.height == 0 or we_table.height == 0:
-        return pl.DataFrame(schema=_LI_SCHEMA)
+        empty = pl.DataFrame(schema=_LI_SCHEMA)
+        return empty.to_pandas() if return_as_pandas else empty
     if (
         results is None
         and (we_table.get_column("scheduled_innings", default=pl.Series([_REGULATION])) != _REGULATION).any()

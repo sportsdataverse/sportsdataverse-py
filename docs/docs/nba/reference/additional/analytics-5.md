@@ -361,7 +361,7 @@ on_off.sort("net_rtg_diff_rank").head()
 
 ### nba_player_play_styles {#nba_player_play_styles}
 
-`nba_player_play_styles(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nba_player_play_styles(seasons: 'int | list[int]', *, covered_only: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Offensive and defensive play-style archetypes per player-season (BB-D20).
 
@@ -374,6 +374,7 @@ of the season's most minutes (`PLAYER_MIN_SHARE`).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). Offense covers 2016+, defense 2018+; an uncovered side is null. |
+| `covered_only` | `bool` | `False` | Fix the play-type shares of players the Synergy release covers in part, mostly players traded since 2024-25 whose later team it leaves out of several play types: each share is taken over the possessions of the teams that do list the type. Adds `off_syn_coverage` and `def_syn_coverage`, the share of a player's possessions the release accounts for (always 1 for defense through 2022-23, where a missing row can't be told). Off by default. The fitted centers are the same either way. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**

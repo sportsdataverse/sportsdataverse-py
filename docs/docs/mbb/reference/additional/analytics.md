@@ -21,6 +21,21 @@ in that clump (`Concurrency.ConcurrentClump`).
 | `evs` | `list[RawGameEvent]` | `<factory>` | The raw game events in this clump, in chronological order. |
 | `lineups` | `list[LineupEvent]` | `<factory>` | The lineups (if any) whose `end_min` falls in this clump. |
 
+### NcaaTwoForOneRule {#NcaaTwoForOneRule}
+
+`NcaaTwoForOneRule(first_season: ForwardRef('int'), shot_clock: ForwardRef('float'), go_floor: ForwardRef('float'), last_period: ForwardRef('int'))`
+
+One rule era: its first season (the ending year), shot clock, go floor and regulation's last period.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `first_season` | `ForwardRef('int')` |  |  |
+| `shot_clock` | `ForwardRef('float')` |  |  |
+| `go_floor` | `ForwardRef('float')` |  |  |
+| `last_period` | `ForwardRef('int')` |  |  |
+
 ### PossState {#PossState}
 
 `PossState(team_stats: 'PossCalcFragment', opponent_stats: 'PossCalcFragment', prev_clump: 'ConcurrentClump') -> None`

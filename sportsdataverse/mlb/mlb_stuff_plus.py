@@ -145,6 +145,14 @@ def mlb_stuff_plus(
     postseason pitch is measured against that pitcher's regular-season
     baseline.
 
+    Warning: the bundled model fails its own skill check. Its scores should
+    rise with Savant's run value per 100 pitches, which is also better for the
+    pitcher when higher. On 42 held-out 2024 arsenals they fall with it (rank
+    correlation -0.22, where at least +0.20 is required), and in 2025 and 2026
+    there is almost no relation (+0.03 both years). Do not use Stuff+ to rank
+    pitchers until the model is replaced: see
+    `issue #1894 <https://github.com/sportsdataverse/sportsdataverse-py/issues/1894>`_.
+
     Args:
         pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`
             (needs ``velo_z``, ``spin_z``, ``pfx_x_z``, ``pfx_z_z``,

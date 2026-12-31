@@ -37,13 +37,13 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,330 of 1,330 handwritten modules** are checked by mypy.
-The full gate includes 1,533 paths across the library and tooling.
+**1,338 of 1,338 handwritten modules** are checked by mypy.
+The full gate includes 1,542 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
 | `_common` | 42 | 42 |
-| `analytics` | 8 | 8 |
+| `analytics` | 9 | 9 |
 | `aquatics` | 3 | 3 |
 | `australian_football` | 5 | 5 |
 | `baseball` | 22 | 22 |
@@ -58,15 +58,15 @@ The full gate includes 1,533 paths across the library and tooling.
 | `hockey` | 69 | 69 |
 | `hockeytech` | 12 | 12 |
 | `lacrosse` | 5 | 5 |
-| `mbb` | 116 | 116 |
+| `mbb` | 117 | 117 |
 | `mlb` | 54 | 54 |
 | `mma` | 4 | 4 |
-| `nba` | 118 | 118 |
+| `nba` | 120 | 120 |
 | `nbagl` | 4 | 4 |
 | `nfl` | 107 | 107 |
 | `nhl` | 46 | 46 |
 | `odds` | 8 | 8 |
-| `package root` | 48 | 48 |
+| `package root` | 49 | 49 |
 | `providers` | 30 | 30 |
 | `pwhl` | 12 | 12 |
 | `racing` | 8 | 8 |
@@ -75,7 +75,7 @@ The full gate includes 1,533 paths across the library and tooling.
 | `rugby_league` | 3 | 3 |
 | `schemas` | 1 | 1 |
 | `scrape` | 39 | 39 |
-| `soccer` | 38 | 38 |
+| `soccer` | 41 | 41 |
 | `sumo` | 3 | 3 |
 | `tennis` | 4 | 4 |
 | `ultimate` | 3 | 3 |

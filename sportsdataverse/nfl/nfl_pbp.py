@@ -864,6 +864,12 @@ def _nfl_standing_text() -> pl.Expr:
     return pl.when(cut_off.fill_null(False)).then(text).otherwise(standing)
 
 
+def _nfl_only_declined() -> pl.Expr:
+    """A foul turned down leaves the ball at the snap, unless another foul that stands is walked off."""
+    walked_off = _nfl_standing_text().str.contains(_NFL_WALKED_OFF_RE.pattern)
+    return (pl.col("type.text") == "Penalty") & pl.col("text").str.contains(r"(?i)declined") & (walked_off == False)
+
+
 def _nfl_no_play() -> pl.Expr:
     """Whether a penalty wiped the play out (needs ``season``, ``scoringPlay``, ``orig_play_type``, ``end.down``).
 
@@ -3511,10 +3517,7 @@ def _field_position(plays: pl.DataFrame, init: dict) -> pl.DataFrame:
             .alias("end.yard"),
         )
         .with_columns(
-            pl.when((pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(r"(?i)declined")))
-            .then(pl.col("start.yard"))
-            .otherwise(pl.col("end.yard"))
-            .alias("end.yard"),
+            pl.when(_nfl_only_declined()).then(pl.col("start.yard")).otherwise(pl.col("end.yard")).alias("end.yard"),
         )
         .with_columns(
             pl.when(pl.col("end.yardLine").is_null() == False)
@@ -3529,7 +3532,7 @@ def _field_position(plays: pl.DataFrame, init: dict) -> pl.DataFrame:
             .alias("start.distance"),
         )
         .with_columns(
-            pl.when((pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(r"(?i)declined")))
+            pl.when(_nfl_only_declined())
             .then(pl.col("start.yardsToEndzone"))
             .otherwise(pl.col("end.yardsToEndzone"))
             .alias("end.yardsToEndzone"),

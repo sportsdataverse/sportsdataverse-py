@@ -1,0 +1,25 @@
+schema: chain_adjusted_splits
+kind: dataframe
+hand_authored: true
+columns:
+- name: split
+  type: character
+  description: ''
+- name: split_value
+  type: character
+  description: ''
+- name: units
+  type: integer
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: points_per_unit
+  type: double
+  description: ''
+- name: adjusted_points_per_unit
+  type: double
+  description: ''
+- name: std_error
+  type: double
+  description: ''

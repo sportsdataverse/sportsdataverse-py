@@ -211,6 +211,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pff_ufl_teams](python-helpers/pff-premium-stats-legacy-7.md#pff_ufl_teams) | LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers). Teams / franchise groups + games for a league-season |
 | [pff_ufl_teams_overview](python-helpers/pff-premium-stats-legacy-7.md#pff_ufl_teams_overview) | LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers). Team overview table (By Team landing) |
 
+## sportsdataverse-data releases
+
+| Function | Summary |
+|---|---|
+| [load_source_pbp](python-helpers/sportsdataverse-data-releases.md#load_source_pbp) | Load play-by-play as one source supplies it, with nothing repaired, reordered or modeled. |
+
 ## stats.ncaa.org
 
 | Function | Summary |
@@ -262,6 +268,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [basketball_percentiles](python-helpers/analytics.md#basketball_percentiles) | The percentile ladder of a season's team-games, one season after another. |
 | [basketball_team_games](python-helpers/analytics.md#basketball_team_games) | One row per team and game with the rates a percentile ladder ranks. |
+| [chain_adjusted_splits](python-helpers/analytics.md#chain_adjusted_splits) | What a drive is worth in each split, adjusted for the offense and the defense on the field. |
 | [chain_game_check](python-helpers/analytics.md#chain_game_check) | Game by game: points on the chain, points known to be off it, and the final score. |
 | [chain_starts](python-helpers/analytics.md#chain_starts) | Where units start and what one is worth: the first draw of a simulator. |
 | [chain_transitions](python-helpers/analytics.md#chain_transitions) | From each node: what happens, where it goes, how often, and what it is worth. |
@@ -281,7 +288,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_basketball_chain_steps](python-helpers/analytics.md#ncaa_basketball_chain_steps) | Possession steps for men's or women's college basketball from the stats.ncaa.org releases. |
 | [nflfastr_attempts](python-helpers/analytics.md#nflfastr_attempts) | The same attempts from `nfl_model_pbp` (the nflfastR shape), which carries air yards. |
 | [nhl_chain_steps](python-helpers/analytics.md#nhl_chain_steps) | Steps between whistles for the NHL, seen from the team that won the faceoff. |
-| [rolling_windows](python-helpers/analytics.md#rolling_windows) | Rolling-window form for every entity with an event in `season`. |
+| [rolling_windows](python-helpers/analytics-2.md#rolling_windows) | Rolling-window form for every entity with an event in `season`. |
 | [shot_attempts](python-helpers/analytics-2.md#shot_attempts) | Regular-season (`season_type_id` `"2"`) and playoff (`"4"`) shots; success = |
 | [shot_events](python-helpers/analytics-2.md#shot_events) | Field-goal-attempt events from released `{nba,wnba}_stats_shots`. |
 | [sleeper_fantasy_season](python-helpers/analytics-2.md#sleeper_fantasy_season) | Fetch a Sleeper league's regular season (three requests, plus one per week). |

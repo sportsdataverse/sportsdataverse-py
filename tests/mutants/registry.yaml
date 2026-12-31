@@ -11289,6 +11289,26 @@
   expected: kill
   note: Fitting on every season would put the holdout seasons inside the centers they are scored against.
 
+- id: nm1031-synergy-covered-base
+  group: bb-play-style
+  finding: NM-1031
+  file: sportsdataverse/nba/nba_play_style.py
+  snippet: 'gap = ((usual <= _ADDS_UP) & (pl.col("_unlisted") - pl.col("_floor") > usual)).fill_null(False)'
+  mutant: 'gap = pl.lit(False)'
+  test: tests/nba/test_nba_play_style.py -k test_covered_only_takes_a_traded_players_shares_over_the_team_that_lists_them
+  expected: kill
+  note: Without the gap test a traded player's spot-ups with one team are divided by both teams' possessions.
+
+- id: nm1031-synergy-adds-up
+  group: bb-play-style
+  finding: NM-1031
+  file: sportsdataverse/nba/nba_play_style.py
+  snippet: '(usual <= _ADDS_UP)'
+  mutant: 'pl.lit(True)'
+  test: tests/nba/test_nba_play_style.py -k test_covered_only_flags_nothing_where_complete_rows_do_not_add_up
+  expected: kill
+  note: Through 2022-23 the defensive rows do not add up for anyone, so one-team players would be marked as missing rows.
+
 - id: bb-ps-synergy-implied-total
   group: bb-play-style
   finding: BB-D20
@@ -19854,3 +19874,13 @@
   test: tests/cfb/test_cfb_takeover_states.py -k "review_took_back"
   expected: kill
   note: "A first down a review took back would count."
+
+- id: nfl-declined-beside-enforced
+  group: nfl-no-play
+  finding: NM-1058
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '.str.contains(r"(?i)declined") & (walked_off == False)'
+  mutant: '.str.contains(r"(?i)declined")'
+  test: tests/nfl/test_nfl_declined_beside_enforced.py
+  expected: kill
+  note: "A declined foul would put the ball back at the snap on a play another foul walked off."

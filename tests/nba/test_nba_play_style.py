@@ -91,6 +91,129 @@ def test_synergy_mix_is_stats_nba_com_frequency():
     assert diff < DIFF_GATE
 
 
+DONCIC, LAKERS = 1629029, 1610612747
+
+
+def _shares(mix: pl.DataFrame, player_id: int) -> dict[str, float]:
+    return mix.filter(pl.col("player_id") == player_id).to_dicts()[0]
+
+
+def test_covered_only_takes_a_traded_players_shares_over_the_team_that_lists_them():
+    """Luka Doncic, 2024-25: the Lakers rows stop at five types, 500 of the 769 possessions they imply.
+
+    Spot-up, transition, cut and putbacks are listed for Dallas only, so their shares are Dallas's
+    own published frequencies; isolation is listed for both teams and stays over both.
+    """
+    syn = _raw("synergy")
+    rows = syn.filter((pl.col("player_id") == DONCIC) & (pl.col("type_grouping") == "Offensive"))
+    assert rows.filter(pl.col("team_id") == LAKERS)["poss"].sum() == 500
+    old = _shares(nps.synergy_mix(syn, by="player_id", grouping="Offensive"), DONCIC)
+    new = _shares(nps.synergy_mix(syn, by="player_id", grouping="Offensive", covered_only=True), DONCIC)
+    published = dict(
+        rows.filter(pl.col("team_id") != LAKERS).select(pl.col("play_type").str.to_lowercase(), "poss_pct").rows()
+    )
+    for t in ("spotup", "transition", "cut", "offrebound"):
+        assert new[f"pt_{t}"] == pytest.approx(published[t], abs=0.0015)  # poss_pct has three decimals
+        assert old[f"pt_{t}"] < 0.5 * new[f"pt_{t}"]
+    for t in ("isolation", "prballhandler", "postup", "handoff", "offscreen", "prrollman"):
+        assert new[f"pt_{t}"] == old[f"pt_{t}"]
+    assert new["syn_poss"] == old["syn_poss"] == pytest.approx(1368.7, abs=0.1)
+    assert new["syn_coverage"] == pytest.approx(1 - 268.7 / 1368.7, abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    ("grouping", "types", "changed", "before", "after", "others"),
+    # observed: medians 0.641 -> 0.903 against 0.933, and 0.510 -> 0.974 against 0.999
+    [("Offensive", nps._OFF_TYPES, 35, 0.70, 0.88, 0.93), ("Defensive", nps._DEF_TYPES, 13, 0.60, 0.95, 0.99)],
+)
+def test_covered_only_moves_only_players_with_two_teams(grouping, types, changed, before, after, others):
+    syn = _raw("synergy")
+    old = nps.synergy_mix(syn, by="player_id", grouping=grouping).sort("player_id")
+    new = nps.synergy_mix(syn, by="player_id", grouping=grouping, covered_only=True).sort("player_id")
+    cols = [c for c in old.columns if c not in ("player_id", "season", "syn_poss")]
+    assert len(cols) == len(types) and new.columns == [*old.columns, "syn_coverage"]
+    teams = syn.filter(pl.col("type_grouping") == grouping).group_by("player_id").agg(pl.col("team_id").n_unique())
+    both = (
+        old.select("player_id", "syn_poss", before=pl.sum_horizontal(cols))
+        .join(new.select("player_id", "syn_coverage", after=pl.sum_horizontal(cols)), on="player_id")
+        .join(teams, on="player_id")
+    )
+    moved = both.filter((pl.col("after") - pl.col("before")).abs() > 1e-9)
+    assert moved.height == changed and (moved["team_id"] > 1).all() and (moved["syn_coverage"] < 1).all()
+    assert (moved["after"] > moved["before"]).all()
+    assert moved["before"].median() < before and moved["after"].median() > after
+    whole = both.filter((pl.col("syn_coverage") == 1) & (pl.col("syn_poss") >= 200))
+    assert whole.height > 300 and whole["after"].median() > others
+    # nobody whose rows are complete moves, to the last bit
+    full = new.filter(pl.col("syn_coverage") == 1).select(old.columns)
+    assert full.equals(old.join(full.select("player_id"), on="player_id", how="semi"))
+
+
+def test_covered_only_flags_nothing_without_a_full_stint_to_measure_against():
+    """With no stint listing all eleven types there is no usual unlisted share, so nothing is called a gap."""
+    syn = _raw("synergy").filter(pl.col("play_type") != "Cut")
+    old = nps.synergy_mix(syn, by="player_id", grouping="Offensive").sort("player_id")
+    new = nps.synergy_mix(syn, by="player_id", grouping="Offensive", covered_only=True).sort("player_id")
+    assert (new["syn_coverage"] == 1).all() and new.select(old.columns).equals(old)
+
+
+def test_covered_only_flags_nothing_where_complete_rows_do_not_add_up():
+    """2015-16 defense: even players with all seven types have up to 43% unlisted, so an absent type proves nothing."""
+    syn = pl.read_parquet(FIX / "nba_synergy_defensive_2016.parquet")
+    old = nps.synergy_mix(syn, by="player_id", grouping="Defensive").sort("player_id")
+    new = nps.synergy_mix(syn, by="player_id", grouping="Defensive", covered_only=True).sort("player_id")
+    assert new.height > 390 and new.filter(pl.col("syn_coverage") < 1).height == 0
+    assert new.select(old.columns).equals(old)
+
+
+def test_covered_only_reaches_the_public_frames(monkeypatch):
+    """Off by default; on, the features and both sides' styles carry the coverage and use the new shares."""
+    raw = {f: _raw(f"player_tracking_{f}") for f in ("drives", "possessions", "catchshoot", "pullupshot", "passing")}
+
+    def load(season, side, entity, covered_only=False):
+        if side == "offense":
+            return nps.offense_player_features(
+                _raw("synergy"), _raw("player_stats_scoring"), raw, covered_only=covered_only
+            )
+        return nps.defense_player_features(
+            _raw("synergy"),
+            _raw("matchups_rollup"),
+            _raw("hustle_player"),
+            _raw("player_tracking_defense"),
+            covered_only=covered_only,
+        )
+
+    monkeypatch.setattr(nps, "_load_season", load)
+    old, new = nps.nba_player_play_styles(2025), nps.nba_player_play_styles(2025, covered_only=True)
+    added = {"off_syn_coverage", "def_syn_coverage"}
+    assert set(new.columns) - set(old.columns) == added and not added & set(old.columns)
+    assert old.select("player_id", "min").equals(new.select("player_id", "min"))
+    who = pl.col("player_name") == "Dorian Finney-Smith"  # Brooklyn, then the Lakers
+    assert old.filter(who)["def_archetype"].item() == "guard defender"
+    assert new.filter(who)["def_archetype"].item() == "wing defender / screen chaser"
+    assert new.filter(who)["def_syn_coverage"].item() == pytest.approx(0.447, abs=1e-3)
+    feats = nps.nba_play_style_features(2025, covered_only=True)
+    assert feats.columns[-1] == "syn_coverage" and "syn_coverage" not in nps.nba_play_style_features(2025).columns
+    empty = nps.nba_play_style_features(2010, covered_only=True)
+    assert empty.schema == feats.schema and empty.height == 0
+    assert nps.nba_player_play_styles(2010, covered_only=True).columns == new.columns
+
+
+def test_a_season_asked_for_twice_is_loaded_once(monkeypatch):
+    """The two sides are joined on (player_id, season), so a repeated season used to give each player four rows."""
+    loads = []
+
+    def load(season, side, entity, covered_only=False):
+        loads.append((season, side))
+        return _corpus(side, entity).filter(pl.col("season") == season)
+
+    monkeypatch.setattr(nps, "_load_season", load)
+    once = nps.nba_player_play_styles(2025)
+    loads.clear()
+    assert nps.nba_player_play_styles([2025, 2025]).equals(once)
+    assert loads == [(2025, "offense"), (2025, "defense")]
+
+
 def test_offense_player_builder_reproduces_the_corpus():
     trk = {f: _raw(f"player_tracking_{f}") for f in ("drives", "possessions", "catchshoot", "pullupshot", "passing")}
     built = nps.offense_player_features(_raw("synergy"), _raw("player_stats_scoring"), trk)
@@ -201,7 +324,7 @@ def test_known_2025_players(side, name, label):
 def test_public_frames_join_both_sides(monkeypatch):
     """Offense covers 2017, defense starts 2018: a 2017 player row carries a null defense side."""
 
-    def fake(seasons, *, side, entity, return_as_pandas=False):
+    def fake(seasons, *, side, entity, covered_only=False, return_as_pandas=False):
         f = _corpus(side, entity)
         return f.filter(pl.col("season").is_in(nps._seasons(seasons, side, entity)))
 

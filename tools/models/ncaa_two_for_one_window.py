@@ -36,7 +36,8 @@ at 2020, the first season both reset the clock to 20 after an offensive rebound,
 Result: the NBA rule does not transfer to college. The clocks are good enough and the floor is there (36 s for
 the men's 30-second clock, 34-35 for the women's, 41 for the men's 35; the 20-second reset did not move it),
 but no 1-second bin of any regime reaches ``EXCESS_MIN``, where the NBA's peaks above 0.25, so the rule gives
-no window and the library has no college flag. That is not "college teams never do it": against the nearer
+no window. ``sportsdataverse.mbb.ncaa_two_for_one_flags`` moves the NBA's to these floors instead and marks what
+teams did, not what they meant. That is not "college teams never do it": against the nearer
 baseline the men's hurry since 2019-20 is 0.039, with every second from 45 to 52 between 0.040 and 0.054
 (``excess_near``), it has grown since 2011, and one team a league stands out (St. Thomas's men, Creighton's
 women) after correcting for about 360 teams and for ``z`` spreading wider than chance (standard deviations 1.3

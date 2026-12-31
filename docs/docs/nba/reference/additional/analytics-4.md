@@ -513,7 +513,7 @@ print(clean["is_transition_ctg"].mean())
 
 ### nba_play_style_features {#nba_play_style_features}
 
-`nba_play_style_features(seasons: 'int | list[int]', *, side: 'str' = 'offense', entity: 'str' = 'player', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nba_play_style_features(seasons: 'int | list[int]', *, side: 'str' = 'offense', entity: 'str' = 'player', covered_only: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The play-style clustering features, one row per qualifying player- or team-season.
 
@@ -524,6 +524,7 @@ The play-style clustering features, one row per qualifying player- or team-seaso
 | `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). Seasons before `NBA_PLAY_STYLE_FIRST_SEASON` are skipped. |
 | `side` | `str` | `'offense'` | `"offense"` or `"defense"`. |
 | `entity` | `str` | `'player'` | `"player"` or `"team"`. |
+| `covered_only` | `bool` | `False` | Fix the play-type shares of players the Synergy release covers in part, mostly players traded since 2024-25 whose later team it leaves out of several play types: each share is taken over the possessions of the teams that do list the type. Adds `syn_coverage`, the share of a player's possessions the release accounts for (always 1 for defense through 2022-23, where a missing row can't be told). Off by default, and it changes nothing for `entity="team"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**

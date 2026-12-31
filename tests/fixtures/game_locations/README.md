@@ -23,3 +23,7 @@ dropped or changed; only the columns (or JSON keys) `tools/build_game_locations.
 right one, in the wrong state), and the college games in `PLAYED_AT`. They come from `cfb_schedules`,
 `espn_mens_college_basketball_schedules` and `espn_womens_college_basketball_schedules`; `league` was added, and ids are
 whole numbers.
+
+`unplaced_college_games.parquet` (downloaded 2026-12-31) holds the 568 games of `tools/data/game_sites.csv` as
+`espn_mens_college_basketball_schedules` and `espn_womens_college_basketball_schedules` publish them, all without a
+venue id, in the same columns.

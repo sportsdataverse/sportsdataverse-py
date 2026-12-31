@@ -124,7 +124,7 @@ def _college(league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
 @pytest.mark.parametrize("row", build.WRONG_ARENAS, ids=lambda r: f"{r[0]}-{r[1]}-{r[4]}")
 def test_home_games_listed_in_another_schools_arena_move_to_the_teams_own(row):
     league, team, listed, played, first, last = row
-    moved = {}
+    moved, filled = {}, pl.read_csv(build.GAME_SITES).filter(pl.col("league") == league)["game_id"]
     for season in range(first, (last or 2026) + 1):  # None: still wrong when the fixture was taken
         raw, games = _college(league, season)
         assert raw["game_id"].to_list() == games["game_id"].to_list()
@@ -133,7 +133,8 @@ def test_home_games_listed_in_another_schools_arena_move_to_the_teams_own(row):
             wrong &= ~raw["neutral_site"].fill_null(False)
         moved[season] = wrong.sum()
         assert set(games.filter(wrong)["venue_id"]) <= {played}
-        kept = (raw["home_id"] == team) & ~wrong & ~raw["game_id"].is_in(list(build.PLAYED_AT.get(league, {})))
+        placed = [*build.PLAYED_AT.get(league, {}), *filled]
+        kept = (raw["home_id"] == team) & ~wrong & ~raw["game_id"].is_in(placed)
         assert games.filter(kept)["venue_id"].to_list() == raw.filter(kept)["venue_id"].to_list()
     assert moved[first] and moved[last or 2026]  # the seasons named are the ones ESPN gets wrong
 
@@ -219,6 +220,48 @@ def test_college_football_keeps_the_eastern_date_of_a_night_game():
     assert set(games["season_type"]) == {2, 3}
     title = games.sort("date").row(-1, named=True)
     assert title["date"].startswith("2023-01-10T") and title["game_date"] == dt.date(2023, 1, 9)
+
+
+@pytest.mark.parametrize("season", [2003, 2004])
+def test_an_early_wnba_team_gets_the_home_it_had(season):
+    schedules = _Vendored()
+    homes = build.carried_homes("wnba", season, schedules)
+    venues = pl.read_parquet(FIXTURES.parent / "venues_locations" / "espn_venues.parquet")
+    out = team_game_locations(schedules.get("wnba", season), venues, home_venues=homes)
+    # Charlotte in the Coliseum and Sacramento in Arco Arena. Houston moved to Toyota Center for 2004; ESPN has no
+    # venue for the Compaq Center it left, so its 2003 home games stay unplaced
+    want = {1: {4043}, 4: {None} if season == 2003 else {1394}, 13: {2247}}
+    at_home = out.filter(pl.col("is_home"), ~pl.col("neutral_site"))
+    assert {team: set(at_home.filter(pl.col("team_id") == team)["venue_id"]) for team in want} == want
+    assert set(out.filter(pl.col("team_id") == 13)["home_venue_id"]) == {2247}  # its road trips start there too
+
+
+def test_a_college_game_the_schedule_names_no_site_for_takes_the_one_in_the_table():
+    raw = pl.read_parquet(FIXTURES / "unplaced_college_games.parquet")
+    assert raw["venue_id"].null_count() == raw.height and raw["neutral_site"].all()
+    sites = pl.read_csv(build.GAME_SITES)
+    built = {
+        (league, *row)
+        for (league, season), games in raw.partition_by("league", "season", as_dict=True).items()
+        for row in build.shape(league, season, games).select("season", "game_id", "venue_id").iter_rows()
+    }
+    assert built == set(sites.select("league", "season", "game_id", "venue_id").iter_rows())
+    # a game of the 2012 Paradise Jam in St. Thomas; and a site the schedule does name is kept
+    jam = sites.filter(pl.col("event") == "PARADISE JAM").row(0, named=True)
+    named = raw.filter(pl.col("league") == jam["league"], pl.col("game_id") == jam["game_id"]).with_columns(
+        venue_id=pl.lit(1830, pl.Int64)
+    )
+    assert build.shape(jam["league"], jam["season"], named)["venue_id"].to_list() == [1830]
+
+
+@pytest.mark.parametrize("path", [build.FORMER_HOMES, build.GAME_SITES], ids=lambda p: p.stem)
+def test_every_hand_checked_site_has_a_source_and_coordinates(path):
+    table = pl.read_csv(path)
+    assert table.null_count().sum_horizontal().item() == 0
+    key = ["league", "game_id"] if "game_id" in table.columns else ["league", "team_id", "first_season"]
+    assert table.select(key).is_unique().all()
+    venues = pl.read_parquet(FIXTURES.parent / "venues_locations" / "espn_venues.parquet")
+    assert set(table["venue_id"]) <= set(venues.drop_nulls(["latitude", "longitude"])["venue_id"].cast(pl.Int64))
 
 
 def test_a_team_gets_its_home_from_the_nearest_season_that_names_it():

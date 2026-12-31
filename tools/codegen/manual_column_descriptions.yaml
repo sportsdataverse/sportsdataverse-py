@@ -4273,6 +4273,14 @@ chain_starts:
   units: "Units in the split."
   points_per_unit: "Mean points per unit in the split."
   against_per_unit: "Mean points per unit for the other team in the split."
+chain_adjusted_splits:
+  split: "Name of the split."
+  split_value: "Value of the split."
+  units: "Drives in the split with a known offense and defense."
+  games: "Games with at least one drive in the split."
+  points_per_unit: "Mean points per drive in the split, as played."
+  adjusted_points_per_unit: "Mean points per drive in the split less what the offense and defense do in their other games, on the scale of the mean of all drives."
+  std_error: "Standard error of the adjusted value, with the drives of a game taken together. It leaves out the error of the team ratings, and is null for a split seen in one game."
 chain_game_check:
   game_id: "Id of the game checked, as text; a game in only one of the two frames keeps its row."
   units: "Units on the chain in the game."
@@ -72437,6 +72445,14 @@ playbyplayv3:
   action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
   action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
   action_type: Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period).
+  assist_person_id: Stats API person id of the player who assisted a made shot; null on an unassisted shot, on other actions
+    and where two teammates share the name the description gives.
+  assist_player_name: Name of the player who assisted a made shot, as the description writes it (e.g. "Collins" in "(Collins
+    1 AST)"); null when there is none.
+  block_person_id: Stats API person id of the player who blocked a missed shot, from the block's own action. A block on a team
+    heave names no player there, so its id comes from the name in the description. Null when there is no block and
+    where that name fits no one player of the game.
+  block_player_name: Name of the player who blocked a missed shot; null when there is none.
   clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
   description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
   game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
@@ -72452,6 +72468,9 @@ playbyplayv3:
   shot_distance: Shot distance in feet; 0 on non-shot actions.
   shot_result: Made or Missed on a shot; empty otherwise.
   shot_value: Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions.
+  steal_person_id: Stats API person id of the player whose steal made a turnover, from the steal's own action; null when
+    there is none.
+  steal_player_name: Name of the player whose steal made a turnover; null when there is none.
   sub_type: Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end).
   team_id: Stats API team id of the action's team; 0 for neutral actions.
   team_tricode: Three-letter code of the action's team (e.g. GSW); empty for neutral actions.
@@ -101437,6 +101456,55 @@ soccer_espn_reep_team_crosswalk:
   match_method: How the ESPN team was tied to reep. 'key_espn' (reep already carries this ESPN id), 'name' (exactly one
     reep row in the league's country shares a normalized name or alias), 'review' (settled by hand in
     tools/soccer_espn_reep_overrides.yaml), 'unmatched' (reviewed; no reep row is this club, reep columns null).
+load_soccer_international_results:
+  date: Date of the match.
+  home_team: Home team, under the name it has now.
+  away_team: Away team, under the name it has now.
+  home_score: Home team's goals, extra time included and penalty shootouts left out.
+  away_score: Away team's goals, extra time included and penalty shootouts left out.
+  tournament: Name of the tournament, such as 'FIFA World Cup' or 'Friendly'.
+  city: City, town or administrative unit where the match was played.
+  country: Country where the match was played, under its name at the time.
+  neutral: True if the match was played at a neutral venue.
+load_soccer_international_shootouts:
+  date: Date of the match.
+  home_team: Home team, under the name it has now.
+  away_team: Away team, under the name it has now.
+  winner: Team that won the penalty shootout.
+  first_shooter: Team that took the first penalty of the shootout; null where the source has none.
+load_soccer_international_goalscorers:
+  date: Date of the match.
+  home_team: Home team, under the name it has now.
+  away_team: Away team, under the name it has now.
+  team: Team the goal counts for.
+  scorer: Name of the player who scored; null where the source has NA.
+  minute: Minute of the goal as the source gives it; the source's notes do not define it. Null where the source has NA.
+  own_goal: True if the goal was an own goal.
+  penalty: True if the goal was a penalty.
+  assist: Name of the player with the assist. The source's notes do not describe it, and it is null in most rows.
+load_soccer_international_former_names:
+  current: Team's current name, the one the other international results files use.
+  former: An earlier name of the same team.
+  start_date: First date of the earlier name, as the source lists it (its notes do not define the column).
+  end_date: Last date of the earlier name, as the source lists it (its notes do not define the column).
+load_soccer_football_charts_matches:
+  league: Short league code, such as 'premier' or 'spain1'.
+  league_name: League name, such as 'Primavera 1'.
+  country: Country of the league.
+  season: 'Season label: one year (''2025'') for leagues played within a year, two (''2024-2025'') for the rest.'
+  match_date: Date of the match, in UTC.
+  time: Kickoff time in UTC (HH:MM); null when unknown.
+  kickoff_utc: Kickoff date and time in UTC; null when unknown.
+  home_team: Home team's name; the same team keeps one name within a league.
+  away_team: Away team's name; the same team keeps one name within a league.
+  ht_result: Half-time score as 'home:away'; null in a few matches.
+  ft_result: Full-time score as 'home:away'.
+  home_goals: Home team's full-time goals.
+  away_goals: Away team's full-time goals.
+  total_goals: Both teams' full-time goals added up.
+  result: '''H'' for a home win, ''D'' for a draw, ''A'' for an away win.'
+  first_goal_time: Minute of the first goal; null if there were no goals or the times were not recorded.
+  all_goal_times: Minutes of all goals as text, such as '12,45,78'; null or 'Not found' if there were no goals or the times were not recorded.
 load_soccer_transfermarkt_clubs:
   club_id: Transfermarkt club id (Int64); the club_id of soccer_espn_transfermarkt_team_crosswalk.
   club_code: Transfermarkt URL slug of the club (e.g. 'fc-barcelona').
@@ -104045,6 +104113,98 @@ wnba_matchup_stints:
   season: Season, named by the year it ends.
   seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
   stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+nba_bbref_player_ids:
+  bbref_player_id: 'Basketball-Reference player id (null when not known; no id appears twice).'
+  match_method: 'How the pair was made: by_name (the source matched the names), by_hand (its author typed the id in) or unresolved (no id).'
+  note: 'Why the id is empty; null when there is an id.'
+  player_id: nba.com player id.
+  player_name: nba.com's name for the player.
+ncaa_two_for_one_flags:
+  away_1: Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.
+  away_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.
+  away_1_player_id: stats.ncaa.org player identifier for the away slot-1 on-floor player.
+  away_2: Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward.
+  away_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player.
+  away_2_player_id: stats.ncaa.org player identifier for the away slot-2 on-floor player.
+  away_3: Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward.
+  away_3_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player.
+  away_3_player_id: stats.ncaa.org player identifier for the away slot-3 on-floor player.
+  away_4: Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward.
+  away_4_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player.
+  away_4_player_id: stats.ncaa.org player identifier for the away slot-4 on-floor player.
+  away_5: Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward.
+  away_5_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player.
+  away_5_player_id: stats.ncaa.org player identifier for the away slot-5 on-floor player.
+  away_ncaa_team_id: stats.ncaa.org team identifier for the away team.
+  first_shot_time: Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot.
+  first_shot_type: stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two
+    Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot.
+  home_1: Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.
+  home_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.
+  home_1_player_id: stats.ncaa.org player identifier for the home slot-1 on-floor player.
+  home_2: Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward.
+  home_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player.
+  home_2_player_id: stats.ncaa.org player identifier for the home slot-2 on-floor player.
+  home_3: Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward.
+  home_3_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player.
+  home_3_player_id: stats.ncaa.org player identifier for the home slot-3 on-floor player.
+  home_4: Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward.
+  home_4_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player.
+  home_4_player_id: stats.ncaa.org player identifier for the home slot-4 on-floor player.
+  home_5: Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward.
+  home_5_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.
+  home_5_player_id: stats.ncaa.org player identifier for the home slot-5 on-floor player.
+  home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
+  is_assisted: Count of the possession's events that carry an assisting second player (0, 1, rarely 2) -- a count, not a
+    flag, kept from the R source for parity.
+  is_garbage_time: 1 for possessions in garbage time under the score-margin and clock rule, else 0.
+  is_transition: 1 for transition possessions, else 0.
+  last_event_time: Seconds into the possession (poss_length) at its final event.
+  last_event_type: Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound).
+  poss_num: Sequential possession number within the game.
+  poss_team: Name of the team in possession.
+  poss_team_espn_team_id: ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk.
+  poss_team_ncaa_team_id: stats.ncaa.org team identifier of the team in possession.
+  start_event_type: Event type of the play immediately before the possession's first event (what started it,
+    e.g. a defensive rebound or a made basket), not the possession's own first event.
+  contest_id: NCAA contest (game) identifier for the game the possession belongs to, stored as a string.
+  change_clock: Seconds left in the period, whole seconds, at the change of possession (the previous possession's last
+    play-by-play row; a period's first possession uses its own first row). Set on every possession.
+  first_shot_clock: Seconds left in the period at the possession's first field-goal attempt; null when it has none.
+  two_for_one: The 2-for-1 choice, null outside the league and season's window (the NBA window moved to the college floor)
+    and before 2010-11. went when the first shot leaves at least the go floor (men 41 seconds through 2014-15 and 36 since;
+    women 34 through 2018-19 and 35 since), held when not and the possession ends with a shot clock or less left, other
+    otherwise (an early turnover or foul trip, or an end between the two). What happened, not what the team meant.
+  extra_possession: In the window, whether the offense has the ball again after the defense has had it, in the same period,
+    on a possession whose change clock is above 0 (keeping the ball does not count); null outside it.
+  sequence_points: In the window, the offense's points on this possession and its later ones in the period; null outside
+    it.
+  sequence_points_allowed: In the window, the defense's points on its possessions after this one in the period; null
+    outside it.
+  sequence_net: sequence_points minus sequence_points_allowed; null outside the window.
+  margin_at_change: The offense's score minus the defense's at the change of possession, from the play-by-play running
+    score. Set on every possession.
+ncaa_two_for_one_summary:
+  poss_team: Name of the offense (the default by group).
+  games: Contests with at least one kept window possession for the group.
+  n_went: Kept window possessions whose first shot left at least the go floor.
+  n_held: Kept window possessions that used the clock down and left the opponent the last shot.
+  n_other: Kept window possessions that were neither (an early turnover or foul trip, or an end between the shot clock and
+    the floor).
+  go_rate: n_went over n_went plus n_held; null when the group has neither.
+  extra_rate_went: Share of went possessions whose offense got the ball back after the opponent's possession.
+  extra_rate_held: Share of held possessions whose offense got the ball back after the opponent's possession.
+  extra_rate_1s_went: As extra_rate_went, counting the ball back only with 1 second or more on its change clock. The college
+    clock is whole seconds, so it equals extra_rate_went.
+  extra_rate_1s_held: As extra_rate_held, counting the ball back only with 1 second or more on its change clock. The college
+    clock is whole seconds, so it equals extra_rate_held.
+  net_went: Mean sequence_net (the offense's rest-of-period points minus the defense's) of went possessions.
+  net_held: Mean sequence_net of held possessions.
+  net_other: Mean sequence_net of other possessions (a sensitivity; not in the comparison).
+  net_diff: Went minus held sequence_net within 1-second change_clock bins, averaged with each bin weighted by its went plus
+    held count. Early turnovers and foul trips are other, so not in it. Descriptive, not the value of an early shot.
+  net_diff_lo: Lower end of net_diff's interval (90% by default) from a bootstrap that resamples whole games.
+  net_diff_hi: Upper end of net_diff's interval (90% by default) from a bootstrap that resamples whole games.
 ncaa_possessions_canonical:
   poss_num: Sequential possession number within the game.
   poss_team: Name of the team in possession.

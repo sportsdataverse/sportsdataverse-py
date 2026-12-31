@@ -922,6 +922,21 @@
       ]
     },
     {
+      "provider": "ESPN",
+      "source": "tests/fixtures/league_ports/README.md",
+      "date": "2026-12-30",
+      "date_kind": "captured",
+      "transformation": "Committed input. Gzip bundles are decompressed before replay.",
+      "season": null,
+      "captures": [
+        {
+          "event": "college_softball_game_plays_run_rule.json",
+          "file": "tests/fixtures/league_ports/college_softball_game_plays_run_rule.json",
+          "sha256": "371b5e65e06b8795db49935f37073cb5f6ed07dc3f5afbcd7260b4215c70701f"
+        }
+      ]
+    },
+    {
       "provider": "Fox NFL Bifrost",
       "source": "tests/cfb/test_cfb_fox_ext.py",
       "date": "2026-10-08",

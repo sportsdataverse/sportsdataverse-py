@@ -8,7 +8,7 @@
 
 # Chain-map fixtures
 
-Two real games per league, one from an early season and one from a late one, cut from the published release files on
+Two real games per league (and one NFL division's season series), one from an early season and one from a late one, cut from the published release files on
 2026-12-22. Each file keeps only the columns `analytics.chain_maps` reads. Every game is the first game id of its season.
 
 | files | release tags | games | final scores added together |
@@ -19,6 +19,7 @@ Two real games per league, one from an early season and one from a late one, cut
 | `mbb_pbp` | `ncaa_mbb_pbp` | 1733866 (2011-12), 6388769 (2025-26) | 113, 164 |
 | `wbb_pbp` | `ncaa_wbb_pbp` | 805021 (2011-12), 6387146 (2025-26) | 142, 133 |
 | `nfl_pbp` | `espn_nfl_pbp` | 230904028 (2003), 401772510 (2025) | 29, 44 |
+| `nfl_division_pbp` | `espn_nfl_pbp`, fetched 2026-12-31 | the 12 regular-season games Denver, Kansas City, Las Vegas and the Los Angeles Chargers played against each other in 2025 (six per team), for the opponent adjustment | not checked |
 | `cfb_pbp` | `espn_cfb_pbp` | 282410024 (2008), 401752665 (2025) | 64, 48 |
 | `nhl_pbp` | `nhl_pbp_full` | 2011020001 (2011-12), 2025020001 (2025-26) | 3, 5 |
 | `mlb_pbp`, `mlb_pitches` | `mlb_pbp`, `mlb_pitches` | 208913 (1995), 822678 (2026) | 15, 8 |

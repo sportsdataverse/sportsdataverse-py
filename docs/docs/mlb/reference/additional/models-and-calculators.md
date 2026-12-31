@@ -1,10 +1,10 @@
 ---
-title: "MLB — additional Python functions — Models and calculators: as_of–pearson_corr"
-sidebar_label: "Models and calculators: as_of–pearson_corr"
+title: "MLB — additional Python functions — Models and calculators: as_of–pbp_base"
+sidebar_label: "Models and calculators: as_of–pbp_base"
 sidebar_position: 12
-description: "MLB — additional Python functions — Models and calculators: as_of–pearson_corr — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Models and calculators: as_of–pbp_base — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Models and calculators: as_of–pearson_corr
+# MLB — additional Python functions — Models and calculators: as_of–pbp_base
 
 ### as_of_split {#as_of_split}
 
@@ -477,6 +477,13 @@ booster is bundled and nothing is fit on the frame: a
 regular-season-trained booster and the same fixed league mean / SD
 "+"-scale constants, so 100 still means a league-average regular-season
 pitch. The location and count inputs need no per-pull baseline.
+
+Warning: the bundled model fails its own skill check on one season of
+three. Its scores should rise with Savant's run value per 100 pitches,
+which is also better for the pitcher when higher. The rank correlation is
+-0.06 on 42 held-out 2024 arsenals, where at least +0.04 is required, then
++0.07 in 2025 and +0.17 in 2026. Treat Command+ as a weak signal: see
+[issue #1894](https://github.com/sportsdataverse/sportsdataverse-py/issues/1894).
 
 **Parameters**
 
@@ -988,6 +995,14 @@ standardized against each pitcher's regular-season pitches, so a
 postseason pitch is measured against that pitcher's regular-season
 baseline.
 
+Warning: the bundled model fails its own skill check. Its scores should
+rise with Savant's run value per 100 pitches, which is also better for the
+pitcher when higher. On 42 held-out 2024 arsenals they fall with it (rank
+correlation -0.22, where at least +0.20 is required), and in 2025 and 2026
+there is almost no relation (+0.03 both years). Do not use Stuff+ to rank
+pitchers until the model is replaced: see
+[issue #1894](https://github.com/sportsdataverse/sportsdataverse-py/issues/1894).
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -1294,28 +1309,4 @@ No returns table is published for this function: no capture: its play-by-play in
 ```python
 from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
 states = pbp_base_out_states(pbp)
-```
-
-### pearson_corr {#pearson_corr}
-
-`pearson_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Pearson correlation coefficient between two 1-D arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First sample array. |
-| `b` | `ndarray` |  | Second sample array, same length as `a`. |
-
-**Returns**
-
-Pearson's r. `nan` if either input has zero variance.
-
-**Example**
-
-```python
-from sportsdataverse.mlb.mlb_run_values import pearson_corr
-r = pearson_corr(mine["framing_runs"].to_numpy(), sav["runs_extra_strikes"].to_numpy())
 ```

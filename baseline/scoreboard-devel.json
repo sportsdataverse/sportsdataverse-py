@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1533,
+      "value": 1542,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1330,
+      "value": 1338,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -492,6 +492,7 @@
       "sportsdataverse/_yahoo_basketball.py",
       "sportsdataverse/analytics/__init__.py",
       "sportsdataverse/analytics/basketball_percentiles.py",
+      "sportsdataverse/analytics/chain_adjust.py",
       "sportsdataverse/analytics/chain_maps.py",
       "sportsdataverse/analytics/defense_vs_position.py",
       "sportsdataverse/analytics/fantasy_luck.py",
@@ -1019,6 +1020,7 @@
       "sportsdataverse/mbb/mbb_ncaa_team_ids.py",
       "sportsdataverse/mbb/mbb_ncaa_team_parsers.py",
       "sportsdataverse/mbb/mbb_ncaa_tournament.py",
+      "sportsdataverse/mbb/mbb_ncaa_two_for_one.py",
       "sportsdataverse/mbb/mbb_official_seasons.py",
       "sportsdataverse/mbb/mbb_pbp.py",
       "sportsdataverse/mbb/mbb_play_by_play.py",
@@ -1134,6 +1136,7 @@
       "sportsdataverse/nba/nba_adj_rapm.py",
       "sportsdataverse/nba/nba_aging_curve.py",
       "sportsdataverse/nba/nba_availability.py",
+      "sportsdataverse/nba/nba_bbref_player_ids.py",
       "sportsdataverse/nba/nba_box_logs.py",
       "sportsdataverse/nba/nba_box_prior.py",
       "sportsdataverse/nba/nba_bpm.py",
@@ -1177,6 +1180,7 @@
       "sportsdataverse/nba/nba_pbp.py",
       "sportsdataverse/nba/nba_pbp_canonical.py",
       "sportsdataverse/nba/nba_pbp_constants.py",
+      "sportsdataverse/nba/nba_pbp_roles.py",
       "sportsdataverse/nba/nba_play_by_play.py",
       "sportsdataverse/nba/nba_play_context.py",
       "sportsdataverse/nba/nba_play_context_constants.py",
@@ -1511,6 +1515,7 @@
       "sportsdataverse/scrape/stats/staff_log.py",
       "sportsdataverse/soccer/__init__.py",
       "sportsdataverse/soccer/_frames.py",
+      "sportsdataverse/soccer/_open_csv.py",
       "sportsdataverse/soccer/asa_parsers.py",
       "sportsdataverse/soccer/bundesliga/__init__.py",
       "sportsdataverse/soccer/epl/__init__.py",
@@ -1533,7 +1538,9 @@
       "sportsdataverse/soccer/seriea/__init__.py",
       "sportsdataverse/soccer/soccer_espn_parsers.py",
       "sportsdataverse/soccer/soccer_events.py",
+      "sportsdataverse/soccer/soccer_football_charts.py",
       "sportsdataverse/soccer/soccer_game_story.py",
+      "sportsdataverse/soccer/soccer_international_results.py",
       "sportsdataverse/soccer/soccer_reep_crosswalk.py",
       "sportsdataverse/soccer/soccer_transfermarkt.py",
       "sportsdataverse/soccer/spadl.py",
@@ -1547,6 +1554,7 @@
       "sportsdataverse/soccer/wc/__init__.py",
       "sportsdataverse/soccer/wwc/__init__.py",
       "sportsdataverse/soccer/xthreat.py",
+      "sportsdataverse/source_pbp.py",
       "sportsdataverse/sumo/__init__.py",
       "sportsdataverse/sumo/sumo_parsers.py",
       "sportsdataverse/sumo/sumo_runtime.py",
@@ -1871,6 +1879,7 @@
       "tools/models/nba_projected_box/train_play_chance.py",
       "tools/models/nba_two_for_one_early_ends.py",
       "tools/models/nba_two_for_one_window.py",
+      "tools/models/ncaa_two_for_one_points.py",
       "tools/models/ncaa_two_for_one_window.py",
       "tools/models/nfl_prediction/fit_props.py",
       "tools/models/nfl_projection/fit_constants.py",
@@ -1938,7 +1947,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,533 explicit mypy targets, including 1,330 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,542 explicit mypy targets, including 1,338 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

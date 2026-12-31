@@ -1,10 +1,10 @@
 ---
-title: "Package — additional Python functions — Analytics: basketball_percentiles–rolling_windows"
-sidebar_label: "Analytics: basketball_percentiles–rolling_windows"
-sidebar_position: 14
-description: "Package — additional Python functions — Analytics: basketball_percentiles–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
+title: "Package — additional Python functions — Analytics: basketball_percentiles–nhl_chain"
+sidebar_label: "Analytics: basketball_percentiles–nhl_chain"
+sidebar_position: 15
+description: "Package — additional Python functions — Analytics: basketball_percentiles–nhl_chain — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Package — additional Python functions — Analytics: basketball_percentiles–rolling_windows
+# Package — additional Python functions — Analytics: basketball_percentiles–nhl_chain
 
 ### basketball_percentiles {#basketball_percentiles}
 
@@ -147,6 +147,57 @@ games = basketball_team_games(load_wbb_team_boxscore([2026]), load_wbb_schedule(
 # Pipeline next step (one line)
 
 games.sort("off_rtg", descending=True).select("game_id", "team_id", "off_rtg", "pts").head()
+```
+
+### chain_adjusted_splits {#chain_adjusted_splits}
+
+`chain_adjusted_splits(steps: 'pl.DataFrame', by: 'str', *, min_games: 'int' = 4) -> 'pl.DataFrame'`
+
+What a drive is worth in each split, adjusted for the offense and the defense on the field.
+
+Good teams lead more often, so "Leading by 9+" in `chain_starts` is partly a list of good offenses against
+poor defenses. Here every offense and defense is rated in points a drive, by least squares with the split in the
+model, from its games other than the one at hand. A split's adjusted value is the mean of points less both ratings,
+shifted so that all drives keep their real mean. Leaving the game out matters: a team leads because of what it
+already did that day, and a rating that includes that day takes too much off.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `steps` | `DataFrame` |  | one season of `football_chain_steps(..., teams=True)`. Ratings hold for the whole frame, so do not pool seasons. |
+| `by` | `str` |  | a split column that stays the same through a drive: `"score_state"`, `"where_started"` or `"how_started"`. |
+| `min_games` | `int` | `4` | teams with fewer games share one rating (lower-division visitors in college). At least 2. |
+
+**Returns**
+
+`split`, `split_value`, `units`, `games`, `points_per_unit` (as `chain_starts` gives it), `adjusted_points_per_unit` and `std_error` (of the adjusted value, drives of a game taken together; it leaves out the error of the ratings; null for a split seen in one game). Drives with no known opponent are left out.
+
+| col_name | type | description |
+|---|---|---|
+| `split` | String | Name of the split. |
+| `split_value` | String | Value of the split. |
+| `units` | Int64 | Drives in the split with a known offense and defense. |
+| `games` | Int64 | Games with at least one drive in the split. |
+| `points_per_unit` | Float64 | Mean points per drive in the split, as played. |
+| `adjusted_points_per_unit` | Float64 | Mean points per drive in the split less what the offense and defense do in their other games, on the scale of the mean of all drives. |
+| `std_error` | Float64 | Standard error of the adjusted value, with the drives of a game taken together. It leaves out the error of the team ratings, and is null for a split seen in one game. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a team column is missing, `by` changes inside a unit or is not a split, `min_games` is under 2, or no team has that many games. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_adjust import chain_adjusted_splits
+from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, football_chain_steps
+from sportsdataverse.cfb import load_cfb_pbp
+pbp = load_cfb_pbp([2025]).select(FOOTBALL_COLUMNS["cfb"])
+steps = football_chain_steps(pbp, "cfb", teams=True)
+chain_adjusted_splits(steps, "score_state")
 ```
 
 ### chain_game_check {#chain_game_check}
@@ -708,7 +759,7 @@ att.group_by("metric").agg(pl.len(), pl.col("success").mean())
 
 ### football_chain_steps {#football_chain_steps}
 
-`football_chain_steps(pbp: 'pl.DataFrame', league: 'str', nodes: 'str' = 'zone') -> 'pl.DataFrame'`
+`football_chain_steps(pbp: 'pl.DataFrame', league: 'str', nodes: 'str' = 'zone', *, teams: 'bool' = False) -> 'pl.DataFrame'`
 
 Drive steps for the NFL or college football from the ESPN releases.
 
@@ -722,11 +773,12 @@ drive, before the play that ended it; penalties and repeats logged after the end
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | rows of the `espn_nfl_pbp` or `espn_cfb_pbp` release with `FOOTBALL_COLUMNS[league]`. `load_cfb_pbp` reads the college one. `load_nfl_pbp` does not read the NFL one: its rows are nflverse's. Early college files have no `two_point_conv_result`; leave it out for those. |
 | `league` | `str` |  | `"nfl"` or `"cfb"`. |
-| `nodes` | `str` | `'zone'` | what a state knows. `"zone"` is down and field zone (red zone, midfield, own end); `"distance"` is down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; `"distance_zone"` is down, distance and zone. |
+| `nodes` | `str` | `'zone'` | what a state knows. `"zone"` is down and field zone (red zone, midfield, own end); `"distance"` is down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; `"distance_zone"` is down, distance and zone. `"yards_to_endzone"` is down and ten-yard band to the end zone (42 states); `"distance_yards_to_endzone"` adds distance (about 115 states). |
+| `teams` | `bool` | `False` | add `offense` and `defense` (ESPN team ids), which `chain_adjusted_splits` needs. `defense` is the game's other offense, and null in a game without exactly two. |
 
 **Returns**
 
-`STEP_SCHEMA` plus `how_started`, `where_started`, `score_state` and `distance_at_snap` (which changes from step to step).
+`STEP_SCHEMA` plus `how_started`, `where_started`, `score_state` and `distance_at_snap` (which changes from step to step), then the two teams if asked for.
 
 | col_name | type | description |
 |---|---|---|
@@ -1168,72 +1220,4 @@ from sportsdataverse.analytics.chain_maps import nhl_chain_steps
 from sportsdataverse.nhl import load_nhl_pbp_full
 pbp = load_nhl_pbp_full([2026])
 steps = nhl_chain_steps(pbp.filter(pl.col("season_type") == "R"))
-```
-
-### rolling_windows {#rolling_windows}
-
-`rolling_windows(events: 'pl.DataFrame', season: 'int', windows: 'dict[str, tuple[int, ...]] | None' = None) -> 'pl.DataFrame'`
-
-Rolling-window form for every entity with an event in `season`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `events` | `DataFrame` |  | an `EVENT_SCHEMA` frame covering every season up to `season` (the career history the baselines read). |
-| `season` | `int` |  | the season the rows describe; later seasons in `events` are ignored. |
-| `windows` | `dict[str, tuple[int, ...]] \| None` | `None` | `{window_unit: (sizes...)}`; defaults to `WINDOWS`. |
-
-**Returns**
-
-one row per (entity, unit, metric, window size), `OUTPUT_SCHEMA`. Null / NaN event values are dropped before any window is computed. Columns: * `cur`: the mean of the entity's last `window_n` events through `season`. * `prev`: the mean of the `window_n` events immediately before `cur`'s window; null unless a full window of earlier history exists. * `season_start`: the mean of the `window_n` events immediately before season `season` started -- i.e. the entity's form entering the season, not counting any event actually played in `season`. * `career_baseline`: the mean of every event before `cur`'s window, including earlier events within `season` itself; null unless at least one full window of history precedes it. * `qualified`: `True` iff `n == window_n` -- the window is fully populated (not padded by a short career). Consumers building a "hottest" list should filter on this first. * `team_id` / `entity_name`: taken from the entity's single latest event through `season`, so a player who changed teams mid-season is labeled with their current team. * `delta_prev_rank`: 1 = biggest riser, ties share the lowest rank; null unless `qualified` and `prev` exists.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the rolling-window rows describe; events from later seasons are ignored, while earlier seasons supply the history the baselines read. |
-| `entity_type` | String | Kind of entity the alias record points at (e.g., "team", "player", "league"). |
-| `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `entity_name` | String | Display name of the entity, taken from its single latest event through the season. |
-| `team_id` | String | Team id as text, taken from the entity's single latest event through the season. A player who changed teams mid-season carries their current team; in the football adapter this is the possessing team. |
-| `metric` | String | Per-event measure being averaged (e.g., "epa" or "success_rate"). |
-| `window_unit` | String | Kind of event the window counts (e.g., "dropback", "target", "carry"). Window sizes are measured in events of this unit. |
-| `window_n` | Int64 | Window size: the number of the entity's events of this unit that each mean is meant to cover. |
-| `cur` | Float64 | Mean metric value over the entity's last window_n events through the season. It covers fewer events when the entity's history is shorter; see n. |
-| `prev` | Float64 | Mean metric value over the window_n events immediately before cur's window. Null unless a full window of earlier history exists. |
-| `season_start` | Float64 | Mean metric value over the window_n events immediately before the season began, i.e. the entity's form entering the season. Null unless a full window of pre-season history exists. |
-| `career_baseline` | Float64 | Mean metric value over every event before cur's window, including earlier events within the season itself. Null unless at least window_n such events exist. |
-| `delta_prev` | Float64 | Change from the previous window: cur minus prev, rounded to 12 decimal places; null when prev is null. |
-| `delta_season` | Float64 | Change from the entering-season form: cur minus season_start, rounded to 12 decimal places; null when season_start is null. |
-| `delta_career` | Float64 | Change from the career baseline: cur minus career_baseline, rounded to 12 decimal places; null when career_baseline is null. |
-| `delta_prev_rank` | Int64 | Rank of delta_prev in descending order within the row's ranking group (1 = biggest riser); ties share the lowest rank. Null unless the window is fully populated and prev exists. |
-| `n` | Int64 | Number of events actually in cur's window; it is at most window_n. |
-| `qualified` | Boolean | True when n equals window_n, meaning the current window is fully populated rather than shortened by a short history. |
-| `last_event_date` | Date | Date of the entity's latest event of this unit through the season, taken from the entity's single latest event. |
-| `as_of_date` | Date | Latest event date across all entities in the season, i.e. the date the whole table is current through. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb import load_cfb_pbp, load_cfb_schedule
-from sportsdataverse.analytics.rolling_windows import FOOTBALL_PBP_COLUMNS, football_events, rolling_windows
-
-pbp = load_cfb_pbp(2024).select(FOOTBALL_PBP_COLUMNS)
-sched = load_cfb_schedule(2024)
-game_dates = sched.select(
-    pl.col("game_id").cast(pl.Int64),
-    game_date=pl.col("start_date")
-    .str.to_datetime(time_zone="UTC")
-    .dt.convert_time_zone("America/New_York")
-    .dt.date(),
-)
-ev = football_events(pbp, game_dates)
-rw = rolling_windows(ev, 2024)
-rw.filter(pl.col("window_unit") == "dropback").head()
-
-# Pipeline next step (one line)
-
-rw.filter(pl.col("qualified") & (pl.col("delta_prev_rank") == 1)).select(
-    "entity_name", "window_unit", "window_n"
-)
 ```

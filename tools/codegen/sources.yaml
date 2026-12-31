@@ -162,6 +162,7 @@ providers:
     modules:
       - sportsdataverse.release
       - sportsdataverse._rds
+      - sportsdataverse.source_pbp
       - sportsdataverse.*.*_loaders_extra
 
   hockeytech:
@@ -1102,6 +1103,20 @@ providers:
     modules:
       - sportsdataverse.soccer.soccer_transfermarkt
 
+  international_results:
+    label: International soccer results (CC0)
+    home: https://github.com/martj42/international_results
+    auth: none (public CSV files, CC0 1.0)
+    modules:
+      - sportsdataverse.soccer.soccer_international_results
+
+  football_charts:
+    label: Football Charts open dataset (CC BY 4.0)
+    home: https://football-charts.com
+    auth: none (one public CSV on Zenodo, CC BY 4.0, credit required)
+    modules:
+      - sportsdataverse.soccer.soccer_football_charts
+
   mls:
     label: MLS official web API
     home: https://sportapi.mlssoccer.com
@@ -1415,6 +1430,7 @@ categories:
       - sportsdataverse.analytics.metric_curves
       - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
+      - sportsdataverse.analytics.chain_adjust
       - sportsdataverse.analytics.chain_maps
       - sportsdataverse.analytics.fantasy_luck
       - sportsdataverse.football.drive_points
@@ -1577,6 +1593,7 @@ categories:
       - sportsdataverse.nba.nba_salary_draft
       - sportsdataverse.nba.nba_play_context
       - sportsdataverse.nba.nba_possession_flags
+      - sportsdataverse.mbb.mbb_ncaa_two_for_one
       - sportsdataverse.nhl.nhl_zone_transitions
       - sportsdataverse.cfb.cfb_tempo
       - sportsdataverse.cfb.cfb_resume
@@ -1635,6 +1652,7 @@ categories:
       - sportsdataverse.mbb.mbb_crosswalk
       - sportsdataverse.mbb.mbb_ncaa_espn_crosswalk
       - sportsdataverse.nba.nba_crosswalk
+      - sportsdataverse.nba.nba_bbref_player_ids
       - sportsdataverse.wbb.wbb_crosswalk
       - sportsdataverse.wnba.wnba_crosswalk
       - sportsdataverse.mbb.mbb_ncaa_team_ids

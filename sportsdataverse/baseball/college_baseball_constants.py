@@ -28,16 +28,23 @@ class CollegeBaseballConstants:
         sport_slug: ESPN sport path segment (``"baseball"`` for both leagues).
         league_slug: ESPN league path segment (``"college-baseball"`` /
             ``"college-softball"``).
+        run_rule_inning: First inning whose bottom half the run-ahead rule can
+            end early. NCAA softball stops a game once a team leads by eight
+            runs after five innings, or after four and a half if the home team
+            leads. ``None`` for baseball, where conferences choose their own.
     """
 
     innings: int
     sport_slug: str
     league_slug: str
+    run_rule_inning: int | None = None
 
 
 COLLEGE_BASEBALL_CONSTANTS: dict[str, CollegeBaseballConstants] = {
     "college_baseball": CollegeBaseballConstants(innings=9, sport_slug="baseball", league_slug="college-baseball"),
-    "college_softball": CollegeBaseballConstants(innings=7, sport_slug="softball", league_slug="college-softball"),
+    "college_softball": CollegeBaseballConstants(
+        innings=7, sport_slug="softball", league_slug="college-softball", run_rule_inning=5
+    ),
 }
 
 #: The 24-state base-out space (8 base-occupancy codes x 3 out-counts),
