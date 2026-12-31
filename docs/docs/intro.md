@@ -157,7 +157,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Hockey (Europe) | [Ligue Magnus](magnus/) | `sportsdataverse.hockey.magnus` | Ligue Magnus (11) |
 | Hockey (Europe) | [KHL](khl/) | `sportsdataverse.hockey.khl` | KHL (site REST + webcaster API) (25): KHL site REST (www.khl.ru/rest) 14, KHL webcaster mobile API (khl.api.webcaster.pro) 9, Hand-written wrappers 2 |
 | Hockey (Europe) | [VHL](vhl/) | `sportsdataverse.hockey.vhl` | VHL (14): (vhlru.ru server-rendered pages, parsed) 13, Hand-written wrappers 1 |
-| Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (156), sportsdataverse-data releases (82), MLB Stats API (84), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (6), Retrosheet (29), Fox Sports API (23) |
+| Baseball | [MLB](mlb/) | `sportsdataverse.mlb` | ESPN (156), sportsdataverse-data releases (83), MLB Stats API (84), Baseball Savant (Statcast) (43), Chadwick Baseball Bureau register (6), Retrosheet (29), Fox Sports API (23) |
 | Baseball | [Women's Pro Baseball League](wpbl/) | `sportsdataverse.baseball.wpbl` | Women's Pro Baseball League stats feed (15) |
 | Baseball | [Athletes Unlimited Softball League](ausl/) | `sportsdataverse.baseball.ausl` | AUSL site (8) |
 | Baseball (College baseball & softball) | [College baseball](college_baseball/) | `sportsdataverse.baseball.college_baseball` | ESPN (140), stats.ncaa.org (3) |

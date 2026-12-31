@@ -298,6 +298,43 @@ Not official statistics: batting lines added up from the plays, for the seasons 
 load_ncaa_baseball_player_batting_from_pbp(seasons=2023)
 ```
 
+## load_ncaa_baseball_player_pitching_from_pbp
+
+Release: [ncaa_baseball_player_pitching_from_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_player_pitching_from_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_player_pitching_from_pbp/ncaa_baseball_player_pitching_from_pbp_{season}.parquet`
+
+:::caution[Coverage]
+Not official statistics: pitching lines added up from the plays, for the seasons whose stats.ncaa.org box pages list the pitchers but no numbers (2013 and 2015-2023; 2014 has official lines in load_ncaa_baseball_player_stats). One row per pitcher and game with a play against him. There are no runs or earned runs, so no ERA. Built the same way for the seasons with official lines, outs, hits, walks and strikeouts are all exact on 99.0-99.8% of them. Games without plays are absent: the file covers 25-42% of the games in 2013, 2015 and 2016, so do not read season totals there, 91% in 2017, 98% in 2019 and all of them in the other seasons.
+:::
+
+### Returns {#load_ncaa_baseball_player_pitching_from_pbp-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest id of the game. |
+| `game_date` | String | Date of the game as the NCAA page writes it. |
+| `team` | String | School name as the NCAA box page writes it. |
+| `team_id` | String | stats.ncaa.org id of the team that season; empty on a few hundred rows from 2019 on. |
+| `player_id` | String | stats.ncaa.org id of the pitcher, as in load_ncaa_baseball_player_stats. |
+| `number` | String | Uniform number the box page lists for the pitcher. |
+| `name` | String | Pitcher's name as the box page lists it. |
+| `position` | String | Position the box page lists for the pitcher. |
+| `app_order` | Int64 | Order in which he pitched for his team in the game; 1 is the starter. |
+| `ip` | String | Innings pitched as box scores write them, so 5.2 is five and two thirds. |
+| `outs` | Int64 | Outs recorded while he was pitching. |
+| `bf` | Int64 | Batters faced by the pitcher. |
+| `h` | Int64 | Hits allowed by the pitcher. |
+| `hr_a` | Int64 | Home runs allowed by the pitcher. |
+| `bb` | Int64 | Walks issued by the pitcher, intentional ones included. |
+| `so` | Int64 | Batters struck out by the pitcher. |
+| `hb` | Int64 | Batters hit by a pitch from this pitcher. |
+| `wp` | Int64 | Wild pitches thrown by the pitcher. |
+| `changes_unmatched` | Int64 | His team's pitching changes in the game that name nobody on its list; above 0 the line may be a teammate's. |
+| `season` | Int32 | Calendar year the season was played in. |
+
+```python
+load_ncaa_baseball_player_pitching_from_pbp(seasons=2023)
+```
+
 ## load_ncaa_baseball_situational_stats
 
 Release: [ncaa_baseball_situational_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_situational_stats) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_situational_stats/ncaa_baseball_situational_stats_{season}.parquet`

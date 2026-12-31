@@ -74,7 +74,9 @@ Rule for 2026-27, written on 2026-12-31 before any 2026-27 result was read:
 - Score it **once**, after the regular season's last game, on the weekly dates from **2027-01-01** on, pooled.
 - It passes only if its gain is above zero against **both** the per-stat version and the published rating. One season
   cannot be resampled, so there is no range and no group rule.
-- The step scored is the one merged with this rule. A changed one needs a later start date and its own rule.
+- The step scored is the one merged by the end of 2026-12-31, before the first date it is scored on. That day its ages
+  and heights were changed to the ones each season's own file lists (they came from the latest file). A step changed
+  after that needs a later start date and its own rule.
 - 2014-2026 stays used up: the tool refuses it for this version too.
 
 Development result, 2007 to 2013 (`gate --version combine` with its default seasons), in basis points of squared error
@@ -82,14 +84,15 @@ removed, with 95% ranges from resampled seasons:
 
 | Compared with | Gain | 95% range | Seasons better |
 |---|---|---|---|
-| the published rating | 1.12 | 0.66 to 1.61 | 7 of 7 |
-| the per-stat version | 0.42 | 0.22 to 0.61 | 6 of 7 |
+| the published rating | 1.11 | 0.63 to 1.59 | 7 of 7 |
+| the per-stat version | 0.40 | 0.23 to 0.58 | 7 of 7 |
 
 This is not a holdout. The step was chosen on these seasons, and the per-stat memories were fitted on them too. It is
 the reason to score the step on 2026-27, not evidence to publish it.
 
-For 2026-27, start a new `OUT` after the season's last game: a file already in `OUT` is reused, so one begun during the
-season would score only part of it. Build the published and per-stat inputs in it first (the commands above), then:
+For 2026-27, start a new `OUT` after the season's last game: a file already in `OUT` is reused. The gate stops unless all
+three versions hold the same possessions of all 1,230 games and every file is of one build, and it never scores the
+season twice. Build the published and per-stat inputs in it first (the commands above), then:
 
 ```sh
 uv run --frozen python tools/gate_stat_memory.py models OUT --version combine --d38 D38 --poss-dir POSS --raw RAW
