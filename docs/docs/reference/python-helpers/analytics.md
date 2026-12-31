@@ -149,6 +149,57 @@ games = basketball_team_games(load_wbb_team_boxscore([2026]), load_wbb_schedule(
 games.sort("off_rtg", descending=True).select("game_id", "team_id", "off_rtg", "pts").head()
 ```
 
+### chain_adjusted_splits {#chain_adjusted_splits}
+
+`chain_adjusted_splits(steps: 'pl.DataFrame', by: 'str', *, min_games: 'int' = 4) -> 'pl.DataFrame'`
+
+What a drive is worth in each split, adjusted for the offense and the defense on the field.
+
+Good teams lead more often, so "Leading by 9+" in `chain_starts` is partly a list of good offenses against
+poor defenses. Here every offense and defense is rated in points a drive, by least squares with the split in the
+model, from its games other than the one at hand. A split's adjusted value is the mean of points less both ratings,
+shifted so that all drives keep their real mean. Leaving the game out matters: a team leads because of what it
+already did that day, and a rating that includes that day takes too much off.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `steps` | `DataFrame` |  | one season of `football_chain_steps(..., teams=True)`. Ratings hold for the whole frame, so do not pool seasons. |
+| `by` | `str` |  | a split column that stays the same through a drive: `"score_state"`, `"where_started"` or `"how_started"`. |
+| `min_games` | `int` | `4` | teams with fewer games share one rating (lower-division visitors in college). At least 2. |
+
+**Returns**
+
+`split`, `split_value`, `units`, `games`, `points_per_unit` (as `chain_starts` gives it), `adjusted_points_per_unit` and `std_error` (of the adjusted value, drives of a game taken together; it leaves out the error of the ratings). Drives with no known opponent are left out.
+
+| col_name | type | description |
+|---|---|---|
+| `split` | String | Name of the split. |
+| `split_value` | String | Value of the split. |
+| `units` | Int64 | Drives in the split with a known offense and defense. |
+| `games` | Int64 | Games with at least one drive in the split. |
+| `points_per_unit` | Float64 | Mean points per drive in the split, as played. |
+| `adjusted_points_per_unit` | Float64 | Mean points per drive in the split less what the offense and defense do in their other games, on the scale of the mean of all drives. |
+| `std_error` | Float64 | Standard error of the adjusted value, with the drives of a game taken together. It leaves out the error of the team ratings. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a team column is missing, `by` changes inside a unit or is not a split, `min_games` is under 2, or no team has that many games. |
+
+**Example**
+
+```python
+from sportsdataverse.analytics.chain_adjust import chain_adjusted_splits
+from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, football_chain_steps
+from sportsdataverse.cfb import load_cfb_pbp
+pbp = load_cfb_pbp([2025]).select(FOOTBALL_COLUMNS["cfb"])
+steps = football_chain_steps(pbp, "cfb", teams=True)
+chain_adjusted_splits(steps, "score_state")
+```
+
 ### chain_game_check {#chain_game_check}
 
 `chain_game_check(steps: 'pl.DataFrame', finals: 'pl.DataFrame') -> 'pl.DataFrame'`
@@ -708,7 +759,7 @@ att.group_by("metric").agg(pl.len(), pl.col("success").mean())
 
 ### football_chain_steps {#football_chain_steps}
 
-`football_chain_steps(pbp: 'pl.DataFrame', league: 'str', nodes: 'str' = 'zone') -> 'pl.DataFrame'`
+`football_chain_steps(pbp: 'pl.DataFrame', league: 'str', nodes: 'str' = 'zone', *, teams: 'bool' = False) -> 'pl.DataFrame'`
 
 Drive steps for the NFL or college football from the ESPN releases.
 
@@ -722,11 +773,12 @@ drive, before the play that ended it; penalties and repeats logged after the end
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | rows of the `espn_nfl_pbp` or `espn_cfb_pbp` release with `FOOTBALL_COLUMNS[league]`. `load_cfb_pbp` reads the college one. `load_nfl_pbp` does not read the NFL one: its rows are nflverse's. Early college files have no `two_point_conv_result`; leave it out for those. |
 | `league` | `str` |  | `"nfl"` or `"cfb"`. |
-| `nodes` | `str` | `'zone'` | what a state knows. `"zone"` is down and field zone (red zone, midfield, own end); `"distance"` is down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; `"distance_zone"` is down, distance and zone. |
+| `nodes` | `str` | `'zone'` | what a state knows. `"zone"` is down and field zone (red zone, midfield, own end); `"distance"` is down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; `"distance_zone"` is down, distance and zone. `"yards_to_endzone"` is down and ten-yard band to the end zone (42 states); `"distance_yards_to_endzone"` adds distance (about 115 states). |
+| `teams` | `bool` | `False` | add `offense` and `defense` (ESPN team ids), which `chain_adjusted_splits` needs. `defense` is the game's other offense, and null in a game without exactly two. |
 
 **Returns**
 
-`STEP_SCHEMA` plus `how_started`, `where_started`, `score_state` and `distance_at_snap` (which changes from step to step).
+`STEP_SCHEMA` plus `how_started`, `where_started`, `score_state` and `distance_at_snap` (which changes from step to step), then the two teams if asked for.
 
 | col_name | type | description |
 |---|---|---|

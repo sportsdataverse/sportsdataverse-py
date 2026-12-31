@@ -11793,6 +11793,7 @@
   "basketball_percentiles": "analytics",
   "basketball_team_games": "analytics",
   "cache_stats": "cache-and-configuration",
+  "chain_adjusted_splits": "analytics",
   "chain_game_check": "analytics",
   "chain_starts": "analytics",
   "chain_transitions": "analytics",

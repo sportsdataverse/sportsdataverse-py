@@ -334,6 +334,7 @@ from sportsdataverse.analytics.basketball_percentiles import basketball_percenti
 from sportsdataverse.analytics.defense_vs_position import defense_vs_position
 
 # Chain maps: how a possession, drive, stretch, half-inning or at-bat moves from state to state.
+from sportsdataverse.analytics.chain_adjust import chain_adjusted_splits
 from sportsdataverse.analytics.chain_maps import (
     chain_game_check,
     chain_starts,

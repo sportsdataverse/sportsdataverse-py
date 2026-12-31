@@ -268,6 +268,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [basketball_percentiles](python-helpers/analytics.md#basketball_percentiles) | The percentile ladder of a season's team-games, one season after another. |
 | [basketball_team_games](python-helpers/analytics.md#basketball_team_games) | One row per team and game with the rates a percentile ladder ranks. |
+| [chain_adjusted_splits](python-helpers/analytics.md#chain_adjusted_splits) | What a drive is worth in each split, adjusted for the offense and the defense on the field. |
 | [chain_game_check](python-helpers/analytics.md#chain_game_check) | Game by game: points on the chain, points known to be off it, and the final score. |
 | [chain_starts](python-helpers/analytics.md#chain_starts) | Where units start and what one is worth: the first draw of a simulator. |
 | [chain_transitions](python-helpers/analytics.md#chain_transitions) | From each node: what happens, where it goes, how often, and what it is worth. |

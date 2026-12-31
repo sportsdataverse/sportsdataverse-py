@@ -8,6 +8,8 @@ visited (:func:`nba_chain_steps`, :func:`ncaa_basketball_chain_steps`, :func:`fo
 * :func:`chain_starts` -- where units start and what a unit is worth, the first draw of a simulator;
 * :func:`chain_game_check` -- game by game, do the steps add up to the final score.
 
+``analytics.chain_adjust`` takes the two teams out of football's splits.
+
 Units by sport:
 
 * **basketball**: a possession, as ``nba_possessions`` and the NCAA parser's ``poss_num`` define it;
@@ -19,7 +21,8 @@ Units by sport:
 Two values sit side by side on every row. ``value_from_node`` is observed: the mean points from this visit to the end
 of the unit. ``value_chain`` is what the shares imply when each step forgets the ones before it. Where they differ,
 a simulator that knows only the node is wrong by that much. In the 2025 season football on down and distance alone
-misses by 0.7 points a snap in the NFL and 0.6 in college; with field zone it misses by about 0.2.
+misses by 0.7 points a snap in the NFL and 0.6 in college; with field zone it misses by about 0.2, and with ten-yard
+bands (``nodes="yards_to_endzone"``) by less than 0.1.
 
 Do not pool seasons whose feed or rules differ: the labels on :func:`chain_transitions` are required for that reason.
 
@@ -108,7 +111,7 @@ class _Steps:
         self.splits, self.unit = splits, 0
         self.rows: list[tuple] = []
 
-    def add(self, game: str, steps: list[tuple], end: str, splits: dict[str, str]) -> None:
+    def add(self, game: str, steps: list[tuple], end: str, splits: dict[str, Any]) -> None:
         """steps: ``(node, edge, points, points_against, *step-level split values)``."""
         for i, (node, edge, pts, opp, *own) in enumerate(steps):
             nxt = steps[i + 1][0] if i + 1 < len(steps) else END + end
@@ -705,19 +708,29 @@ def _drive_end(how: str, r: dict) -> str:
     return "Turned over on downs" if r["start.down"] == 4 or res.startswith("DOWNS") else "Next play not logged"
 
 
+_FB_NODES = ("zone", "distance", "distance_zone", "yards_to_endzone", "distance_yards_to_endzone")
+
+
+def _football_node(r: dict, size: str, nodes: str) -> str:
+    """The state a snap is taken from: the down, with distance, field zone or a ten-yard band as ``nodes`` asks."""
+    down, yards = _DOWN[r["start.down"]], r["start.yardsToEndzone"]
+    if nodes.endswith("yards_to_endzone"):
+        band = min(max(int(yards) - 1, 0) // 10, 9)
+        where = f"{band * 10 + 1} to {min(band * 10 + 10, 99)} yards out"
+    else:
+        where = "red zone" if yards <= 20 else "midfield" if yards <= 60 else "own end"
+    state = f"{down} and {size}" if nodes.startswith("distance") else f"{down} down"
+    return state if nodes == "distance" else f"{state}, {where}"
+
+
 def _drive_steps(rows: list[dict], nodes: str) -> tuple[list[tuple], str]:
     """One drive's snaps in order -> (steps, ending)."""
     steps: list[tuple] = []
     end = ""
     for i, r in enumerate(rows):
-        down, yards, pts = _DOWN[r["start.down"]], r["start.yardsToEndzone"], r["pos_score_pts"] or 0
+        pts = r["pos_score_pts"] or 0
         size = "short" if r["start.distance"] <= 3 else "medium" if r["start.distance"] <= 7 else "long"
-        zone = "red zone" if yards <= 20 else "midfield" if yards <= 60 else "own end"
-        node = {
-            "zone": f"{down} down, {zone}",
-            "distance": f"{down} and {size}",
-            "distance_zone": f"{down} and {size}, {zone}",
-        }[nodes]
+        node = _football_node(r, size, nodes)
         us, them, go = max(pts, 0), max(-pts, 0), _TO_GO[size]
         how = _snap(r, i == len(rows) - 1)
         if "Field Goal" in r["type.text"]:
@@ -734,7 +747,7 @@ def _drive_steps(rows: list[dict], nodes: str) -> tuple[list[tuple], str]:
     return steps, end
 
 
-def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") -> pl.DataFrame:
+def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone", *, teams: bool = False) -> pl.DataFrame:
     """Drive steps for the NFL or college football from the ESPN releases.
 
     Kickoffs, snaps with no down, distance or spot and (in college) overtime drives are not on the chain; their points
@@ -748,11 +761,21 @@ def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") ->
         league: ``"nfl"`` or ``"cfb"``.
         nodes: what a state knows. ``"zone"`` is down and field zone (red zone, midfield, own end); ``"distance"`` is
             down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; ``"distance_zone"`` is
-            down, distance and zone.
+            down, distance and zone. ``"yards_to_endzone"`` is down and ten-yard band to the end zone (42 states);
+            ``"distance_yards_to_endzone"`` adds distance (about 115 states).
+        teams: add ``offense`` and ``defense`` (ESPN team ids), which ``chain_adjusted_splits`` needs. ``defense``
+            is the game's other offense, and null in a game without exactly two.
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``how_started``, ``where_started``, ``score_state`` and
-        ``distance_at_snap`` (which changes from step to step).
+        ``distance_at_snap`` (which changes from step to step), then the two teams if asked for.
+
+    Note:
+        The bands cost little and gain a lot. With the states' values taken from one season and tried on the next
+        (2023 to 2024 and 2024 to 2025), the error against what a down, distance and five-yard spot was really worth
+        fell from 0.66 points (zone) to 0.29 (ten-yard bands) and 0.18 (with distance) in the NFL, and from 0.61 to
+        0.32 and 0.14 in college. In one NFL season 70 of the 113 states with distance have under 300 snaps, so pool
+        seasons for those.
 
     Raises:
         ValueError: if ``league`` or ``nodes`` is not one of those listed.
@@ -778,9 +801,9 @@ def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") ->
     """
     if league not in FOOTBALL_COLUMNS:
         raise ValueError(f"league must be 'nfl' or 'cfb', not {league!r}")
-    if nodes not in ("zone", "distance", "distance_zone"):
-        raise ValueError(f"nodes must be 'zone', 'distance' or 'distance_zone', not {nodes!r}")
-    out = _Steps(_FB_SPLITS)
+    if nodes not in _FB_NODES:
+        raise ValueError(f"nodes must be one of {', '.join(map(repr, _FB_NODES))}, not {nodes!r}")
+    out = _Steps({"offense": pl.Int64} | _FB_SPLITS)
     p = _football_rows(pbp, league)
     gone = p.filter(pl.col("why").is_not_null()).group_by("game_id", "why", maintain_order=True)
     for g, why, pts in gone.agg(pl.col("pos_score_pts").abs().sum()).rows():
@@ -803,12 +826,22 @@ def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") ->
             steps,
             end,
             {
+                "offense": int(team) if teams and team is not None else None,
                 "how_started": _DRIVE_START.get(keep[0]["drive_start_transition"], "Other"),
                 "where_started": "Own 1 to 20" if far >= 80 else "Own 21 to 40" if far >= 60 else "Past the own 40",
                 "score_state": "One-score game" if lead.startswith("Within") else lead,
             },
         )
-    return out.frame()
+    f, team = out.frame(), pl.col("offense")
+    if not teams:
+        return f.drop("offense")
+    low, high, two = (
+        team.min().over("game_id"),
+        team.max().over("game_id"),
+        team.drop_nulls().n_unique().over("game_id"),
+    )
+    defense = pl.when(two == 2).then(pl.when(team == low).then(high).when(team == high).then(low))
+    return f.select(pl.exclude("offense"), "offense", defense=defense)
 
 
 # ---------------------------------------------------------------- hockey

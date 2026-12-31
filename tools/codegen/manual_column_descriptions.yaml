@@ -4273,6 +4273,14 @@ chain_starts:
   units: "Units in the split."
   points_per_unit: "Mean points per unit in the split."
   against_per_unit: "Mean points per unit for the other team in the split."
+chain_adjusted_splits:
+  split: "Name of the split."
+  split_value: "Value of the split."
+  units: "Drives in the split with a known offense and defense."
+  games: "Games with at least one drive in the split."
+  points_per_unit: "Mean points per drive in the split, as played."
+  adjusted_points_per_unit: "Mean points per drive in the split less what the offense and defense do in their other games, on the scale of the mean of all drives."
+  std_error: "Standard error of the adjusted value, with the drives of a game taken together. It leaves out the error of the team ratings."
 chain_game_check:
   game_id: "Id of the game checked, as text; a game in only one of the two frames keeps its row."
   units: "Units on the chain in the game."
