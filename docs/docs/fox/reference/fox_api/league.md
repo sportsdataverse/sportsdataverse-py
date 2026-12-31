@@ -266,8 +266,8 @@ GET /bifrost/v1/{sport}/league/polls -- Fox Sports API league polls.
 |---|---|---|
 | `section` | String | Name of the poll the ranking belongs to, such as ASSOCIATED PRESS. |
 | `ranking` | String | Team's rank in the poll named in `section`, stored as text, with 1 the highest. |
-| `v1` | String | Places the team moved since the previous poll, as unsigned text (e.g., "3"); null when it did not move. `rank_change` gives the direction. |
-| `v2` | String | Team name as displayed in the poll table, with any first-place votes in parentheses, such as Texas (61); same text as `team` in the poll row. |
+| `v1` | String | Depends on `section`. In the polls: places the team moved since the previous poll, as unsigned text (e.g. '3'), null when it did not move; `rank_change` gives the direction. On 'RPI RANKINGS' rows (college basketball): the team name. |
+| `v2` | String | Team name as displayed in the poll table, with any first-place votes in parentheses, such as Texas (61); same text as `team` in the poll row. Null on 'RPI RANKINGS' rows (college basketball), where the name is in `v1`. |
 | `pts` | String | Total voting points the team received in the poll, stored as text; higher is better. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 | `team` | String | Name of the ranked team, followed by its first-place votes in parentheses when shown, such as Texas (61). |

@@ -333,7 +333,7 @@ GET /foul_trouble.php - team foul-trouble splits (minutes and efficiency with st
 | `conf` | String | character. |
 | `2_fp_pct` | Float64 | Percentage of the time starters spent in two-foul trouble that they were on the court (0 to 100), equal to `2_foul_time_on` divided by `2_foul_total_time`. |
 | `2_fp_pct_rk` | Int64 | Team's rank by `2_fp_pct`, where 1 is the highest percentage. |
-| `adj2_fp` | Float64 | Two-foul participation percentage (`2_fp_pct`) after KenPom's adjustment, on a 0 to 100 scale. |
+| `adj2_fp` | Float64 | KenPom's adjusted two-foul participation, a signed number of percentage points above (positive) or below (negative) its baseline, such as +50.9 for a team whose `2_fp_pct` is 74.6. Higher means starters are left in more. |
 | `adj2_fp_rk` | Int64 | Team's rank by `adj2_fp`, where 1 is the highest value. |
 | `2_foul_total_time` | String | Total time the team's starters spent in two-foul trouble, whether on the court or on the bench, as minutes:seconds. |
 | `2_foul_total_time_rk` | Int64 | Team's rank by `2_foul_total_time`, where 1 is the most time. |

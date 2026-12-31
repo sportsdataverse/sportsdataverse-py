@@ -122870,7 +122870,8 @@ foul_trouble:
   ratings_table.2_foul_total_time_rk: Team's rank by `2_foul_total_time`, where 1 is the most time.
   ratings_table.2_foul_time_on: Time the team's starters stayed on the court while in two-foul trouble, as minutes:seconds.
   ratings_table.2_foul_time_on_rk: Team's rank by `2_foul_time_on`, where 1 is the most time.
-  ratings_table.adj2_fp: Two-foul participation percentage (`2_fp_pct`) after KenPom's adjustment, on a 0 to 100 scale.
+  ratings_table.adj2_fp: KenPom's adjusted two-foul participation, a signed number of percentage points above (positive) or
+    below (negative) its baseline, such as +50.9 for a team whose `2_fp_pct` is 74.6. Higher means starters are left in more.
 four_factors:
   ratings_table.adj_tempo: Adjusted tempo, the team's possessions per 40 minutes adjusted for opponent.
   ratings_table.adj_tempo_rk: National rank of the team's `adj_tempo`, where 1 is the fastest tempo.
@@ -123231,12 +123232,12 @@ league_polls:
   section: Name of the poll the ranking belongs to, such as ASSOCIATED PRESS.
   ranking: Team's rank in the poll named in `section`, stored as text, with 1 the highest.
   v2: Team name as displayed in the poll table, with any first-place votes in parentheses, such as Texas (61); same text as
-    `team` in the poll row.
+    `team` in the poll row. Null on 'RPI RANKINGS' rows (college basketball), where the name is in `v1`.
   pts: Total voting points the team received in the poll, stored as text; higher is better.
   team: Name of the ranked team, followed by its first-place votes in parentheses when shown, such as Texas (61).
   rank_change: Number of places the team moved in the poll rankings since the previous poll, as a signed integer.
-  v1: Places the team moved since the previous poll, as unsigned text (e.g., "3"); null when it did not move. `rank_change`
-    gives the direction.
+  v1: 'Depends on `section`. In the polls: places the team moved since the previous poll, as unsigned text (e.g. ''3''), null
+    when it did not move; `rank_change` gives the direction. On ''RPI RANKINGS'' rows (college basketball): the team name.'
 league_schedule:
   id: Fox Sports id of the schedule segment, starting with the season year and week number, such as 2026-1-1.
   parameters_season_type: Season type code used in the schedule link's `seasonType` query parameter, such as reg for the regular
