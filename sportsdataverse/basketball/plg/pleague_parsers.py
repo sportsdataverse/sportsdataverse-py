@@ -26,7 +26,7 @@ season parameter outside the page paths: games are keyed by ``gid``.
 * ``team_id``: the club on the site (1-8), stable across seasons and renames. The schedule and standings carry it;
   the game page, box and play-by-play do not (they carry ``side`` and printed names). The Preciser team uuid is
   the file name of the club logo (``team_uuid`` on the standings).
-* ``player_id``: the player-team membership (the box's digit string, cast to ``Int64``; the player page's
+* ``player_id``: the player, the same between seasons for nearly all of them (the box's digit string, cast to ``Int64``; the player page's
   ``member_id`` is the same space). ``person_id``: the Preciser person uuid (box rows from 2022-23; maintainer notes
   report some 2025-26 finals boxes without it): the join to the Preciser shot list. ``random_id`` / ``player_page_id``: the 8-character page id
   of ``/player/{id}``. **``random_id`` is unreliable on 2020-21 and 2021-22 box rows** (gid 13 gives one player another
@@ -2446,7 +2446,7 @@ def parse_pleague_player(raw: Any, *, return_as_pandas: bool = False, columns: S
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row. ``player_id`` is the site's membership id (the box ``player_id``), read from the page's
+        One row. ``player_id`` is the site's member id (the box ``player_id``), read from the page's
         ``trackPlayer()`` call; ``player_page_id`` is the page id. The date of birth the page prints is dropped on
         purpose (personal data); ``education`` joins the printed lines with ``'; '``. The per-season tables are in
         ``pleague_player_seasons``. Zero rows for an empty or malformed input.

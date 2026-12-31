@@ -705,7 +705,7 @@ _CANCELS: list[tuple[re.Pattern[str], re.Pattern[str]]] = [
         (r"zbiórki drużyny", r"^zbiórka drużyny"),
     )
 ]
-#: "J. Nowak"; never the end of one name and the next part ("Nowak. Zmiana - ...", "Nowak. J. Kowal - ...").
+#: "J. Kos"; never the end of one name and the next part ("Kos. Zmiana - ...", "Kos. J. Kowal - ...").
 _PLAYER = r"(?:[^\s.]{1,4}\.)+(?! ?(?:Zmiana - |[^\s.]{1,3}\. )) ?[^()]{2,40}?"
 _NEXT_PART = re.compile(rf"\. +(?=Zespół - |Zmiana - |Faulowany: |Przyznano |\d+ rzut|{_PLAYER} - )")
 _PART = re.compile(rf"(Zespół|{_PLAYER}) - (.*)")
@@ -789,7 +789,7 @@ def _one_event(g: _Game, era: str, p: Row, side: int | None, text: str) -> Part:
     if era == "events" and p.get("actionSubType"):  # "13, M. Tass" + the event, or an event + its detail
         if pid and pid not in g.names:  # another id than the roster's: "33, M. Ihring"
             name = text.split(", ", 1)[-1]
-            shirt = (side, text.split(",", 1)[0], _last_name(name))  # "0, J. Smith" is John Smith
+            shirt = (side, text.split(",", 1)[0], _last_name(name))  # "0, J. Smith" is Adam Smith
             pid = g.by_name.get((side, _short_name(name))) or g.by_shirt.get(shirt) or pid
         text = p["actionSubType"] if pid else f"{text} - {p['actionSubType']}"
     return side, pid, name, _event_type(text), text

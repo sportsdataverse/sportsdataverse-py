@@ -273,7 +273,7 @@ LOCAL: Dict[str, str] = {
     "club_code": "Federation club code, 6 digits as a string (the first 6 digits of team_code). Whether it is stable "
     "across seasons is unverified. Null on 2020-21 games, filled on 2026-27 games; the seasons between were not checked.",
     "player_id": "FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). "
-    "Joins the box score, play-by-play, shots and leaders; not the per-season licence_id.",
+    "Joins the box score, play-by-play, shots and leaders; not the per-season license_id.",
     "shirt_number": "Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter "
     "by this number.",
     "player": "Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA').",

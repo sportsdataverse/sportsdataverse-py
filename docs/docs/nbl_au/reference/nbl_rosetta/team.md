@@ -148,7 +148,7 @@ Player season totals of one team in a season, optionally one period and sorted.
 | `team_code` | `team_code` |  | `Y` |  | Team code (team_code of nbl_rosetta_teams), e.g. PER for the Perth Wildcats. |
 | `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `limit` | `limit` |  |  | `Y` | Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused). |
-| `filter[period]` | `period` |  |  | `Y` | Period to keep: 0 = whole game, 1-4 quarters, 5 and up overtime. |
+| `filter[period]` | `period` |  |  | `Y` | Period to keep: 0 = whole game, 1-4 quarters, 11 and up overtime. |
 | `sort` | `sort` |  |  | `Y` | Sort key; a leading minus sorts descending, e.g. -points. |
 
 ### Returns {#nbl_rosetta_team_stats_leaders-returns}
@@ -239,7 +239,7 @@ nbl_rosetta_team_stats_leaders(org='nbl', period=0, season_id='1f8e4a79-e98b-457
 
 ## nbl_rosetta_team_stats
 
-Team season totals and averages by period (0 = whole game, 1-4 quarters, 5 and up overtime).
+Team season totals and averages by period (0 = whole game, 1-4 quarters, 11 and up overtime).
 
 **Endpoint URL:** `GET https://prod.rosetta.nbl.com.au/get/{org}/team/stats/for/season/{season}/regular`
 

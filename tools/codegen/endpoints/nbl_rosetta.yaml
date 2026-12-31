@@ -503,7 +503,7 @@ endpoints:
     name: limit
     query_key: limit
     type: int
-  - description: 'Period to keep: 0 = whole game, 1-4 quarters, 5 and up overtime.'
+  - description: 'Period to keep: 0 = whole game, 1-4 quarters, 11 and up overtime.'
     name: period
     query_key: filter[period]
     type: int
@@ -571,7 +571,7 @@ endpoints:
   returns_schema: native/nbl_rosetta/team_stats
   short: team_stats
   summary: Team season totals and averages by period (0 = whole game, 1-4 quarters,
-    5 and up overtime).
+    11 and up overtime).
 - example_args:
     org: nbl
     season: 2027

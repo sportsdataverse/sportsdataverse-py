@@ -64,7 +64,7 @@ toc_max_heading_level: 2
 | [nbl_rosetta_teams](nbl_rosetta/team.md#nbl_rosetta_teams) | Every team record of an organization: current, defunct, exhibition and development sides. |
 | [nbl_rosetta_team_players](nbl_rosetta/team.md#nbl_rosetta_team_players) | Roster of one team in a season: player bio, jersey and position. |
 | [nbl_rosetta_team_stats_leaders](nbl_rosetta/team.md#nbl_rosetta_team_stats_leaders) | Player season totals of one team in a season, optionally one period and sorted. |
-| [nbl_rosetta_team_stats](nbl_rosetta/team.md#nbl_rosetta_team_stats) | Team season totals and averages by period (0 = whole game, 1-4 quarters, 5 and up overtime). |
+| [nbl_rosetta_team_stats](nbl_rosetta/team.md#nbl_rosetta_team_stats) | Team season totals and averages by period (0 = whole game, 1-4 quarters, 11 and up overtime). |
 
 ## Other
 

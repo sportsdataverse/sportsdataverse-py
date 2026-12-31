@@ -524,7 +524,7 @@ def parse_bleague_player_box(
 
     Returns:
         Rows with ``category`` 1 (a player), one per ``period_category`` (1-4 quarters, 15 / 16 halves, 18 the whole
-        game; overtime categories are unverified). ``seconds_played`` is ``play_time`` in seconds (``DNP`` = null).
+        game; for overtime see ``period_category``). ``seconds_played`` is ``play_time`` in seconds (``DNP`` = null).
         The ``v2`` feed sends ``""`` as a placeholder (not 0) in some cells; those are null here. The efficiency
         definition differs by feed (see ``efficiency``), the advanced columns (``plus_minus``, ``ast_to``, ``efg``,
         ``ts``, ``usg``) exist from 2022-23 on ``v2`` only, and ``dunks`` / ``ptpft`` exist on ``v1`` only. A body

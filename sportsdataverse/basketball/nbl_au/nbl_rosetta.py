@@ -2247,7 +2247,7 @@ def nbl_rosetta_team_stats_leaders(
         team_code: Team code (team_code of nbl_rosetta_teams), e.g. PER for the Perth Wildcats.
         org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
-        period: Period to keep: 0 = whole game, 1-4 quarters, 5 and up overtime.
+        period: Period to keep: 0 = whole game, 1-4 quarters, 11 and up overtime.
         sort: Sort key; a leading minus sorts descending, e.g. -points.
         return_parsed: parse the payload through parse_nbl_rosetta_player_season_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2316,7 +2316,7 @@ def nbl_rosetta_team_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team season totals and averages by period (0 = whole game, 1-4 quarters, 5 and up overtime).
+    """Team season totals and averages by period (0 = whole game, 1-4 quarters, 11 and up overtime).
 
     Endpoint: ``GET https://prod.rosetta.nbl.com.au/get/{org}/team/stats/for/season/{season}/regular``
     Example URL: https://prod.rosetta.nbl.com.au/get/nbl/team/stats/for/season/2026/regular

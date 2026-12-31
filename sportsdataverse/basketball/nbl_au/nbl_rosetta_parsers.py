@@ -608,7 +608,7 @@ def parse_nbl_rosetta_player_season_stats(
 ) -> Frame:
     """Player season totals and averages (``/{org}/statistics/for/player/{player_id}`` and the leaders routes).
 
-    One row per player and season (and ``period``: 0 is the whole game, 1-4 quarters, 5 and up overtime).
+    One row per player and season (and ``period``: 0 is the whole game, 1-4 quarters, 11 and up overtime).
     ``*_average`` columns are per game, ``minutes`` is total minutes and ``minutes_average`` per game, both
     decimal. ``games_started`` counts starts. The leaders routes carry the season in ``season_*``.
 
@@ -638,7 +638,7 @@ def parse_nbl_rosetta_team_season_stats(
 ) -> Frame:
     """Team season totals and averages by period (``/{org}/team/stats/for/season/{season}/regular``).
 
-    One row per team and ``period`` (0 = whole game, 1-4 quarters, 5 and up overtime). ``minutes`` are
+    One row per team and ``period`` (0 = whole game, 1-4 quarters, 11 and up overtime). ``minutes`` are
     player-minutes (five players on court: 200 per regulation game). ``results_string`` is a W/L string.
 
     Args:
@@ -855,7 +855,7 @@ def parse_nbl_rosetta_match_team_box(
 ) -> Frame:
     """One match's team box score by period -> one row per team and period (``team_match_statistics``).
 
-    ``period`` 0 is the whole game, 1-4 quarters, 5 and up overtime. ``minutes`` are player-minutes.
+    ``period`` 0 is the whole game, 1-4 quarters, 11 and up overtime. ``minutes`` are player-minutes.
     A results-only match has two rows (period 0 only).
 
     Args:
@@ -890,7 +890,7 @@ def parse_nbl_rosetta_match_player_period_box(
     """One match's player box score by period -> one row per player and period (``calculated_player_statistics``).
 
     Rosetta computes these from the event log, so unlike the official lines they split a game into quarters
-    (``period`` 0 whole game, 1-4 quarters, 5 and up overtime). In this block ``player.id`` / ``team.id`` are
+    (``period`` 0 whole game, 1-4 quarters, 11 and up overtime). In this block ``player.id`` / ``team.id`` are
     Rosetta's (``rosetta_player_id``, ``rosetta_team_id``) and ``player_id`` / ``team_id`` the DataCore ids.
     ``minutes`` is decimal. Absent for results-only matches (1979).
 

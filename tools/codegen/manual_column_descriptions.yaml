@@ -33118,7 +33118,7 @@ feb_leaders:
     do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.'
   player: Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA').
   player_id: 'FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). Joins
-    the box score, play-by-play, shots and leaders; not the per-season licence_id.'
+    the box score, play-by-play, shots and leaders; not the per-season license_id.'
   rank: Place in the team's category list, 1 = the leader, in the order the feed lists them.
   shirt_number: Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this
     number.
@@ -33223,7 +33223,7 @@ feb_player_box:
   pf: Personal fouls committed (faltas cometidas, page column FC; integer as a string).
   player: Player name as 'I. SURNAME(S)', uppercase ('J. PEREZ GARCIA').
   player_id: 'FEB person id: stable across seasons and clubs (J. Perez Garcia = 1234567 in 2025-26 and 2026-27). Joins
-    the box score, play-by-play, shots and leaders; not the per-season licence_id.'
+    the box score, play-by-play, shots and leaders; not the per-season license_id.'
   pllss: Plus/minus while the player was on court (balance, page column +/-), signed integer.
   pts: Points scored (the team's points on team rows; the final score when the clock is FINAL, else live).
   rd: Defensive rebounds (rebotes defensivos; integer as a string).

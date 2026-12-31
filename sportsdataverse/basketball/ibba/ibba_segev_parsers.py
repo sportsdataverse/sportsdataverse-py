@@ -266,8 +266,8 @@ def parse_ibba_segev_rosters(
         columns: documented columns to guarantee (added as null strings when missing).
 
     Returns:
-        One row per player listed in the header, home side first. ``player_id`` is the Segev player id (stable
-        across seasons); ``in_roster`` is 0 or 2 in the samples (meaning unverified). A body without rosters
+        One row per player listed in the header, home side first. ``player_id`` is the Segev player id (numbered
+        anew in 2025-26); ``in_roster`` is 0 or 2 in the samples (meaning unverified). A body without rosters
         gives a zero-row frame.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from the wrapper itself.

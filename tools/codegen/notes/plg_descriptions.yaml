@@ -62,10 +62,10 @@ pleague_box_players:
   pf: Personal fouls committed. Null on did-not-play rows.
   played: True when the player has court time; false on a 'DNP' (did not play) row,
     whose statistics are null.
-  player_id: 'P. LEAGUE+ player id on the site, the same in every season and at every club for nearly all players (key space: the member
-    id the player page passes to trackPlayer(), e.g. 40), cast to an
-    integer. NOT the 8-character page id. Join box rows on it, never on the printed
-    name.'
+  player_id: 'P. LEAGUE+ player id on the site, the same in every season and at every
+    club for nearly all players (key space: the member id the player page passes to
+    trackPlayer(), e.g. 40), cast to an integer. NOT the 8-character page id. Join
+    box rows on it, never on the printed name.'
   plus_minus: 'Plus/minus: the team''s points minus the opponent''s while the player
     was on court (signed). Null on did-not-play rows.'
   points: Points scored. Null on did-not-play rows.
@@ -73,8 +73,7 @@ pleague_box_players:
     'C' center); null on the rest and from 2022-23.
   random_id: 'The 8-character page id of /player/{id} (same space as player_page_id).
     Reliable from 2022-23 only: on 2020-21 and 2021-22 rows it is wrong for most players
-    (it leads to the page of another player), so never join across eras
-    on it.'
+    (it leads to the page of another player), so never join across eras on it.'
   reb: Total rebounds (offensive plus defensive). Null on did-not-play rows.
   reb_def: Defensive rebounds. Null on did-not-play rows.
   reb_off: Offensive rebounds. Null on did-not-play rows.
@@ -256,7 +255,8 @@ pleague_pbp:
     tov_offensive_goaltending = turnover: offensive goaltending [offensiveGoalTending
     失誤, 4]; tov_other = turnover: other [其他失誤, 50]; tov_out_of_bounds = turnover:
     ball out of bounds [球出界, 449]; tov_shot_clock = turnover: shot-clock violation
-    [shotClock 失誤, 485]; tov_travel = turnover: travelling [帶球走步, 728]; unlabelled = row has a player and shot coordinates but no action text: usually a missed shot
+    [shotClock 失誤, 485]; tov_travel = turnover: travelling [帶球走步, 728]; unlabelled
+    = row has a player and shot coordinates but no action text: usually a missed shot
     (inferred), and a made three when points is 3 [(blank), 172].'
   action_en: English meaning of the action code (see action); null for a code outside
     the observed table.
@@ -377,8 +377,8 @@ pleague_player:
   name_zh: Player name as printed (Traditional Chinese, or a transliteration for foreign
     players).
   nickname: Nickname (綽號); null when blank.
-  player_id: P. LEAGUE+ player id (the box player_id), read from the
-    page's trackPlayer() call, e.g. 40. NOT the 8-character page id.
+  player_id: P. LEAGUE+ player id (the box player_id), read from the page's trackPlayer()
+    call, e.g. 40. NOT the 8-character page id.
   player_page_id: The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box
     random_id on 2022-23+ rows; NOT the box player_id.
   position: 'Position letter: G guard, F forward, C center.'
