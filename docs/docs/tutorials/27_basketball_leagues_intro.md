@@ -1,6 +1,6 @@
 ---
 title: More international basketball tutorial
-description: "EuroLeague, British, Australian and Spanish basketball has a page of its own. This one covers the leagues after that, each read from the league's own site. No key needed."
+description: "EuroLeague, British, Australian and Spanish basketball has a page of its own. This one covers the leagues after that, each read from the league's own site or its stats provider. No key needed."
 sidebar_label: More international basketball
 sidebar_position: 27
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/27_basketball_leagues_intro.ipynb
@@ -11,7 +11,7 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 > This page is the executed notebook [`27_basketball_leagues_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/27_basketball_leagues_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/27_basketball_leagues_intro.ipynb) to run it yourself.
 
 [EuroLeague, British, Australian and Spanish basketball](16_international_basketball_intro.md) has a page of its own. This one covers
-the leagues after that, each read from the league's own site. No key needed.
+the leagues after that, each read from the league's own site or its stats provider. No key needed.
 
 It ends with a [recipe](#recipe-where-is-home-court-worth-the-most) that puts six leagues side by side.
 
@@ -31,8 +31,14 @@ pip install "sportsdataverse[all]" matplotlib
 | Eastern Europe, VTB United League | `vtb` | [`vtb_infobasket_calendar`](../vtb/reference/vtb_infobasket/other.md#vtb_infobasket_calendar) |
 | Taiwan, TPBL and P. LEAGUE+ | `tpbl`, `plg` | [`tpbl_games`](../tpbl/reference/tpbl/other.md#tpbl_games), [`pleague_schedule`](../plg/reference/pleague/other.md#pleague_schedule) |
 
-Japan (`bleague`), China (`cba`), Belgium and the Netherlands (`bnxt`), Slovenia (`kzs`) and Denmark (`dbl`) have modules too. A season is always
-the year it ends, so 2025-26 is `2026`. Requests to one site are spaced a second apart, so give a whole season a few seconds.
+Many more leagues have modules, from Japan (`bleague`) and Lithuania (`lkl`) to Poland (`plk`) and Argentina (`laliganacional`). The
+[guide](../guides/families/international-basketball.md) lists them all. China (`cba`) answers home connections only; on a server set `CBA_PROXY`.
+
+For every league on this page a season is the year it ends, so 2025-26 is `2026`. Requests to one site are spaced one or two
+seconds apart, so give a whole season a little time.
+
+**The German sites refuse requests since December 2026.** The German tables on this page are from an earlier run. To run the
+recipe yourself, take Germany out of `leagues`.
 
 
 ```python
@@ -75,7 +81,8 @@ lba.lba_players_leaderboard(season=SEASON).select(
 
 ## Germany
 
-One module serves the men's league, so say `league="bbl"`. These are season totals:
+One module serves the men's league (`league="bbl"`, the default) and the women's (`league="dbbl"`). These are season totals,
+from before the site stopped answering:
 
 
 ```python
@@ -138,7 +145,8 @@ Dubai joined a league of Balkan clubs in 2024 and finished level with Partizan a
 
 ## Korea
 
-Names come in Korean. [`kbl_teams`](../kbl/reference/kbl/team.md#kbl_teams) has the English ones for teams:
+`player_name` is in Korean; `player_name_en` has the English spelling. [`kbl_teams`](../kbl/reference/kbl/team.md#kbl_teams) has
+the English team names:
 
 
 ```python
@@ -168,7 +176,9 @@ kbl.kbl_player_totals(season=SEASON).join(english, on="team_code").sort("score",
 
 ## Canada
 
-The CEBL plays in the summer, so its season is a single year:
+The CEBL plays in the summer, so its season is a single year. For a game's box score and plays, pass `genius_match_id` from
+[`cebl_games`](../cebl/reference/cebl.md#cebl_games) to [`genius_player_box`](../genius/reference/genius.md#genius_player_box) and
+[`genius_pbp`](../genius/reference/genius.md#genius_pbp).
 
 
 ```python
