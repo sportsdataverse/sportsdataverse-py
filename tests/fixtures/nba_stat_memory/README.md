@@ -82,11 +82,14 @@ removed, with 95% ranges from resampled seasons:
 
 | Compared with | Gain | 95% range | Seasons better |
 |---|---|---|---|
-| the published rating | 1.12 | 0.64 to 1.60 | 7 of 7 |
-| the per-stat version | 0.41 | 0.23 to 0.59 | 7 of 7 |
+| the published rating | 1.12 | 0.66 to 1.61 | 7 of 7 |
+| the per-stat version | 0.42 | 0.22 to 0.61 | 6 of 7 |
 
 This is not a holdout. The step was chosen on these seasons, and the per-stat memories were fitted on them too. It is
 the reason to score the step on 2026-27, not evidence to publish it.
+
+For 2026-27, start a new `OUT` after the season's last game: a file already in `OUT` is reused, so one begun during the
+season would score only part of it. Build the published and per-stat inputs in it first (the commands above), then:
 
 ```sh
 uv run --frozen python tools/gate_stat_memory.py models OUT --version combine --d38 D38 --poss-dir POSS --raw RAW

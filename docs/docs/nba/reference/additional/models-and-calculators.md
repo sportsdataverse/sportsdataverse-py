@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–decay_weights"
-sidebar_label: "Models and calculators: AdjRapmModel–decay_weights"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–current_impact"
+sidebar_label: "Models and calculators: AdjRapmModel–current_impact"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–decay_weights — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–current_impact — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–decay_weights
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–current_impact
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -1162,6 +1162,22 @@ Every player's combined, league-relative box line as of a date.
 
 `player_id` (Int64) and `~sportsdataverse.nba.nba_stat_memory.STAT_LINE_COLUMNS` (Float64), as `stat_line` returns them.
 
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `pts_rel` | Float64 | Points per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `fg3m_rel` | Float64 | Three-pointers made per 100 possessions above the league rate, from the combined attempts and percentage. |
+| `fga_rel` | Float64 | Field goal attempts per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `fta_rel` | Float64 | Free throw attempts per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `ast_rel` | Float64 | Assists per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `oreb_rel` | Float64 | Offensive rebounds per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `dreb_rel` | Float64 | Defensive rebounds per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `stl_rel` | Float64 | Steals per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `blk_rel` | Float64 | Blocks per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `tov_rel` | Float64 | Turnovers per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `pf_rel` | Float64 | Personal fouls per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
+| `mpg_rel` | Float64 | Minutes per game above the league mean, as the fitted combiner estimates it for the date. |
+
 **Raises**
 
 | Exception | Description |
@@ -1222,76 +1238,4 @@ nothing from the date itself or later. The logs and possessions may span two sea
 ```python
 from sportsdataverse.nba.nba_current_impact import current_impact_prior
 prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024-10-22")
-```
-
-### darko_forecast_accuracy {#darko_forecast_accuracy}
-
-`darko_forecast_accuracy(panel: 'pl.DataFrame', ages: 'pl.DataFrame', *, aging_curve: 'AgingCurve | None' = None, process_var: 'float | None' = None, obs_base: 'float | None' = None, min_history: 'int' = 1) -> 'ForecastResult'`
-
-Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual.
-
-For each player and each split at index `t` (prefix seasons `0..t` used to forecast
-season `t+1`), run the Kalman filter on the prefix then forecast; the baseline is
-carry-forward (`ratings[t]`).  Global `aging_curve` and `(q, obs_base)` are fit on
-the full panel (low-dim parameters — standard practice; the holdout is on each player's
-rating-history prefix).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `panel` | `DataFrame` |  | `player_id`, `season`, `rating` (+ optional `weight`) panel. |
-| `ages` | `DataFrame` |  | `player_id`, `season`, `age`. |
-| `aging_curve` | `AgingCurve \| None` | `None` | Fitted `AgingCurve`; fit from `panel` if None. |
-| `process_var` | `float \| None` | `None` | Kalman process variance `q`; MLE-fit from `panel` if None. |
-| `obs_base` | `float \| None` | `None` | Kalman base observation variance; MLE-fit from `panel` if None. |
-| `min_history` | `int` | `1` | Minimum prefix length before a forecast is scored (default 1). |
-
-**Returns**
-
-`ForecastResult` with `forecast_rmse` / `forecast_corr` vs the actual next-season rating, `baseline_rmse` = carry-forward RMSE, and `n_forecasts` (total held-out transitions across all players).
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_darko import darko_forecast_accuracy
-res = darko_forecast_accuracy(rating_panel, ages_panel)
-print(res.forecast_rmse, res.baseline_rmse, res.forecast_corr)
-
-# Pass pre-fitted params to skip the global MLE step
-
-from sportsdataverse.nba.nba_darko import fit_aging_curve, _fit_noise_params
-curve = fit_aging_curve(panel, ages)
-q, ob = _fit_noise_params(panel, ages, curve)
-res = darko_forecast_accuracy(panel, ages, aging_curve=curve, process_var=q, obs_base=ob)
-```
-
-### decay_weights {#decay_weights}
-
-`decay_weights(game_date: 'pl.Series', asof: 'datetime.date | None', half_life_days: 'float') -> 'np.ndarray'`
-
-Exponential time-decay sample weights `w = 0.5 ** (days_ago / half_life)`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `game_date` | `Series` |  | Per-possession game dates (`pl.Date` Series), aligned row-for-row with the design the weights will be applied to. |
-| `asof` | `date \| None` |  | Reference "today". `None` disables decay (all weights `1.0`). Games dated after `asof` are clamped to `days_ago = 0` (weight `1.0`); callers that want a strict as-of cutoff must filter first. |
-| `half_life_days` | `float` |  | Days at which a possession's weight halves. Must be > 0. |
-
-**Returns**
-
-Float64 array of weights, one per row of `game_date`.
-
-**Example**
-
-```python
-import datetime
-import polars as pl
-from sportsdataverse.nba.nba_rapm_variants import decay_weights
-
-dates = pl.Series("game_date", [datetime.date(2023, 1, 1)])
-w = decay_weights(dates, datetime.date(2023, 1, 31), half_life_days=30.0)
-print(round(float(w[0]), 3))  # 0.5
 ```

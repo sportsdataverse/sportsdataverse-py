@@ -125,14 +125,26 @@ class CombineInputs:
         self._ten = {s: self._last_ten(s) for s in STAT_EXPOSURE}
         opening = games.group_by("season").agg(pl.col("game_date").min().cast(pl.Int32))
         self._opening: dict[int, int] = dict(opening.iter_rows())
-        people = bio.group_by("player_id").agg(
-            born=(pl.col("season") - pl.col("age")).median().cast(pl.Float64),
-            height_in=pl.col("height_in").median().cast(pl.Float64),
+        self._people = (
+            bio.select(
+                pl.col("player_id", "season").cast(pl.Int64),
+                born=(pl.col("season") - pl.col("age")).cast(pl.Float64),
+                height_in=pl.col("height_in").cast(pl.Float64),
+            )
+            .sort("season")
+            .with_columns(pl.col("born", "height_in").forward_fill().over("player_id"))
         )
-        own = pl.DataFrame({"player_id": pl.Series(seq.pid, dtype=pl.Int64)}).join(
-            people.with_columns(pl.col("player_id").cast(pl.Int64)), on="player_id", how="left", maintain_order="left"
+
+    def _person(self, rows: np.ndarray, seasons: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Birth year and height as each row's season knew them: the player's latest biography row up to it."""
+        asked = pl.DataFrame({"i": np.arange(rows.size), "player_id": self.seq.pid[rows], "season": seasons})
+        known = (
+            asked.with_columns(pl.col("player_id", "season").cast(pl.Int64))
+            .sort("season")
+            .join_asof(self._people, on="season", by="player_id", strategy="backward", check_sortedness=False)
+            .sort("i")
         )
-        self._born, self._height = own["born"].to_numpy(), own["height_in"].to_numpy()
+        return known["born"].to_numpy(), known["height_in"].to_numpy()
 
     def _last_ten(self, stat: str) -> np.ndarray:
         """The league-relative rate over each player's last ten games, 0 where there was no exposure in them."""
@@ -167,10 +179,11 @@ class CombineInputs:
         start = opening[np.searchsorted(np.unique(seasons), seasons)]
         # A season with no game yet has not started: day 0.
         since = np.where(start > 0, np.maximum(days - start, 0), 0).astype(np.float64)
+        born, height = self._person(rows, seasons)
         context = np.column_stack(
             [
-                seasons - self._born[rows],
-                self._height[rows],
+                seasons - born,
+                height,
                 self._career[rows],
                 np.where(self.seq.season[rows] == seasons, self._season_games[rows], 0.0),
                 self._team_games[rows],

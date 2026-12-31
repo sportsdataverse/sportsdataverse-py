@@ -34,7 +34,8 @@ def games() -> pl.DataFrame:
 
 @pytest.fixture(scope="module")
 def bio() -> pl.DataFrame:
-    return pl.read_parquet(_FX / "bio_2013_slice.parquet").with_columns(season=pl.lit(2013))
+    now = pl.read_parquet(_FX / "bio_2013_slice.parquet").with_columns(season=pl.lit(2013))
+    return pl.concat([now.with_columns(pl.col("age") - 1, season=pl.lit(2012)), now])
 
 
 @pytest.fixture(scope="module")
@@ -92,6 +93,23 @@ def test_a_combiner_learns_from_earlier_seasons_only(games, bio, inputs, combine
     x = inputs.features(inputs.seq.last_before(_MID), day, 2013)
     np.testing.assert_allclose(again.predict(x)["pts"], combiner.predict(x)["pts"], rtol=1e-9)
     assert fit_stat_combiner(inputs, 2013) is None
+
+
+def test_a_biography_row_is_read_from_its_own_season_on(games, bio, inputs) -> None:
+    """Changing 2013's ages and heights leaves every 2012 feature alone, and 2013's reads the new ones."""
+    late = pl.col("season") == 2013
+    moved = CombineInputs(
+        games,
+        bio.with_columns(pl.when(late).then(pl.col("age", "height_in") + 5).otherwise(pl.col("age", "height_in"))),
+    )
+    day = (_MID - dt.date(1970, 1, 1)).days
+    rows = inputs.seq.last_before(_MID)
+    old, new = (i.features(rows, day, 2012)["pts"] for i in (inputs, moved))
+    np.testing.assert_array_equal(old, new)
+    assert not np.isnan(old[:, -6:-4]).all(axis=0).any()  # age and height are there to compare
+    old, new = (i.features(rows, day, 2013)["pts"][:, -6:-4] for i in (inputs, moved))
+    known = ~np.isnan(old)
+    np.testing.assert_array_equal(new[known], old[known] + 5)
 
 
 def test_the_line(inputs, combiner) -> None:
