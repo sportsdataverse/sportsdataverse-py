@@ -282,7 +282,7 @@ The play-by-play of one finished ProA game, with the points of every play.
 | `team_id` | Int64 | The site's team id, the same in every season. |
 | `player_id` | Int64 | The site's player id, the same in every season and on every page. Null when the site credits no player. |
 | `player_name` | String | Player's full name. |
-| `event` | String | Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end. |
+| `event` | String | Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover, substitution, period_end. Null on a play that the site left without a kind. |
 | `qualifier` | String | Detail of the event: shot type, free-throw number, turnover or foul kind, or team. |
 | `points` | Int64 | Points the play scored: 1, 2 or 3 for a made shot, else 0. |
 | `related_player_id` | Int64 | Second player: the passer on a made field goal or free throw, the player coming in on a substitution, at times a teammate on a jump ball won. |
@@ -333,7 +333,7 @@ Every field-goal attempt of one finished ProA game with its position.
 | `period` | Int64 | Period number: 1-4 are quarters, 5 and up overtimes. |
 | `clock` | String | Time left in the period, mm:ss. |
 | `seconds_left` | Int64 | Seconds left in the period, counting down from 600 (300 in overtime). |
-| `side` | String | Team's side in the game: home or away. |
+| `side` | String | Team's side in the game: home or away; null on a missed shot that the site gives no team. |
 | `team_id` | Int64 | The site's team id, the same in every season. |
 | `player_id` | Int64 | The site's player id, the same in every season and on every page. Null when the site credits no player. |
 | `player_name` | String | Player's full name. |

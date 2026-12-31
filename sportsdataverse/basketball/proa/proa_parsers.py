@@ -291,8 +291,18 @@ def _final(raw: Any) -> tuple[int | None, int | None]:
     return points.get(1), points.get(2)
 
 
+def _broken(r: list[Any]) -> list[str]:
+    """Which fields of a play the site left empty or impossible: its kind, its team, or both."""
+    # a few plays are of no team (mostly turnovers); a shot cannot be
+    team = r[3] in (1, 2) or (r[3] in (0, None) and r[9] is not None and r[9] not in POINTS)
+    return ["kind"] * (r[9] is None) + ["team"] * (not team)
+
+
 def check_game(raw: dict[str, Any]) -> None:
     """Refuse a raw game that is unfinished, cut short, of another season or drifted.
+
+    One play may lack its kind or have an impossible team, if the plays and the players still add up to the box score:
+    the site has a dozen such games. :func:`parse_proa_pbp` keeps the play, with that field null.
 
     Args:
         raw: the raw game, ``{"game_id", "init", "info", "history"}``.
@@ -320,10 +330,13 @@ def check_game(raw: dict[str, Any]) -> None:
     rows = [r for r in raw["history"] if r != [20]]
     _need(rows, "the game has no live data", empty=True)
     _known(rows)
+    broken = [r for r in _kind(raw, 1) if _broken(r)]
     for r in _kind(raw, 1):
-        # a few plays are of no team (mostly turnovers); a shot cannot be
-        _need(r[9] in EVENTS and (r[3] in (1, 2) or (r[3] in (0, None) and r[9] not in POINTS)), f"unknown play {r}")
+        _need(r[9] is None or r[9] in EVENTS, f"unknown play {r}")
         _need(r[9] not in POINTS or r[13] in (0, 1, 2, None), f"unknown shot result {r}")
+    for r in broken:  # the points of a made shot would be nobody's
+        _need(len(broken) == 1 and len(_broken(r)) == 1, f"unknown play {r}, {len(broken)} broken plays in the game")
+        _need(_broken(r) == ["kind"] or r[9] not in POINTS or r[13] != 1, f"unknown play {r}: a made shot of no team")
     _need(sorted((r[2] for r in _kind(raw, 2)), key=str) == [1, 2] and _kind(raw, 4), "no box score, or a team's twice")
     _need(_over(raw), "the game is not finished (no final whistle)")
     _need(all(len(r) == 2 or r[1] in (1, 2) for r in _kind(raw, 8)), "a list of players of no team")
@@ -343,6 +356,11 @@ def check_game(raw: dict[str, Any]) -> None:
     scores = _kind(raw, 0)
     last = (scores[-1][4], scores[-1][5]) if scores else None
     _need(last == _final(raw), f"last score {last} is not the team box score {_final(raw)}")
+    if broken:
+        plays = [(r[3], _event(r)[2]) for r in _kind(raw, 1)]
+        for what, got in (("plays", plays), ("players' points", [(r[2], _box_points(r, 7)) for r in _kind(raw, 4)])):
+            total = tuple(sum(n for team, n in got if team == t) for t in (1, 2))
+            _need(total == last, f"unknown play {broken[0]}, and the {what} add up to {total}, not to {last}")
     # Shots and free throws only: rebounds and fouls look alike while the clock stands at 600, as it does for half of a
     # few games. In sound games of 2014-15 to 2026-27 at most 1 in 50 comes twice, in two games with a second copy 1 in 3.
     shots = [json.dumps(r[2:]) for r in _kind(raw, 1) if r[9] in POINTS]
@@ -689,9 +707,11 @@ _PBP_SPEC: Spec = {
 }
 
 
-def _event(r: list[Any]) -> tuple[str, str | None, int]:
+def _event(r: list[Any]) -> tuple[str | None, str | None, int]:
     """(event, qualifier, points) of one play."""
     code, info1, info3 = r[9], r[10], r[12]
+    if code is None:
+        return None, None, 0
     event, qualifier, points = EVENTS[code], None, 0
     if code in POINTS:
         points = POINTS[code] if r[13] == 1 else 0
@@ -726,7 +746,8 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
         box score's assists), the player coming in on a substitution, and at times a teammate on a jump ball won. A lineup change
         between two periods is not a play: the site only lists the five on court at a period start (kind 7 of the raw
         game's ``history``), and not in every game. ``seconds_left`` counts down from 600 (300 in overtime).
-        A few plays, mostly turnovers, are of no team: ``side`` and ``team_id`` are null.
+        A few plays, mostly turnovers, are of no team: ``side`` and ``team_id`` are null. A dozen games have one play
+        that the site left without a kind (``event`` is null) or a missed shot of no team; a ``UserWarning`` names it.
 
         The running score is the site's, carried forward from the last made shot; the site can print a few out of order. Plays the site took back are not in its history, so
         ``play_id`` has gaps. A ``UserWarning`` says when the points of the plays do not add up to the box score.
@@ -755,6 +776,12 @@ def parse_proa_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Sequenc
             row |= {**g.ctx, "event": PERIOD_MARKS.get(r[4]), "points": 0}
         else:
             event, qualifier, points = _event(r)
+            if lost := _broken(r):
+                warnings.warn(
+                    f"ProA game {g.ctx['game_id']}: play {r[1]} has no valid {' and no valid '.join(lost)} at the site;"
+                    " it is kept with that left empty",
+                    stacklevel=2,
+                )
             if points:
                 made[r[3]] += points
                 score = (r[14], r[15])

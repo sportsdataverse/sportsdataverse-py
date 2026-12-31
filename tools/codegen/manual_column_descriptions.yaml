@@ -30777,7 +30777,7 @@ proa_pbp:
   away_score: Away team's running score after the play, as the site gives it.
   clock: Time left in the period, mm:ss.
   event: Typed event, e.g. two_made, free_throw_missed, rebound_defensive, turnover,
-    substitution, period_end.
+    substitution, period_end. Null on a play that the site left without a kind.
   free_throws_awarded: Free throws the foul gave the other team; null on other events.
   game_id: The site's game id, one number range for ProA, ProB and BBL-Pokal games.
   home_score: Home team's running score after the play, as the site gives it.
@@ -30913,7 +30913,7 @@ proa_shots:
   shot_type: jump_shot, layup, dunk, alley_oop or tip_in; null when the site names
     none.
   shot_value: 'Points the shot is worth: 2 or 3.'
-  side: 'Team''s side in the game: home or away.'
+  side: 'Team''s side in the game: home or away; null on a missed shot that the site gives no team.'
   team_id: The site's team id, the same in every season.
   x: Position along the baseline, in the units of the drawing the shot was entered
     on.

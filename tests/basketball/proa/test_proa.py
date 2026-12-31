@@ -571,14 +571,58 @@ def _drop(raw: Dict[str, Any], gone: Any) -> None:
     raw["history"] = [r for r in raw["history"] if not gone(r)]
 
 
+def _shot(raw: Dict[str, Any], made: bool) -> List[Any]:
+    return next(x for x in raw["history"] if x[0] == 1 and x[9] in P.POINTS and (x[13] == 1) == made)
+
+
+def _others(raw: Dict[str, Any]) -> List[Any]:
+    """The plays of a team that are not shots."""
+    return [x for x in raw["history"] if x[0] == 1 and x[9] not in P.POINTS and x[3] in (1, 2)]
+
+
+def _lose_a_free_throw(raw: Dict[str, Any]) -> None:
+    line = next(x for x in raw["history"] if x[0] == 4 and x[7])
+    line[7] -= 1
+
+
+@pytest.mark.parametrize(
+    "pick, at, value, lost",
+    [
+        (lambda r: _others(r)[0], 9, None, "kind"),
+        (lambda r: _shot(r, made=False), 9, None, "kind"),
+        (lambda r: _others(r)[0], 3, 44, "team"),
+        (lambda r: _shot(r, made=False), 3, 0, "team"),
+        (lambda r: _shot(r, made=False), 3, None, "team"),
+    ],
+)
+def test_a_game_keeps_its_one_broken_play_with_that_field_empty(pick, at, value, lost):
+    raw = copy.deepcopy(_raw(2005820))
+    before = P.parse_proa_pbp(raw)
+    play = pick(raw)
+    play[at] = value
+    P.check_game(raw)
+    with pytest.warns(UserWarning, match=f"play {play[1]} has no valid {lost} at the site"):
+        after = P.parse_proa_pbp(raw)
+    empty = {"kind": ["event", "qualifier"], "team": ["side", "team_id"]}[lost]
+    row = after.row(by_predicate=pl.col("play_id") == play[1], named=True)
+    assert [row[c] for c in empty] == [None, None] and row["points"] == 0
+    assert after.drop(empty).equals(before.drop(empty))
+    assert after.filter(pl.col("play_id") != play[1]).equals(before.filter(pl.col("play_id") != play[1]))
+
+
 @pytest.mark.parametrize(
     "change, match",
     [
         (lambda r: _drop(r, lambda x: x[0] == 3 and x[4] == 2), "not finished"),
         (lambda r: r["history"].insert(5, [8, 3, 77, 78]), "players of no team"),
         (lambda r: r["history"].append([8, next(x[1] for x in r["history"] if x[0] == 4)]), "took back"),
-        (lambda r: next(x for x in r["history"] if x[0] == 1 and x[9] in (3, 4)).__setitem__(3, 0), "unknown play"),
-        (lambda r: next(x for x in r["history"] if x[0] == 1).__setitem__(3, 44), "unknown play"),
+        (lambda r: _shot(r, made=True).__setitem__(3, 0), "a made shot of no team"),
+        (lambda r: _shot(r, made=True).__setitem__(3, 44), "a made shot of no team"),
+        (lambda r: _shot(r, made=True).__setitem__(9, None), "the plays add up to"),
+        (lambda r: _shot(r, made=False).__setitem__(slice(3, 10, 6), [44, None]), "1 broken plays"),
+        (lambda r: _shot(r, made=False).__setitem__(slice(3, 10, 6), [0, None]), "1 broken plays"),
+        (lambda r: [x.__setitem__(9, None) for x in _others(r)[:2]], "2 broken plays"),
+        (lambda r: (_others(r)[0].__setitem__(9, None), _lose_a_free_throw(r)), "the players' points add up to"),
         (lambda r: _drop(r, lambda x: x[0] == 2 and x[2] == 1), "no box score"),
         (lambda r: _drop(r, lambda x: x[0] == 4), "no box score"),
         (lambda r: _drop(r, lambda x: x[0] == 0), "last score None"),
