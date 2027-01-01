@@ -61,10 +61,11 @@ of those seasons have both. A correction built the same way from the box score's
 
 About 90 versions of this rating were tried on these seasons before this one was picked, so the gain is likely smaller
 than it looks. Tried on top of it and left out: luck taken out of the career RAPM the box prior learns from as well, and
-home court and score margin in the lineup fit and that career RAPM. Starting rookies from draft slot, age and height, and
-leaving players who miss a season at their own rating, lowered the error of the forecasts but hardly moved anyone's
-rating; neither is built. The correction needs the season's ``nba_tracking_value`` and ``nba_stats_hustle`` files, which
-are published after the nightly build of ``nba_player_impact``: there it would read the files of the day before.
+home court and score margin in the lineup fit and that career RAPM. Starting rookies from draft slot, age and height,
+and leaving players who miss a season at their own rating, lowered the error of the forecasts but hardly moved anyone's
+rating. All of these, and the other steps that public ratings describe, are in ``every_step.py``, fitted together. The
+correction needs the season's ``nba_tracking_value`` and ``nba_stats_hustle`` files, which are published after the
+nightly build of ``nba_player_impact``: there it would read the files of the day before.
 
 Rule for the one test left, written 2027-01-01 before any game of 2027 was read: NBA regular-season games from
 2027-01-01 to the season's end, the ratings of 2025-26 frozen with the settings in ``result_nba_optional.json`` against
@@ -81,7 +82,7 @@ import json
 import multiprocessing as mp
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import MISSING, asdict, fields
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -119,8 +120,8 @@ SEASONS = range(1997, 2027)
 FIRST_FROM = {"nba": 2002, "wnba": 2000}
 ANCHORS = (2007, 2010, 2013, 2016, 2019, 2022, 2025)
 LEAGUES = {"nba": "00", "wnba": "10"}
-#: The settings of every league. ``luck_share`` comes on top with the optional inputs, NBA only.
-NAMES = tuple(n for n in JointImpactParams.__dataclass_fields__ if n != "luck_share")
+#: The settings of every league: those without a default. ``luck_share`` comes on top with the optional inputs, NBA only.
+NAMES = tuple(f.name for f in fields(JointImpactParams) if f.default is MISSING)
 #: The search runs on the log of the six variances and the log odds of ``miss_carry``.
 START = {
     "nba": (-1.4096, 0.0, -0.7625, -0.8631, 5.3838, 1.8864, 1.5798, -0.77, -1.5133, 1.7064, -0.0937, 0.0356, 0.0084),
@@ -170,7 +171,7 @@ def to_params(x: np.ndarray) -> JointImpactParams:
 
 def _named(p: JointImpactParams, optional: bool) -> dict[str, float]:
     """The settings by name, ``luck_share`` only where it was fitted."""
-    return {n: v for n, v in asdict(p).items() if optional or n in NAMES}
+    return {n: v for n, v in asdict(p).items() if n in NAMES or (optional and n == "luck_share")}
 
 
 class Data:

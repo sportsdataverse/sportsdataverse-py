@@ -1,0 +1,13 @@
+schema: career_blend
+kind: dataframe
+hand_authored: true
+columns:
+- name: projected_rating
+  type: double
+  description: ''
+- name: o_career_blend
+  type: double
+  description: ''
+- name: d_career_blend
+  type: double
+  description: ''

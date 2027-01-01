@@ -1,0 +1,13 @@
+schema: estimated_impact
+kind: dataframe
+hand_authored: true
+columns:
+- name: o_estimated_impact
+  type: double
+  description: ''
+- name: d_estimated_impact
+  type: double
+  description: ''
+- name: estimated_impact
+  type: double
+  description: ''

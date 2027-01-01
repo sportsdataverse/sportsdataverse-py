@@ -17,15 +17,21 @@ With no earlier seasons and no miss this is the ridge of ``nba_reml_rapm`` with 
 settings in :data:`JOINT_IMPACT_PARAMS` were fitted on how well a season's ratings predict the margins of the next
 season's games (``tools/models/joint_impact/fit.py``, with the results beside it). No published file reads this rating.
 
+Further settings are 0 unless given, and then nothing below is read. Each takes a step other public ratings describe:
+points less shooting luck or less what home court and the score explain, recent games and the playoffs counted by their
+own weights, a box prior trusted less as a career grows, skill that moves faster for the young and after a trade, a
+newcomer placed by draft slot, age and height, and a projection that reads next season's expected box line. The columns
+they read come from :mod:`~sportsdataverse.nba.nba_joint_impact_inputs` and
+:mod:`~sportsdataverse.nba.nba_joint_impact_steps`.
+
 :func:`joint_impact_season` updates one season from a saved belief, so a season under way needs only its own
 possessions. :func:`nba_joint_impact` runs a whole history.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import astuple, dataclass
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -38,6 +44,13 @@ from sportsdataverse.nba.nba_rapm import _DEF, _OFF, _possessions_league, build_
 
 #: Possessions at which the few-minutes term ``1 / (1 + w / LOW_POSS)`` is one half. A priori.
 LOW_POSS: float = 2000.0
+
+#: Ridge, in possessions, on what draft slot, age and height say about a newcomer's first season. A priori.
+NEWCOMER_RIDGE: float = 20000.0
+
+#: Career possessions on both sides, this season's included, at which ``box_trust`` leaves the box prior's noise alone:
+#: the middle player-season of 1997 to 2026.
+CAREER_POSS: float = 17320.0
 
 #: Age read for a player without a listed age: between the two aging slopes, so only ``drift`` applies.
 DEFAULT_AGE: float = 27.0
@@ -57,7 +70,8 @@ JOINT_IMPACT_SCHEMA: dict[str, type[pl.DataType]] = {
 }
 
 #: Columns of the belief that :func:`joint_impact_season` returns and takes back. Ratings here are on the filter's own
-#: level, not centered; ``birth_season`` is the season of age 0, null while no age is known.
+#: level, not centered; ``birth_season`` is the season of age 0, null while no age is known; ``career_poss`` counts
+#: possessions on both sides since the first season fitted.
 JOINT_IMPACT_STATE_SCHEMA: dict[str, type[pl.DataType]] = {
     "league_id": pl.Utf8,
     "player_id": pl.Int64,
@@ -73,6 +87,7 @@ JOINT_IMPACT_STATE_SCHEMA: dict[str, type[pl.DataType]] = {
     "d_cov": pl.Float64,
     "o_miss_var": pl.Float64,
     "d_miss_var": pl.Float64,
+    "career_poss": pl.Float64,
 }
 
 _STATE_PAIRS: tuple[tuple[str, str], ...] = (
@@ -102,12 +117,29 @@ class JointImpactParams:
         drift: Yearly change at every age.
         growth: Yearly gain per year under 27.
         decline: Yearly loss per year over 29.
-        luck_share: Share of a possession's three-point luck taken out of its points. 0, the default, reads the points
-            as they were scored.
+        luck_share: Share of a possession's ``three_point_luck`` taken out of its points. This setting and every one
+            below, down to ``projection_share``, is 0 by default, which leaves its step out.
+        context_share: Share of a possession's ``context_points`` taken out of its points.
+        recency_share: How far a possession's weight follows its ``recency``, from 0 (all count the same) to 1.
+        playoff_share: Weight of a possession marked ``playoffs``. Such rows never count as the season's possessions.
+        box_trust: Power of career possessions in the box prior's noise: above 0, it is trusted less as a career grows.
+        young_speed: Log of how much faster the skill's variance grows at age 22 than at 25.
+        move_speed: Log of how much faster it grows into a season that starts with another team.
+        entry_draft: What the first pick adds to a newcomer's mean skill, over an undrafted one.
+        entry_age: What three years of age at entry add to it.
+        entry_height_off: What 3.5 inches of height add to a newcomer's offense.
+        entry_height_def: What they add to the defense.
+        projection_share: Share of the change from ``o_box_prior`` to ``o_box_next`` (and ``d_``) that the projection
+            takes over.
+        belief_spread: How many times larger the variance of a belief is, once the box prior is read, than the filter
+            says. This and the next two change standard deviations only, never a rating; at 1, the default, they do
+            nothing.
+        noise_spread: The same for the lineup noise, which ``noise_scale`` sets for the best forecasts.
+        ahead_spread: The same for ``projected_sd``.
 
     Raises:
-        ValueError: If a setting is not finite, a variance or ``noise_scale`` is not positive, ``miss_carry`` is
-            outside [0, 1), or ``luck_share`` is outside [0, 1].
+        ValueError: If a setting is not finite, a variance, ``noise_scale`` or a spread is not positive, ``miss_carry``
+            is outside [0, 1), or one of the four shares of points and possessions is outside [0, 1].
 
     Example:
         The NBA's settings with a skill that moves twice as fast::
@@ -141,16 +173,31 @@ class JointImpactParams:
     growth: float
     decline: float
     luck_share: float = 0.0
+    context_share: float = 0.0
+    recency_share: float = 0.0
+    playoff_share: float = 0.0
+    box_trust: float = 0.0
+    young_speed: float = 0.0
+    move_speed: float = 0.0
+    entry_draft: float = 0.0
+    entry_age: float = 0.0
+    entry_height_off: float = 0.0
+    entry_height_def: float = 0.0
+    projection_share: float = 0.0
+    belief_spread: float = 1.0
+    noise_spread: float = 1.0
+    ahead_spread: float = 1.0
 
     def __post_init__(self) -> None:
         if not all(np.isfinite(v) for v in astuple(self)):
             raise ValueError("every setting must be finite")
-        if min(astuple(self)[:6]) <= 0:
-            raise ValueError("the variances and noise_scale must be positive")
+        if min(*astuple(self)[:6], self.belief_spread, self.noise_spread, self.ahead_spread) <= 0:
+            raise ValueError("the variances, noise_scale and the spreads must be positive")
         if not 0 <= self.miss_carry < 1:
             raise ValueError(f"miss_carry must be in [0, 1), got {self.miss_carry}")
-        if not 0 <= self.luck_share <= 1:
-            raise ValueError(f"luck_share must be in [0, 1], got {self.luck_share}")
+        for name in ("luck_share", "context_share", "recency_share", "playoff_share"):
+            if not 0 <= getattr(self, name) <= 1:
+                raise ValueError(f"{name} must be in [0, 1], got {getattr(self, name)}")
 
 
 #: Settings by league id, fitted by ``tools/models/joint_impact/fit.py`` on the margins of the NBA seasons 2003 to 2026
@@ -210,71 +257,154 @@ JOINT_IMPACT_OPTIONAL_PARAMS: JointImpactParams = JointImpactParams(
     luck_share=0.787156,
 )
 
+#: NBA settings with every optional step on, fitted together by ``tools/models/joint_impact/every_step.py`` on the same
+#: seasons. Use them only with all the inputs the steps read: possessions through
+#: :func:`~sportsdataverse.nba.nba_joint_impact_inputs.three_point_luck` and
+#: :func:`~sportsdataverse.nba.nba_joint_impact_steps.lineup_context`, a box prior put together with
+#: :data:`~sportsdataverse.nba.nba_joint_impact_steps.FULL_BOX_AMOUNTS` and with next season's columns, who changed teams,
+#: and the players' draft slots and heights.
+#: ``box_trust`` came out below 0: the box prior is trusted more with a longer career, not less. The three spreads are
+#: measured, not fitted to the margins. No published file reads them.
+JOINT_IMPACT_FULL_PARAMS: JointImpactParams = JointImpactParams(
+    season_var=0.216772,
+    noise_scale=0.678094,
+    miss_var=0.284091,
+    box_var=0.302694,
+    box_poss_var=178.757,
+    entry_var=2.73119,
+    miss_carry=0.864248,
+    entry_level=-2.71672,
+    entry_low=-1.27213,
+    box_low=1.16863,
+    drift=-0.220444,
+    growth=0.0848089,
+    decline=0.0586616,
+    luck_share=0.829514,
+    context_share=0.38015,
+    recency_share=0.344226,
+    playoff_share=0.460692,
+    box_trust=-1.46307,
+    young_speed=-0.52655,
+    move_speed=0.614776,
+    entry_draft=1.01616,
+    entry_age=1.46774,
+    entry_height_off=0.230477,
+    entry_height_def=0.236117,
+    projection_share=0.339769,
+    belief_spread=2.10156,
+    noise_spread=1.47472,
+    ahead_spread=1.79145,
+)
+
+
+@dataclass(frozen=True)
+class _Moments:
+    """Weighted sums over a group of possessions. ``X`` has a defender's column with a minus sign, ``Y`` the responses.
+
+    Attributes:
+        total: Sum of the weights.
+        gram: ``X'WX``.
+        players: ``X'W1``.
+        points: ``X'WY``.
+        sums: ``1'WY``.
+        squares: ``Y'WY``.
+    """
+
+    total: float
+    gram: np.ndarray
+    players: np.ndarray
+    points: np.ndarray
+    sums: np.ndarray
+    squares: np.ndarray
+
+    def plus(self, other: _Moments, share: float) -> _Moments:
+        """These sums with ``share`` of ``other``'s added."""
+        return _Moments(*(a + share * b for a, b in zip(vars(self).values(), vars(other).values(), strict=True)))
+
+
+#: Responses in points times 100: the points, then what ``luck_share`` and ``context_share`` can take out of them.
+_RESPONSES: tuple[tuple[str, str], ...] = (("luck_share", "three_point_luck"), ("context_share", "context_points"))
+
+#: Possession weights by setting and column.
+_WEIGHTS: tuple[tuple[str, str], ...] = (("recency_share", "recency"), ("playoff_share", "playoffs"))
+
 
 @dataclass(frozen=True)
 class _Equations:
-    """One season's possessions, reduced to what the fit needs. A defender's points saved enter with a minus sign.
+    """One season's possessions, reduced to what the fit needs.
 
     Attributes:
-        pids: Player ids, sorted.
-        counts: Offensive, then defensive possessions.
-        gram: Centered ``X'X``.
-        rhs: Centered ``X'y``, points times 100.
-        variance: Variance of points times 100.
-        luck_rhs: Centered ``X'l`` of the three-point luck ``l``, points times 100; None when it was not given.
-        luck_variance: Variance of ``l``.
-        luck_covariance: Covariance of ``l`` with points times 100.
+        pids: Player ids of the regular season, sorted.
+        counts: Their offensive, then defensive possessions.
+        every: Sums over its possessions, each counted once.
+        added: Sums that a share of ``recency_share`` or ``playoff_share`` adds; only for columns that were given.
+        columns: The optional columns that were given.
     """
 
     pids: np.ndarray
     counts: np.ndarray
-    gram: np.ndarray
-    rhs: np.ndarray
-    variance: float
-    luck_rhs: np.ndarray | None = None
-    luck_variance: float = 0.0
-    luck_covariance: float = 0.0
+    every: _Moments
+    added: Mapping[str, _Moments]
+    columns: frozenset[str]
 
-    def without_luck(self, share: float) -> tuple[np.ndarray, float]:
-        """``rhs`` and ``variance`` of the points less ``share`` of their three-point luck."""
-        if share == 0:
-            return self.rhs, self.variance
-        if self.luck_rhs is None:
-            raise ValueError("luck_share is above 0 but the possessions have no three_point_luck column")
-        variance = self.variance - 2.0 * share * self.luck_covariance + share**2 * self.luck_variance
-        return self.rhs - share * self.luck_rhs, variance
+    def system(self, p: JointImpactParams) -> tuple[np.ndarray, np.ndarray, float]:
+        """``X'X`` and ``X'y`` with the season's mean taken out, and the variance of ``y``, under the shares of ``p``."""
+        for share, column in _RESPONSES + _WEIGHTS:
+            if getattr(p, share) and column not in self.columns:
+                raise ValueError(f"{share} is above 0 but the possessions have no {column} column")
+        m = self.every
+        for share, sums in self.added.items():
+            if getattr(p, share):
+                m = m.plus(sums, getattr(p, share))
+        y = np.array([1.0, *(-getattr(p, share) for share, _ in _RESPONSES)])
+        on = np.flatnonzero(y)  # a column that isn't used may hold anything
+        y, sums = y[on], m.sums[on]
+        mean = m.players / m.total
+        variance = float(y @ m.squares[np.ix_(on, on)] @ y) / m.total - (float(sums @ y) / m.total) ** 2
+        return m.gram - m.total * np.outer(mean, mean), m.points[:, on] @ y - mean * float(sums @ y), variance
 
 
 def _equations(possessions: pl.DataFrame) -> _Equations | None:
-    """The :class:`_Equations` of a season, None when no possession has a full lineup."""
-    X, y, ids = build_rapm_design(possessions)
+    """The :class:`_Equations` of a season, None when no possession of its regular season has a full lineup."""
+    full = possessions.drop_nulls(_OFF + _DEF)
+    X, y, ids = build_rapm_design(full)
     if not ids:
         return None
-    pts = y * 100.0
-    sign: np.ndarray = np.repeat([1.0, -1.0], len(ids))
-    counts = np.asarray(X.sum(axis=0), dtype=np.float64).ravel()
-    mean = sign * counts / len(pts)
+    given = [column for _, column in _RESPONSES + _WEIGHTS if column in full.columns]
+    extra = {c: full[c].cast(pl.Float64).fill_null(1.0 if c == "recency" else 0.0).to_numpy() for c in given}
+    nothing = np.zeros(len(y))
+    responses = np.column_stack([y, *(extra.get(c, nothing) for _, c in _RESPONSES)]) * 100.0
+    playoffs = extra.get("playoffs", nothing) > 0
+    regular = np.where(playoffs, 0.0, 1.0)
+    counts = np.asarray(X.T @ regular, dtype=np.float64).ravel()
+    n = len(ids)
+    own = np.flatnonzero(counts[:n] + counts[n:] > 0)  # a player of the playoffs alone is not rated
+    if not own.size:
+        return None
+    both = np.concatenate([own, own + n])
+    sign: np.ndarray = np.repeat([1.0, -1.0], own.size)
+    X = X[:, both]
 
-    def centered(v: np.ndarray) -> np.ndarray:
-        out: np.ndarray = sign * np.asarray(X.T @ v, dtype=np.float64).ravel() - mean * v.sum()
-        return out
+    def sums(weight: np.ndarray) -> _Moments:
+        rows = X.multiply(weight[:, None]).tocsr()
+        return _Moments(
+            total=float(weight.sum()),
+            gram=(rows.T @ X).toarray() * sign[:, None] * sign[None, :],
+            players=sign * np.asarray(rows.sum(axis=0), dtype=np.float64).ravel(),
+            points=sign[:, None] * np.asarray(rows.T @ responses, dtype=np.float64),
+            sums=weight @ responses,
+            squares=(responses * weight[:, None]).T @ responses,
+        )
 
-    luck: dict[str, Any] = {}
-    if "three_point_luck" in possessions.columns:
-        extra = possessions.drop_nulls(_OFF + _DEF)["three_point_luck"].cast(pl.Float64).fill_null(0.0)
-        points = extra.to_numpy() * 100.0
-        luck = {
-            "luck_rhs": centered(points),
-            "luck_variance": float(points.var()),
-            "luck_covariance": float(((points - points.mean()) * (pts - pts.mean())).mean()),
-        }
+    added = {"recency_share": regular * (extra["recency"] - 1.0)} if "recency" in extra else {}
+    if "playoffs" in extra:
+        added["playoff_share"] = 1.0 - regular
     return _Equations(
-        pids=np.asarray(ids, dtype=np.int64),
-        counts=counts,
-        gram=(X.T @ X).toarray() * sign[:, None] * sign[None, :] - len(pts) * np.outer(mean, mean),
-        rhs=centered(pts),
-        variance=float(pts.var()),
-        **luck,
+        pids=np.asarray(ids, dtype=np.int64)[own],
+        counts=counts[both],
+        every=sums(regular),
+        added={share: sums(weight) for share, weight in added.items()},
+        columns=frozenset(given),
     )
 
 
@@ -284,37 +414,65 @@ def _low(weight: np.ndarray) -> np.ndarray:
     return low
 
 
-def _roll(state: pl.DataFrame, season: int, p: JointImpactParams) -> pl.DataFrame:
+def _speed(age: pl.Expr, p: JointImpactParams, moved: list[int] | None = None) -> pl.Expr:
+    """Factor on ``season_var``: above 1 for the young and for those who start the coming season with another team."""
+    log = p.young_speed * ((25.0 - age) / 3.0).clip(-1.0, 2.0).fill_null(0.0)
+    if moved:
+        log = log + p.move_speed * pl.col("player_id").is_in(moved).cast(pl.Float64)
+    return log.exp()
+
+
+def _roll(state: pl.DataFrame, season: int, p: JointImpactParams, moved: list[int] | None = None) -> pl.DataFrame:
     """The belief before ``season``: one year of aging and lost certainty for each season since the last fit."""
     last = int(state["season"][0])
     for year in range(last, season):
-        age = (year - pl.col("birth_season")).fill_null(DEFAULT_AGE)
+        listed = year - pl.col("birth_season")
+        age = listed.fill_null(DEFAULT_AGE)
         change = (
             p.drift + p.growth * (27.0 - age).clip(lower_bound=0.0) - p.decline * (age - 29.0).clip(lower_bound=0.0)
         )
+        gained = p.season_var * _speed(listed, p, moved if year == season - 1 else None)
         state = state.with_columns(
             pl.lit(year + 1, dtype=pl.Int64).alias("season"),
             *(pl.col(c) + change for c in _STATE_PAIRS[0]),
             *(pl.col(c) * p.miss_carry for c in _STATE_PAIRS[1]),
-            *(pl.col(c) + p.season_var for c in _STATE_PAIRS[2]),
+            *(pl.col(c) + gained for c in _STATE_PAIRS[2]),
             *(pl.col(c) * p.miss_carry for c in _STATE_PAIRS[3]),
             *(pl.col(c) * p.miss_carry**2 + (1.0 - p.miss_carry**2) * p.miss_var for c in _STATE_PAIRS[4]),
         )
     return state
 
 
-def _birth_seasons(ages: pl.DataFrame, season: int) -> pl.DataFrame:
-    """``(player_id, birth)`` from each player's listed age nearest to ``season``, the earlier one on a tie."""
+def _saved(state: pl.DataFrame, season: int, league: str, p: JointImpactParams) -> pl.DataFrame:
+    """A belief from an earlier season, checked, without its league."""
+    if state["season"].n_unique() != 1 or int(state["season"][0]) >= season:
+        raise ValueError(f"state must come from one season before {season}")
+    if state["league_id"].unique().to_list() != [league]:
+        raise ValueError(f"state is from league {state['league_id'].unique().to_list()}, the season from {league}")
+    if "career_poss" not in state.columns:  # saved before the column was added
+        if p.box_trust:
+            raise ValueError("box_trust needs a state with career_poss: fit the earlier seasons again")
+        state = state.with_columns(career_poss=pl.lit(float("nan")))
+    return state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items() if c != "league_id")
+
+
+def _birth_seasons(ages: pl.DataFrame, who: pl.DataFrame) -> pl.DataFrame:
+    """``(player_id, season, birth)`` for rows of ``(player_id, season)``, from the listed age nearest to the season.
+
+    The earlier one on a tie; no row for a player without a listed age.
+    """
+    listed = ages.select(
+        pl.col("player_id").cast(pl.Int64),
+        pl.col("season").cast(pl.Int64).alias("listed"),
+        pl.col("age").cast(pl.Float64).fill_nan(None),
+    ).drop_nulls()
     return (
-        ages.select(
-            pl.col("player_id").cast(pl.Int64),
-            pl.col("season").cast(pl.Int64),
-            pl.col("age").cast(pl.Float64).fill_nan(None),
-        )
-        .drop_nulls()
-        .sort("player_id", (pl.col("season") - season).abs(), "season", "age")
-        .unique("player_id", keep="first", maintain_order=True)
-        .select("player_id", birth=pl.col("season") - pl.col("age"))
+        who.select(pl.col("player_id", "season").cast(pl.Int64))
+        .unique()
+        .join(listed, on="player_id", how="inner")
+        .sort("player_id", "season", (pl.col("listed") - pl.col("season")).abs(), "listed", "age")
+        .unique(["player_id", "season"], keep="first", maintain_order=True)
+        .select("player_id", "season", birth=pl.col("listed") - pl.col("age"))
     )
 
 
@@ -325,39 +483,96 @@ def _enter(
     season: int,
     ages: pl.DataFrame,
     p: JointImpactParams,
+    players: pl.DataFrame | None = None,
 ) -> pl.DataFrame:
     """The belief before ``season`` with this season's newcomers added, sorted by player."""
     new = pl.DataFrame({"player_id": pids, "low": _low(weight)})
     if state is not None:
         new = new.join(state, on="player_id", how="anti")
     level = p.entry_level + p.entry_low * pl.col("low")
+    sides = [level, level]
+    if state is not None and (p.entry_draft or p.entry_age or p.entry_height_off or p.entry_height_def):
+        new = new.join(entry_profile(new["player_id"], season, ages, players), on="player_id", how="left")
+        known = level + p.entry_draft * pl.col("draft") + p.entry_age * pl.col("age")
+        sides = [known + h * pl.col("height") for h in (p.entry_height_off, p.entry_height_def)]
     zero = pl.lit(0.0)
     new = new.select(
         "player_id",
         pl.lit(season, dtype=pl.Int64).alias("season"),
         pl.lit(None, dtype=pl.Float64).alias("birth_season"),
-        *(level.alias(c) for c in _STATE_PAIRS[0]),
+        *(side.alias(c) for side, c in zip(sides, _STATE_PAIRS[0], strict=True)),
         *(zero.alias(c) for c in _STATE_PAIRS[1]),
         *(pl.lit(p.entry_var).alias(c) for c in _STATE_PAIRS[2]),
         *(zero.alias(c) for c in _STATE_PAIRS[3]),
         *(pl.lit(p.miss_var).alias(c) for c in _STATE_PAIRS[4]),
+        career_poss=zero,
     )
     both = new if state is None else pl.concat([state, new])
+    born = _birth_seasons(ages, both.select("player_id", pl.lit(season, pl.Int64).alias("season"))).drop("season")
     return (
-        both.join(_birth_seasons(ages, season), on="player_id", how="left")
+        both.join(born, on="player_id", how="left")
         .with_columns(pl.coalesce("birth_season", "birth").alias("birth_season"))
         .drop("birth")
         .sort("player_id")
     )
 
 
-def _read_box(b: np.ndarray, box: np.ndarray, weight: np.ndarray, p: JointImpactParams) -> None:
+def entry_profile(player_ids: pl.Series, season: int, ages: pl.DataFrame, players: pl.DataFrame | None) -> pl.DataFrame:
+    """What is known of newcomers before their first game, each number 0 for the usual newcomer or when unknown.
+
+    Args:
+        player_ids: Who to look up.
+        season: The season they enter, by ending year.
+        ages: ``player_id``, ``season``, ``age``.
+        players: ``player_id``, ``draft_pick`` (overall; null when undrafted) and ``height_in``, one row per player.
+
+    Returns:
+        ``player_id``, ``draft`` (1 for the first pick, falling with the log of the slot to 0 at 61 and for the
+        undrafted), ``age`` (years from 23, over 3) and ``height`` (inches from 79, over 3.5).
+
+    Raises:
+        ValueError: If ``players`` is missing or lists a player twice.
+
+    Example:
+        The first pick of 2023 in his first season::
+
+            entry_profile(pl.Series([1641705]), 2024, ages, players)
+    """
+    who = pl.DataFrame({"player_id": player_ids.cast(pl.Int64)}).with_columns(pl.lit(season, pl.Int64).alias("season"))
+    return _profiles(who, ages, players).drop("season")
+
+
+def _profiles(who: pl.DataFrame, ages: pl.DataFrame, players: pl.DataFrame | None) -> pl.DataFrame:
+    """:func:`entry_profile` for rows of ``(player_id, season)``, each with its own season."""
+    if players is None:
+        raise ValueError("the entry settings need players= with draft_pick and height_in")
+    own = players.select(
+        pl.col("player_id").cast(pl.Int64), pl.col("draft_pick").cast(pl.Float64), pl.col("height_in").cast(pl.Float64)
+    )
+    if own["player_id"].n_unique() != own.height:
+        raise ValueError("players lists a player twice")
+    last = float(np.log(61.0))
+    return (
+        who.join(own, on="player_id", how="left", maintain_order="left")
+        .join(_birth_seasons(ages, who), on=["player_id", "season"], how="left", maintain_order="left")
+        .select(
+            "player_id",
+            "season",
+            draft=(1.0 - pl.col("draft_pick").clip(1.0, 61.0).log() / last).fill_null(0.0),
+            age=((pl.col("season") - pl.col("birth") - 23.0) / 3.0).fill_null(0.0),
+            height=((pl.col("height_in") - 79.0) / 3.5).fill_null(0.0),
+        )
+    )
+
+
+def _read_box(b: np.ndarray, box: np.ndarray, weight: np.ndarray, career: np.ndarray, p: JointImpactParams) -> None:
     """Update ``b`` (5, n: skill, miss, skill var, cov, miss var) in place with one side's box prior."""
     j = np.flatnonzero(np.isfinite(box) & (weight > 0))
     skill, miss, var, cov, miss_var = b[:, j]
     seen = box[j] - (skill + miss + p.box_low * _low(weight[j]))
     to_skill, to_miss = var + cov, cov + miss_var
-    total = to_skill + to_miss + p.box_var + p.box_poss_var / weight[j]
+    trust = ((career[j] / CAREER_POSS + 0.25) / 1.25) ** p.box_trust
+    total = to_skill + to_miss + p.box_var * trust + p.box_poss_var / weight[j]
     b[:, j] = (
         skill + to_skill * seen / total,
         miss + to_miss * seen / total,
@@ -376,6 +591,7 @@ def joint_impact_season(
     state: pl.DataFrame | None = None,
     league_id: str | None = None,
     params: JointImpactParams | None = None,
+    players: pl.DataFrame | None = None,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """One season's ratings, and the belief to start the next season from.
 
@@ -397,7 +613,11 @@ def joint_impact_season(
             seasons only age the players.
         league_id: ``"00"``, ``"10"`` or ``"20"``; read from ``game_id`` when None, so give it for a season
             without rows. The G League ("20") has no fitted settings and needs ``params``.
-        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`.
+        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings other than 0
+            from ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
+        players: Read for the ``entry_`` and ``move_speed`` settings only: ``player_id``, ``draft_pick`` (overall, null
+            when undrafted) and ``height_in``, one row per player, and for ``move_speed`` also ``moved_seasons``, a list
+            of the seasons he began with another team than he ended the one before with.
 
     Returns:
         ``(ratings, state)``. **ratings** has one row per player of the season (:data:`JOINT_IMPACT_SCHEMA`), in points
@@ -444,21 +664,133 @@ def joint_impact_season(
     if state is not None and state.is_empty():
         state = None
     if state is not None:
-        if state["season"].n_unique() != 1 or int(state["season"][0]) >= season:
-            raise ValueError(f"state must come from one season before {season}")
-        if state["league_id"].unique().to_list() != [league]:
-            raise ValueError(f"state is from league {state['league_id'].unique().to_list()}, the season from {league}")
-        state = _roll(
-            state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items() if c != "league_id"), season, p
-        )
+        state = _roll(_saved(state, season, league, p), season, p, _moved(players, season, p))
     eq = _equations(possessions)
     if eq is None:
         ratings = pl.DataFrame(schema=JOINT_IMPACT_SCHEMA)
         if state is None:
             return ratings, pl.DataFrame(schema=JOINT_IMPACT_STATE_SCHEMA)
     else:
-        ratings, state = _rate(eq, box_prior, ages, season, state, p)
+        ratings, state = _rate(eq, box_prior, ages, season, state, p, players)
     return ratings, state.select(pl.lit(league).alias("league_id"), *list(JOINT_IMPACT_STATE_SCHEMA)[1:])
+
+
+def joint_impact_forecast(
+    ratings: pl.DataFrame,
+    state: pl.DataFrame,
+    ages: pl.DataFrame,
+    player_ids: Iterable[int],
+    *,
+    params: JointImpactParams | None = None,
+    players: pl.DataFrame | None = None,
+) -> pl.DataFrame:
+    """Next season's rating of anyone who may play in it, also of players who missed this one and of newcomers.
+
+    ``projected_rating`` covers only who played this season. A player who sat it out keeps the rating he had, aged by
+    the seasons since. A newcomer gets what earlier newcomers were rated in their first season, by draft slot, age and
+    height: a ridge line over every first season in ``ratings``, each counting by its possessions. The belief a
+    newcomer starts the filter with (``entry_level`` and the rest) is not that number: it is set for reading his box
+    score next, and is about three points too low by itself.
+
+    Args:
+        ratings: The ratings of every season so far, from :func:`nba_joint_impact` or :func:`joint_impact_season`.
+        state: The belief after the last of them.
+        ages: ``player_id``, ``season``, ``age``, with the newcomers' own if their age should count.
+        player_ids: Who to forecast.
+        params: The settings the ratings were made with. Default the league's :data:`JOINT_IMPACT_PARAMS`.
+        players: ``player_id``, ``draft_pick`` and ``height_in``. Without it every newcomer gets the same rating.
+
+    Returns:
+        One row per player asked for: ``player_id``, ``season`` (the coming one), ``forecast`` in points per 100
+        possessions on the scale of ``projected_rating``, and ``source``: ``"rated"``, ``"returning"`` or ``"new"``.
+        ``forecast`` is null for newcomers when ``ratings`` holds a single season.
+
+    Raises:
+        ValueError: If the last season of ``ratings`` is not the season of ``state``.
+
+    Example:
+        Everyone on next season's rosters::
+
+            rated, state = [], None
+            for season in (2025, 2026):
+                ratings, state = joint_impact_season(possessions[season], box_prior, ages, season, state=state)
+                rated.append(ratings)
+            forecast = joint_impact_forecast(pl.concat(rated), state, ages, rosters["player_id"], players=bio)
+
+        See Also:
+            * `hoopR`_ -- NBA data in R
+            * `nba_api`_ -- stats.nba.com in Python
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _nba_api: https://github.com/swar/nba_api
+    """
+    season = int(state["season"][0])
+    if ratings["season"].max() != season:
+        raise ValueError(f"ratings end in {ratings['season'].max()}, the belief is from {season}")
+    p = params or JOINT_IMPACT_PARAMS[str(state["league_id"][0])]
+    weight = pl.col("off_poss") + pl.col("def_poss")
+    ahead = _roll(state.drop("league_id"), season + 1, p).select(
+        "player_id", carried=pl.col("o_skill") + pl.col("d_skill")
+    )
+    known = ahead.join(ratings.filter(pl.col("season") == season), on="player_id", how="left")
+    level = float(known.select((pl.col("carried") * weight).sum() / weight.sum()).item())
+    asked = pl.DataFrame({"player_id": pl.Series(player_ids, dtype=pl.Int64).unique(maintain_order=True)})
+    return (
+        asked.join(
+            known.select("player_id", "carried", "projected_rating"), on="player_id", how="left", maintain_order="left"
+        )
+        .join(_newcomers(asked, season + 1, ratings, ages, players), on="player_id", how="left", maintain_order="left")
+        .select(
+            "player_id",
+            pl.lit(season + 1, dtype=pl.Int64).alias("season"),
+            forecast=pl.coalesce("projected_rating", pl.col("carried") - level, "first"),
+            source=pl.when(pl.col("projected_rating").is_not_null())
+            .then(pl.lit("rated"))
+            .when(pl.col("carried").is_not_null())
+            .then(pl.lit("returning"))
+            .otherwise(pl.lit("new")),
+        )
+    )
+
+
+def _newcomers(
+    asked: pl.DataFrame, season: int, ratings: pl.DataFrame, ages: pl.DataFrame, players: pl.DataFrame | None
+) -> pl.DataFrame:
+    """``(player_id, first)``: what each player asked for would be rated, were ``season`` his first."""
+    w = pl.col("off_poss") + pl.col("def_poss")
+    first = (
+        ratings.select(
+            "player_id",
+            "season",
+            w=w,
+            y=pl.col("joint_impact") - ((pl.col("joint_impact") * w).sum() / w.sum()).over("season"),
+        )
+        .filter(pl.col("season") == pl.col("season").min().over("player_id"))
+        .filter(pl.col("season") > ratings["season"].min())
+    )
+    if first.is_empty():
+        return asked.select("player_id", first=pl.lit(None, pl.Float64))
+    columns = ["draft", "age", "height"] if players is not None else []
+
+    def design(who: pl.DataFrame) -> np.ndarray:
+        known = _profiles(who, ages, players).select(columns).to_numpy() if players is not None else None
+        return np.ones((who.height, 1)) if known is None else np.column_stack([np.ones(who.height), known])
+
+    x, weight = design(first.select("player_id", "season")), first["w"].to_numpy()
+    left = x.T @ (x * weight[:, None]) + np.diag([0.0, *[NEWCOMER_RIDGE] * len(columns)])
+    line = np.linalg.solve(left, x.T @ (weight * first["y"].to_numpy()))
+    coming = asked.select("player_id", season=pl.lit(season, pl.Int64))
+    return asked.select("player_id").with_columns(first=pl.Series(design(coming) @ line))
+
+
+def _moved(players: pl.DataFrame | None, season: int, p: JointImpactParams) -> list[int] | None:
+    """Who starts ``season`` with another team; None when ``move_speed`` is 0."""
+    if p.move_speed == 0:
+        return None
+    if players is None or "moved_seasons" not in players.columns:
+        raise ValueError("move_speed needs players= with moved_seasons")
+    here = players.filter(pl.col("moved_seasons").list.contains(season).fill_null(False))
+    return [int(i) for i in here["player_id"].to_list()]
 
 
 def _rate(
@@ -468,25 +800,32 @@ def _rate(
     season: int,
     state: pl.DataFrame | None,
     p: JointImpactParams,
+    players: pl.DataFrame | None = None,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """:func:`joint_impact_season` from the season's equations and a belief already rolled to ``season``."""
     pids, counts, n = eq.pids, eq.counts, len(eq.pids)
     weight = counts[:n] + counts[n:]
-    belief = _enter(state, pids, weight, season, ages, p)
+    belief = _enter(state, pids, weight, season, ages, p, players)
     at: np.ndarray = np.asarray(np.searchsorted(belief["player_id"].to_numpy(), np.asarray(pids)))
     sides = [belief.select([pair[e] for pair in _STATE_PAIRS]).to_numpy()[at].T.copy() for e in (0, 1)]
-    for b, box in zip(sides, _box_columns(box_prior, season, pids), strict=True):
-        _read_box(b, box, weight, p)
-    between = _read_lineups(sides, eq, p)
+    career = belief["career_poss"].to_numpy()[at] + weight
+    now = _box_columns(box_prior, season, pids, "prior")
+    for b, box in zip(sides, now, strict=True):
+        _read_box(b, box, weight, career, p)
+    between, total_var = _read_lineups(sides, eq, p)
     belief = belief.with_columns(
         pl.Series(pair[e], _put(belief[pair[e]].to_numpy(), at, sides[e][k]))
         for e in (0, 1)
         for k, pair in enumerate(_STATE_PAIRS)
-    )
+    ).with_columns(career_poss=pl.Series(_put(belief["career_poss"].to_numpy(), at, career)))
     ahead = _roll(belief, season + 1, p)
     coming = (ahead["o_skill"] + ahead["d_skill"]).to_numpy()[at]
+    if p.projection_share:
+        then = _box_columns(box_prior, season, pids, "next")
+        coming = coming + p.projection_share * sum(np.nan_to_num(b - a) for a, b in zip(now, then, strict=True))
+    gained = 2.0 * p.season_var * belief.select(_speed(season - pl.col("birth_season"), p)).to_series().to_numpy()[at]
     offense, defense, next_year = (v - float(v @ weight / weight.sum()) for v in (sides[0][0], sides[1][0], coming))
-    total_var = np.maximum(sides[0][2] + sides[1][2] + 2.0 * between, 0.0)
+    ahead_var = np.maximum(sides[0][2] + sides[1][2] + 2.0 * between, 0.0) + gained
     ratings = pl.DataFrame(
         {
             "player_id": pids,
@@ -496,7 +835,7 @@ def _rate(
             "joint_impact": offense + defense,
             "joint_impact_sd": np.sqrt(total_var),
             "projected_rating": next_year,
-            "projected_sd": np.sqrt(total_var + 2.0 * p.season_var),
+            "projected_sd": np.sqrt(ahead_var * p.ahead_spread),
             "off_poss": counts[:n].astype(np.int64),
             "def_poss": counts[n:].astype(np.int64),
         },
@@ -505,29 +844,40 @@ def _rate(
     return ratings, belief
 
 
-def _box_columns(box_prior: pl.DataFrame, season: int, pids: np.ndarray) -> list[np.ndarray]:
-    """The season's offense and defense box priors in the order of ``pids``, NaN where there is none."""
-    own = box_prior.filter(pl.col("season") == season).select(
-        pl.col("player_id").cast(pl.Int64), "o_box_prior", "d_box_prior"
-    )
+def _box_columns(box_prior: pl.DataFrame, season: int, pids: np.ndarray, which: str) -> list[np.ndarray]:
+    """The season's ``o_box_`` and ``d_box_`` columns in the order of ``pids``, NaN where there is none."""
+    columns = [f"{side}_box_{which}" for side in "od"]
+    if missing := [c for c in columns if c not in box_prior.columns]:
+        raise ValueError(f"box_prior has no column {missing}")
+    own = box_prior.filter(pl.col("season") == season).select(pl.col("player_id").cast(pl.Int64), *columns)
     if own["player_id"].n_unique() != own.height:
         raise ValueError(f"box_prior lists a player twice in {season}")
     j = pl.DataFrame({"player_id": pids}).join(own, on="player_id", how="left", maintain_order="left")
-    return [j[c].cast(pl.Float64).fill_null(np.nan).to_numpy() for c in ("o_box_prior", "d_box_prior")]
+    return [j[c].cast(pl.Float64).fill_null(np.nan).to_numpy() for c in columns]
 
 
-def _read_lineups(sides: list[np.ndarray], eq: _Equations, p: JointImpactParams) -> np.ndarray:
-    """Update both sides in place from every possession at once; return each player's offense-defense covariance."""
-    rhs, variance = eq.without_luck(p.luck_share)
+def _read_lineups(sides: list[np.ndarray], eq: _Equations, p: JointImpactParams) -> tuple[np.ndarray, np.ndarray]:
+    """Update both sides in place from every possession at once.
+
+    Returns each player's offense-defense covariance, and the variance of his total under the spreads of ``p``.
+    """
+    gram, rhs, variance = eq.system(p)
     n, noise = len(eq.pids), max(variance, 1e-9) * p.noise_scale
     prior = np.concatenate([b[0] for b in sides])
     scale = np.sqrt(np.concatenate([b[2] for b in sides]))  # solve in prior standard deviations: well conditioned
-    system = eq.gram / noise * scale[:, None] * scale[None, :]
+    system = gram / noise * scale[:, None] * scale[None, :]
     system[np.diag_indices_from(system)] += 1.0
     chol, _ = cho_factor(system, lower=True, overwrite_a=True)
-    fitted = prior + scale * cho_solve((chol, True), scale * (rhs - eq.gram @ prior) / noise)
+    fitted = prior + scale * cho_solve((chol, True), scale * (rhs - gram @ prior) / noise)
     inv = np.tril(dtrtri(chol, lower=1)[0]) * scale[None, :]
     var = (inv**2).sum(axis=0)
+    between: np.ndarray = (inv[:, :n] * inv[:, n:]).sum(axis=0)
+    total = var[:n] + var[n:] + 2.0 * between
+    if p.belief_spread != 1.0 or p.noise_spread != 1.0:
+        # with C the covariance above and V the belief's: C (belief_spread V^-1 + noise_spread X'X / noise) C
+        cov = inv.T @ inv
+        both = (cov[:n] + cov[n:]) / scale
+        total = p.noise_spread * total + (p.belief_spread - p.noise_spread) * (both**2).sum(axis=1)
     for e, b in enumerate(sides):
         new, new_var = fitted[e * n : (e + 1) * n], var[e * n : (e + 1) * n]
         share = b[3] / b[2]
@@ -538,8 +888,7 @@ def _read_lineups(sides: list[np.ndarray], eq: _Equations, p: JointImpactParams)
             share * new_var,
             b[4] + share**2 * (new_var - b[2]),
         )
-    between: np.ndarray = (inv[:, :n] * inv[:, n:]).sum(axis=0)
-    return between
+    return between, np.maximum(total, 0.0)
 
 
 def _put(values: np.ndarray, at: np.ndarray, new: np.ndarray) -> np.ndarray:
@@ -556,6 +905,7 @@ def nba_joint_impact(
     *,
     league_id: str | None = None,
     params: JointImpactParams | None = None,
+    players: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Season impact ratings for a whole history, each season read from the ones before it.
@@ -569,7 +919,11 @@ def nba_joint_impact(
         ages: ``player_id``, ``season``, ``age``.
         league_id: ``"00"``, ``"10"`` or ``"20"``; read from ``game_id`` when None. The G League ("20") has no fitted
             settings and needs ``params``.
-        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`.
+        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings other than 0
+            from ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
+        players: Read for the ``entry_`` and ``move_speed`` settings only: ``player_id``, ``draft_pick`` (overall, null
+            when undrafted) and ``height_in``, one row per player, and for ``move_speed`` also ``moved_seasons``, a list
+            of the seasons he began with another team than he ended the one before with.
         return_as_pandas: Return a pandas frame instead of a polars one.
 
     Returns:
@@ -626,7 +980,14 @@ def nba_joint_impact(
     frames = [pl.DataFrame(schema=JOINT_IMPACT_SCHEMA)]
     for season in sorted(possessions):
         ratings, state = joint_impact_season(
-            possessions[season], box_prior, ages, season, state=state, league_id=league_id, params=params
+            possessions[season],
+            box_prior,
+            ages,
+            season,
+            state=state,
+            league_id=league_id,
+            params=params,
+            players=players,
         )
         frames.append(ratings)
     out = pl.concat(frames)

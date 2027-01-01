@@ -1,0 +1,876 @@
+"""Joint impact with every step that other public ratings describe, fitted together, and what each step is worth.
+
+Run, in this order (``PANEL`` is the output of ``tools/fit_box_prior_v2.py panel``; the rest is read from the public
+releases and the raw store, and kept in ``DATA``)::
+
+    uv run python tools/models/joint_impact/every_step.py seasons --panel PANEL --data DATA --out OUT
+    uv run python tools/models/joint_impact/every_step.py lines   --panel PANEL --data DATA --out OUT
+    uv run python tools/models/joint_impact/every_step.py boxes   --panel PANEL --data DATA --out OUT
+    uv run python tools/models/joint_impact/every_step.py fit     --panel PANEL --data DATA --out OUT
+
+``seasons`` reduces each season's possessions to what the filter and the box prior's target need. ``lines`` fits the
+per-stat forecasts of :mod:`~sportsdataverse.nba.nba_stat_role` once per anchor. ``boxes`` trains the versions of the
+box prior. ``fit`` fits every setting at once and writes ``result_nba_every_step.json``.
+
+The steps, and where each one lives:
+
+===== ======================================================================= =========================================
+step  what it does                                                            code
+===== ======================================================================= =========================================
+line  box stats from per-stat forecasts, not season averages                  ``nba_stat_role.RoleInputs``
+mix   where a player shoots from, how he scores and creates                   ``nba_stat_role.shot_mix_features``
+goal  the long-run target without shooting luck, without home court and       ``adjusted_points``, ``lineup_context``
+      score, and with the playoffs (three amounts)
+track hustle and tracking stats in the defensive box prior                    ``tracking_box_prior``
+trees boosted trees on what the box prior misses                              ``boosted_box_misses``
+court luck, home court and score out of the lineups; recent games count       ``luck_share``, ``context_share``,
+      more; the playoffs count                                                ``recency_share``, ``playoff_share``
+moves trust in the box prior by career length, the young move faster, so do   ``box_trust``, ``young_speed``,
+      those who change teams                                                  ``move_speed``
+entry rookies start from draft slot, age and height                           ``entry_*``, ``joint_impact_forecast``
+next  next season's box stats in the projection                               ``projection_share``
+blend box score against several seasons of plus-minus, by career length       ``fading_rapm``, ``career_blend``
+say   honest standard deviations, a rating from the box score alone, wins      ``belief_spread`` and the two after it,
+                                                                              ``estimated_impact``, ``impact_wins``
+===== ======================================================================= =========================================
+
+As in ``fit.py``, the settings are refitted at each of :data:`~tools.models.joint_impact.fit.ANCHORS` on the games
+played by then, and the next three seasons are predicted. Newcomers and returners are forecast by
+:func:`~sportsdataverse.nba.nba_joint_impact.joint_impact_forecast`. A step's worth is the error with all steps less
+the error without it, the other settings moved by one Gauss-Newton step to make up for it.
+
+Results, predicted seasons 2008 to 2026, squared points a game, negative is better, with a 95% interval over seasons. The
+second number of a pair is on margins without the shooters' three-point luck.
+
+* Every step against ``JOINT_IMPACT_PARAMS``: -1.13 (-1.75 to -0.51), 15 of 19 seasons; -1.02 (-1.71 to -0.33), 14.
+* Against ``JOINT_IMPACT_OPTIONAL_PARAMS``: -0.46 (-1.03 to 0.16), 14 of 19; -0.12 (-0.61 to 0.38), 10. So it is **not
+  shown** to be better than the two optional inputs alone.
+* Worth of a step, the others on. Clear: luck out of the lineups -0.46 and -0.38, tracking -0.25 and -0.28 (since 2020),
+  luck out of the target -0.10 and -0.24. Rookies from draft slot, age and height: -0.69 and +0.08. All the others are
+  within 0.18 of zero with an interval on both sides of it.
+* The blend on top of every step: -0.13 (-0.28 to 0.03), 11 of 19; -0.42 (-0.56 to -0.29), 18 of 19.
+* The box score alone (``estimated_impact``) in place of the rating: +5.03, 1 of 19. The lineups are needed.
+
+This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
+one at a time first. A test needs games from 2027 on.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import datetime as dt
+import json
+import multiprocessing as mp
+import os
+import pickle
+import sys
+import time
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import polars as pl
+from scipy.optimize import minimize_scalar
+from scipy.sparse import csr_matrix
+
+REPO = Path(__file__).resolve().parents[3]
+for p in (REPO, REPO / "tools"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+import fit_box_prior_v2 as panel_tool  # noqa: E402
+
+from sportsdataverse.nba.nba_box_prior import (  # noqa: E402
+    BOX_PRIOR_FEATURES,
+    SeasonGram,
+    apply_box_prior,
+    box_prior_features,
+    box_prior_training_seasons,
+    career_rapm_target,
+    season_gram,
+    train_box_prior,
+)
+from sportsdataverse.nba.nba_joint_impact import (  # noqa: E402
+    _STATE_PAIRS,
+    JointImpactParams,
+    _box_columns,
+    _enter,
+    _equations,
+    _moved,
+    _rate,
+    _read_box,
+    _roll,
+    joint_impact_forecast,
+)
+from sportsdataverse.nba.nba_joint_impact_inputs import (  # noqa: E402
+    HUSTLE_FIRST_SEASON,
+    LUCK_DECAY,
+    LUCK_PAD,
+    LUCK_SEASONS,
+    TRACKING_MIN_SEASONS,
+    three_point_luck,
+    tracking_box_prior,
+)
+from sportsdataverse.nba.nba_joint_impact_steps import (  # noqa: E402
+    adjusted_points,
+    boosted_box_misses,
+    career_blend,
+    combine_box_priors,
+    estimated_impact,
+    fading_rapm,
+    lineup_context,
+    moved_seasons,
+)
+from sportsdataverse.nba.nba_possessions import nba_raw_store_season_frame  # noqa: E402
+from sportsdataverse.nba.nba_rapm import RAPM_PENALTY  # noqa: E402
+from sportsdataverse.nba.nba_stat_combine import fit_stat_combiner  # noqa: E402
+from sportsdataverse.nba.nba_stat_memory import _line_frame, player_stat_games  # noqa: E402
+from sportsdataverse.nba.nba_stat_role import (  # noqa: E402
+    SHOT_MIX_FEATURES,
+    RoleInputs,
+    schedule_adjusted_games,
+    shot_mix_features,
+    shot_mix_games,
+)
+from tools.models.joint_impact.fit import (  # noqa: E402
+    ANCHORS,
+    FIRST_FROM,
+    GAME_VARIANCE,
+    HERE,
+    NAMES,
+    SEASONS,
+    SPREAD,
+    START,
+    Data,
+    compare,
+)
+from tools.models.player_impact_next_season.score import team_games  # noqa: E402
+
+RAW = "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json"
+#: First season with enough earlier ones to fit the per-stat forecasts on.
+LINE_ANCHORS = (2004, *ANCHORS)
+#: Share of shooting luck taken out of the long-run target before its amount is fitted. A priori.
+TARGET_LUCK = 0.75
+#: Opening night of the season after the last one.
+NEXT_OPENING = dt.date(2026, 10, 20)
+#: First season of the career plus-minus the tracking correction learns from.
+TRACKING_TARGET_FROM = 2014
+#: Weight of a season against the one after it in the plus-minus of the blend, and how far projections move to it.
+BLEND_DECAY, BLEND_WEIGHT = 0.6, 0.15
+SIDES = ["o_box_prior", "d_box_prior"]
+#: Start and prior deviation of each setting beyond the thirteen of ``fit.py``: the filter's, then the box amounts.
+STEPS: dict[str, tuple[float, float]] = {
+    "luck_share": (0.5, 0.5),
+    "context_share": (0.5, 0.5),
+    "recency_share": (0.25, 0.25),
+    "playoff_share": (0.5, 0.5),
+    "box_trust": (0.0, 0.5),
+    "young_speed": (0.2, 0.3),
+    "move_speed": (0.2, 0.4),
+    "entry_draft": (0.0, 0.5),
+    "entry_age": (0.0, 0.5),
+    "entry_height_off": (0.0, 0.5),
+    "entry_height_def": (0.0, 0.5),
+    "projection_share": (0.5, 0.5),
+}
+BOXES: dict[str, tuple[float, float]] = {
+    "line": (0.5, 0.5),
+    "shot_mix": (0.5, 0.5),
+    "target_luck": (0.5, 0.5),
+    "target_context": (0.5, 0.5),
+    "target_playoffs": (0.5, 0.5),
+    "tracking": (0.5, 0.5),
+    "trees": (0.25, 0.25),
+}
+SHARES = ("luck_share", "context_share", "recency_share", "playoff_share")
+ALL = (*NAMES, *STEPS, *BOXES)
+AT = {name: i for i, name in enumerate(ALL)}
+FROM = np.array([*START["nba"], *(a for a, _ in (STEPS | BOXES).values())])
+WIDE = np.array([*SPREAD, *(b for _, b in (STEPS | BOXES).values())])
+#: The settings that make up each step, for taking it out.
+WORTH: dict[str, tuple[str, ...]] = {
+    **{name: (name,) for name in (*BOXES, *list(STEPS)[:7])},
+    "entry": ("entry_draft", "entry_age", "entry_height_off", "entry_height_def"),
+    "projection_share": ("projection_share",),
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class Paths:
+    """Where everything is read from and kept."""
+
+    panel: Path
+    data: Path
+    out: Path
+    raw: str
+
+    def file(self, tag: str, name: str) -> pl.DataFrame:
+        """A release file, downloaded once."""
+        reader = Data.__new__(Data)
+        reader.league = "nba"
+        return reader._file(self.data, tag, name)
+
+
+def _ids(frame: pl.DataFrame) -> pl.DataFrame:
+    return frame.with_columns(pl.col("game_id").cast(pl.Utf8).str.zfill(10))
+
+
+def _save(path: Path, thing: Any) -> None:
+    part = path.with_suffix(f".{os.getpid()}.part")
+    with part.open("wb") as f:
+        pickle.dump(thing, f)
+    part.replace(path)
+
+
+def _load(path: Path) -> Any:
+    with path.open("rb") as f:
+        return pickle.load(f)
+
+
+def one_season(job: tuple[Paths, int]) -> int:
+    """The season's equations, the sums of each version of the target, its player-games and its shot mix."""
+    at, s = job
+    if (at.out / f"mix_{s}.parquet").exists():
+        return s
+    rows = _ids(at.file("nba_stats_possessions", f"nba_possessions_{s}.parquet"))
+    rows = rows.filter(pl.col("game_id").str.slice(0, 3).is_in(["002", "004"]))
+    logs = _ids(at.file("nba_stats_player_game_logs", f"player_game_logs_{s}.parquet"))
+    plays = {
+        y: at.file("nba_stats_pbp", f"nba_play_by_play_{y}.parquet")
+        for y in range(max(SEASONS[0], s - LUCK_SEASONS), s + 1)
+    }
+    regular = pl.col("game_id").str.starts_with("002")
+    league = lineup_context(rows.filter(regular), logs)
+    playoffs = rows.filter(~regular)
+    if playoffs.height:
+        last = league.select(pl.col("game_id").unique()).join(_days(logs), on="game_id")["day"].max()
+        league = pl.concat([league, lineup_context(playoffs, logs, as_of=last)], how="diagonal_relaxed")
+    rows = three_point_luck(league, plays, s)
+    _save(at.out / f"equations_{s}.pkl", _equations(rows))
+    own = rows.filter(regular)
+    _save(
+        at.out / f"grams_{s}.pkl",
+        {
+            "luck": season_gram(adjusted_points(own, luck_share=TARGET_LUCK)),
+            "context": season_gram(adjusted_points(own, context_share=1.0)),
+            "playoffs": season_gram(adjusted_points(rows)),
+        },
+    )
+    player_logs, _ = panel_tool._logs(s, at.raw)
+    full = own.drop_nulls([*panel_tool._OFF, *panel_tool._DEF]).with_columns(pl.lit(s, pl.Int64).alias("season"))
+    player_stat_games(player_logs, full).write_parquet(at.out / f"games_{s}.parquet")
+    shot_mix_games(plays[s], player_logs).write_parquet(at.out / f"mix_{s}.parquet")
+    return s
+
+
+def _days(logs: pl.DataFrame) -> pl.DataFrame:
+    return logs.select("game_id", day=pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()).unique(
+        "game_id", keep="first"
+    )
+
+
+def _stacked(at: Paths, name: str) -> pl.DataFrame:
+    return pl.concat([pl.read_parquet(at.out / f"{name}_{s}.parquet") for s in SEASONS], how="vertical_relaxed")
+
+
+def _bio(at: Paths) -> pl.DataFrame:
+    return pl.read_parquet(at.panel / "ages.parquet").join(
+        pl.read_parquet(at.panel / "static.parquet"), on="player_id", how="left"
+    )
+
+
+def adjusted_games(at: Paths) -> None:
+    """Every player-game with home court, rest and opponent taken out."""
+    path = at.out / "adjusted_games.parquet"
+    if not path.exists():
+        games = _stacked(at, "games").sort("player_id", "game_date", "game_id")
+        part = path.with_suffix(f".{os.getpid()}.part")
+        schedule_adjusted_games(games, _stacked(at, "mix")).write_parquet(part)
+        part.replace(path)
+
+
+def one_anchor(job: tuple[Paths, int]) -> int:
+    """Box stats at the end of each season of an anchor and on the next opening night, from earlier seasons' fits."""
+    at, anchor = job
+    later = [a for a in LINE_ANCHORS if a > anchor]
+    years = range(anchor if anchor > LINE_ANCHORS[0] else SEASONS[0], later[0] if later else SEASONS[-1] + 1)
+    if all((at.out / f"line_next_{s}.parquet").exists() for s in years):
+        return anchor
+    games = pl.read_parquet(at.out / "adjusted_games.parquet")
+    inputs = RoleInputs(games, _bio(at), _stacked(at, "mix"), season=anchor)
+    combiner = fit_stat_combiner(inputs, anchor)
+    assert combiner is not None
+    span = games.group_by("season").agg(a=pl.col("game_date").min(), b=pl.col("game_date").max())
+    first = dict(span.select("season", "a").iter_rows()) | {SEASONS[-1] + 1: NEXT_OPENING}
+    last = dict(span.select("season", "b").iter_rows())
+    for s in years:
+        for name, day, season in (("end", last[s] + dt.timedelta(days=1), s), ("next", first[s + 1], s + 1)):
+            rows = inputs.seq.last_before(day)
+            rate = combiner.predict(inputs.features(rows, (day - dt.date(1970, 1, 1)).days, season))
+            line = _line_frame(games, inputs.seq, rows, rate)
+            line.write_parquet(at.out / f"line_{name}_{s}.parquet")
+    return anchor
+
+
+def one_line(job: tuple[Paths, int]) -> int:
+    """The box prior's features of a season from those lines, and the shot-mix features."""
+    at, s = job
+    player_logs, team_logs = panel_tool._logs(s, at.raw)
+    rows = panel_tool._poss(s, str(at.data / "nba"))
+    ages = pl.read_parquet(at.panel / "ages.parquet").filter(pl.col("season") == s)
+    bio = ages.join(pl.read_parquet(at.panel / "static.parquet"), on="player_id", how="left")
+    games = _stacked(at, "games").sort("player_id", "game_date", "game_id").filter(pl.col("season") <= s)
+    mix = shot_mix_features(
+        games,
+        _stacked(at, "mix"),
+        pl.read_parquet(at.panel / "static.parquet"),
+        as_of=games["game_date"].max() + dt.timedelta(days=1),
+    ).select("player_id", *SHOT_MIX_FEATURES)
+    for name in ("end", "next"):
+        line = pl.read_parquet(at.out / f"line_{name}_{s}.parquet")
+        older = bio.with_columns(pl.col("age") + 1) if name == "next" else bio
+        features = box_prior_features(
+            player_logs, team_logs, rows, older, pad_poss=panel_tool.LG.pad_poss, line=line
+        ).join(mix, on="player_id", how="left")
+        features.with_columns(
+            pl.col(SHOT_MIX_FEATURES).fill_null(0.0), pl.lit(s, pl.Int64).alias("season")
+        ).write_parquet(at.out / f"features_{name}_{s}.parquet")
+    return s
+
+
+def _sides(prior: pl.DataFrame, season: int, names: list[str] | None = None) -> pl.DataFrame:
+    return prior.select(
+        "player_id",
+        pl.lit(season, pl.Int64).alias("season"),
+        *(pl.col(a).alias(b) for a, b in zip(("o_prior", "d_prior"), names or SIDES, strict=True)),
+    )
+
+
+def one_box(job: tuple[Paths, int]) -> int:
+    """Every version of a season's box prior, learned from the other seasons it may read."""
+    at, s = job
+    grams = {t: panel_tool._gram(at.panel, t) for t in SEASONS}
+    other = {t: _load(at.out / f"grams_{t}.pkl") for t in SEASONS}
+    ages = pl.read_parquet(at.panel / "ages.parquet")
+    train = box_prior_training_seasons(s, grams)
+    assert s not in train
+
+    def target(by: dict[int, SeasonGram]) -> pl.DataFrame:
+        return career_rapm_target(
+            {t: by[t] for t in train}, ages, seasons=train, center=s, penalty=RAPM_PENALTY["00"]
+        ).select("player_id", "season", "o_target", "d_target")
+
+    keys = ["player_id", "season"]
+    window = {t: pl.read_parquet(at.panel / f"feat_{t}.parquet") for t in [*train, s]}
+    plain = target(grams)
+
+    def from_window(goal: pl.DataFrame) -> pl.DataFrame:
+        rows = pl.concat([window[t] for t in train]).join(goal, on=keys, how="inner")
+        return _sides(apply_box_prior(window[s], train_box_prior(rows, season=s)), s)
+
+    base = from_window(plain)
+    out = {"base": base}
+    for name in ("luck", "context", "playoffs"):
+        out[f"target_{name}"] = from_window(target({t: other[t][name] for t in train}))
+    end = {t: pl.read_parquet(at.out / f"features_end_{t}.parquet") for t in [*train, s]}
+    coming = pl.read_parquet(at.out / f"features_next_{s}.parquet")
+    rows = pl.concat([end[t] for t in train]).join(plain, on=keys, how="inner")
+    every = [*BOX_PRIOR_FEATURES, *SHOT_MIX_FEATURES]
+    line = train_box_prior(rows, season=s)
+    mixed = train_box_prior(rows, season=s, features=every)
+    for name, model in (("line", line), ("shot_mix", mixed)):
+        out[name] = _sides(apply_box_prior(end[s], model), s)
+        out[f"{name}_next"] = _sides(apply_box_prior(coming, model), s)
+    fitted = pl.concat([_sides(apply_box_prior(end[t], mixed), t, ["_o", "_d"]) for t in train])
+    missed = rows.join(fitted, on=keys).with_columns(
+        o_miss=pl.col("o_target") - pl.col("_o"), d_miss=pl.col("d_target") - pl.col("_d")
+    )
+    found = boosted_box_misses(missed, end[s], every, season=s)
+    out["trees"] = found.rename({"o_boost": SIDES[0], "d_boost": SIDES[1]})
+    _save(at.out / f"boxes_{s}.pkl", out)
+    return s
+
+
+class Steps(Data):
+    """Every season's equations, box priors and next season's games."""
+
+    def __init__(self, at: Paths) -> None:
+        self.league = "nba"
+        self.ages = pl.read_parquet(at.panel / "ages.parquet").select("player_id", "season", "age")
+        impact = [at.file("nba_player_impact", f"nba_player_impact_{s}.parquet") for s in SEASONS]
+        self.impact = (
+            pl.concat(impact, how="diagonal_relaxed")
+            .filter(pl.col("season_type") == "Regular Season")
+            .with_columns(pl.col("season").cast(pl.Int64))
+        )
+        self.equations = {s: _load(at.out / f"equations_{s}.pkl") for s in SEASONS}
+        boxes = [_load(at.out / f"boxes_{s}.pkl") for s in SEASONS]
+        self.boxes = {name: pl.concat([b[name] for b in boxes]) for name in boxes[0]}
+        grams = {s: panel_tool._gram(at.panel, s) for s in SEASONS}
+        self.boxes["tracking"] = self._tracked(at, grams)
+        self.players = self._players(at)
+        self.fading = {
+            s: fading_rapm(_without_luck(at, [t for t in SEASONS if s - 8 < t <= s]), s, decay=BLEND_DECAY)
+            for s in SEASONS[3:-1]
+        }
+        logs = pl.concat([self._logs(at.data, s) for s in SEASONS], how="vertical_relaxed")
+        games = team_games(logs)
+        self.after = {s: self._coming(s, logs, games) for s in SEASONS[3:-1]}
+        self.luck = {s: _margin_luck(at, games, s + 1) for s in SEASONS[3:-1]}
+
+    def _tracked(self, at: Paths, grams: dict[int, SeasonGram]) -> pl.DataFrame:
+        years = range(HUSTLE_FIRST_SEASON, SEASONS[-1] + 1)
+        tracking, hustle = (
+            pl.concat([at.file(tag, name.format(y)) for y in years], how="diagonal_relaxed")
+            for tag, name in (
+                ("nba_tracking_value", "nba_tracking_value_{}.parquet"),
+                ("nba_stats_hustle", "leaguehustlestatsplayer_regular-season_totals_{}.parquet"),
+            )
+        )
+        out = []
+        for s in range(HUSTLE_FIRST_SEASON + TRACKING_MIN_SEASONS, SEASONS[-1] + 1):
+            past = range(TRACKING_TARGET_FROM, s)
+            goal = career_rapm_target({t: grams[t] for t in past}, self.ages, seasons=past, center=s)
+            out.append(tracking_box_prior(self.impact, tracking, hustle, goal, s).select("player_id", "season", *SIDES))
+        return pl.concat(out, how="vertical_relaxed")
+
+    def _players(self, at: Paths) -> pl.DataFrame:
+        index = nba_raw_store_season_frame("playerindex", SEASONS[-1], None, raw_store_dir=at.raw)
+        assert index is not None
+        picks = index.select(
+            pl.col("person_id").cast(pl.Int64).alias("player_id"),
+            pl.col("draft_number").cast(pl.Float64, strict=False).alias("draft_pick"),
+        ).unique("player_id", keep="first", maintain_order=True)
+        static = pl.read_parquet(at.panel / "static.parquet").select("player_id", "height_in")
+        return (
+            static.join(picks.filter(pl.col("draft_pick") > 0), on="player_id", how="left")
+            .join(moved_seasons(_stacked(at, "games")), on="player_id", how="left")
+            .unique("player_id", keep="first", maintain_order=True)
+        )
+
+    def _coming(self, season: int, logs: pl.DataFrame, games: pl.DataFrame) -> tuple[np.ndarray, Any, np.ndarray]:
+        """What turns forecasts for the season after ``season`` into margins: who plays, a matrix, what is left."""
+        eq, past = self.equations[season], games.filter(pl.col("season") == season)
+        pace = eq.counts[: len(eq.pids)].sum() / 5 / (2 * past.height)
+        home = float(past.filter(pl.col("neutral") == False)["margin"].to_numpy().mean())
+        g = games.filter(pl.col("season") == season + 1).with_row_index("row")
+        m = logs.filter(pl.col("season") == season + 1).join(g.select("game_id", "row", "home_id"), on="game_id")
+        share = pl.col("min") / pl.col("min").sum().over("game_id", "team_id") * 5 * pace / 100
+        m = m.with_columns(v=pl.when(pl.col("team_id") == pl.col("home_id")).then(share).otherwise(-share))
+        who, at = np.unique(m["player_id"].to_numpy(), return_inverse=True)
+        matrix = csr_matrix((m["v"].to_numpy(), (m["row"].to_numpy().astype(np.int64), at)), shape=(g.height, len(who)))
+        return who, matrix, g["margin"].to_numpy() - np.where(g["neutral"].to_numpy(), 0.0, home)
+
+    def box(self, x: np.ndarray) -> pl.DataFrame:
+        """The season's box priors and next season's, with the amounts of ``x``."""
+        b = self.boxes
+        plain = self.impact.select("player_id", "season", *SIDES)
+        nothing = b["trees"].with_columns(pl.lit(0.0).alias(c) for c in SIDES)
+        pairs = {
+            "line": (b["line"], b["base"]),
+            "shot_mix": (b["shot_mix"], b["line"]),
+            **{f"target_{n}": (b[f"target_{n}"], b["base"]) for n in ("luck", "context", "playoffs")},
+            "tracking": (b["tracking"], plain),
+            "trees": (b["trees"], nothing),
+        }
+        now = combine_box_priors(plain, pairs, {n: float(x[AT[n]]) for n in BOXES})
+        # next season's: what a year does to the forecast stats, read by the same model
+        ahead = {"line": (b["line_next"], b["line"])}
+        then = combine_box_priors(now, ahead, {"line": 1.0})
+        return now.with_columns(then[a].alias(a.replace("prior", "next")) for a in SIDES)
+
+    def rate(
+        self, x: np.ndarray, last: int, box: pl.DataFrame | None = None, p: JointImpactParams | None = None
+    ) -> dict[int, tuple[pl.DataFrame, pl.DataFrame]]:
+        """Ratings and beliefs of every season through ``last``."""
+        p = to_params(x) if p is None else p
+        box = self.box(x) if box is None else box
+        state: pl.DataFrame | None = None
+        out = {}
+        for s in range(SEASONS[0], last + 1):
+            before = None if state is None else _roll(state, s, p, _moved(self.players, s, p))
+            ratings, state = _rate(self.equations[s], box, self.ages, s, before, p, self.players)
+            out[s] = ratings, state
+        return out
+
+    def forecast(
+        self, season: int, rated: dict[int, tuple[pl.DataFrame, pl.DataFrame]], p: JointImpactParams
+    ) -> pl.DataFrame:
+        """Everyone who plays the season after ``season``."""
+        history = pl.concat([ratings for s, (ratings, _) in rated.items() if s <= season])
+        state = rated[season][1].with_columns(pl.lit("00").alias("league_id"))
+        return joint_impact_forecast(history, state, self.ages, self.after[season][0], params=p, players=self.players)
+
+    def misses(self, season: int, forecast: pl.DataFrame) -> np.ndarray:
+        """Next season's margins less the ones a forecast gives."""
+        _, matrix, rest = self.after[season]
+        return np.asarray(rest - matrix @ forecast["forecast"].to_numpy())
+
+
+def _without_luck(at: Paths, years: list[int]) -> dict[int, SeasonGram]:
+    return {t: _load(at.out / f"grams_{t}.pkl")["luck"] for t in years}
+
+
+def _margin_luck(at: Paths, games: pl.DataFrame, season: int) -> np.ndarray:
+    """Points of each margin that came from threes going in more or less often than these shooters' earlier seasons."""
+
+    def threes(s: int) -> pl.DataFrame:
+        raw = _ids(at.file("nba_stats_player_game_logs", f"player_game_logs_{s}.parquet"))
+        return raw.filter(pl.col("player_id").is_not_null() & (pl.col("season_type") == "regular-season")).select(
+            "game_id", pl.col("player_id", "team_id").cast(pl.Int64), pl.col("fg3m", "fg3a").cast(pl.Float64)
+        )
+
+    past = pl.concat(
+        threes(s).with_columns(w=pl.lit(LUCK_DECAY ** (season - 1 - s)))
+        for s in range(max(SEASONS[0], season - 4), season)
+    )
+    newest = threes(season - 1)
+    league = float(newest["fg3m"].sum() / newest["fg3a"].sum())
+    usual = past.group_by("player_id").agg(
+        e=((pl.col("fg3m") * pl.col("w")).sum() + LUCK_PAD * league) / ((pl.col("fg3a") * pl.col("w")).sum() + LUCK_PAD)
+    )
+    luck = (
+        threes(season)
+        .unique(["game_id", "player_id"], keep="first")
+        .join(usual, on="player_id", how="left")
+        .group_by("game_id", "team_id")
+        .agg(k=3.0 * (pl.col("fg3m") - pl.col("e").fill_null(league) * pl.col("fg3a")).sum())
+    )
+    g = games.filter(pl.col("season") == season).with_columns(pl.col("game_id").str.zfill(10))
+    for side in ("home", "away"):
+        g = g.join(
+            luck.rename({"team_id": f"{side}_id", "k": side}),
+            on=["game_id", f"{side}_id"],
+            how="left",
+            maintain_order="left",
+        )
+    k = (g["home"] - g["away"]).to_numpy()
+    return 0.9 * (k - k.mean())
+
+
+def to_params(x: np.ndarray) -> JointImpactParams:
+    """The filter's settings from the search vector; the box amounts are read by :meth:`Steps.box`."""
+    v = dict(zip(ALL, x, strict=True))
+    for n in SHARES:
+        v[n] = np.clip(v[n], 0.0, 1.0)
+    first = [*np.exp(x[:6]), 1.0 / (1.0 + np.exp(-x[6])), *x[7:13]]
+    return JointImpactParams(
+        **{n: float(a) for n, a in zip(NAMES, first, strict=True)}, **{n: float(v[n]) for n in STEPS}
+    )
+
+
+_DATA: Steps | None = None
+
+
+def _open(at: Paths) -> None:
+    global _DATA
+    _DATA = Steps(at)
+
+
+def _misses(job: tuple[np.ndarray, int]) -> np.ndarray:
+    assert _DATA is not None
+    x, target = job
+    p, rated = to_params(x), _DATA.rate(x, target - 1)
+    return np.concatenate([_DATA.misses(s, _DATA.forecast(s, rated, p)) for s in range(FIRST_FROM["nba"], target)])
+
+
+def fit(target: int, start: np.ndarray, pool: Any, steps: int = 4) -> tuple[np.ndarray, tuple[np.ndarray, ...]]:
+    """The settings that best predict every season through ``target``, and the slopes there.
+
+    The same search as ``fit.py``'s, started at ``start`` with the prior around :data:`FROM`.
+    """
+    gv, width, x = GAME_VARIANCE["nba"], 0.1 * WIDE, start.copy()
+    free = [AT[n] for n in SHARES]
+
+    def loss(e: np.ndarray, at: np.ndarray) -> float:
+        return float(e @ e / (2 * gv) + 0.5 * (((at - FROM) / WIDE) ** 2).sum())
+
+    def around(at: np.ndarray) -> tuple[np.ndarray, ...]:
+        step = width * np.where(at + width > 1.0, np.where(np.isin(np.arange(len(at)), free), -1, 1), 1)
+        tries = [at, *(at + np.diag(step))]
+        here, *moved = pool.map(_misses, [(t, target) for t in tries], chunksize=1)
+        slope = np.column_stack(
+            [(m - here) / (t - at)[i] for i, (m, t) in enumerate(zip(moved, tries[1:], strict=True))]
+        )
+        return at.copy(), here, slope
+
+    at_solution = around(x)
+    for _ in range(steps + 1):
+        _, here, slope = at_solution
+        left = slope.T @ slope / gv + np.diag(1 / WIDE**2)
+        step = -np.linalg.solve(left, slope.T @ here / gv + (x - FROM) / WIDE**2).clip(-1.5 * WIDE, 1.5 * WIDE)
+        tries = [x + step * a for a in (1.0, 0.6, 0.3, 0.1)]
+        for t in tries:
+            t[free] = t[free].clip(0.0, 1.0)
+        losses = [
+            loss(e, t) for e, t in zip(pool.map(_misses, [(t, target) for t in tries], chunksize=1), tries, strict=True)
+        ]
+        gain = loss(here, x) - min(losses)
+        if gain < 0.02:
+            break
+        x = tries[int(np.argmin(losses))]
+        at_solution = around(x)  # always the slopes of the settings returned
+        if gain < 0.1:
+            break
+    return x, at_solution
+
+
+def without(names: tuple[str, ...], x: np.ndarray, at: tuple[np.ndarray, ...]) -> np.ndarray:
+    """The settings with ``names`` at zero and the others moved one Gauss-Newton step to make up for it."""
+    here, e, slope = at
+    gv = GAME_VARIANCE["nba"]
+    off = np.array([AT[n] for n in names])
+    on = np.setdiff1d(np.arange(len(x)), off)
+    left, right = slope.T @ slope / gv, slope.T @ e / gv
+    gone = -here[off]
+    step = -np.linalg.solve(
+        left[np.ix_(on, on)] + np.diag(1 / WIDE[on] ** 2),
+        right[on] + left[np.ix_(on, off)] @ gone + (here[on] - FROM[on]) / WIDE[on] ** 2,
+    )
+    out = here.copy()
+    out[on] += step.clip(-1.5 * WIDE[on], 1.5 * WIDE[on])
+    out[off] = 0.0
+    shares = [AT[n] for n in SHARES]
+    out[shares] = out[shares].clip(0.0, 1.0)
+    return out
+
+
+def _predict(job: tuple[str, np.ndarray, int]) -> tuple[str, dict[int, dict[str, np.ndarray]]]:
+    """Misses by predicted season and kind of forecast, from an anchor's settings."""
+    assert _DATA is not None
+    name, x, anchor = job
+    last = min(anchor + 2, SEASONS[-2])
+    p, rated, box = to_params(x), _DATA.rate(x, last), _DATA.box(x)
+    out = {}
+    for s in range(anchor, last + 1):
+        f = _DATA.forecast(s, rated, p)
+        out[s + 1] = {"all": _DATA.misses(s, f), "forecast": f["forecast"].to_numpy(), "source": f["source"].to_numpy()}
+        if name == "every step":
+            ratings, state = rated[s]
+            blended = career_blend(ratings, _DATA.fading[s], box, weight=BLEND_WEIGHT).select(ratings.columns)
+            out[s + 1]["blend"] = _DATA.misses(s, _DATA.forecast(s, rated | {s: (blended, state)}, p))
+            then = box.select("player_id", "season", **{a: a.replace("prior", "next") for a in SIDES})
+            estimated = (
+                estimated_impact(ratings, then)
+                .with_columns(projected_rating=pl.coalesce("estimated_impact", "projected_rating"))
+                .select(ratings.columns)
+            )
+            out[s + 1]["estimated"] = _DATA.misses(s, _DATA.forecast(s, rated | {s: (estimated, state)}, p))
+    return name, out
+
+
+def _earlier(name: str, file: str) -> dict[int, dict[str, np.ndarray]]:
+    """The same for a rating of ``fit.py``, with the settings of each anchor in its result file."""
+    assert _DATA is not None
+    settings = json.loads((HERE / file).read_text(encoding="utf-8"))["walk_forward_settings"]
+    plain = _DATA.impact.select("player_id", "season", *SIDES)
+    box = plain
+    if name == "optional":
+        keys = ["player_id", "season"]
+        box = pl.concat([_DATA.boxes["tracking"], plain.join(_DATA.boxes["tracking"], on=keys, how="anti")])
+    out = {}
+    for anchor in ANCHORS:
+        p, last = JointImpactParams(**settings[str(anchor)]), min(anchor + 2, SEASONS[-2])
+        rated = _DATA.rate(FROM, last, box, p)
+        for s in range(anchor, last + 1):
+            f = _DATA.forecast(s, rated, p)
+            out[s + 1] = {"all": _DATA.misses(s, f), "forecast": f["forecast"].to_numpy()}
+    return out
+
+
+def _spread(x: np.ndarray) -> float:
+    """Squared move of a rating from its projection over the variance the belief gives up for it, as in ``fit.py``."""
+    assert _DATA is not None
+    every = pl.concat([r for r, _ in _DATA.rate(x, SEASONS[-1]).values()])
+    every = every.with_columns(w=pl.col("off_poss") + pl.col("def_poss"))
+    after = every.select("player_id", pl.col("season") - 1, r="joint_impact", sd="joint_impact_sd", next_w="w")
+    j = every.join(after, on=["player_id", "season"]).filter(pl.col("season") >= ANCHORS[0])
+    move = (j["r"] - j["projected_rating"]).to_numpy()
+    move = move - np.average(move, weights=j["next_w"].to_numpy())
+    return float((move**2).sum() / (j["projected_sd"] ** 2 - j["sd"] ** 2).sum())
+
+
+def _spreads(x: np.ndarray, p: JointImpactParams) -> dict[str, float]:
+    """How many times larger the variances of a belief are than it says, before and after it reads the box prior.
+
+    The lineups of a season are new to a belief that has not read them yet. By how much they surprise it says how wrong
+    it was, once the noise of a possession is what it is instead of ``noise_scale`` of it. Both numbers are the most
+    likely ones over the seasons from the first anchor on.
+    """
+    assert _DATA is not None
+    box, rated, noise = _DATA.box(x), _DATA.rate(x, SEASONS[-1], p=p), 1.0 / p.noise_scale
+    surprises: dict[str, list[tuple[np.ndarray, np.ndarray]]] = {"ahead_spread": [], "belief_spread": []}
+    for s in range(ANCHORS[0], SEASONS[-1] + 1):
+        eq = _DATA.equations[s]
+        n, state = len(eq.pids), _roll(rated[s - 1][1], s, p, _moved(_DATA.players, s, p))
+        weight = eq.counts[:n] + eq.counts[n:]
+        belief = _enter(state, eq.pids, weight, s, _DATA.ages, p, _DATA.players)
+        at = np.searchsorted(belief["player_id"].to_numpy(), eq.pids)
+        sides = [belief.select([pair[e] for pair in _STATE_PAIRS]).to_numpy()[at].T.copy() for e in (0, 1)]
+        career = belief["career_poss"].to_numpy()[at] + weight
+        gram, rhs, variance = eq.system(p)
+        for name, found in surprises.items():
+            if name == "belief_spread":
+                for side, values in zip(sides, _box_columns(box, s, eq.pids, "prior"), strict=True):
+                    _read_box(side, values, weight, career, p)
+            mean, deviation = (np.concatenate([f(side) for side in sides]) for f in (_first, _deviation))
+            unit = variance * p.noise_scale
+            size, turn = np.linalg.eigh(gram * deviation[:, None] * deviation[None, :] / unit)
+            seen = turn.T @ (deviation * (rhs - gram @ mean)) / unit
+            found.append((size[size > 1e-6], seen[size > 1e-6]))
+
+    def unlikely(log_spread: float, parts: list[tuple[np.ndarray, np.ndarray]]) -> float:
+        total = 0.0
+        for size, seen in parts:
+            expected = noise * size + np.exp(log_spread) * size**2
+            total += float((np.log(expected) + seen**2 / expected).sum())
+        return total
+
+    out = {"noise_spread": noise}
+    for name, found in surprises.items():
+        best = minimize_scalar(unlikely, bounds=(-3.0, 3.0), args=(found,), method="bounded")
+        out[name] = float(np.exp(best.x))
+    return out
+
+
+def _first(side: np.ndarray) -> np.ndarray:
+    mean: np.ndarray = side[0]
+    return mean
+
+
+def _deviation(side: np.ndarray) -> np.ndarray:
+    return np.sqrt(side[2])
+
+
+def report(found: dict[str, dict[int, dict[str, np.ndarray]]]) -> dict[str, Any]:
+    """Every comparison, on the margins as played and on margins without the shooters' luck."""
+    assert _DATA is not None
+    seasons = sorted(found["every step"])
+
+    def squares(name: str, kind: str = "all", *, clean: bool = False, same: bool = False) -> dict[int, np.ndarray]:
+        out = {}
+        for s in seasons:
+            e = found[name][s][kind]
+            if same:  # newcomers and returners as the full version has them
+                own, full = found[name][s], found["every step"][s]
+                f = np.where(full["source"] == "rated", own["forecast"], full["forecast"])
+                _, matrix, rest = _DATA.after[s - 1]
+                e = rest - matrix @ f
+            out[s] = (e - (_DATA.luck[s - 1] if clean else 0.0)) ** 2
+        return out
+
+    def both(a: tuple, b: tuple, years: list[int] | None = None) -> dict[str, Any]:
+        rows = {}
+        for label, clean in (("as_played", False), ("without_luck", True)):
+            one, two = squares(*a[:2], clean=clean), squares(*b[:2], clean=clean, same=b[2])
+            use = years or seasons
+            rows[label] = compare({s: one[s] for s in use}, {s: two[s] for s in use})
+        return rows
+
+    full = ("every step", "all")
+    out: dict[str, Any] = {
+        "rmse": {
+            n: float(np.sqrt(np.concatenate([squares(n)[s] for s in seasons]).mean()))
+            for n in ("every step", "plain", "optional")
+        },
+        "minus": {
+            f"{n}{', same newcomers' if same else ''}": both(full, (n, "all", same))
+            for n in ("plain", "optional")
+            for same in (False, True)
+        },
+        "blend_minus_every_step": both(("every step", "blend"), (*full, False)),
+        "estimated_minus_every_step": both(("every step", "estimated"), (*full, False)),
+        "by_season": {
+            str(s): {n: float((found[n][s]["all"] ** 2).mean()) for n in ("every step", "plain", "optional")}
+            for s in seasons
+        },
+    }
+    late = [s for s in seasons if s > HUSTLE_FIRST_SEASON + TRACKING_MIN_SEASONS]
+    out["worth"] = {n: both(full, (n, "all", False), late if n == "tracking" else None) for n in WORTH}
+    return out
+
+
+def run_fit(at: Paths, workers: int) -> None:
+    """Fit, score and write the result file."""
+    t0 = time.time()
+    _open(at)
+    assert _DATA is not None
+    print("data", round(time.time() - t0), flush=True)
+    with mp.get_context("spawn").Pool(workers, _open, (at,)) as pool:
+        solved, start = {}, FROM
+        for target in (*ANCHORS, SEASONS[-1] + 0):
+            cache = at.out / f"solved_{target}.pkl"
+            if not cache.exists():
+                _save(cache, fit(target, start, pool))
+            solved[target] = _load(cache)
+            start = solved[target][0]
+            print(target, round(time.time() - t0), " ".join(f"{n}={v:.2f}" for n, v in zip(ALL, start)), flush=True)
+        jobs = [("every step", solved[a][0], a) for a in ANCHORS]
+        jobs += [(n, without(names, *solved[a]), a) for n, names in WORTH.items() for a in ANCHORS]
+        found: dict[str, dict[int, dict[str, np.ndarray]]] = {}
+        for name, part in pool.imap_unordered(_predict, jobs, chunksize=1):
+            found.setdefault(name, {}).update(part)
+    found["plain"] = _earlier("plain", "result_nba.json")
+    found["optional"] = _earlier("optional", "result_nba_optional.json")
+    _save(at.out / "found.pkl", found)
+    final = solved[SEASONS[-1]][0]
+    factor = _spread(final)
+    settings = dataclasses.asdict(to_params(final))
+    settings |= {n: settings[n] * factor for n in NAMES[:6]}
+    settings |= _spreads(final, JointImpactParams(**settings))
+
+    def short(values: dict[str, float], digits: int = 6) -> dict[str, float]:
+        return {n: float(f"{v:.{digits}g}") for n, v in values.items()}
+
+    def amounts(x: np.ndarray) -> dict[str, float]:
+        return {n: float(x[AT[n]]) for n in BOXES}
+
+    result = {
+        "settings": short(settings),
+        "box_amounts": short(amounts(final)),
+        "blend": {"decay": BLEND_DECAY, "weight": BLEND_WEIGHT},
+        "variance_factor": round(factor, 4),
+        **json.loads(json.dumps(report(found)), parse_float=lambda v: round(float(v), 4)),
+        "walk_forward_settings": {
+            str(a): short(dataclasses.asdict(to_params(solved[a][0])) | amounts(solved[a][0]), 4) for a in ANCHORS
+        },
+    }
+    path = HERE / "result_nba_every_step.json"
+    partial = path.with_suffix(f".{os.getpid()}.part")
+    partial.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    partial.replace(path)
+    print("done", round(time.time() - t0), flush=True)
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run one stage."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=("seasons", "lines", "boxes", "fit"))
+    for name in ("panel", "data", "out"):
+        ap.add_argument(f"--{name}", type=Path, required=True)
+    ap.add_argument("--raw", default=RAW, help="the raw store, a checkout or its address")
+    ap.add_argument("--workers", type=int, default=3)
+    args = ap.parse_args(argv)
+    at = Paths(args.panel, args.data, args.out, args.raw)
+    at.out.mkdir(parents=True, exist_ok=True)
+    if args.stage == "fit":
+        run_fit(at, args.workers)
+        return
+    t0 = time.time()
+    if args.stage == "lines":
+        adjusted_games(at)
+    plan: dict[str, list[tuple[Callable[[tuple[Paths, int]], int], Iterable[int]]]] = {
+        "seasons": [(one_season, SEASONS)],
+        "lines": [(one_anchor, reversed(LINE_ANCHORS)), (one_line, SEASONS)],
+        "boxes": [(one_box, SEASONS)],
+    }
+    with mp.get_context("spawn").Pool(args.workers) as pool:
+        for work, keys in plan[args.stage]:
+            for key in pool.imap_unordered(work, [(at, k) for k in keys], chunksize=1):
+                print(work.__name__, key, round(time.time() - t0), flush=True)
+
+
+if __name__ == "__main__":
+    main()

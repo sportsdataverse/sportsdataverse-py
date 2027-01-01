@@ -1,0 +1,16 @@
+schema: entry_profile
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: draft
+  type: double
+  description: ''
+- name: age
+  type: double
+  description: ''
+- name: height
+  type: double
+  description: ''

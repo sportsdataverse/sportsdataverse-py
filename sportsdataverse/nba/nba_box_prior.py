@@ -401,6 +401,7 @@ def train_box_prior(
     half_life: float = BOX_PRIOR_HALF_LIFE,
     alpha: float = BOX_PRIOR_RIDGE_ALPHA,
     folds: int = BOX_PRIOR_FOLDS,
+    features: Sequence[str] | None = None,
 ) -> BoxPriorModel:
     """Possession-weighted ridge of the career target on the box-prior features, cross-fit by player.
 
@@ -416,6 +417,7 @@ def train_box_prior(
         half_life: Half-life of the row time weight, in seasons.
         alpha: Ridge penalty on the standardized features.
         folds: Player folds.
+        features: The columns of ``panel`` the rule reads. Default :data:`BOX_PRIOR_FEATURES`.
 
     Returns:
         A :class:`BoxPriorModel`.
@@ -432,15 +434,16 @@ def train_box_prior(
     """
     if panel.filter(pl.col("season") == season).height:
         raise ValueError(f"the training panel holds rows of the prior's own season {season}")
+    names = list(BOX_PRIOR_FEATURES if features is None else features)
     p = panel.filter((pl.col("poss") + pl.col("def_poss")) > 0)
-    X = p.select(BOX_PRIOR_FEATURES).to_numpy().astype(np.float64)
-    bad = [c for c, ok in zip(BOX_PRIOR_FEATURES, np.isfinite(X).all(0), strict=True) if not ok]
+    X = p.select(names).to_numpy().astype(np.float64)
+    bad = [c for c, ok in zip(names, np.isfinite(X).all(0), strict=True) if not ok]
     bad += [c for c in ("o_target", "d_target") if not np.isfinite(p[c].to_numpy()).all()]
     if bad:  # one NaN row would turn every fold's rule into NaN without an error
         raise ValueError(f"non-finite values in the training panel columns {bad}")
     w = ((p["poss"] + p["def_poss"]).to_numpy() / 2.0) * _time_weight(p["season"].to_numpy(), season, half_life)
     fold = (p["player_id"].to_numpy().astype(np.int64)) % folds
-    F = len(BOX_PRIOR_FEATURES)
+    F = len(names)
     oc, dc = np.zeros((folds, F)), np.zeros((folds, F))
     oi, di = np.zeros(folds), np.zeros(folds)
     for k in range(folds):
@@ -460,7 +463,7 @@ def train_box_prior(
             cf[k] = beta / sd
             ic[k] = ybar - (beta / sd) @ mu
     return BoxPriorModel(
-        feature_names=list(BOX_PRIOR_FEATURES), o_coef=oc, o_intercept=oi, d_coef=dc, d_intercept=di,
+        feature_names=names, o_coef=oc, o_intercept=oi, d_coef=dc, d_intercept=di,
         season=int(season), train_seasons=sorted(int(s) for s in p["season"].unique()),
     )  # fmt: skip
 
@@ -471,7 +474,7 @@ def apply_box_prior(
     """Score box-prior features with each player's out-of-fold rule.
 
     Args:
-        features: Output of :func:`box_prior_features` (``player_id`` and :data:`BOX_PRIOR_FEATURES`).
+        features: Output of :func:`box_prior_features`: ``player_id`` and the columns the model was trained on.
         model: A :class:`BoxPriorModel` from :func:`train_box_prior`.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
