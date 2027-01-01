@@ -17,14 +17,16 @@ The steps, and where each one lives:
 ===== ======================================================================= =========================================
 step  what it does                                                            code
 ===== ======================================================================= =========================================
-line  box stats from per-stat forecasts, not season averages                  ``nba_stat_role.RoleInputs``
+line  box stats from per-stat forecasts, not season averages, with home       ``nba_stat_role.RoleInputs``,
+      court, rest, travel and the opponent taken out of each game             ``schedule_adjusted_games``
 mix   where a player shoots from, how he scores and creates                   ``nba_stat_role.shot_mix_features``
 goal  the long-run target without shooting luck, without home court and       ``adjusted_points``, ``lineup_context``
       score, and with the playoffs (three amounts)
 track hustle and tracking stats in the defensive box prior                    ``tracking_box_prior``
 trees boosted trees on what the box prior misses                              ``boosted_box_misses``
-court luck, home court and score out of the lineups; recent games count       ``luck_share``, ``context_share``,
-      more; the playoffs count                                                ``recency_share``, ``playoff_share``
+court three-point and free-throw luck, home court and score out of the        ``luck_share``, ``free_throw_share``,
+      lineups; recent games count more; the playoffs count                    ``context_share``, ``recency_share``,
+                                                                              ``playoff_share``
 moves trust in the box prior by career length, the young move faster, so do   ``box_trust``, ``young_speed``,
       those who change teams                                                  ``move_speed``
 entry rookies start from draft slot, age and height                           ``entry_*``, ``joint_impact_forecast``
@@ -42,14 +44,15 @@ the error without it, the other settings moved by one Gauss-Newton step to make 
 Results, predicted seasons 2008 to 2026, squared points a game, negative is better, with a 95% interval over seasons. The
 second number of a pair is on margins without the shooters' three-point luck.
 
-* Every step against ``JOINT_IMPACT_PARAMS``: -1.13 (-1.75 to -0.51), 15 of 19 seasons; -1.02 (-1.71 to -0.33), 14.
-* Against ``JOINT_IMPACT_OPTIONAL_PARAMS``: -0.46 (-1.03 to 0.16), 14 of 19; -0.12 (-0.61 to 0.38), 10. So it is **not
+* Every step against ``JOINT_IMPACT_PARAMS``: -1.16 (-1.80 to -0.54), 14 of 19 seasons; -1.04 (-1.75 to -0.35), 14.
+* Against ``JOINT_IMPACT_OPTIONAL_PARAMS``: -0.49 (-1.05 to 0.09), 12 of 19; -0.15 (-0.63 to 0.35), 10. So it is **not
   shown** to be better than the two optional inputs alone.
-* Worth of a step, the others on. Clear: luck out of the lineups -0.46 and -0.38, tracking -0.25 and -0.28 (since 2020),
-  luck out of the target -0.10 and -0.24. Rookies from draft slot, age and height: -0.69 and +0.08. All the others are
-  within 0.18 of zero with an interval on both sides of it.
-* The blend on top of every step: -0.13 (-0.28 to 0.03), 11 of 19; -0.42 (-0.56 to -0.29), 18 of 19.
-* The box score alone (``estimated_impact``) in place of the rating: +5.03, 1 of 19. The lineups are needed.
+* Worth of a step, the others on. Clear: three-point luck out of the lineups -0.44 and -0.39, tracking -0.22 and -0.26
+  (since 2020), luck out of the target -0.08 and -0.20 (clear on the second only). Rookies from draft slot, age and
+  height: -0.83 and +0.11. The projection's box stats: -0.01 and -0.06 (-0.10 to -0.02). All the others are within 0.21
+  of zero with an interval on both sides of it; free-throw luck is +0.01 and -0.01.
+* The blend on top of every step: -0.12 (-0.29 to 0.03), 12 of 19; -0.43 (-0.58 to -0.30), 18 of 19.
+* The box score alone (``estimated_impact``) in place of the rating: +5.00, 1 of 19. The lineups are needed.
 
 This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
 one at a time first. A test needs games from 2027 on.
@@ -110,6 +113,7 @@ from sportsdataverse.nba.nba_joint_impact_inputs import (  # noqa: E402
     LUCK_PAD,
     LUCK_SEASONS,
     TRACKING_MIN_SEASONS,
+    free_throw_luck,
     three_point_luck,
     tracking_box_prior,
 )
@@ -153,6 +157,8 @@ RAW = "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/mai
 LINE_ANCHORS = (2004, *ANCHORS)
 #: Share of shooting luck taken out of the long-run target before its amount is fitted. A priori.
 TARGET_LUCK = 0.75
+#: The first season with published game locations.
+FIRST_TRAVEL_SEASON = 2002
 #: Opening night of the season after the last one.
 NEXT_OPENING = dt.date(2026, 10, 20)
 #: First season of the career plus-minus the tracking correction learns from.
@@ -163,6 +169,7 @@ SIDES = ["o_box_prior", "d_box_prior"]
 #: Start and prior deviation of each setting beyond the thirteen of ``fit.py``: the filter's, then the box amounts.
 STEPS: dict[str, tuple[float, float]] = {
     "luck_share": (0.5, 0.5),
+    "free_throw_share": (0.5, 0.5),
     "context_share": (0.5, 0.5),
     "recency_share": (0.25, 0.25),
     "playoff_share": (0.5, 0.5),
@@ -184,14 +191,14 @@ BOXES: dict[str, tuple[float, float]] = {
     "tracking": (0.5, 0.5),
     "trees": (0.25, 0.25),
 }
-SHARES = ("luck_share", "context_share", "recency_share", "playoff_share")
+SHARES = ("luck_share", "free_throw_share", "context_share", "recency_share", "playoff_share")
 ALL = (*NAMES, *STEPS, *BOXES)
 AT = {name: i for i, name in enumerate(ALL)}
 FROM = np.array([*START["nba"], *(a for a, _ in (STEPS | BOXES).values())])
 WIDE = np.array([*SPREAD, *(b for _, b in (STEPS | BOXES).values())])
 #: The settings that make up each step, for taking it out.
 WORTH: dict[str, tuple[str, ...]] = {
-    **{name: (name,) for name in (*BOXES, *list(STEPS)[:7])},
+    **{name: (name,) for name in (*BOXES, *list(STEPS)[:8])},
     "entry": ("entry_draft", "entry_age", "entry_height_off", "entry_height_def"),
     "projection_share": ("projection_share",),
 }
@@ -229,6 +236,31 @@ def _load(path: Path) -> Any:
         return pickle.load(f)
 
 
+def team_travel(at: Paths, season: int, logs: pl.DataFrame) -> pl.DataFrame | None:
+    """How far each team came for each game: ``game_id``, ``team_id`` and ``travel_km``. None before 2001-02.
+
+    The published file has ESPN's ids. A team's own ESPN team is the one that played on the same days most often.
+    """
+    if season < FIRST_TRAVEL_SEASON:
+        return None
+    espn = at.file("game_locations", f"nba_game_locations_{season}.parquet").filter(pl.col("season_type") == 2)
+    espn = espn.select(pl.col("game_date").cast(pl.Date).alias("day"), espn="team_id", travel_km="travel_km")
+    espn = espn.filter(pl.len().over("espn", "day") == 1)  # one misdated game of 2019-20 doubles a day
+    games = logs.select(
+        "game_id",
+        pl.col("team_id").cast(pl.Int64),
+        day=pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date(),
+    ).unique(["game_id", "team_id"])
+    pairs = games.join(espn, on="day").group_by("team_id", "espn").len()
+    pairs = pairs.filter(pl.col("len") == pl.col("len").max().over("team_id"))
+    assert pairs.height == pairs["team_id"].n_unique() == pairs["espn"].n_unique() == games["team_id"].n_unique()
+    return (
+        games.join(pairs.select("team_id", "espn"), on="team_id")
+        .join(espn, on=["espn", "day"], validate="1:1")
+        .select("game_id", "team_id", "travel_km")
+    )
+
+
 def one_season(job: tuple[Paths, int]) -> int:
     """The season's equations, the sums of each version of the target, its player-games and its shot mix."""
     at, s = job
@@ -247,13 +279,13 @@ def one_season(job: tuple[Paths, int]) -> int:
     if playoffs.height:
         last = league.select(pl.col("game_id").unique()).join(_days(logs), on="game_id")["day"].max()
         league = pl.concat([league, lineup_context(playoffs, logs, as_of=last)], how="diagonal_relaxed")
-    rows = three_point_luck(league, plays, s)
+    rows = free_throw_luck(three_point_luck(league, plays, s), plays, s)
     _save(at.out / f"equations_{s}.pkl", _equations(rows))
     own = rows.filter(regular)
     _save(
         at.out / f"grams_{s}.pkl",
         {
-            "luck": season_gram(adjusted_points(own, luck_share=TARGET_LUCK)),
+            "luck": season_gram(adjusted_points(own, luck_share=TARGET_LUCK, free_throw_share=TARGET_LUCK)),
             "context": season_gram(adjusted_points(own, context_share=1.0)),
             "playoffs": season_gram(adjusted_points(rows)),
         },
@@ -261,7 +293,8 @@ def one_season(job: tuple[Paths, int]) -> int:
     player_logs, _ = panel_tool._logs(s, at.raw)
     full = own.drop_nulls([*panel_tool._OFF, *panel_tool._DEF]).with_columns(pl.lit(s, pl.Int64).alias("season"))
     player_stat_games(player_logs, full).write_parquet(at.out / f"games_{s}.parquet")
-    shot_mix_games(plays[s], player_logs).write_parquet(at.out / f"mix_{s}.parquet")
+    mix = shot_mix_games(plays[s], player_logs, travel=team_travel(at, s, player_logs))
+    mix.write_parquet(at.out / f"mix_{s}.parquet")
     return s
 
 

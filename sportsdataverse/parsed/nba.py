@@ -256,6 +256,7 @@ from sportsdataverse.nba import fox_nba_scorechip as fox_nba_scorechip  # noqa: 
 from sportsdataverse.nba import fox_nba_scores_segment as fox_nba_scores_segment  # noqa: F401
 from sportsdataverse.nba import fox_nba_team_header as fox_nba_team_header  # noqa: F401
 from sportsdataverse.nba import fox_nba_teamnav as fox_nba_teamnav  # noqa: F401
+from sportsdataverse.nba import free_throw_luck as free_throw_luck  # noqa: F401
 from sportsdataverse.nba import game_excitement as game_excitement  # noqa: F401
 from sportsdataverse.nba import game_lines as game_lines  # noqa: F401
 from sportsdataverse.nba import game_minutes as game_minutes  # noqa: F401
@@ -862,6 +863,7 @@ __all__ = [
     "fox_nba_team_stats",
     "fox_nba_teamnav",
     "fox_nba_teams",
+    "free_throw_luck",
     "game_excitement",
     "game_lines",
     "game_minutes",

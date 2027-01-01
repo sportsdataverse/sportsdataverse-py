@@ -1,4 +1,4 @@
-"""The two optional inputs of ``nba_joint_impact``, on real rows (``tests/fixtures/nba_joint_impact_inputs``)."""
+"""The three optional inputs of ``nba_joint_impact``, on real rows (``tests/fixtures/nba_joint_impact_inputs``)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import pytest
 
 from sportsdataverse.nba import nba_joint_impact_inputs as inputs
 from sportsdataverse.nba.nba_joint_impact import JOINT_IMPACT_PARAMS, joint_impact_season
-from sportsdataverse.nba.nba_joint_impact_inputs import three_point_luck, tracking_box_prior
+from sportsdataverse.nba.nba_joint_impact_inputs import free_throw_luck, three_point_luck, tracking_box_prior
 
 _FX = Path(__file__).resolve().parents[1] / "fixtures" / "nba_joint_impact_inputs"
 P = JOINT_IMPACT_PARAMS["00"]
@@ -85,6 +85,45 @@ def test_luck_is_points_less_what_the_shooters_usually_get(poss, plays) -> None:
     assert got.drop("three_point_luck").equals(poss)
     assert got["three_point_luck"].to_numpy() == pytest.approx(np.array(want), abs=1e-12)
     assert (got["three_point_luck"] != 0).sum() > 700
+
+
+@pytest.fixture(scope="module")
+def free(plays: dict[int, pl.DataFrame]) -> dict[int, pl.DataFrame]:
+    return {2023: _read("nba_free_throws_2023"), 2024: plays[2024]}
+
+
+def test_free_throw_luck_counted_by_hand(poss, free) -> None:
+    """Every possession, free throw by free throw; what was scored is read from the running total in the text."""
+    made: dict[int, float] = defaultdict(float)
+    taken: dict[int, float] = defaultdict(float)
+    of_possession = defaultdict(list)
+    shots, hits = 0, 0
+    for year, weight in ((2023, 0.6), (2024, 1.0)):
+        for r in free[year].iter_rows(named=True):
+            if r["game_id"][2] != "2" or r["action_type"] != "Free Throw":
+                continue
+            good = r["description"].endswith("PTS)")
+            assert good != r["description"].startswith("MISS ")
+            made[r["person_id"]] += weight * good
+            taken[r["person_id"]] += weight
+            if year == 2024:
+                shots, hits = shots + 1, hits + good
+                of_possession[r["game_id"], r["period"], r["possession_number"]].append((r["person_id"], good))
+    want = [
+        sum(
+            good - (made[i] + 25 * hits / shots) / (taken[i] + 25)
+            for i, good in of_possession[r["game_id"], r["period"], r["possession_number"]]
+        )
+        for r in poss.iter_rows(named=True)
+    ]
+    got = free_throw_luck(poss, free, 2024)
+    assert got.drop("free_throw_luck").equals(poss)
+    assert got["free_throw_luck"].to_numpy() == pytest.approx(np.array(want), abs=1e-12)
+    assert (got["free_throw_luck"] != 0).sum() > 200
+    assert not free_throw_luck(poss, {2024: free[2024]}, 2024).equals(got)
+    assert isinstance(free_throw_luck(poss, free, 2024, return_as_pandas=True), pd.DataFrame)
+    with pytest.raises(ValueError, match="no regular-season free throw in 2024"):
+        free_throw_luck(poss, {2024: free[2024].filter(pl.col("game_id").str.starts_with("001"))}, 2024)
 
 
 def test_luck_never_reads_a_later_season(poss, plays) -> None:

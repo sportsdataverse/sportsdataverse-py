@@ -1,10 +1,46 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: lineup_context–nba_matchup"
-sidebar_label: "Models and calculators: lineup_context–nba_matchup"
+title: "NBA — additional Python functions — Models and calculators: league_pbp–nba_matchup"
+sidebar_label: "Models and calculators: league_pbp–nba_matchup"
 sidebar_position: 17
-description: "NBA — additional Python functions — Models and calculators: lineup_context–nba_matchup — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: league_pbp–nba_matchup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: lineup_context–nba_matchup
+# NBA — additional Python functions — Models and calculators: league_pbp–nba_matchup
+
+### league_pbp_functions {#league_pbp_functions}
+
+`league_pbp_functions(league: 'str') -> 'tuple[Callable[..., dict], Callable[[Any, dict], dict]]'`
+
+The ESPN fetch and parse pair for one league: `(espn_<league>_pbp, helper_<league>_pbp)`.
+
+A live processor fetches once (`fetch(game_id, raw=True)`, the summary with its keys
+defaulted and nothing parsed), checks the payload has plays, then parses (`parse(game_id,
+summary)`) and hands the result to `game_page_frames`. Splitting the two keeps an
+upstream failure (fetch) apart from a parsing bug (parse).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `league` | `str` |  | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"`. |
+
+**Returns**
+
+`(fetch, parse)`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not one of the four. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_game_page import game_page_frames, league_pbp_functions
+fetch, parse = league_pbp_functions("wnba")
+summary = fetch(401726992, raw=True)
+frames = game_page_frames(parse(401726992, summary), league="wnba")
+```
 
 ### lineup_context {#lineup_context}
 

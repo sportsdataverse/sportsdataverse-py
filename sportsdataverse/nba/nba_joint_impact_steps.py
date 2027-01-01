@@ -53,13 +53,13 @@ FULL_BLEND: dict[str, float] = {"decay": 0.6, "weight": 0.15}
 #: plain box prior; ``shot_mix``: less the ``line`` version; ``tracking``: with the correction less without;
 #: ``trees``: the boosted misses.
 FULL_BOX_AMOUNTS: dict[str, float] = {
-    "line": 0.846241,
-    "shot_mix": 0.433741,
-    "target_luck": 1.62499,
-    "target_context": 0.195943,
-    "target_playoffs": -0.143946,
-    "tracking": 1.25822,
-    "trees": 0.140701,
+    "line": 0.869271,
+    "shot_mix": 0.415006,
+    "target_luck": 1.5712,
+    "target_context": 0.148937,
+    "target_playoffs": -0.196808,
+    "tracking": 1.19719,
+    "trees": 0.189073,
 }
 
 #: Trees of :func:`boosted_box_misses`: few and shallow, because little is left to find. A priori.
@@ -178,16 +178,19 @@ def lineup_context(
     return _as_pandas(out) if return_as_pandas else out
 
 
-def adjusted_points(possessions: pl.DataFrame, *, luck_share: float = 0.0, context_share: float = 0.0) -> pl.DataFrame:
+def adjusted_points(
+    possessions: pl.DataFrame, *, luck_share: float = 0.0, free_throw_share: float = 0.0, context_share: float = 0.0
+) -> pl.DataFrame:
     """Possessions whose ``points`` leave out a share of shooting luck and of what home court and the score explain.
 
     For :func:`~sportsdataverse.nba.nba_box_prior.season_gram`, so that the long-run rating the box prior learns from
     is free of them too. Keep the playoff rows in, and the target counts the playoffs.
 
     Args:
-        possessions: Possession rows with ``three_point_luck`` (for ``luck_share``) and ``context_points`` (for
-            ``context_share``).
+        possessions: Possession rows with ``three_point_luck`` (for ``luck_share``), ``free_throw_luck`` (for
+            ``free_throw_share``) and ``context_points`` (for ``context_share``).
         luck_share: Share of ``three_point_luck`` taken out.
+        free_throw_share: Share of ``free_throw_luck`` taken out.
         context_share: Share of ``context_points`` taken out.
 
     Returns:
@@ -200,7 +203,11 @@ def adjusted_points(possessions: pl.DataFrame, *, luck_share: float = 0.0, conte
             gram = season_gram(adjusted_points(three_point_luck(possessions, plays, 2026), luck_share=0.75))
     """
     points = pl.col("points").cast(pl.Float64)
-    for share, column in ((luck_share, "three_point_luck"), (context_share, "context_points")):
+    for share, column in (
+        (luck_share, "three_point_luck"),
+        (free_throw_share, "free_throw_luck"),
+        (context_share, "context_points"),
+    ):
         if share:
             points = points - share * pl.col(column)
     return possessions.with_columns(points=points)

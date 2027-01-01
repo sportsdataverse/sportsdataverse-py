@@ -332,7 +332,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### JointImpactParams {#JointImpactParams}
 
-`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0) -> None`
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0) -> None`
 
 Settings of the filter, each for one side of the ball, in points per 100 possessions.
 
@@ -354,6 +354,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `growth` | `float` |  | Yearly gain per year under 27. |
 | `decline` | `float` |  | Yearly loss per year over 29. |
 | `luck_share` | `float` | `0.0` | Share of a possession's `three_point_luck` taken out of its points. This setting and every one below, down to `projection_share`, is 0 by default, which leaves its step out. |
+| `free_throw_share` | `float` | `0.0` | Share of a possession's `free_throw_luck` taken out of its points. |
 | `context_share` | `float` | `0.0` | Share of a possession's `context_points` taken out of its points. |
 | `recency_share` | `float` | `0.0` | How far a possession's weight follows its `recency`, from 0 (all count the same) to 1. |
 | `playoff_share` | `float` | `0.0` | Weight of a possession marked `playoffs`. Such rows never count as the season's possessions. |
@@ -373,7 +374,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a setting is not finite, a variance, `noise_scale` or a spread is not positive, `miss_carry` is outside [0, 1), or one of the four shares of points and possessions is outside [0, 1]. |
+| `ValueError` | If a setting is not finite, a variance, `noise_scale` or a spread is not positive, `miss_carry` is outside [0, 1), or one of the five shares of points and possessions is outside [0, 1]. |
 
 **Example**
 
@@ -877,7 +878,7 @@ pace = adjust_pace(raw_game_efficiency(sched, box))
 
 ### adjusted_points {#adjusted_points}
 
-`adjusted_points(possessions: 'pl.DataFrame', *, luck_share: 'float' = 0.0, context_share: 'float' = 0.0) -> 'pl.DataFrame'`
+`adjusted_points(possessions: 'pl.DataFrame', *, luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0) -> 'pl.DataFrame'`
 
 Possessions whose `points` leave out a share of shooting luck and of what home court and the score explain.
 
@@ -888,8 +889,9 @@ is free of them too. Keep the playoff rows in, and the target counts the playoff
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `possessions` | `DataFrame` |  | Possession rows with `three_point_luck` (for `luck_share`) and `context_points` (for `context_share`). |
+| `possessions` | `DataFrame` |  | Possession rows with `three_point_luck` (for `luck_share`), `free_throw_luck` (for `free_throw_share`) and `context_points` (for `context_share`). |
 | `luck_share` | `float` | `0.0` | Share of `three_point_luck` taken out. |
+| `free_throw_share` | `float` | `0.0` | Share of `free_throw_luck` taken out. |
 | `context_share` | `float` | `0.0` | Share of `context_points` taken out. |
 
 **Returns**

@@ -1,11 +1,13 @@
-"""Two optional inputs of the joint impact rating, NBA only and off by default.
+"""Three optional inputs of the joint impact rating, NBA only and off by default.
 
-:func:`~sportsdataverse.nba.nba_joint_impact.joint_impact_season` reads points and a box prior. Both can be made a
+:func:`~sportsdataverse.nba.nba_joint_impact.joint_impact_season` reads points and a box prior. They can be made a
 little less noisy from data the public releases already hold:
 
 * :func:`three_point_luck` says how many points of each possession came from its threes going in more or less often than
   these shooters usually make them. The rating takes a fitted share of that out
   (``luck_share`` of :data:`~sportsdataverse.nba.nba_joint_impact.JOINT_IMPACT_OPTIONAL_PARAMS`).
+* :func:`free_throw_luck` does the same for free throws (``free_throw_share`` of
+  :data:`~sportsdataverse.nba.nba_joint_impact.JOINT_IMPACT_FULL_PARAMS`).
 * :func:`tracking_box_prior` corrects the defensive box prior with hustle and tracking stats the box score lacks.
 
 Neither is read by a published file. How each did on next season's games, and the tests still to come, are in
@@ -14,7 +16,7 @@ Neither is read by a published file. How each did on next season's games, and th
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 import numpy as np
 import pandas as pd
@@ -25,7 +27,11 @@ from sportsdataverse._codegen_runtime import _as_pandas
 #: League-average threes added to each shooter's own before reading the rate. A priori.
 LUCK_PAD: float = 250.0
 
-#: Weight of a shooter's threes a season older. A priori.
+#: League-average free throws added to each shooter's own. Players' true rates differ by about ten points, so a shooter's
+#: own 20 to 25 say as much as the league's average does. A priori.
+FREE_THROW_PAD: float = 25.0
+
+#: Weight of a shooter's threes, or free throws, a season older. A priori.
 LUCK_DECAY: float = 0.6
 
 #: Earlier seasons read for a shooter's rate.
@@ -81,6 +87,67 @@ def _threes(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _free_throws(plays: pl.DataFrame) -> pl.DataFrame:
+    """One row per regular-season free throw. Only the description says whether it went in."""
+    return plays.filter(
+        pl.col("action_type").str.to_lowercase().str.contains("free throw", literal=True)
+        & (pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1) == "2")
+    ).select(
+        pl.col("game_id").cast(pl.Utf8).str.zfill(10),
+        pl.col("period", "possession_number", "person_id").cast(pl.Int64),
+        made=(pl.col("description").str.starts_with("MISS") == False).cast(pl.Float64),
+    )
+
+
+def _with_luck(
+    possessions: pl.DataFrame,
+    plays: Mapping[int, pl.DataFrame],
+    season: int,
+    *,
+    column: str,
+    shots: Callable[[pl.DataFrame], pl.DataFrame],
+    what: str,
+    value: float,
+    pad: float,
+) -> pl.DataFrame:
+    """``possessions`` with the points its shots of one kind brought in above their shooters' usual rates."""
+    if season not in plays:
+        raise ValueError(f"plays has no season {season}")
+    taken = {y: shots(plays[y]) for y in range(season - LUCK_SEASONS, season + 1) if y in plays}
+    own = taken[season]
+    if own.is_empty():
+        raise ValueError(f"plays has no regular-season {what} in {season}")
+    league = float(own["made"].to_numpy().mean())
+    usual = (
+        pl.concat([t.with_columns(w=pl.lit(LUCK_DECAY ** (season - y))) for y, t in taken.items()])
+        .group_by("person_id")
+        .agg(made=(pl.col("made") * pl.col("w")).sum(), taken=pl.col("w").sum())
+        .select("person_id", usual=(pl.col("made") + pad * league) / (pl.col("taken") + pad))
+    )
+    luck = (
+        own.join(usual, on="person_id", how="left")
+        .group_by(_POSSESSION)
+        .agg(**{column: value * (pl.col("made") - pl.col("usual").fill_null(league)).sum()})
+    )
+    keys = [
+        pl.col("game_id").cast(pl.Utf8).str.zfill(10).alias("_game_id"),
+        pl.col("period").cast(pl.Int64).alias("_period"),
+        pl.col("possession_number").cast(pl.Int64).alias("_possession_number"),
+    ]
+    return (
+        possessions.drop(column, strict=False)
+        .with_columns(keys)
+        .join(
+            luck.rename({c: f"_{c}" for c in _POSSESSION}),
+            on=[f"_{c}" for c in _POSSESSION],
+            how="left",
+            maintain_order="left",
+        )
+        .drop(f"_{c}" for c in _POSSESSION)
+        .with_columns(pl.col(column).fill_null(0.0))
+    )
+
+
 def three_point_luck(
     possessions: pl.DataFrame,
     plays: Mapping[int, pl.DataFrame],
@@ -130,40 +197,69 @@ def three_point_luck(
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _nba_api: https://github.com/swar/nba_api
     """
-    if season not in plays:
-        raise ValueError(f"plays has no season {season}")
-    threes = {y: _threes(plays[y]) for y in range(season - LUCK_SEASONS, season + 1) if y in plays}
-    own = threes[season]
-    if own.is_empty():
-        raise ValueError(f"plays has no regular-season three in {season}")
-    league = float(own["made"].to_numpy().mean())
-    usual = (
-        pl.concat([t.with_columns(w=pl.lit(LUCK_DECAY ** (season - y))) for y, t in threes.items()])
-        .group_by("person_id")
-        .agg(made=(pl.col("made") * pl.col("w")).sum(), taken=pl.col("w").sum())
-        .select("person_id", usual=(pl.col("made") + LUCK_PAD * league) / (pl.col("taken") + LUCK_PAD))
+    out = _with_luck(
+        possessions, plays, season, column="three_point_luck", shots=_threes, what="three", value=3.0, pad=LUCK_PAD
     )
-    luck = (
-        own.join(usual, on="person_id", how="left")
-        .group_by(_POSSESSION)
-        .agg(three_point_luck=3.0 * (pl.col("made") - pl.col("usual").fill_null(league)).sum())
-    )
-    keys = [
-        pl.col("game_id").cast(pl.Utf8).str.zfill(10).alias("_game_id"),
-        pl.col("period").cast(pl.Int64).alias("_period"),
-        pl.col("possession_number").cast(pl.Int64).alias("_possession_number"),
-    ]
-    out = (
-        possessions.drop("three_point_luck", strict=False)
-        .with_columns(keys)
-        .join(
-            luck.rename({c: f"_{c}" for c in _POSSESSION}),
-            on=[f"_{c}" for c in _POSSESSION],
-            how="left",
-            maintain_order="left",
-        )
-        .drop(f"_{c}" for c in _POSSESSION)
-        .with_columns(pl.col("three_point_luck").fill_null(0.0))
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def free_throw_luck(
+    possessions: pl.DataFrame,
+    plays: Mapping[int, pl.DataFrame],
+    season: int,
+    *,
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | pd.DataFrame:
+    """Points of each possession that came from free throws going in more or less often than usual.
+
+    As :func:`three_point_luck`, for free throws: a shooter's usual rate is over this season and the three before, a
+    season older counting 0.6 times as much, after adding 25 free throws at the season's league rate. Technical and
+    flagrant ones count too. 0 without a free throw.
+
+    Args:
+        possessions: The season's possession rows with ``game_id``, ``period`` and ``possession_number``.
+        plays: Play-by-play rows by ending year with those three columns, ``person_id``, ``action_type`` and
+            ``description``: :func:`~sportsdataverse.nba.nba_loaders.load_nba_stats_pbp`. Must hold ``season``; up to
+            three seasons before it are read when given, later ones never. Only regular-season games count.
+        season: The season's ending year.
+        return_as_pandas: Return a pandas frame instead of a polars one.
+
+    Returns:
+        ``possessions`` in its own order with one more column:
+
+        |col_name |types |description |
+        |:---|:---|:---|
+        |`free_throw_luck` |`float` |Points from free throws less what these shooters usually get from them. |
+
+    Raises:
+        ValueError: If ``plays`` has no rows for ``season`` or no regular-season free throw in it.
+
+    Example:
+        Add free-throw luck next to three-point luck::
+
+            import polars as pl
+            from sportsdataverse.nba import free_throw_luck, load_nba_stats_pbp, load_nba_stats_possessions, three_point_luck
+            plays = {y: load_nba_stats_pbp([y - 1]) for y in range(2023, 2027)}  # the loaders take the starting year
+            possessions = load_nba_stats_possessions([2025]).filter(pl.col("game_id").str.starts_with("002"))
+            possessions = free_throw_luck(three_point_luck(possessions, plays, 2026), plays, 2026)
+            print(possessions.select("three_point_luck", "free_throw_luck").describe())
+
+        See Also:
+            * `hoopR`_ -- NBA data in R
+            * `nba_api`_ -- stats.nba.com in Python
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _nba_api: https://github.com/swar/nba_api
+    """
+    out = _with_luck(
+        possessions,
+        plays,
+        season,
+        column="free_throw_luck",
+        shots=_free_throws,
+        what="free throw",
+        value=1.0,
+        pad=FREE_THROW_PAD,
     )
     return _as_pandas(out) if return_as_pandas else out
 
