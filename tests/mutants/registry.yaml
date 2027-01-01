@@ -19910,3 +19910,23 @@
   test: tests/nfl/test_nfl_declined_beside_enforced.py
   expected: kill
   note: "A declined foul would put the ball back at the snap on a play another foul walked off."
+
+- id: codegen-example-body-unpinned
+  group: codegen-gates
+  finding: codegen-new-year
+  file: tools/codegen/request_examples.py
+  snippet: "({**body, **ep.example_body})"
+  mutant: "(body)"
+  test: tests/codegen/test_api_module.py -k "does_not_change_with_the_year"
+  expected: kill
+  note: "The tourCups example would hold the current year, and the staleness check would fail each January 1."
+
+- id: codegen-example-body-without-builder
+  group: codegen-gates
+  finding: codegen-new-year
+  file: tools/codegen/spec.py
+  snippet: "if \"example_body\" in e and not ep.body_builder:"
+  mutant: "if False:"
+  test: tests/codegen/test_api_module.py -k "bad_example_body"
+  expected: kill
+  note: "An example_body nothing reads would pass as if it pinned the example."
