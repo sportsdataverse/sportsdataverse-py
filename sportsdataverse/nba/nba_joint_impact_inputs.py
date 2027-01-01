@@ -246,8 +246,10 @@ def _correction(
     x, w = learn.select(features).to_numpy(), learn["minutes"].to_numpy() / 1000.0
     y = (learn["d_target"] - learn["d_box_prior"]).to_numpy()
     fold = learn["player_id"].to_numpy() % TRACKING_FOLDS
-    penalty = min(TRACKING_PENALTIES, key=lambda p: _held_out(x, y, w, fold, p))
     now = _rates(tracking, hustle, season)
+    if len(np.unique(fold)) < 2:  # no other players to learn from
+        return now.select("player_id", d_tracking_correction=pl.lit(0.0))
+    penalty = min(TRACKING_PENALTIES, key=lambda p: _held_out(x, y, w, fold, p))
     rates, group = now.select(features).to_numpy(), now["player_id"].to_numpy() % TRACKING_FOLDS
     values = np.zeros(len(now))
     for k in range(TRACKING_FOLDS):
@@ -286,7 +288,8 @@ def tracking_box_prior(
 
     Returns:
         The rows of ``box_prior`` for ``season``, ``d_box_prior`` corrected, with one more column. Fewer than three
-        seasons to learn from (before 2018-19), or a player without tracking stats, gives a correction of 0.
+        seasons to learn from (before 2018-19), too few players to learn from, or a player without tracking stats gives
+        a correction of 0.
 
         |col_name |types |description |
         |:---|:---|:---|

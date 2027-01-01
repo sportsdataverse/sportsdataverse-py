@@ -428,7 +428,9 @@ def main(argv: list[str] | None = None) -> None:
         },
     }
     name = f"result_{args.league}{'_optional' if optional else ''}.json"
-    (HERE / name).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+    part = HERE / f"{name}.{os.getpid()}.part"  # a stopped or second run never leaves half a file
+    part.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+    part.replace(HERE / name)
 
 
 if __name__ == "__main__":

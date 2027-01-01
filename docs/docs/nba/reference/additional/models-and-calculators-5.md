@@ -848,7 +848,7 @@ as it is.
 
 **Returns**
 
-The rows of `box_prior` for `season`, `d_box_prior` corrected, with one more column. Fewer than three seasons to learn from (before 2018-19), or a player without tracking stats, gives a correction of 0. |col_name |types |description | |:---|:---|:---| |`d_tracking_correction` |`float` |What was added to `d_box_prior`, points per 100 possessions. |
+The rows of `box_prior` for `season`, `d_box_prior` corrected, with one more column. Fewer than three seasons to learn from (before 2018-19), too few players to learn from, or a player without tracking stats gives a correction of 0. |col_name |types |description | |:---|:---|:---| |`d_tracking_correction` |`float` |What was added to `d_box_prior`, points per 100 possessions. |
 
 | col_name | type | description |
 |---|---|---|

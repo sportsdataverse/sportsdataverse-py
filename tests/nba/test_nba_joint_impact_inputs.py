@@ -222,6 +222,15 @@ def test_without_three_seasons_nothing_is_corrected(season) -> None:
     assert early["d_box_prior"].equals(season["box_prior"].filter(pl.col("season") == 2018)["d_box_prior"])
 
 
+@pytest.mark.parametrize("kept", [pl.col("player_id") % inputs.TRACKING_FOLDS == 0, pl.lit(False)])
+def test_without_other_players_to_learn_from_nothing_is_corrected(season, kept) -> None:
+    before = pl.col("season") < 2019
+    box = season["box_prior"].filter(~before | kept)
+    out = tracking_box_prior(**(season | {"box_prior": box}), season=2019)
+    assert out.height > 100
+    assert out["d_tracking_correction"].unique().to_list() == [0.0]
+
+
 def test_targets_may_not_hold_the_season_itself(season) -> None:
     with pytest.raises(ValueError, match="must end before 2018"):
         tracking_box_prior(**season, season=2018)
