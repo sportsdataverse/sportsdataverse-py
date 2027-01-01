@@ -834,3 +834,14 @@ def test_is_home_survives_a_season_scored_without_skater_columns(train_shots: pl
     assert featsw == want
     assert xw[:, want.index("is_home")].sum() == home_col.sum()
     assert xw[:, want.index("is_pp")].sum() == 0.0
+
+
+def test_goal_ratings_sit_on_the_even_strength_level(game_rates: pl.DataFrame) -> None:
+    """The released plays give 1.646 / 1.694 / 1.592 even-strength goals a team in 2023-24 .. 2025-26, beside an xG
+    level of 1.62. The goal ratings stood at 2.42, half of every goal in a game."""
+    from sportsdataverse.pwhl.pwhl_xg_proxy import _adjust_proxy_rates
+
+    const = get_constants("pwhl")
+    out = _adjust_proxy_rates(game_rates, const)
+    for col in ("adj_gf", "adj_ga", "adj_xgf", "adj_xga"):
+        assert abs(out[col].mean() - const.avg_xgf) < 0.01
