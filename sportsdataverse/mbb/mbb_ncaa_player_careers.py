@@ -329,57 +329,68 @@ def _respelled(rows: list[dict], careers: _Careers) -> None:
         careers.join(a, b, "respelled")
 
 
-def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> _Careers:
-    """Run the rules in order. The two switches leave one kind of evidence out, so it can check the rest."""
-    if not use_home:  # blank them, so no rule and no conflict check can read them
-        rows = [{**row, "town": None, "school": None} for row in rows]
-    careers = _Careers(rows)
+def _listed_twice(rows: list[dict], careers: _Careers) -> None:
     for members in _groups(rows, "season", "org", "key").values():
         for b in members[1:]:
             if _height_ok(rows[members[0]], rows[b]):
                 careers.join(members[0], b, "listed twice", same_season=True)
-    by_name = _groups(rows, "key")
-    if use_espn:
-        for members in _groups(rows, "espn", "key").values():
-            for a, b in _neighbours(rows, members, ESPN_GAP):
-                careers.join(a, b, "espn id")
+
+
+def _same_school(rows: list[dict], careers: _Careers) -> None:
     for members in _groups(rows, "org", "key").values():
         for a, b in _neighbours(rows, members, SCHOOL_GAP):
-            conflict = use_espn and _other_espn(rows[a], rows[b]) and not _height_ok(rows[a], rows[b])
-            if not conflict:
+            if not _other_espn(rows[a], rows[b]) or _height_ok(rows[a], rows[b]):
                 careers.join(a, b, "same school")
-    if use_espn:
-        for members in _groups(rows, "espn").values():
-            for a, b in _neighbours(rows, members, ESPN_GAP):
-                ra, rb = rows[a], rows[b]
-                alike = _height_ok(ra, rb, known=True) and _class_ok(ra, rb)
-                if _shares_a_name(ra["key"], rb["key"]) or alike:
-                    careers.join(a, b, "espn id, new name")
-    for members in by_name.values():
-        for a, b in _neighbours(rows, members, HOMETOWN_GAP):
-            if _same_home(rows[a], rows[b]):
-                careers.join(a, b, "hometown")
+
+
+def _same_espn(rows: list[dict], careers: _Careers) -> None:
+    """One ESPN id under two names: a name in common, or height and class that fit."""
+    for members in _groups(rows, "espn").values():
+        for a, b in _neighbours(rows, members, ESPN_GAP):
+            ra, rb = rows[a], rows[b]
+            alike = _height_ok(ra, rb, known=True) and _class_ok(ra, rb)
+            if alike or _shares_a_name(ra["key"], rb["key"]):
+                careers.join(a, b, "espn id, new name")
+
+
+def _same_other_id(rows: list[dict], careers: _Careers) -> None:
     for col in _OTHER_IDS:
         for members in _groups(rows, col).values():
             for a, b in _neighbours(rows, members, ESPN_GAP):
                 ra, rb = rows[a], rows[b]
-                if (
-                    _same_name(ra["key"], rb["key"])
-                    and _class_ok(ra, rb)
-                    and _height_ok(ra, rb)
-                    and not _other_home(ra, rb)
-                ):
+                fits = _class_ok(ra, rb) and _height_ok(ra, rb) and not _other_home(ra, rb)
+                if fits and _same_name(ra["key"], rb["key"]):
                     careers.join(a, b, "other id")
+
+
+def _rare_name(rows: list[dict], careers: _Careers) -> None:
     rare = _rare(rows, careers)
-    for (key,), members in by_name.items():
-        if key not in rare:
-            continue
-        for a, b in _neighbours(rows, members, NAME_GAP):
+    for (key,), members in _groups(rows, "key").items():
+        for a, b in _neighbours(rows, members, NAME_GAP) if key in rare else []:
             ra, rb = rows[a], rows[b]
-            if (use_espn and _other_espn(ra, rb)) or _other_home(ra, rb):
-                continue
-            if _height_ok(ra, rb, known=True) and _class_ok(ra, rb):
+            fits = _height_ok(ra, rb, known=True) and _class_ok(ra, rb)
+            if fits and not _other_espn(ra, rb) and not _other_home(ra, rb):
                 careers.join(a, b, "rare name")
+
+
+def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> _Careers:
+    """Run the rules in order. The two switches leave one kind of evidence out, so it can check the rest."""
+    # Blank what is left out, so no rule and no conflict check can read it.
+    hidden = ([] if use_espn else ["espn"]) + ([] if use_home else ["town", "school"])
+    rows = [{**row, **dict.fromkeys(hidden)} for row in rows]
+    careers = _Careers(rows)
+    _listed_twice(rows, careers)
+    for members in _groups(rows, "espn", "key").values():
+        for a, b in _neighbours(rows, members, ESPN_GAP):
+            careers.join(a, b, "espn id")
+    _same_school(rows, careers)
+    _same_espn(rows, careers)
+    for members in _groups(rows, "key").values():
+        for a, b in _neighbours(rows, members, HOMETOWN_GAP):
+            if _same_home(rows[a], rows[b]):
+                careers.join(a, b, "hometown")
+    _same_other_id(rows, careers)
+    _rare_name(rows, careers)
     _respelled(rows, careers)
     return careers
 
