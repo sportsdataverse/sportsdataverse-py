@@ -10,7 +10,7 @@ import polars as pl
 import pytest
 from scipy.sparse import csr_matrix
 
-from sportsdataverse.nba.nba_joint_impact import _Equations
+from sportsdataverse.nba.nba_joint_impact import _Equations, _Moments
 from tools.models.joint_impact import fit as ft
 from tools.models.player_impact_next_season import score as sc
 
@@ -28,9 +28,9 @@ def _equations(pids: list[int], off: list[float]) -> _Equations:
     return _Equations(
         pids=np.array(pids),
         counts=np.array([*off, *off], dtype=float),
-        gram=np.zeros((2 * n, 2 * n)),
-        rhs=np.zeros(2 * n),
-        variance=1.0,
+        every=_Moments(1.0, np.zeros((2 * n, 2 * n)), *(np.zeros(2 * n) for _ in range(4))),
+        added={},
+        columns=frozenset(),
     )
 
 

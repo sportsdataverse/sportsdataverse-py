@@ -21,6 +21,7 @@ from sportsdataverse.nba.nba_joint_impact import (
     JOINT_IMPACT_PARAMS,
     JOINT_IMPACT_SCHEMA,
     JOINT_IMPACT_STATE_SCHEMA,
+    JointImpactParams,
     joint_impact_season,
     nba_joint_impact,
 )
@@ -232,10 +233,15 @@ def test_nothing_to_rate_and_bad_input(halves, box, ages) -> None:
 def test_the_settings_are_the_fitted_ones(league: str, league_id: str) -> None:
     saved = json.loads((_TOOL / f"result_{league}.json").read_text(encoding="utf-8"))
     settings = asdict(JOINT_IMPACT_PARAMS[league_id])
-    assert settings.pop("luck_share") == 0  # off: the published fit has thirteen settings
-    assert settings == pytest.approx(saved["settings"])
+    assert len(saved["settings"]) == 13
+    off = asdict(JointImpactParams(**saved["settings"]))
+    assert {n: settings.pop(n) for n in saved["settings"]} == pytest.approx(saved["settings"])
+    assert settings == {n: off[n] for n in settings}  # every optional step is off
 
 
 def test_the_optional_settings_are_the_fitted_ones() -> None:
     saved = json.loads((_TOOL / "result_nba_optional.json").read_text(encoding="utf-8"))
-    assert asdict(JOINT_IMPACT_OPTIONAL_PARAMS) == pytest.approx(saved["settings"])
+    settings = asdict(JOINT_IMPACT_OPTIONAL_PARAMS)
+    off = asdict(JointImpactParams(**saved["settings"]))
+    assert {n: settings.pop(n) for n in saved["settings"]} == pytest.approx(saved["settings"])
+    assert settings == {n: off[n] for n in settings}

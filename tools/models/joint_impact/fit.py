@@ -81,7 +81,7 @@ import json
 import multiprocessing as mp
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import MISSING, asdict, fields
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -119,8 +119,8 @@ SEASONS = range(1997, 2027)
 FIRST_FROM = {"nba": 2002, "wnba": 2000}
 ANCHORS = (2007, 2010, 2013, 2016, 2019, 2022, 2025)
 LEAGUES = {"nba": "00", "wnba": "10"}
-#: The settings of every league. ``luck_share`` comes on top with the optional inputs, NBA only.
-NAMES = tuple(n for n in JointImpactParams.__dataclass_fields__ if n != "luck_share")
+#: The settings of every league: those without a default. ``luck_share`` comes on top with the optional inputs, NBA only.
+NAMES = tuple(f.name for f in fields(JointImpactParams) if f.default is MISSING)
 #: The search runs on the log of the six variances and the log odds of ``miss_carry``.
 START = {
     "nba": (-1.4096, 0.0, -0.7625, -0.8631, 5.3838, 1.8864, 1.5798, -0.77, -1.5133, 1.7064, -0.0937, 0.0356, 0.0084),
@@ -170,7 +170,7 @@ def to_params(x: np.ndarray) -> JointImpactParams:
 
 def _named(p: JointImpactParams, optional: bool) -> dict[str, float]:
     """The settings by name, ``luck_share`` only where it was fitted."""
-    return {n: v for n, v in asdict(p).items() if optional or n in NAMES}
+    return {n: v for n, v in asdict(p).items() if n in NAMES or (optional and n == "luck_share")}
 
 
 class Data:
