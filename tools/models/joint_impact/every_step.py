@@ -44,14 +44,15 @@ the error without it, the other settings moved by one Gauss-Newton step to make 
 Results, predicted seasons 2008 to 2026, squared points a game, negative is better, with a 95% interval over seasons. The
 second number of a pair is on margins without the shooters' three-point luck.
 
-* Every step against ``JOINT_IMPACT_PARAMS``: -1.13 (-1.75 to -0.51), 15 of 19 seasons; -1.02 (-1.71 to -0.33), 14.
-* Against ``JOINT_IMPACT_OPTIONAL_PARAMS``: -0.46 (-1.03 to 0.16), 14 of 19; -0.12 (-0.61 to 0.38), 10. So it is **not
+* Every step against ``JOINT_IMPACT_PARAMS``: -1.16 (-1.80 to -0.54), 14 of 19 seasons; -1.04 (-1.75 to -0.35), 14.
+* Against ``JOINT_IMPACT_OPTIONAL_PARAMS``: -0.49 (-1.05 to 0.09), 12 of 19; -0.15 (-0.63 to 0.35), 10. So it is **not
   shown** to be better than the two optional inputs alone.
-* Worth of a step, the others on. Clear: luck out of the lineups -0.46 and -0.38, tracking -0.25 and -0.28 (since 2020),
-  luck out of the target -0.10 and -0.24. Rookies from draft slot, age and height: -0.69 and +0.08. All the others are
-  within 0.18 of zero with an interval on both sides of it.
-* The blend on top of every step: -0.13 (-0.28 to 0.03), 11 of 19; -0.42 (-0.56 to -0.29), 18 of 19.
-* The box score alone (``estimated_impact``) in place of the rating: +5.03, 1 of 19. The lineups are needed.
+* Worth of a step, the others on. Clear: three-point luck out of the lineups -0.44 and -0.39, tracking -0.22 and -0.26
+  (since 2020), luck out of the target -0.08 and -0.20 (clear on the second only). Rookies from draft slot, age and
+  height: -0.83 and +0.11. The projection's box stats: -0.01 and -0.06 (-0.10 to -0.02). All the others are within 0.21
+  of zero with an interval on both sides of it; free-throw luck is +0.01 and -0.01.
+* The blend on top of every step: -0.12 (-0.29 to 0.03), 12 of 19; -0.43 (-0.58 to -0.30), 18 of 19.
+* The box score alone (``estimated_impact``) in place of the rating: +5.00, 1 of 19. The lineups are needed.
 
 This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
 one at a time first. A test needs games from 2027 on.

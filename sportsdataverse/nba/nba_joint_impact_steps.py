@@ -53,13 +53,13 @@ FULL_BLEND: dict[str, float] = {"decay": 0.6, "weight": 0.15}
 #: plain box prior; ``shot_mix``: less the ``line`` version; ``tracking``: with the correction less without;
 #: ``trees``: the boosted misses.
 FULL_BOX_AMOUNTS: dict[str, float] = {
-    "line": 0.846241,
-    "shot_mix": 0.433741,
-    "target_luck": 1.62499,
-    "target_context": 0.195943,
-    "target_playoffs": -0.143946,
-    "tracking": 1.25822,
-    "trees": 0.140701,
+    "line": 0.869271,
+    "shot_mix": 0.415006,
+    "target_luck": 1.5712,
+    "target_context": 0.148937,
+    "target_playoffs": -0.196808,
+    "tracking": 1.19719,
+    "trees": 0.189073,
 }
 
 #: Trees of :func:`boosted_box_misses`: few and shallow, because little is left to find. A priori.
