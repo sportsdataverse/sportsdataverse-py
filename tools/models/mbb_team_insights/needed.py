@@ -75,7 +75,7 @@ def team_pace(folder: Path, season: int) -> pl.DataFrame:
     """``team`` (stats.ncaa.org name), ``espn_team_id`` and possessions a game against Division I."""
     ids = (
         pl.read_parquet(folder / "root" / f"player_box_{season}.parquet")
-        .select("team", pl.col("team_espn_team_id").alias("espn_team_id"))
+        .select("team", pl.col("team_espn_team_id").cast(pl.Utf8).alias("espn_team_id"))
         .drop_nulls()
         .unique()
     )

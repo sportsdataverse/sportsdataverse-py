@@ -225,7 +225,13 @@ def absence_games(folder: Path, season: int) -> pl.DataFrame:
     played = pl.read_parquet(folder / f"played_{season}.parquet")
     ids = (
         pl.read_parquet(folder / "root" / f"player_box_{season}.parquet")
-        .select("contest_id", "home", "away", "home_espn_team_id", "away_espn_team_id", "espn_game_id")
+        .select(
+            "contest_id",
+            "home",
+            "away",
+            # the loader gives Int32, the ledger strings
+            pl.col("home_espn_team_id", "away_espn_team_id", "espn_game_id").cast(pl.Utf8),
+        )
         .drop_nulls()
         .unique("contest_id")
         .unique("espn_game_id", keep="none")
@@ -272,7 +278,7 @@ def absence_games(folder: Path, season: int) -> pl.DataFrame:
         .group_by("contest_id")
         .agg(
             pl.len().alias("sides"),
-            pl.col("boxed").min(),
+            pl.col("boxed").fill_null(0).min(),  # a side without a box score is not a side of absences
             pl.col("team_net").is_null().any().alias("unrated"),
             (pl.col("sign") * pl.col("team_net")).sum().alias("gap"),
             pl.col("absent").sum(),

@@ -64,6 +64,7 @@ high. The women's 2.6432 is used the same way and was not measured here. A fix c
 ## To repeat
 
 ```
-uv run python -m tools.models.mbb_team_insights.study asof|tune|describe --dir D
+uv run python -m tools.models.mbb_team_insights.study asof --dir D
+uv run python -m tools.models.mbb_team_insights.study describe --dir D
 uv run python -m tools.models.mbb_team_insights.needed --dir D --seasons 2026 2027 --out FOLDER
 ```
