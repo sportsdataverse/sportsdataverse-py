@@ -41,9 +41,10 @@ DRAWS, SEED, SEASONS_NEEDED = 2000, 20261231, 5
 def _resamples(games: int) -> np.ndarray:
     """How often each game is drawn in each resample (the same resamples for every comparison)."""
     rng = np.random.default_rng(SEED)
-    return np.stack([np.bincount(rng.integers(0, games, games), minlength=games) for _ in range(DRAWS)]).astype(
-        np.float32
-    )
+    drawn: np.ndarray = np.stack(
+        [np.bincount(rng.integers(0, games, games), minlength=games) for _ in range(DRAWS)]
+    ).astype(np.float32)
+    return drawn
 
 
 def difference(a: np.ndarray, b: np.ndarray, n: np.ndarray) -> tuple[float, float, float]:
@@ -146,7 +147,8 @@ class Scores:
             past = [y for y in gram if y < t]
             g, c = sum(gram[y] for y in past), sum(cross[y] for y in past)
             loss = [g[np.ix_(i, i)].sum() - 2 * c[i].sum() for i in cols]
-            return cols[int(np.argmin(loss))]
+            result: np.ndarray = cols[int(np.argmin(loss))]
+            return result
 
         for t in self.years:
             if t < SCORED[0] - 1:

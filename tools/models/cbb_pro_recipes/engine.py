@@ -101,7 +101,8 @@ def load(root: Path, seasons: list[int], february: tuple[int, int] = (2, 1)) -> 
         got = long.join(codes, on="id", how="left", maintain_order="left")["code"]
         if got.null_count():
             raise ValueError("someone on the floor is missing from the season's people")
-        return got.to_numpy().astype(np.int32).reshape(-1, 5)
+        result: np.ndarray = got.to_numpy().astype(np.int32).reshape(-1, 5)
+        return result
 
     for j, s in enumerate(seasons):
         st, sh, bx = (pl.read_parquet(root / f"{k}_{s}.parquet") for k in ("stints", "shots", "box"))
@@ -172,7 +173,8 @@ def _memory(
 
 
 def _days(s: pl.Series) -> np.ndarray:
-    return (s.cast(pl.Date).cast(pl.Int32).to_numpy() + date(1970, 1, 1).toordinal()).astype(int)
+    result: np.ndarray = (s.cast(pl.Date).cast(pl.Int32).to_numpy() + date(1970, 1, 1).toordinal()).astype(int)
+    return result
 
 
 # ------------------------------------------------------------------ luck
@@ -203,7 +205,8 @@ def luck(lg: League, s: int, day: int, *, ft: bool, k: float, seen: bool) -> np.
     w, st, n, m = (a.shots[c][keep] for c in ("who", "stint", "att", "made"))
     own = (a.day[st] <= day) if seen else np.zeros(len(st), bool)
     rate = (made[w] - own * m + k * league) / (att[w] - own * n + k)
-    return (1.0 if ft else 3.0) * np.bincount(st, m - n * rate, len(a.n))
+    result: np.ndarray = (1.0 if ft else 3.0) * np.bincount(st, m - n * rate, len(a.n))
+    return result
 
 
 # --------------------------------------------------------------- solving
@@ -221,7 +224,8 @@ def normal(lg: League, s: int, day: int | None) -> csr_matrix:
 
 def moment(lg: League, s: int, day: int | None, points: np.ndarray) -> np.ndarray:
     a = lg.seasons[s]
-    return a.x.T @ (100.0 * (points if day is None else points * (a.day <= day)))
+    result: np.ndarray = a.x.T @ (100.0 * (points if day is None else points * (a.day <= day)))
+    return result
 
 
 def solve(g: csr_matrix, r: np.ndarray, lam: np.ndarray | float, start: np.ndarray, people: int) -> np.ndarray:
@@ -233,7 +237,8 @@ def solve(g: csr_matrix, r: np.ndarray, lam: np.ndarray | float, start: np.ndarr
     change, flag = cg(op, r - g @ start, rtol=1e-5, maxiter=2000, M=diags(1.0 / diag))
     if flag:
         raise RuntimeError(f"the solver stopped early ({flag})")
-    return start + change
+    result: np.ndarray = start + change
+    return result
 
 
 def team_ratings(lg: League, s: int, day: int | None, last: Team | None) -> Team:

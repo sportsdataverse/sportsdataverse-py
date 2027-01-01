@@ -85,11 +85,13 @@ def group_means(lg: League, s: int, num: np.ndarray, den: np.ndarray) -> np.ndar
         n, d = num[who].sum(0), den[who].sum(0)
         if d.min() > 2000:
             out[who] = n / d
-    return out
+    result: np.ndarray = out
+    return result
 
 
 def pad(num: np.ndarray, den: np.ndarray, mean: np.ndarray, pads: np.ndarray) -> np.ndarray:
-    return (num + pads * mean) / (den + pads)
+    result: np.ndarray = (num + pads * mean) / (den + pads)
+    return result
 
 
 # ---------------------------------------------------------------- fitting
@@ -111,7 +113,8 @@ def style(lg: League, s: int, rates: np.ndarray) -> np.ndarray:
     a = lg.seasons[s]
     h = np.full(lg.people, np.nanmedian(a.height))
     h[a.who] = np.where(np.isnan(a.height), np.nanmedian(a.height), a.height)
-    return np.column_stack([rates[:, : len(RATES)], h])
+    result: np.ndarray = np.column_stack([rates[:, : len(RATES)], h])
+    return result
 
 
 def role_means(
@@ -141,7 +144,8 @@ def fit_settings(lg: League, seasons: list[int], seed: int = 0) -> SkillSettings
 
     def loss(pred: np.ndarray, n: np.ndarray, d: np.ndarray) -> np.ndarray:
         """Squared error of the later rate, weighted by later possessions or attempts, for every stat."""
-        return (np.where(d >= 1, d, 0.0) * (n / np.maximum(d, 1.0) - pred) ** 2).sum(0)
+        result: np.ndarray = (np.where(d >= 1, d, 0.0) * (n / np.maximum(d, 1.0) - pred) ** 2).sum(0)
+        return result
 
     grid = np.array([PADS[name] for name in STATS])  # one row per stat
     best = np.full(J, np.inf)
@@ -245,7 +249,8 @@ def features(lg: League, s: int, day: int | None, stats: np.ndarray, *, minutes:
         share = m / (40.0 * np.maximum(games[a.team], 1))
         net = (team.o + team.d)[a.team] / 5
         cols.append(np.column_stack([share, share**2, share * net]))
-    return np.hstack(cols)
+    result: np.ndarray = np.hstack(cols)
+    return result
 
 
 def against_team(lg: League, s: int, day: int | None, x: np.ndarray) -> np.ndarray:
@@ -258,7 +263,8 @@ def against_team(lg: League, s: int, day: int | None, x: np.ndarray) -> np.ndarr
     mean = np.column_stack(
         [np.bincount(a.team, m * x[:, j], lg.teams) / np.maximum(w, 1e-9) for j in range(x.shape[1])]
     )
-    return x - mean[a.team]
+    result: np.ndarray = x - mean[a.team]
+    return result
 
 
 @dataclass
@@ -328,7 +334,8 @@ def _solve_many(g: csr_matrix, r: np.ndarray, pen: np.ndarray, rtol: float = 1e-
         b += step * d
         left -= step * ad
         if (np.linalg.norm(left, axis=0) <= goal).all():
-            return b
+            result: np.ndarray = b
+            return result
         y = inv * left
         new = (left * y).sum(0)
         d = y + new / np.maximum(rho, 1e-300) * d

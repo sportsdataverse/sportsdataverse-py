@@ -184,7 +184,8 @@ class Walk:
 
     def split(self, b: np.ndarray, s: int) -> np.ndarray:
         who = self.lg.seasons[s].who
-        return np.column_stack([b[who], b[who + self.lg.people]])
+        result: np.ndarray = np.column_stack([b[who], b[who + self.lg.people]])
+        return result
 
     def box_models(self, t: int, kinds: tuple[str, ...], share: float) -> dict[str, bx.BoxModel]:
         """Box models for season ``t``, from the possessions of every earlier season."""
