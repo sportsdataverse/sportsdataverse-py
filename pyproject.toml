@@ -1576,6 +1576,7 @@ files = [
     "tools/models/cbb_blended_rating/run.py",
     "tools/models/cbb_blended_rating/score.py",
     "tools/models/cbb_rapm_prior_se/compare.py",
+    "tools/models/college_home_edge/edge.py",
     "tools/models/mbb_team_insights/needed.py",
     "tools/models/mbb_team_insights/study.py",
     # venue weather (ACC-2026-0121)

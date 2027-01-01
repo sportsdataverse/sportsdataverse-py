@@ -1,0 +1,266 @@
+{
+ "fit_seasons": [
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2022
+ ],
+ "mbb": {
+  "today": 2.9281,
+  "constant": 4.694,
+  "by_season": {
+   "2012": {
+    "games": 5763,
+    "home_games": 5165,
+    "edge": 5.4636,
+    "se": 0.2333,
+    "possessions": 66.36,
+    "points_a_game": 3.626
+   },
+   "2013": {
+    "games": 5803,
+    "home_games": 5167,
+    "edge": 5.338,
+    "se": 0.2382,
+    "possessions": 66.16,
+    "points_a_game": 3.532
+   },
+   "2014": {
+    "games": 5932,
+    "home_games": 5255,
+    "edge": 4.6184,
+    "se": 0.2356,
+    "possessions": 66.86,
+    "points_a_game": 3.088
+   },
+   "2015": {
+    "games": 5930,
+    "home_games": 5290,
+    "edge": 4.927,
+    "se": 0.2394,
+    "possessions": 65.28,
+    "points_a_game": 3.216
+   },
+   "2016": {
+    "games": 5884,
+    "home_games": 5241,
+    "edge": 4.6189,
+    "se": 0.2319,
+    "possessions": 69.36,
+    "points_a_game": 3.204
+   },
+   "2017": {
+    "games": 5957,
+    "home_games": 5302,
+    "edge": 4.0682,
+    "se": 0.2347,
+    "possessions": 69.77,
+    "points_a_game": 2.838
+   },
+   "2018": {
+    "games": 6002,
+    "home_games": 5322,
+    "edge": 4.8471,
+    "se": 0.2393,
+    "possessions": 69.82,
+    "points_a_game": 3.384
+   },
+   "2019": {
+    "games": 6047,
+    "home_games": 5382,
+    "edge": 4.4289,
+    "se": 0.238,
+    "possessions": 69.49,
+    "points_a_game": 3.078
+   },
+   "2020": {
+    "games": 5766,
+    "home_games": 5307,
+    "edge": 4.8489,
+    "se": 0.2406,
+    "possessions": 69.49,
+    "points_a_game": 3.369
+   },
+   "2021": {
+    "games": 4285,
+    "home_games": 3783,
+    "edge": 3.154,
+    "se": 0.2894,
+    "possessions": 69.61,
+    "points_a_game": 2.195
+   },
+   "2022": {
+    "games": 5965,
+    "home_games": 5271,
+    "edge": 3.8316,
+    "se": 0.2418,
+    "possessions": 68.59,
+    "points_a_game": 2.628
+   },
+   "2023": {
+    "games": 6221,
+    "home_games": 5452,
+    "edge": 4.963,
+    "se": 0.2414,
+    "possessions": 68.43,
+    "points_a_game": 3.396
+   },
+   "2024": {
+    "games": 6241,
+    "home_games": 5495,
+    "edge": 4.2511,
+    "se": 0.2412,
+    "possessions": 68.91,
+    "points_a_game": 2.929
+   },
+   "2025": {
+    "games": 6291,
+    "home_games": 5544,
+    "edge": 4.4738,
+    "se": 0.2415,
+    "possessions": 68.42,
+    "points_a_game": 3.061
+   },
+   "2026": {
+    "games": 6299,
+    "home_games": 5591,
+    "edge": 3.9731,
+    "se": 0.2438,
+    "possessions": 68.75,
+    "points_a_game": 2.731
+   }
+  }
+ },
+ "wbb": {
+  "today": 2.6432,
+  "constant": 4.1599,
+  "by_season": {
+   "2012": {
+    "games": 5245,
+    "home_games": 4715,
+    "edge": 4.7882,
+    "se": 0.233,
+    "possessions": 69.6,
+    "points_a_game": 3.333
+   },
+   "2013": {
+    "games": 5309,
+    "home_games": 4801,
+    "edge": 4.4428,
+    "se": 0.234,
+    "possessions": 69.39,
+    "points_a_game": 3.083
+   },
+   "2014": {
+    "games": 5377,
+    "home_games": 4815,
+    "edge": 4.3727,
+    "se": 0.2356,
+    "possessions": 71.25,
+    "points_a_game": 3.116
+   },
+   "2015": {
+    "games": 5342,
+    "home_games": 4809,
+    "edge": 4.6096,
+    "se": 0.234,
+    "possessions": 69.97,
+    "points_a_game": 3.225
+   },
+   "2016": {
+    "games": 5330,
+    "home_games": 4773,
+    "edge": 4.4611,
+    "se": 0.2334,
+    "possessions": 69.99,
+    "points_a_game": 3.122
+   },
+   "2017": {
+    "games": 5253,
+    "home_games": 4695,
+    "edge": 4.1223,
+    "se": 0.2408,
+    "possessions": 69.9,
+    "points_a_game": 2.882
+   },
+   "2018": {
+    "games": 5283,
+    "home_games": 4720,
+    "edge": 3.8048,
+    "se": 0.2452,
+    "possessions": 70.01,
+    "points_a_game": 2.664
+   },
+   "2019": {
+    "games": 5378,
+    "home_games": 4870,
+    "edge": 4.1436,
+    "se": 0.2372,
+    "possessions": 70.21,
+    "points_a_game": 2.909
+   },
+   "2020": {
+    "games": 5432,
+    "home_games": 5047,
+    "edge": 3.5361,
+    "se": 0.2422,
+    "possessions": 70.92,
+    "points_a_game": 2.508
+   },
+   "2021": {
+    "games": 3823,
+    "home_games": 3433,
+    "edge": 2.75,
+    "se": 0.2934,
+    "possessions": 70.82,
+    "points_a_game": 1.947
+   },
+   "2022": {
+    "games": 5512,
+    "home_games": 5007,
+    "edge": 3.3618,
+    "se": 0.2423,
+    "possessions": 70.26,
+    "points_a_game": 2.362
+   },
+   "2023": {
+    "games": 5815,
+    "home_games": 5258,
+    "edge": 3.6765,
+    "se": 0.2386,
+    "possessions": 70.48,
+    "points_a_game": 2.591
+   },
+   "2024": {
+    "games": 5898,
+    "home_games": 5344,
+    "edge": 3.7286,
+    "se": 0.2407,
+    "possessions": 70.54,
+    "points_a_game": 2.63
+   },
+   "2025": {
+    "games": 5965,
+    "home_games": 5388,
+    "edge": 3.7886,
+    "se": 0.2346,
+    "possessions": 70.56,
+    "points_a_game": 2.673
+   },
+   "2026": {
+    "games": 6029,
+    "home_games": 5456,
+    "edge": 3.7148,
+    "se": 0.2367,
+    "possessions": 71.02,
+    "points_a_game": 2.638
+   }
+  }
+ }
+}
