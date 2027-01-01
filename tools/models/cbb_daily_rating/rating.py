@@ -38,7 +38,7 @@ from tools.models.cbb_rating_remodel.model import (
     team_fit,
     team_pull,
 )
-from tools.models.cbb_daily_rating.memory import Memories, as_of
+from tools.models.cbb_daily_rating.memory import Memories, as_of, one_row_each
 
 #: What a roster says about its team: these features averaged over expected minutes (``share``: the minutes themselves,
 #: as a part of the 200 there are).
@@ -80,6 +80,13 @@ class Year:
         every: Flags = np.ones(len(self.day), dtype=bool)
         return every if day is None else np.asarray(self.day < np.datetime64(day))
 
+    def here(self, day: date | None) -> Flags:
+        """Who has been on the floor before the morning of ``day``, in the order of ``stints.people``."""
+        rows = self.before(day)
+        out: Flags = np.zeros(len(self.stints.people), dtype=bool)
+        out[np.r_[self.stints.off[rows].ravel(), self.stints.dfn[rows].ravel()]] = True
+        return out
+
     def mornings(self) -> list[date]:
         """Every seventh day after the first game, while at least :data:`MARGIN` days of games are left."""
         first: date = self.day.min().astype(object)
@@ -94,10 +101,19 @@ class Year:
 
 
 def years(
-    seasons: dict[int, Season], arrays: dict[int, Stints], threes: pl.DataFrame, states: pl.DataFrame
+    seasons: dict[int, Season],
+    arrays: dict[int, Stints],
+    threes: pl.DataFrame,
+    states: pl.DataFrame,
+    people: pl.DataFrame,
+    height: tuple[float, float],
 ) -> dict[int, Year]:
-    """Every season as :class:`Year`. ``threes`` has one row per attempt (``cbb_rating_remodel.run.three_attempts``)."""
+    """Every season as :class:`Year`. ``threes`` has one row per attempt (``cbb_rating_remodel.run.three_attempts``).
+
+    Heights are measured against ``height``, a fixed mean and spread: the season's own would move with every newcomer.
+    """
     chances = earlier_chances(threes)
+    tall = one_row_each(people).select("season", "person_id", (pl.col("ht_inches") - height[0]) / height[1])
     out = {}
     for y, s in arrays.items():
         stints = seasons[y].stints.with_row_index("row")
@@ -111,7 +127,11 @@ def years(
         )
         day = stints["game_date"].to_numpy().astype("datetime64[D]")
         mine = states.filter(pl.col("season") == y)
-        out[y] = Year(replace(s, chance_feb=chance.to_numpy()), day, mine)
+        inches = pl.DataFrame({"person_id": s.people}).join(
+            tall.filter(pl.col("season") == y), on="person_id", how="left", maintain_order="left"
+        )["ht_inches"]
+        known = replace(s, chance_feb=chance.to_numpy(), height=inches.fill_null(0.0).to_numpy().astype(np.float64))
+        out[y] = Year(known, day, mine)
     return out
 
 
@@ -200,13 +220,19 @@ def remembered_box(year: Year, day: date | None, k: Daily) -> Box:
     s = year.stints
     box = s.box if day is None else s.box.filter(pl.col("game_date") < day)
     people = pl.DataFrame({"person_id": s.people})
+    #: Seconds on the floor without a possession leave no stats. Such a player has none until they come, also when a
+    #: later game is in the files, and no weight among his teammates.
+    known = as_of(year.states, day)
+    counted = pl.col("contest_id").is_not_null()
+    known = known.filter(counted | ~pl.col("person_id").is_in(s.people[year.here(day)].tolist()))
     rates = people.join(
-        box_features(as_of(year.states, day), k.memories.minutes_per_possession),
+        box_features(known, k.memories.minutes_per_possession),
         on="person_id",
         how="left",
         maintain_order="left",
     )
-    played = box.group_by("person_id").agg(pl.col("minutes").sum())
+    counting = box.join(known.filter(counted), on="person_id", how="semi")
+    played = counting.group_by("person_id").agg(pl.col("minutes").sum())
     minutes = people.join(played, on="person_id", how="left", maintain_order="left")["minutes"]
     z = {}
     for name in BOX_FEATURES:
@@ -298,7 +324,8 @@ def rate(year: Year, day: date | None, past: list[Fit], k: Daily) -> Fit:
     """
     r = prepare(year, day, past, k)
     start = starting_values(r.stints, r.team, r.x, k.players)
-    return player_fit(r.stints, r.rows, r.pts, start, k.base, past, r.team, r.minutes)
+    #: Who will first play later isn't known yet, so nobody else's rating may depend on it.
+    return player_fit(r.stints, r.rows, r.pts, start, k.base, past, r.team, r.minutes, here=year.here(day))
 
 
 def earlier(finals: dict[int, Fit], season: int) -> list[Fit]:

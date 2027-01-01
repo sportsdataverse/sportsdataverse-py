@@ -7,14 +7,16 @@ ratings it grew from are the answer keys.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 import pytest
+from scipy.sparse.linalg import cg
 
 from tools.models.cbb_blended_rating.data import BOX
 from tools.models.cbb_daily_rating import final, fit, memory, memory_fit, rating, run
@@ -60,7 +62,8 @@ def _assemble(loaded: remodel_run.Loaded, people: pl.DataFrame, k: rating.Daily)
     """As :func:`run.assemble`, which leaves the first season's lineups out."""
     games = memory.player_games({y: s.box for y, s in loaded.seasons.items()}, people)
     states = memory.remembered(games, k.memories)
-    return run.Data(rating.years(loaded.seasons, loaded.arrays, loaded.threes, states), loaded.seasons, people, games)
+    made = rating.years(loaded.seasons, loaded.arrays, loaded.threes, states, people, k.memories.height)
+    return run.Data(made, loaded.seasons, people, games)
 
 
 @pytest.fixture(scope="module")
@@ -117,8 +120,9 @@ def test_opponents_are_known_from_earlier_days_only(data, stat):
             ):
                 x, m = sums.get(who, (0.0, 0.0))
                 sums[who] = (x + r[top] - n * (total / count + effect), m + n)
-        made = {t: x / (m + pad) for (t, side), (x, m) in sums.items() if side == "made"}
-        allowed = {t: x / (m + pad) for (t, side), (x, m) in sums.items() if side == "allowed"}
+        for (t, side), (x, m) in sums.items():
+            if t in {r["team"] for r in today}:  # an idle team's effect stands still
+                (made if side == "made" else allowed)[t] = x / (m + pad)
 
 
 def test_the_filter_is_the_plain_loop(data, settings):
@@ -265,6 +269,38 @@ def test_later_games_change_nothing(loaded, people, data, finals, settings):
     assert np.abs(end.o - finals[2020].o).max() > 0.1
 
 
+def test_players_and_games_still_to_come_change_nothing(people, data, finals, settings, monkeypatch):
+    """The season cut off at the morning: whoever first plays later isn't there at all, and the ratings stay."""
+
+    def cut(dataset: str, season: int) -> pl.DataFrame:
+        frame = _read(dataset, season)
+        if season != 2020 or dataset in ("team_rosters", "schedule"):
+            return frame
+        seen = _read("possessions", season).filter(pl.col("game_date").str.to_date("%m/%d/%Y") < DAY)
+        return frame.join(seen.select("contest_id").unique(), on="contest_id", how="semi", maintain_order="left")
+
+    other = _assemble(_shape(people, cut), people, settings)
+    past = rating.earlier(finals, 2020)
+    #: The solver stops early enough to leave a few millionths between two sizes of the same problem.
+    monkeypatch.setattr(remodel, "cg", lambda *args, **kw: cg(*args, **{**kw, "rtol": 1e-13, "maxiter": 5000}))
+    a, b = (rating.rate(d.years[2020], DAY, past, settings) for d in (data, other))
+    later = [p for p in a.stints.people if p not in b.at]
+    assert sum(p in past[0].at for p in later) >= 2, "no one from last season comes back later: the test shows little"
+    at = [a.at[p] for p in b.stints.people]
+    np.testing.assert_allclose(a.o[at], b.o, atol=1e-8)
+    np.testing.assert_allclose(a.d[at], b.d, atol=1e-8)
+
+
+def test_first_weeks_are_the_first_four_weeks_of_games(data, settings, conferences):
+    rival = final.published(data.seasons, data.years, remodel_run.published_constants("mens"), (2020,))
+    year = data.years[2020]
+    _, groups, _ = final.beside(data.years, settings, rival)
+    end = year.day.min() + np.timedelta64(28, "D")
+    assert groups["first_weeks"]
+    for r in groups["first_weeks"]:
+        assert r.n.sum() == pytest.approx(year.stints.n[year.after(r.day) & (year.day < end)].sum())
+
+
 def test_without_a_roster_the_team_is_the_remodel_s(data, finals, settings):
     plain = replace(settings, teams=np.zeros_like(settings.teams))
     year, past = data.years[2020], rating.earlier(finals, 2020)
@@ -384,7 +420,7 @@ def test_report_on_real_games(data, settings, conferences):
     begin = date(2020, 1, 15)
     rows, groups, finals = final.beside(data.years, settings, rival, {2020: begin})
     assert all(r.day >= begin for r in rows)
-    assert groups["first_weeks"] == [] or min(r.day for r in groups["first_weeks"]) >= begin
+    assert all(r.day >= begin for r in groups["first_weeks"])
     for r in rows:
         window = data.years[2020].after(r.day)
         assert r.n.sum() == pytest.approx(data.years[2020].stints.n[window].sum())
@@ -464,7 +500,7 @@ def test_committed_settings(league):
 
 def test_a_table_has_everyone_who_played(data, finals, settings):
     got = run.table(data, 2020, DAY, rating.rate(data.years[2020], DAY, rating.earlier(finals, 2020), settings))
-    played = data.seasons[2020].box.filter(pl.col("game_date") < DAY)["person_id"].unique()
+    played = data.seasons[2020].box.filter((pl.col("game_date") < DAY) & (pl.col("o_poss") > 0))["person_id"].unique()
     assert set(got["person_id"]) == set(played)
     assert got["person_id"].is_unique().all()
     assert got.filter(pl.col("person_id").str.starts_with("m"))["player"].null_count() == 0
@@ -485,25 +521,49 @@ def test_final_runs_once_on_frozen_settings(tmp_path):
         env = {"GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when, "PATH": "/usr/bin:/bin:/usr/local/bin"}
         subprocess.run(["git", "-C", str(tmp_path), *who, *args], check=True, capture_output=True, env=env)
 
-    path, out, after = tmp_path / "settings.json", tmp_path / "result.json", date(2028, 4, 10)
+    def stamp(path: Path, when: date) -> None:
+        at = datetime(when.year, when.month, when.day, 12).timestamp()
+        os.utime(path, (at, at))
+
+    path, out, root, after = tmp_path / "settings.json", tmp_path / "result.json", tmp_path / "root", date(2028, 4, 10)
+    root.mkdir()
+    (root / "possessions_2027.parquet").write_text("")
+    stamp(root / "possessions_2027.parquet", after)
     path.write_text("{}")
     git("init", "-q")
     with pytest.raises(SystemExit, match="commit the settings"):
-        run.refuse_final(path, out, after)
+        run.refuse_final(path, out, root, after)
     git("add", "settings.json")
     git("commit", "-qm", "frozen")
-    run.refuse_final(path, out, after)
+    run.refuse_final(path, out, root, after)
     with pytest.raises(SystemExit, match="not over"):
-        run.refuse_final(path, out, date(2028, 4, 1))
+        run.refuse_final(path, out, root, date(2028, 4, 1))
+    stamp(root / "possessions_2027.parquet", date(2028, 2, 1))
+    with pytest.raises(SystemExit, match="new folder"):
+        run.refuse_final(path, out, root, after)
+    stamp(root / "possessions_2027.parquet", after)
     path.write_text("{} ")
     with pytest.raises(SystemExit, match="commit the settings"):
-        run.refuse_final(path, out, after)
+        run.refuse_final(path, out, root, after)
     git("commit", "-qam", "changed", when="2027-02-01T12:00:00")
     with pytest.raises(SystemExit, match="after the freeze"):
-        run.refuse_final(path, out, after)
+        run.refuse_final(path, out, root, after)
     out.write_text("{}")
     with pytest.raises(SystemExit, match="scored once"):
-        run.refuse_final(path, out, after)
+        run.refuse_final(path, out, root, after)
+
+
+def test_final_wants_whole_seasons(data):
+    """These fixtures end with a conference tournament in March, before the title game."""
+    with pytest.raises(SystemExit, match="before the title game"):
+        run.refuse_unfinished(dict.fromkeys(final.FINAL, data.years[2020]))
+
+
+@pytest.mark.parametrize("extra", [["--out", "x.json"], ["--settings", "x.json"], ["--seasons", "2022"]])
+def test_final_takes_no_choices(extra, capsys):
+    with pytest.raises(SystemExit):
+        run.main(["final", "--root", "nowhere", "--league", "mens", *extra])
+    assert "--root and --league only" in capsys.readouterr().err
 
 
 def test_season_of_a_day():

@@ -20,9 +20,14 @@ The daily rating passes if all of these hold:
 4. It is not measurably worse (range wholly on the bad side) for stints with a transfer, stints with a freshman, and
    the first four weeks of a season. 2027 has no first four weeks here, because the test starts in January.
 5. A morning's rating is the same whether it is computed that day or later, within 0.0004. Every rating is a full
-   rebuild from the games before the morning, and `test_later_games_change_nothing` holds it to that.
+   rebuild from the games before the morning, and two tests hold it to that: one rewrites every later result, the other
+   takes later games and players away.
 
 If one fails, the published blend stays.
+
+`run.py final` takes no settings or output path. It reads the committed settings, wants a new folder of files from April
+7, 2028 or later with both seasons running into April, and writes `result_{league}.json` here, which blocks a second run.
+Commit that file whatever it says.
 
 Seasons already read: 2013 to 2019 chose everything. 2020 to 2022 were read twice. 2023 to 2026 were used up by
 earlier ratings and are refused by `score`. No setting is fitted to another site's rating.

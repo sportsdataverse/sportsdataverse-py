@@ -27,7 +27,7 @@ from tools.models.cbb_rating_remodel.rivals import as_fit
 FROZEN = date(2027, 1, 2)
 FINAL = (2027, 2028)
 DRAWS, SEED = 10_000, 20270102
-FIRST_WEEKS = timedelta(days=28)
+FIRST_WEEKS = np.timedelta64(28, "D")
 GROUPS = ("transfer", "freshman", "first_weeks")
 
 
@@ -75,8 +75,13 @@ def beside(
     every: list[Scored] = []
     groups: dict[str, list[Scored]] = {g: [] for g in GROUPS}
     for y in rival:
-        s, opening = data[y].stints, data[y].mornings()[0]
-        marked = {"transfer": on_floor(data[y], transfers(data[y], finals)), "freshman": on_floor(data[y], s.freshman)}
+        s = data[y].stints
+        opening: Flags = data[y].day < data[y].day.min() + FIRST_WEEKS
+        marked = {
+            "transfer": on_floor(data[y], transfers(data[y], finals)),
+            "freshman": on_floor(data[y], s.freshman),
+            "first_weeks": opening,
+        }
         begin = (start or {}).get(y)
         for day, fit in weekly(data, y, finals, k):
             if begin is not None and day < begin:
@@ -86,8 +91,6 @@ def beside(
             for name, mark in marked.items():
                 if (rows & mark).any():
                     groups[name].append(scored(y, day, fit, theirs, rows & mark))
-            if day - opening < FIRST_WEEKS:
-                groups["first_weeks"].append(every[-1])
     return every, groups, finals
 
 

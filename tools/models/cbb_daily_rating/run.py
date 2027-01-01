@@ -6,8 +6,8 @@ Seasons are ending years. This builds and tests ratings; it publishes nothing.
 * ``score`` -- beside the published blend, every week on the next four weeks' games. 2020 to 2022 were read twice while
   the version was chosen; 2023 to 2026 were used up by earlier tests and are refused.
 * ``rate``  -- everyone's rating as of a morning (``--day``), or after a season's last game.
-* ``final`` -- the one fair test: 2027 from the freeze on, and 2028. It waits for the season to end, wants the settings
-  committed before the first game it scores, and refuses to run twice.
+* ``final`` -- the one fair test: 2027 from the freeze on, and 2028. It waits for the season to end, wants a new
+  folder and the settings committed by the freeze, writes ``result_{league}.json`` here, and refuses to run twice.
 
 ``--root`` holds the release files (missing ones are downloaded) and files made from them: ``people.parquet`` (the
 player links, with class, height and school), ``neutral_{season}.parquet`` and ``conferences.parquet``.
@@ -17,7 +17,7 @@ Usage::
     uv run python -m tools.models.cbb_daily_rating.run fit --root DIR --league mens --out settings.json
     uv run python -m tools.models.cbb_daily_rating.run score --root DIR --settings settings.json --seasons 2022 --out s.json
     uv run python -m tools.models.cbb_daily_rating.run rate --root DIR --settings settings.json --day 2027-01-02 --out D
-    uv run python -m tools.models.cbb_daily_rating.run final --root DIR --settings settings.json --out result.json
+    uv run python -m tools.models.cbb_daily_rating.run final --root NEW_DIR --league mens
 """
 
 from __future__ import annotations
@@ -57,6 +57,9 @@ from tools.models.cbb_rating_remodel.model import Fit
 
 #: Box scores count as history from here on. Lineups are read from the next season on.
 FIRST_BOX = 2010
+#: Both title games of the last final season have been played and published by then.
+OVER = date(final.FINAL[-1], 4, 7)
+HERE = Path(__file__).resolve().parent
 READ, USED_UP = (2020, 2021, 2022), (2023, 2024, 2025, 2026)
 BOX_COLUMNS = {**BOX, "rimm": "rim_made", "midm": "mid_made", "ftm": "free_throws_made"}
 
@@ -138,7 +141,7 @@ def assemble(loaded: remodel.Loaded, people: pl.DataFrame, memories: Memories | 
     games = player_games({y: s.box for y, s in loaded.seasons.items()}, people)
     memories = memories or fit_memories(games)
     lineups = {y: s for y, s in loaded.arrays.items() if y > min(loaded.arrays)}
-    made = years(loaded.seasons, lineups, loaded.threes, remembered(games, memories))
+    made = years(loaded.seasons, lineups, loaded.threes, remembered(games, memories), people, memories.height)
     return Data(made, loaded.seasons, people, games), memories
 
 
@@ -199,21 +202,31 @@ def read_settings(path: Path, league: str) -> Daily:
     return read_daily(saved)
 
 
-def refuse_final(path: Path, out: Path, today: date) -> None:
-    """The fair test runs once, on settings committed by the day of the freeze, after both seasons."""
-    if out.exists():
-        raise SystemExit(f"{out} exists: the final games are scored once")
-    if today < date(final.FINAL[-1], 4, 7):
+def refuse_final(settings: Path, result: Path, root: Path, today: date) -> None:
+    """The fair test runs once, on settings committed by the day of the freeze, on files of finished seasons."""
+    if result.exists():
+        raise SystemExit(f"{result} exists: the final games are scored once")
+    if today < OVER:
         raise SystemExit(f"the {final.FINAL[-1]} season is not over")
+    if any(date.fromtimestamp(p.stat().st_mtime) < OVER for p in root.glob("*")):
+        raise SystemExit(f"{root} holds files from before {OVER}: give the final look a new folder")
 
     def git(*args: str) -> str:
-        done = subprocess.run(["git", "-C", str(path.resolve().parent), *args], capture_output=True, text=True)
+        done = subprocess.run(["git", "-C", str(settings.resolve().parent), *args], capture_output=True, text=True)
         return done.stdout.strip() if done.returncode == 0 else ""
 
-    if not git("ls-files", path.name) or git("status", "--porcelain", "--", path.name):
+    if not git("ls-files", settings.name) or git("status", "--porcelain", "--", settings.name):
         raise SystemExit("commit the settings, unchanged, before the final look")
-    if git("log", "-1", "--format=%cs", "--", path.name) > final.FROZEN.isoformat():
+    if git("log", "-1", "--format=%cs", "--", settings.name) > final.FROZEN.isoformat():
         raise SystemExit(f"the settings were changed after the freeze, {final.FROZEN}")
+
+
+def refuse_unfinished(data: dict[int, Year]) -> None:
+    """Both final seasons must run into April, when the title is played."""
+    for y in final.FINAL:
+        last: date = data[y].day.max().astype(object)
+        if last < date(y, 4, 1):
+            raise SystemExit(f"the {y} games stop on {last}, before the title game")
 
 
 def _write(path: Path, payload: dict[str, Any]) -> None:
@@ -229,8 +242,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--settings", type=Path)
     ap.add_argument("--seasons", type=int, nargs="+", default=[], help="score, or rate after the last game")
     ap.add_argument("--day", type=date.fromisoformat, help="rate only: as of this morning")
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--out", type=Path, help="all but final, which writes its result beside the committed settings")
     a = ap.parse_args(argv)
+    if a.step == "final":
+        if a.settings or a.out or a.seasons or a.day:
+            ap.error("final takes --root and --league only")
+        a.settings, a.out = HERE / f"settings_{a.league}.json", HERE / f"result_{a.league}.json"
+    if a.out is None:
+        ap.error(f"{a.step} needs --out")
     if a.step == "fit":
         _write(a.out, fit_league(*read(a.root, a.league, max(FITTED)), a.league))
         return 0
@@ -240,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     targets = tuple(sorted(a.seasons))
     start: dict[int, date] = {}
     if a.step == "final":
-        refuse_final(a.settings, a.out, date.today())
+        refuse_final(a.settings, a.out, a.root, date.today())
         targets, start = final.FINAL, {final.FROZEN.year: final.FROZEN}
     elif a.step == "score":
         if not targets or not set(targets) <= {*FITTED, *READ}:
@@ -251,6 +270,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("rate needs --day or --seasons")
     last = season_of(a.day) if a.day else max(targets)
     data, _ = assemble(*read(a.root, a.league, last), k.memories)
+    if a.step == "final":
+        refuse_unfinished(data.years)
     if a.step != "rate":
         conferences = read_conferences(a.root, a.league, list(targets))
         report = score_seasons(data, k, a.league, conferences, targets, start)

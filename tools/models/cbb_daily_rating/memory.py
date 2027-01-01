@@ -91,16 +91,12 @@ def player_games(boxes: dict[int, pl.DataFrame], people: pl.DataFrame) -> pl.Dat
         .with_columns(pl.lit(1.0).alias("games"))
         .sort(keys)
     )
-    who = (
-        people.sort("gp", "player_id", descending=[True, False], nulls_last=True)
-        .unique(["person_id", "season"], keep="first", maintain_order=True)
-        .select(
-            pl.col("season").cast(pl.Int64),
-            "person_id",
-            pl.col("ht_inches").cast(pl.Float64),
-            pl.col("class").str.to_uppercase().str.slice(0, 2).fill_null("").alias("class"),
-            pl.col("ncaa_org_id").cast(pl.Int64),
-        )
+    who = one_row_each(people).select(
+        pl.col("season").cast(pl.Int64),
+        "person_id",
+        pl.col("ht_inches").cast(pl.Float64),
+        pl.col("class").str.to_uppercase().str.slice(0, 2).fill_null("").alias("class"),
+        pl.col("ncaa_org_id").cast(pl.Int64),
     )
     games = (
         box.join(opponents(box), on=["season", "contest_id", "team"], how="inner")
@@ -112,6 +108,12 @@ def player_games(boxes: dict[int, pl.DataFrame], people: pl.DataFrame) -> pl.Dat
         .with_columns(pl.col("strength").fill_null(0.0), pl.col("class").fill_null(""))
         .sort("person_id", "game_date", "contest_id")
     )
+
+
+def one_row_each(people: pl.DataFrame) -> pl.DataFrame:
+    """One row per person and season: the roster row with the most games."""
+    rows = people.sort("gp", "player_id", descending=[True, False], nulls_last=True)
+    return rows.unique(["person_id", "season"], keep="first", maintain_order=True)
 
 
 def opponents(box: pl.DataFrame) -> pl.DataFrame:
@@ -148,7 +150,10 @@ def _season_opponents(g: pl.DataFrame) -> pl.DataFrame:
             np.add.at(made_n, mine[q], n[q])
             np.add.at(allowed_x, other[q], x[q] - n[q] * (rate + made[mine[q]]))
             np.add.at(allowed_n, other[q], n[q])
-            made, allowed = made_x / (made_n + pad), allowed_x / (allowed_n + pad)
+            #: Only who played today moves, so that a team's effect stands still until its next game.
+            today = mine[q]
+            made[today] = made_x[today] / (made_n[today] + pad)
+            allowed[today] = allowed_x[today] / (allowed_n[today] + pad)
         out[f"{stat}_league"], out[f"{stat}_opponent"] = level, effect
     return g.select("season", "contest_id", "team").with_columns(**{k: pl.Series(v) for k, v in out.items()})
 

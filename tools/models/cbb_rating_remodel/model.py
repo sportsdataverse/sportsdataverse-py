@@ -311,11 +311,14 @@ def _design(s: Stints, rows: Flags, size: int, place: Callable[[Ints], Ints]) ->
     )
 
 
-def _earlier(s: Stints, old: Fit, weight: float) -> Rows:
-    """An earlier season's possessions in this season's columns. Players who are gone are held at that season's rating."""
+def _earlier(s: Stints, old: Fit, weight: float, here: Flags | None = None) -> Rows:
+    """An earlier season's possessions in this season's columns. Players who are gone are held at that season's rating.
+
+    So are players left out of ``here``, a mask over ``s.people``.
+    """
     q = old.stints
     every: Flags = np.ones(len(q.n), dtype=bool)
-    column = _positions(q.people, {c: i for i, c in enumerate(s.people)})
+    column = _positions(q.people, {c: i for i, c in enumerate(s.people) if here is None or here[i]})
     gone_o, gone_d = np.where(column < 0, old.o, 0.0), np.where(column < 0, old.d, 0.0)
     y = 100.0 * q.pts / q.n - old.level - old.home * q.edge - gone_o[q.off].sum(1) + gone_d[q.dfn].sum(1)
     return _design(q, every, len(s.people), lambda ids: column[ids]), q.n * weight, y
@@ -332,8 +335,12 @@ def player_fit(
     minutes: Array,
     *,
     errors: bool = False,
+    here: Flags | None = None,
 ) -> Fit:
-    """Everyone's rating: lineup results pulled toward the starting values. ``errors`` adds the net rating's SE."""
+    """Everyone's rating: lineup results pulled toward the starting values.
+
+    ``errors`` adds the net rating's SE. ``here`` marks who has played by now; the others keep their starting values.
+    """
     size, n = len(s.people), s.n[rows]
     now = _design(s, rows, size, lambda ids: ids)
     count = len(n)
@@ -346,7 +353,7 @@ def player_fit(
         now.shape,
     )
     parts: list[Rows] = [(now + tail, n, 100.0 * pts[rows] / n)]
-    parts += [_earlier(s, old, weight) for old, weight in zip(past, k.earlier)]
+    parts += [_earlier(s, old, weight, here) for old, weight in zip(past, k.earlier)]
     x = vstack([p[0] for p in parts]).tocsr()
     w, y = np.concatenate([p[1] for p in parts]), np.concatenate([p[2] for p in parts])
     begin = np.r_[start[0], start[1], 0.0, 0.0]
