@@ -72,6 +72,9 @@ class LeagueConstants:
             (mean of engine ranks 40-50 on the fit season) -- the WAB baseline.
         in_game_wp_artifact: Filename of the bundled in-game-WP coefficients under
             ``sportsdataverse/mbb/models`` (fitted + committed in Phase 3).
+        home_edge: Home-court advantage in points per 100 possessions, for the code that adjusts per-100
+            efficiencies (:attr:`rating_edge`). ``None`` uses ``hfa`` there, which is in points a game and so
+            about a third too small (``tools/models/college_home_edge``).
     """
 
     hfa: float
@@ -83,6 +86,12 @@ class LeagueConstants:
     quad_thresholds: dict[str, dict[str, int]]
     bubble_adj_em: float
     in_game_wp_artifact: str
+    home_edge: float | None = None
+
+    @property
+    def rating_edge(self) -> float:
+        """The home edge the ratings engine and the adjustment ledger take out of a game's net efficiency."""
+        return float(self.hfa if self.home_edge is None else self.home_edge)
 
 
 # NET quadrant opponent-rank upper bounds by venue (Quad 4 = worse than q3). The men's and

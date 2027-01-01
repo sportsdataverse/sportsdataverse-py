@@ -427,8 +427,8 @@ def adjust_efficiency(
     The per-game offensive update is
     ``off_eff - (adj_d_opp - avg) - loc_o`` where ``loc_o`` is ``+hfa/2`` at
     home, ``-hfa/2`` away, ``0`` neutral (defense is symmetric with the opposite
-    sign); ``avg`` is the league mean efficiency and ``hfa`` comes from
-    :func:`~sportsdataverse.mbb.mbb_prediction_constants.get_constants`.
+    sign); ``avg`` is the league mean efficiency and ``hfa`` is the league's
+    :attr:`~sportsdataverse.mbb.mbb_prediction_constants.LeagueConstants.rating_edge`.
 
     Args:
         game_eff: Output of :func:`raw_game_efficiency`.
@@ -457,7 +457,7 @@ def adjust_efficiency(
             from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_efficiency
             ratings = adjust_efficiency(raw_game_efficiency(sched, box))
     """
-    hfa = float(get_constants(league).hfa)
+    hfa = get_constants(league).rating_edge
     pri = prior if prior is not None and prior_weight > 0 and prior.height else None
     seasons = game_eff.get_column("season").unique(maintain_order=True).to_list() if game_eff.height else []
     if pri is not None:
