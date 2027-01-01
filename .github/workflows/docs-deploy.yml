@@ -90,7 +90,7 @@ jobs:
           DOCUSAURUS_SSR_CONCURRENCY: 10
           # `faster` also turns on rspack's persistent cache, which writes 9 GB to node_modules/.cache
           # that no later run reads, and holds it in memory meanwhile. With it, this build swapped for
-          # most of its time; on 4 CPUs and 16 GB: 32 GB peak and 24 min, without it 21 GB and 10 min, same files.
+          # most of its time (33 to 35 GB peak, 18 to over 30 min); without it, 21 GB and 14 min, same files.
           DOCUSAURUS_NO_PERSISTENT_CACHE: "true"
 
       - name: Publish to gh-pages
