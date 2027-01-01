@@ -1,0 +1,39 @@
+schema: link_player_careers
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: person_id
+  type: character
+  description: ''
+- name: link
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: ncaa_org_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: class
+  type: character
+  description: ''
+- name: ht_inches
+  type: integer
+  description: ''
+- name: gp
+  type: integer
+  description: ''
+- name: espn_athlete_id
+  type: character
+  description: ''

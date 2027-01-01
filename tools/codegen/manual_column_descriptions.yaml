@@ -89225,6 +89225,28 @@ expand_xwalk_aliases:
 link_floor_names:
   how: How the name was linked, "published" (the default crosswalk), "listed twice" (two roster entries have the name; the one with more games is used) or "matched" (a name spelled differently from the roster's).
   player_key: Normalized name-code (diacritics folded, upper-cased, trailing dots dropped) that joins possessions to rosters.
+link_player_careers:
+  class: Class listed on that season's roster.
+  espn_athlete_id: ESPN's athlete id for the player that season, if known.
+  gp: Games played that season.
+  ht_inches: Height listed that season, in inches.
+  link: Evidence that joined this row to another season of the same career; null on the career's first row.
+  ncaa_org_id: The school's stats.ncaa.org organization id, the same every season.
+  person_id: Lasting id of the player's career, the league's first letter and the player_id of its first row.
+  player: Player name as displayed that season.
+  player_id: stats.ncaa.org player identifier, good for that season only.
+  season: Ending year of the season.
+  team: Team name on stats.ncaa.org.
+  team_id: stats.ncaa.org team identifier, good for that season only.
+possible_career_links:
+  person_id: Lasting id of the earlier career.
+  person_id_later: Lasting id of the later career.
+  player: Player name in the earlier career's last season.
+  reason: Why the pair was not joined, "two espn ids", "height unknown", "common name" or "long gap".
+  season: Last season of the earlier career.
+  season_later: First season of the later career.
+  team: Team in the earlier career's last season.
+  team_later: Team in the later career's first season.
 resolve_possessions:
   away_1: Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.
   away_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.

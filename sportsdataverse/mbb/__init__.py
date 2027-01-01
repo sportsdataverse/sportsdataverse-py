@@ -359,6 +359,7 @@ from sportsdataverse.mbb.mbb_ncaa_possessions import (
     assign_to_right_lineup,
 )
 from sportsdataverse.mbb.mbb_ncaa_floor_names import link_floor_names
+from sportsdataverse.mbb.mbb_ncaa_player_careers import link_player_careers, possible_career_links
 from sportsdataverse.mbb.mbb_ncaa_rapm_input import (
     NON_DI_PLAYER,
     NON_DI_TEAM,
