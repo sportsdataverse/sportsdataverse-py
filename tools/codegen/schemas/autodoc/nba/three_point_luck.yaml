@@ -1,0 +1,7 @@
+schema: three_point_luck
+kind: dataframe
+hand_authored: true
+columns:
+- name: three_point_luck
+  type: double
+  description: ''

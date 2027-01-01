@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1548,
+      "value": 1561,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1341,
+      "value": 1343,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1003,6 +1003,7 @@
       "sportsdataverse/mbb/mbb_ncaa_pbp_order.py",
       "sportsdataverse/mbb/mbb_ncaa_pbp_parser.py",
       "sportsdataverse/mbb/mbb_ncaa_pbp_possessions.py",
+      "sportsdataverse/mbb/mbb_ncaa_player_careers.py",
       "sportsdataverse/mbb/mbb_ncaa_possession_seg.py",
       "sportsdataverse/mbb/mbb_ncaa_possessions.py",
       "sportsdataverse/mbb/mbb_ncaa_qualifiers.py",
@@ -1168,6 +1169,7 @@
       "sportsdataverse/nba/nba_game_story.py",
       "sportsdataverse/nba/nba_inside_the_game.py",
       "sportsdataverse/nba/nba_joint_impact.py",
+      "sportsdataverse/nba/nba_joint_impact_inputs.py",
       "sportsdataverse/nba/nba_lineup_seasons.py",
       "sportsdataverse/nba/nba_lineups.py",
       "sportsdataverse/nba/nba_live.py",
@@ -1853,13 +1855,24 @@
       "tools/models/cbb_blended_rating/run.py",
       "tools/models/cbb_blended_rating/score.py",
       "tools/models/cbb_rapm_prior_se/compare.py",
+      "tools/models/cbb_rating_remodel/capture_fixtures.py",
+      "tools/models/cbb_rating_remodel/fit.py",
+      "tools/models/cbb_rating_remodel/inputs.py",
+      "tools/models/cbb_rating_remodel/model.py",
+      "tools/models/cbb_rating_remodel/rivals.py",
+      "tools/models/cbb_rating_remodel/run.py",
+      "tools/models/cbb_rating_remodel/score.py",
+      "tools/models/cbb_rating_remodel/walk.py",
       "tools/models/cfb_yards_projection/fit.py",
+      "tools/models/college_home_edge/edge.py",
       "tools/models/freeze_socceraction_oracle.py",
       "tools/models/joint_impact/fit.py",
       "tools/models/mbb_prediction/fit_pregame_calibration.py",
       "tools/models/mbb_prediction/rating_ideas.py",
       "tools/models/mbb_prediction/site_design.py",
       "tools/models/mbb_prediction/torvik_comparison.py",
+      "tools/models/mbb_team_insights/needed.py",
+      "tools/models/mbb_team_insights/study.py",
       "tools/models/mlb_fielding/baserunning_baseline.py",
       "tools/models/mlb_fielding/capture_oracle.py",
       "tools/models/mlb_fielding/score_catcher_blocking.py",
@@ -1953,7 +1966,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,548 explicit mypy targets, including 1,341 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,561 explicit mypy targets, including 1,343 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

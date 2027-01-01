@@ -116,7 +116,7 @@ Field-goal counting stats (`LineupEventStats.FieldGoalStats`).
 
 ### LeagueConstants {#LeagueConstants}
 
-`LeagueConstants(hfa: 'float', margin_sd: 'float', em_scale: 'float', avg_tempo: 'float', game_length: 'float', avg_efficiency: 'float', quad_thresholds: 'dict[str, dict[str, int]]', bubble_adj_em: 'float', in_game_wp_artifact: 'str') -> None`
+`LeagueConstants(hfa: 'float', margin_sd: 'float', em_scale: 'float', avg_tempo: 'float', game_length: 'float', avg_efficiency: 'float', quad_thresholds: 'dict[str, dict[str, int]]', bubble_adj_em: 'float', in_game_wp_artifact: 'str', home_edge: 'float | None' = None) -> None`
 
 Per-league fitted constants for the prediction & tournament stack.
 
@@ -137,6 +137,7 @@ number lives here so a WBB caller is a by-reference shim plus this table
 | `quad_thresholds` | `dict[str, dict[str, int]]` |  | NET-style quadrant opponent-rank upper bounds, keyed by venue (`home` / `neutral` / `away`) then `q1` / `q2` / `q3` (Quad 4 is any opponent ranked worse than `q3`). |
 | `bubble_adj_em` | `float` |  | AdjEM of a bubble-quality team on THIS engine's scale (mean of engine ranks 40-50 on the fit season) -- the WAB baseline. |
 | `in_game_wp_artifact` | `str` |  | Filename of the bundled in-game-WP coefficients under `sportsdataverse/mbb/models` (fitted + committed in Phase 3). |
+| `home_edge` | `float \| None` | `None` | Home-court advantage in points per 100 possessions, for the code that adjusts per-100 efficiencies (`rating_edge`). `None` uses `hfa` there, which is in points a game and so about a third too small; correcting it alone predicted slightly worse, so it is unset (`tools/models/college_home_edge/RESULT.md`). |
 
 ### LineupEvent {#LineupEvent}
 
@@ -749,8 +750,8 @@ per season (a team's opponent pool is within-season).
 The per-game offensive update is
 `off_eff - (adj_d_opp - avg) - loc_o` where `loc_o` is `+hfa/2` at
 home, `-hfa/2` away, `0` neutral (defense is symmetric with the opposite
-sign); `avg` is the league mean efficiency and `hfa` comes from
-`~sportsdataverse.mbb.mbb_prediction_constants.get_constants`.
+sign); `avg` is the league mean efficiency and `hfa` is the league's
+`~sportsdataverse.mbb.mbb_prediction_constants.LeagueConstants.rating_edge`.
 
 **Parameters**
 

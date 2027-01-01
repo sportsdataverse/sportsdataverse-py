@@ -601,6 +601,8 @@ from sportsdataverse.nba import team_pace_projection as team_pace_projection  # 
 from sportsdataverse.nba import team_play_context as team_play_context  # noqa: F401
 from sportsdataverse.nba import team_second_chance_box as team_second_chance_box  # noqa: F401
 from sportsdataverse.nba import team_second_chance_season as team_second_chance_season  # noqa: F401
+from sportsdataverse.nba import three_point_luck as three_point_luck  # noqa: F401
+from sportsdataverse.nba import tracking_box_prior as tracking_box_prior  # noqa: F401
 from sportsdataverse.nba import train_box_prior as train_box_prior  # noqa: F401
 from sportsdataverse.nba import train_spm as train_spm  # noqa: F401
 from sportsdataverse.nba import two_for_one_summary as two_for_one_summary  # noqa: F401
@@ -1189,6 +1191,8 @@ __all__ = [
     "team_play_context",
     "team_second_chance_box",
     "team_second_chance_season",
+    "three_point_luck",
+    "tracking_box_prior",
     "train_box_prior",
     "train_spm",
     "two_for_one_summary",

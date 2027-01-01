@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import astuple, dataclass
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -33,7 +34,7 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.linalg.lapack import dtrtri
 
 from sportsdataverse._codegen_runtime import _as_pandas
-from sportsdataverse.nba.nba_rapm import _possessions_league, build_rapm_design
+from sportsdataverse.nba.nba_rapm import _DEF, _OFF, _possessions_league, build_rapm_design
 
 #: Possessions at which the few-minutes term ``1 / (1 + w / LOW_POSS)`` is one half. A priori.
 LOW_POSS: float = 2000.0
@@ -101,10 +102,12 @@ class JointImpactParams:
         drift: Yearly change at every age.
         growth: Yearly gain per year under 27.
         decline: Yearly loss per year over 29.
+        luck_share: Share of a possession's three-point luck taken out of its points. 0, the default, reads the points
+            as they were scored.
 
     Raises:
-        ValueError: If a setting is not finite, a variance or ``noise_scale`` is not positive, or ``miss_carry`` is
-            outside [0, 1).
+        ValueError: If a setting is not finite, a variance or ``noise_scale`` is not positive, ``miss_carry`` is
+            outside [0, 1), or ``luck_share`` is outside [0, 1].
 
     Example:
         The NBA's settings with a skill that moves twice as fast::
@@ -137,6 +140,7 @@ class JointImpactParams:
     drift: float
     growth: float
     decline: float
+    luck_share: float = 0.0
 
     def __post_init__(self) -> None:
         if not all(np.isfinite(v) for v in astuple(self)):
@@ -145,6 +149,8 @@ class JointImpactParams:
             raise ValueError("the variances and noise_scale must be positive")
         if not 0 <= self.miss_carry < 1:
             raise ValueError(f"miss_carry must be in [0, 1), got {self.miss_carry}")
+        if not 0 <= self.luck_share <= 1:
+            raise ValueError(f"luck_share must be in [0, 1], got {self.luck_share}")
 
 
 #: Settings by league id, fitted by ``tools/models/joint_impact/fit.py`` on the margins of the NBA seasons 2003 to 2026
@@ -184,6 +190,26 @@ JOINT_IMPACT_PARAMS: dict[str, JointImpactParams] = {
     ),
 }
 
+#: NBA settings for both optional inputs of :mod:`~sportsdataverse.nba.nba_joint_impact_inputs`, fitted by the same script
+#: (``--optional-inputs``) on the same seasons. Use them only when the possessions have a ``three_point_luck`` column and
+#: the box prior comes from :func:`~sportsdataverse.nba.nba_joint_impact_inputs.tracking_box_prior`. No published file does.
+JOINT_IMPACT_OPTIONAL_PARAMS: JointImpactParams = JointImpactParams(
+    season_var=0.202932,
+    noise_scale=0.682445,
+    miss_var=0.551428,
+    box_var=0.087109,
+    box_poss_var=479.012,
+    entry_var=14.7087,
+    miss_carry=0.706126,
+    entry_level=-1.7704,
+    entry_low=-1.43898,
+    box_low=2.50472,
+    drift=0.0291412,
+    growth=0.0491093,
+    decline=0.0493036,
+    luck_share=0.787156,
+)
+
 
 @dataclass(frozen=True)
 class _Equations:
@@ -195,6 +221,9 @@ class _Equations:
         gram: Centered ``X'X``.
         rhs: Centered ``X'y``, points times 100.
         variance: Variance of points times 100.
+        luck_rhs: Centered ``X'l`` of the three-point luck ``l``, points times 100; None when it was not given.
+        luck_variance: Variance of ``l``.
+        luck_covariance: Covariance of ``l`` with points times 100.
     """
 
     pids: np.ndarray
@@ -202,6 +231,18 @@ class _Equations:
     gram: np.ndarray
     rhs: np.ndarray
     variance: float
+    luck_rhs: np.ndarray | None = None
+    luck_variance: float = 0.0
+    luck_covariance: float = 0.0
+
+    def without_luck(self, share: float) -> tuple[np.ndarray, float]:
+        """``rhs`` and ``variance`` of the points less ``share`` of their three-point luck."""
+        if share == 0:
+            return self.rhs, self.variance
+        if self.luck_rhs is None:
+            raise ValueError("luck_share is above 0 but the possessions have no three_point_luck column")
+        variance = self.variance - 2.0 * share * self.luck_covariance + share**2 * self.luck_variance
+        return self.rhs - share * self.luck_rhs, variance
 
 
 def _equations(possessions: pl.DataFrame) -> _Equations | None:
@@ -213,12 +254,27 @@ def _equations(possessions: pl.DataFrame) -> _Equations | None:
     sign: np.ndarray = np.repeat([1.0, -1.0], len(ids))
     counts = np.asarray(X.sum(axis=0), dtype=np.float64).ravel()
     mean = sign * counts / len(pts)
+
+    def centered(v: np.ndarray) -> np.ndarray:
+        out: np.ndarray = sign * np.asarray(X.T @ v, dtype=np.float64).ravel() - mean * v.sum()
+        return out
+
+    luck: dict[str, Any] = {}
+    if "three_point_luck" in possessions.columns:
+        extra = possessions.drop_nulls(_OFF + _DEF)["three_point_luck"].cast(pl.Float64).fill_null(0.0)
+        points = extra.to_numpy() * 100.0
+        luck = {
+            "luck_rhs": centered(points),
+            "luck_variance": float(points.var()),
+            "luck_covariance": float(((points - points.mean()) * (pts - pts.mean())).mean()),
+        }
     return _Equations(
         pids=np.asarray(ids, dtype=np.int64),
         counts=counts,
         gram=(X.T @ X).toarray() * sign[:, None] * sign[None, :] - len(pts) * np.outer(mean, mean),
-        rhs=sign * np.asarray(X.T @ pts, dtype=np.float64).ravel() - mean * pts.sum(),
+        rhs=centered(pts),
         variance=float(pts.var()),
+        **luck,
     )
 
 
@@ -445,7 +501,7 @@ def _rate(
             "def_poss": counts[n:].astype(np.int64),
         },
         schema=JOINT_IMPACT_SCHEMA,
-    ).sort(["joint_impact", "player_id"], descending=[True, False])
+    ).sort(pl.col("joint_impact").round(9), "player_id", descending=[True, False])  # ties to rounding: by id
     return ratings, belief
 
 
@@ -462,13 +518,14 @@ def _box_columns(box_prior: pl.DataFrame, season: int, pids: np.ndarray) -> list
 
 def _read_lineups(sides: list[np.ndarray], eq: _Equations, p: JointImpactParams) -> np.ndarray:
     """Update both sides in place from every possession at once; return each player's offense-defense covariance."""
-    n, noise = len(eq.pids), max(eq.variance, 1e-9) * p.noise_scale
+    rhs, variance = eq.without_luck(p.luck_share)
+    n, noise = len(eq.pids), max(variance, 1e-9) * p.noise_scale
     prior = np.concatenate([b[0] for b in sides])
     scale = np.sqrt(np.concatenate([b[2] for b in sides]))  # solve in prior standard deviations: well conditioned
     system = eq.gram / noise * scale[:, None] * scale[None, :]
     system[np.diag_indices_from(system)] += 1.0
     chol, _ = cho_factor(system, lower=True, overwrite_a=True)
-    fitted = prior + scale * cho_solve((chol, True), scale * (eq.rhs - eq.gram @ prior) / noise)
+    fitted = prior + scale * cho_solve((chol, True), scale * (rhs - eq.gram @ prior) / noise)
     inv = np.tril(dtrtri(chol, lower=1)[0]) * scale[None, :]
     var = (inv**2).sum(axis=0)
     for e, b in enumerate(sides):

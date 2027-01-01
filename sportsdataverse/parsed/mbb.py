@@ -456,6 +456,7 @@ from sportsdataverse.mbb import lineup_stats_bucket as lineup_stats_bucket  # no
 from sportsdataverse.mbb import lineup_stats_buckets as lineup_stats_buckets  # noqa: F401
 from sportsdataverse.mbb import lineup_to_team_report as lineup_to_team_report  # noqa: F401
 from sportsdataverse.mbb import link_floor_names as link_floor_names  # noqa: F401
+from sportsdataverse.mbb import link_player_careers as link_player_careers  # noqa: F401
 from sportsdataverse.mbb import load_artifact as load_artifact  # noqa: F401
 from sportsdataverse.mbb import load_mbb_adjusted_breakdowns as load_mbb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.mbb import load_mbb_assistant_coaches as load_mbb_assistant_coaches  # noqa: F401
@@ -708,6 +709,7 @@ from sportsdataverse.mbb import playwright_transport as playwright_transport  # 
 from sportsdataverse.mbb import pos_class_to_score as pos_class_to_score  # noqa: F401
 from sportsdataverse.mbb import poss_calc_fragment_sum as poss_calc_fragment_sum  # noqa: F401
 from sportsdataverse.mbb import possession_deciles as possession_deciles  # noqa: F401
+from sportsdataverse.mbb import possible_career_links as possible_career_links  # noqa: F401
 from sportsdataverse.mbb import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.mbb import predict_total as predict_total  # noqa: F401
 from sportsdataverse.mbb import preseason_prior as preseason_prior  # noqa: F401
@@ -1195,6 +1197,7 @@ __all__ = [
     "lineup_stats_buckets",
     "lineup_to_team_report",
     "link_floor_names",
+    "link_player_careers",
     "load_artifact",
     "load_mbb_adjusted_breakdowns",
     "load_mbb_assistant_coaches",
@@ -1447,6 +1450,7 @@ __all__ = [
     "pos_class_to_score",
     "poss_calc_fragment_sum",
     "possession_deciles",
+    "possible_career_links",
     "predict_margin",
     "predict_total",
     "preseason_prior",

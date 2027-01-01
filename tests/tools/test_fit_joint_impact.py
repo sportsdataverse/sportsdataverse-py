@@ -76,7 +76,22 @@ def test_the_search_vector_covers_every_setting() -> None:
     assert (p.miss_var, p.box_var, p.entry_var) == pytest.approx((3.0, 4.0, 6.0))
     assert (p.entry_level, p.entry_low, p.box_low) == (-2.0, -1.0, 1.5)
     assert (p.drift, p.growth, p.decline) == (-0.1, 0.05, 0.02)
+    assert p.luck_share == 0
     assert all(len(v) == len(ft.NAMES) == len(ft.SPREAD) for v in ft.START.values())
+
+
+def test_a_fourteenth_number_is_the_luck_share() -> None:
+    """It stays a share, and it is written down only where it was fitted."""
+    x = np.array(ft.START["nba"])
+    assert [ft.to_params(np.append(x, v)).luck_share for v in (-0.2, 0.7, 1.3)] == [0.0, 0.7, 1.0]
+    p = ft.to_params(np.append(x, 0.7))
+    assert list(ft._named(p, False)) == list(ft.NAMES)
+    assert ft._named(p, True) == ft._named(p, False) | {"luck_share": 0.7}
+
+
+def test_the_optional_inputs_are_nba_only() -> None:
+    with pytest.raises(ValueError, match="NBA only"):
+        ft.Data("wnba", Path("unused"), Path("unused"), optional=True)
 
 
 def test_compare_weighs_games_and_counts_seasons() -> None:
@@ -86,6 +101,22 @@ def test_compare_weighs_games_and_counts_seasons() -> None:
     assert got["delta_mse"] == pytest.approx((-3 + 1) / 4)
     assert got["interval"] == pytest.approx([-1.0, 1.0])
     assert (got["seasons_better"], got["seasons"]) == (1, 2)
+
+
+def test_the_saved_optional_result_matches_the_written_one() -> None:
+    here = Path(ft.__file__).parent
+    saved = json.loads((here / "result_nba_optional.json").read_text(encoding="utf-8"))
+    plain = json.loads((here / "result_nba.json").read_text(encoding="utf-8"))
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    assert set(saved["settings"]) == {*ft.NAMES, "luck_share"}
+    assert ft.__doc__ is not None
+    for era in ("2008-2013", "2014-2026"):
+        assert f"{saved['rmse'][era]['joint_impact']:.3f}" in ft.__doc__
+        # The rating without them, rerun from its saved settings, is the one already written down.
+        assert saved["rmse"][era]["without_them"] == pytest.approx(plain["rmse"][era]["joint_impact"], abs=0.002)
+    m = saved["minus"]["without_them"]
+    low, high = m["interval"]
+    assert f"{m['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {m['seasons_better']} of {m['seasons']}" in ft.__doc__
 
 
 @pytest.mark.parametrize("league", ["nba", "wnba"])

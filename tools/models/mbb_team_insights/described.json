@@ -1,0 +1,35 @@
+{
+ "usual_gaps": {
+  "team_seasons": 3817,
+  "gap": {
+   "efg_pct": 0.084811,
+   "tov_pct": -0.011788,
+   "orb_pct": 0.03417,
+   "ft_rate": 0.070283,
+   "opp_efg_pct": -0.086458,
+   "opp_tov_pct": 0.018606,
+   "opp_orb_pct": -0.033668,
+   "opp_ft_rate": -0.074218
+  },
+  "lowest_season": {
+   "efg_pct": 0.079325,
+   "tov_pct": -0.013142,
+   "orb_pct": 0.028969,
+   "ft_rate": 0.054106,
+   "opp_efg_pct": -0.089295,
+   "opp_tov_pct": 0.016165,
+   "opp_orb_pct": -0.043441,
+   "opp_ft_rate": -0.094192
+  },
+  "highest_season": {
+   "efg_pct": 0.086935,
+   "tov_pct": -0.009545,
+   "orb_pct": 0.042364,
+   "ft_rate": 0.101268,
+   "opp_efg_pct": -0.082687,
+   "opp_tov_pct": 0.020614,
+   "opp_orb_pct": -0.027472,
+   "opp_ft_rate": -0.061631
+  }
+ }
+}
