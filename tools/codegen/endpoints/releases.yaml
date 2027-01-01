@@ -1467,6 +1467,42 @@ loaders:
   min_season: 2010
   example_args:
     seasons: 2026
+- fn: load_nbagl_stats_schedules
+  league: nbagl
+  base: sdv_releases
+  url: nbagl_stats_schedules/nbagl_schedule_{season + 1}.parquet
+  tag: nbagl_stats_schedules
+  min_season: 2009
+  notes: "NBA G League regular season, cup and playoff games; the running season also lists the games still to be played. Finished games of a kind the league's ids don't name (13 in 2021-22, one each in 2025-26 and 2026-27) are left out. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough."
+  example_args:
+    seasons: 2025
+- fn: load_nbagl_stats_pbp
+  league: nbagl
+  base: sdv_releases
+  url: nbagl_stats_pbp/nbagl_play_by_play_{season + 1}.parquet
+  tag: nbagl_stats_pbp
+  min_season: 2009
+  notes: "Nearly every overtime since 2022-23, and the fourth quarter of 31 cup games in 2022-23, has no clock in the league's own file, so ``seconds_remaining`` is null there. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough."
+  example_args:
+    seasons: 2025
+- fn: load_nbagl_stats_possessions
+  league: nbagl
+  base: sdv_releases
+  url: nbagl_stats_possessions/nbagl_possessions_{season + 1}.parquet
+  tag: nbagl_stats_possessions
+  min_season: 2009
+  notes: "Nearly every overtime since 2022-23 has no clock in the league's own file, so the start and end seconds are null there. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough."
+  example_args:
+    seasons: 2025
+- fn: load_nbagl_stats_lineups
+  league: nbagl
+  base: sdv_releases
+  url: nbagl_stats_lineups/nbagl_lineups_{season + 1}.parquet
+  tag: nbagl_stats_lineups
+  min_season: 2009
+  notes: "The ten players on the floor for each row of load_nbagl_stats_pbp, joined on (game_id, order_index). 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough."
+  example_args:
+    seasons: 2025
 - fn: load_nba_stats_schedules
   league: nba
   base: sdv_releases

@@ -10,6 +10,7 @@ description: "sdv-py NBA G League: endpoint references, dataset loaders and pars
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 114 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 4 | none |
 | [G League Stats API](#g-league-stats-api) | `stats.nba.com` | 94 | none (curl_cffi chrome TLS impersonation) |
 
 ## ESPN {#espn}
@@ -20,6 +21,12 @@ description: "sdv-py NBA G League: endpoint references, dataset loaders and pars
 | [ESPN web API (v3)](reference/web) | 6 |
 | [ESPN core API (v2)](reference/core) | 84 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
+
+## sportsdataverse-data releases {#sportsdataverse-data-releases}
+
+| Reference | Functions |
+|---|---:|
+| [sportsdataverse-data releases](reference/loaders) | 4 |
 
 ## G League Stats API {#g-league-stats-api}
 
