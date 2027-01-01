@@ -4,6 +4,7 @@ Ratings made here (our own names):
 
 * ``role``    -- role-padded box prior, then luck-adjusted RAPM of the season
 * ``skill``   -- box model on recency-weighted career skills, then RAPM over decayed seasons
+* ``memory``  -- ``skill`` with every stat from a table of remembered stats, when the inputs have one
 * ``floor``   -- box part plus on-court results with courtmates and their other courtmates
 * ``onoff``   -- box part plus luck-adjusted on/off, pulled in by minutes
 * ``chain``   -- RAPM of the season, started at last season's own rating, the box part and class
@@ -122,7 +123,7 @@ def on_court(lg: League, k: Look, share: float) -> tuple[np.ndarray, np.ndarray]
         team_n, team_y = np.bincount(mine, n, lg.teams), np.bincount(mine, n * adj, lg.teams)
         other = (i != j) & (nij > 0)
         i, j, nij, yij = i[other], j[other], nij[other], yij[other]
-        team_of = np.zeros(lg.people, int)
+        team_of: np.ndarray = np.zeros(lg.people, int)
         team_of[a.who] = a.team
         level = np.divide(team_y, team_n, out=np.zeros_like(team_y), where=team_n > 0)[team_of]
         pull = 300.0
@@ -162,11 +163,12 @@ class Walk:
         self.terms: dict[tuple[str, int, float], bx.Terms] = {}
 
     def inputs(self, kind: str, s: int, when: str) -> np.ndarray:
-        """Box model inputs against teammates. ``kind``: role, skill, role_min, skill_min."""
+        """Box model inputs against teammates. ``kind``: role, skill or memory, each also with ``_min``."""
         key = (kind, s, when)
         if key not in self.x:
             lg, k = self.lg, self.looks[s, when]
-            stats = (bx.role_padded if kind.startswith("role") else bx.skills)(lg, s, k.day, self.k)
+            how = {"role": bx.role_padded, "skill": bx.skills, "memory": bx.remembered}[kind.removesuffix("_min")]
+            stats = how(lg, s, k.day, self.k)
             x = bx.features(lg, s, k.day, stats, minutes=kind.endswith("_min"), team=k.team)
             self.x[key] = bx.against_team(lg, s, k.day, x)
         return self.x[key]
@@ -219,7 +221,9 @@ def rate_season(w: Walk, t: int) -> dict[tuple[str, str], np.ndarray]:
     """Every rating and setting of season ``t`` at February 1 and at the end: ``(version, when) -> coefficients``."""
     lg, out = w.lg, {}
     zero = np.zeros(lg.size)
-    kinds = ("role", "role_min", "skill", "skill_min")
+    kinds: tuple[str, ...] = ("role", "role_min", "skill", "skill_min")
+    if lg.memory is not None:
+        kinds += ("memory", "memory_min")
     models = {**w.box_models(t, kinds[:2], 1.0), **w.box_models(t, kinds[2:], 0.0)}
     past = [q for q in w.seasons if q < t]
     # On-court recipes: weights of the box part's gap and the on-court inputs of one season, from the possessions of
@@ -256,21 +260,23 @@ def rate_season(w: Walk, t: int) -> dict[tuple[str, str], np.ndarray]:
             b[who + lg.people] += np.column_stack([gap[:, 1], d[:, cols]]) @ fits[name][1]
             out[name, when] = recentre(w, b, t, when)
         for share in (0.0, 1.0):
-            g, r = stacked(lg, k, 0.0, share, share)
+            g, rhs = stacked(lg, k, 0.0, share, share)
             for lam in LAMBDAS:
                 for kind in ("role", "role_min"):
-                    out[f"{kind}/{lam:g}/luck{share:g}", when] = solve(g, r, lam, parts[kind], lg.people)
+                    out[f"{kind}/{lam:g}/luck{share:g}", when] = solve(g, rhs, lam, parts[kind], lg.people)
         for decay in DECAYS:
             for share in (0.0, 1.0):
-                g, r = stacked(lg, k, decay, share, share)
+                g, rhs = stacked(lg, k, decay, share, share)
                 if share == 0.0:
                     for lam in (1000.0, *LAMBDAS[:3]):
-                        out[f"plain/{lam:g}/{decay:g}", when] = solve(g, r, lam, zero, lg.people)
+                        out[f"plain/{lam:g}/{decay:g}", when] = solve(g, rhs, lam, zero, lg.people)
                 else:
-                    out[f"plain_luck/1000/{decay:g}", when] = solve(g, r, 1000.0, zero, lg.people)
+                    out[f"plain_luck/1000/{decay:g}", when] = solve(g, rhs, 1000.0, zero, lg.people)
                 for lam in LAMBDAS:
-                    for kind in ("skill", "skill_min"):
-                        out[f"{kind}/{lam:g}/{decay:g}/luck{share:g}", when] = solve(g, r, lam, parts[kind], lg.people)
+                    for kind in kinds[2:] if share == 0.0 else ("skill", "skill_min"):
+                        out[f"{kind}/{lam:g}/{decay:g}/luck{share:g}", when] = solve(
+                            g, rhs, lam, parts[kind], lg.people
+                        )
         factor_parts(w, k, when, out)
     return out
 
@@ -285,7 +291,7 @@ def chain_inputs(
     lg, a, k = w.lg, w.lg.seasons[s], w.looks[s, when]
     share = w.split(w.fifth(s, when), s)
     gap = w.split(part, s) - share
-    before = np.zeros(lg.people, bool)
+    before: np.ndarray = np.zeros(lg.people, bool)
     if s - 1 in lg.seasons:
         before[lg.seasons[s - 1].who] = True
     known = before[a.who] if last is not None else np.zeros(len(a.who), bool)

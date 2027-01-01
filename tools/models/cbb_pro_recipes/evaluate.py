@@ -32,6 +32,7 @@ from tools.models.cbb_pro_recipes.engine import (
 from tools.models.cbb_pro_recipes.recipes import FACTOR_LAMBDAS, PAD3
 
 SCORED = (2015, 2016, 2017, 2018, 2019, 2020, 2022)
+UNSEEN = (2020, 2022)  #: scored seasons after the last one the remembered stats were set on
 TUNING = (2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2022)  #: 2021 was short: never tuned on, never scored
 DRAWS, SEED, SEASONS_NEEDED = 2000, 20261231, 5
 
@@ -67,6 +68,7 @@ class Scores:
         self.beta: dict[tuple[str, int, str], np.ndarray] = {}
         self.following_errors: dict[str, dict[int, tuple[np.ndarray, np.ndarray]]] = {}
         self.split_errors: dict[str, dict[int, tuple[np.ndarray, np.ndarray]]] = {}
+        self.newcomer: dict[str, dict[int, tuple[np.ndarray, np.ndarray]]] = {}
         self.picked: dict[str, dict[tuple[int, str], str]] = {}
         for t in years:
             a = self.lg.seasons[t]
@@ -241,21 +243,73 @@ class Scores:
             square, right = (np.sum([m[y] for y in past], axis=0) for m in (gram, cross))
             factors = np.linalg.lstsq(square, right, rcond=1e-9)[0]  # a team-only rating has no gaps
             lt, left = self.following[t], rest - p @ factors
-            out[t + 1] = tuple(np.bincount(lt.game, 1e4 * r**2 / lt.n, lt.n_games) for r in (left, left - lt.luck))
+            real, free = (np.bincount(lt.game, 1e4 * r**2 / lt.n, lt.n_games) for r in (left, left - lt.luck))
+            out[t + 1] = (real, free)
             self.picked.setdefault(f"{version} carry-over, team and gap", {})[t, "end"] = ", ".join(
                 f"{x:.2f}" for x in factors
             )
         self.split_errors[version] = out
         return out
 
-    def compare(self, a: str, b: str) -> dict[str, object]:
-        row: dict[str, object] = {"version": a, "rival": b}
+    def newcomer_errors(self, version: str) -> dict[int, tuple[np.ndarray, np.ndarray]]:
+        """As ``two_factor_errors``, with newcomers at a share of their team and a level of their own (supporting only).
+
+        A newcomer is anyone without possessions in the rated season. The team is the version's own, so a version whose
+        zero sits elsewhere isn't charged for it. Five numbers, fitted on earlier pairs of seasons.
+        """
+        if version in self.newcomer:
+            return self.newcomer[version]
+        people, parts, gram, cross = self.lg.people, {}, {}, {}
+        for t in self.years:
+            if t not in self.following or (version, t, "end") not in self.beta or t + 1 == 2021:
+                continue
+            a, b, lt = self.lg.seasons[t], self.lg.seasons[t + 1], self.following[t]
+            beta = self.beta[version, t, "end"]
+            own = np.zeros(len(beta))
+            own[2 * people :] = beta[2 * people :]
+            old: np.ndarray = np.zeros(people, bool)
+            old[a.who] = True
+            level, gap = self.split(t, beta)
+            gap[: 2 * people] *= np.tile(old, 2)  # an older rating of someone who sat out counts for no version
+            new = b.who[~old[b.who]]
+            team, start = b.team[~old[b.who]], np.zeros(len(beta))
+            offense, defense = np.zeros(len(beta)), np.zeros(len(beta))
+            for shift in (0, people):
+                strength = np.zeros(self.lg.teams)
+                strength[a.team] = level[a.who + shift]
+                start[new + shift] = strength[team]
+            offense[new], defense[new + people] = 1.0, 1.0
+            p = np.column_stack([lt.f @ v for v in (level, gap, start, offense, defense)])
+            w, rest = p / lt.n[:, None], lt.margin - lt.f @ own
+            parts[t], gram[t], cross[t] = (p, rest), w.T @ p, w.T @ rest
+        out: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+        for t, (p, rest) in parts.items():
+            if t + 1 not in SCORED:
+                continue
+            past = [y for y in parts if y < t] or [t]
+            square, right = (np.sum([m[y] for y in past], axis=0) for m in (gram, cross))
+            fit = np.linalg.lstsq(square, right, rcond=1e-9)[0]
+            lt, left = self.following[t], rest - p @ fit
+            real, free = (np.bincount(lt.game, 1e4 * r**2 / lt.n, lt.n_games) for r in (left, left - lt.luck))
+            out[t + 1] = (real, free)
+            self.picked.setdefault(f"{version} newcomers", {})[t, "end"] = ", ".join(f"{x:.2f}" for x in fit)
+        self.newcomer[version] = out
+        return out
+
+    def compare(self, a: str, b: str, only: tuple[int, ...] = SCORED) -> dict[str, object]:
+        row: dict[str, object] = {"version": a, "rival": b, "seasons": " ".join(map(str, only))}
         feb = {v: self.feb[v] for v in (a, b)}
         nxt = {v: self.next_errors(v) for v in (a, b)}
         two = {v: self.two_factor_errors(v) for v in (a, b)}
+        new = {v: self.newcomer_errors(v) for v in (a, b)}
         after = {t + 1: f for t, f in self.following.items()}
-        for score, got, games in (("feb", feb, self.later), ("next", nxt, after), ("next_two", two, after)):
-            years = [y for y in SCORED if y in got[a] and y in got[b]]
+        for score, got, games in (
+            ("feb", feb, self.later),
+            ("next", nxt, after),
+            ("next_two", two, after),
+            ("next_new", new, after),
+        ):
+            years = [y for y in only if y in got[a] and y in got[b]]
             if not years:
                 continue
             for i, suffix in ((0, ""), (1, "_luckfree")):
@@ -281,6 +335,8 @@ def families(names: list[str]) -> dict[str, list[str]]:
         "SKILL + luck step": like("skill", "luck1"),
         "SKILL one season": like("skill", "luck0", "0"),
         "SKILL + minutes": like("skill_min", "luck0"),
+        "MEMORY": like("memory", "luck0"),
+        "MEMORY + minutes": like("memory_min", "luck0"),
         "CHAIN": like("chain"),
         "PLAIN tuned": like("plain"),
         "PLAIN luck": like("plain_luck"),
@@ -298,6 +354,8 @@ def scored(inputs: Path, runs: Path) -> tuple[Scores, list[str]]:
     sc.factors("FACTOR")
     parts = [n for n in ("ROLE + minutes", "SKILL + minutes", "onoff", "CHAIN") if n in sc.feb]
     stacks = {"STACK": parts}
+    if "MEMORY + minutes" in sc.feb:
+        stacks["STACK with memory"] = ["MEMORY + minutes" if n == "SKILL + minutes" else n for n in parts]
     if "blended_refit" in sc.feb:
         stacks["STACK with blended"] = [*parts, "blended_refit"]
     for name, members in stacks.items():
@@ -313,13 +371,16 @@ def main(argv: list[str]) -> None:
     pairs = []
     parent = {"ROLE": "box_role", "ROLE no luck step": "box_role", "ROLE + minutes": "box_role_min", "SKILL": "box_skill",
               "SKILL + luck step": "box_skill", "SKILL one season": "box_skill", "SKILL + minutes": "box_skill_min",
-              "floor": "box_skill", "onoff": "box_skill", "CHAIN": "box_skill", "STACK": "SKILL + minutes"}  # fmt: skip
+              "floor": "box_skill", "onoff": "box_skill", "CHAIN": "box_skill", "STACK": "SKILL + minutes",
+              "MEMORY": "box_memory", "MEMORY + minutes": "box_memory_min", "STACK with memory": "STACK"}  # fmt: skip
     singles = [
         "team",
         "box_role",
         "box_role_min",
         "box_skill",
         "box_skill_min",
+        "box_memory",
+        "box_memory_min",
         "floor",
         "onoff",
         "blended_refit",
@@ -336,6 +397,9 @@ def main(argv: list[str]) -> None:
             sc.compare("box_role", "box_skill"),
             sc.compare("SKILL", "ROLE"),
         ]
+    swaps = [("MEMORY", "SKILL"), ("MEMORY + minutes", "SKILL + minutes"), ("STACK with memory", "STACK")]
+    for v, rival in [x for x in swaps if x[0] in fam]:
+        pairs += [sc.compare(v, rival), sc.compare(v, rival, UNSEEN)]  # the settings of the memory saw 2012 to 2019
     keys = list(dict.fromkeys(k for r in pairs for k in r))
     with (out / "scores.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, keys)
@@ -345,7 +409,7 @@ def main(argv: list[str]) -> None:
     (out / "picked.json").write_text(json.dumps(picked, indent=1))
     for r in pairs:
         print(f"{r['version']:>20} - {r['rival']:<16}", *[
-            f"{s} {r[s]:+7.2f} ({r[s + '_lo']:+.2f},{r[s + '_hi']:+.2f}) {r[s + '_won']}" for s in ("feb", "next", "next_two", "feb_luckfree") if s in r
+            f"{s} {r[s]:+7.2f} ({r[s + '_lo']:+.2f},{r[s + '_hi']:+.2f}) {r[s + '_won']}" for s in ("feb", "next", "next_two", "next_new", "feb_luckfree") if s in r
         ], sep="  ")  # fmt: skip
 
 

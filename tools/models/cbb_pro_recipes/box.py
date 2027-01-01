@@ -51,7 +51,7 @@ def totals(
     if key not in lg.cache:
         now = int(lg.seasons[s].box["day"].max()) if day is None else day
         num, den = np.zeros((lg.people, len(STATS))), np.zeros((lg.people, len(STATS)))
-        minutes = np.zeros(lg.people)
+        minutes: np.ndarray = np.zeros(lg.people)
         for q in [y for y in lg.seasons if (y <= s if career else y == s)]:
             b = lg.seasons[q].box
             keep = b["day"] <= now
@@ -188,6 +188,25 @@ def skills(lg: League, s: int, day: int | None, k: SkillSettings) -> np.ndarray:
         a, b, _ = totals(lg, s, day, h, career=True)
         col = k.half_life == h
         out[:, col] = pad(a, b, group_means(lg, s, a, b), k.skill_pad)[:, col]
+    return out
+
+
+#: The columns of a table of remembered stats, in the order of :data:`STATS` up to the two-point rate.
+REMEMBERED = ("rima", "mida", "tpa", "fta", "tov", "ast", "orb", "drb", "stl", "blk", "pf", "rim_pct", "mid_pct", "tp_pct", "ft_pct")  # fmt: skip
+
+
+def remembered(lg: League, s: int, day: int | None, k: SkillSettings) -> np.ndarray:
+    """Every stat from ``lg.memory`` as it stood after the last game through ``day``; :func:`skills` for anyone not in it."""
+    assert lg.memory is not None
+    out = skills(lg, s, day, k).copy()
+    who, when, rates = lg.memory[s]
+    keep = np.ones(len(when), bool) if day is None else when <= day
+    who, rates = who[keep], rates[keep]  # sorted by person and day: the last row of each person is the latest
+    last = np.flatnonzero(np.r_[who[1:] != who[:-1], True])
+    got = {c: rates[last, j] for j, c in enumerate(REMEMBERED)}
+    two = got["rima"] + got["mida"]
+    p2 = (got["rima"] * got["rim_pct"] + got["mida"] * got["mid_pct"]) / np.maximum(two, 1e-9)
+    out[who[last]] = np.column_stack([rates[last, : len(RATES)], p2, got["tp_pct"], got["ft_pct"]])
     return out
 
 

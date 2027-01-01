@@ -81,6 +81,8 @@ class League:
     seasons: dict[int, SeasonArrays]
     ids: list[str]
     size: int = 0
+    #: By season: person, day and remembered stats, one row per player and game (only if ``remembered.parquet`` is there).
+    memory: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] | None = None
     cache: dict[tuple, object] = field(default_factory=dict)
 
 
@@ -116,7 +118,8 @@ def load(root: Path, seasons: list[int], february: tuple[int, int] = (2, 1)) -> 
         x = csr_matrix((val, col, np.arange(0, 12 * rows + 1, 12)), shape=(rows, size))
         f = {c: st[c].to_numpy().astype(float) for c in ("n_poss", "pts", "fga", "fgm2", "fga3", "fgm3", "fta", "ftm", "tov", "oreb")}  # fmt: skip
         fg_points = 2 * f["fgm2"] + 3 * f["fgm3"]
-        chance = float(f["pts"].sum() / f["n_poss"].sum())  # a possession's average worth
+        early = _days(st["game_date"]) <= date(s, *february).toordinal()  # so that a February rating knows no more
+        chance = float(f["pts"][early].sum() / f["n_poss"][early].sum())  # a possession's average worth
         resp = {"pts": f["pts"], "fgm3": f["fgm3"], "fga3": f["fga3"], "ftm": f["ftm"], "fta": f["fta"]}
         resp["shooting"] = fg_points - chance * f["fga"]
         resp["free_throws"] = f["pts"] - fg_points - chance * 0.44 * f["fta"]
@@ -142,7 +145,30 @@ def load(root: Path, seasons: list[int], february: tuple[int, int] = (2, 1)) -> 
             pp["height"].fill_null(float("nan")).to_numpy().astype(float),
             date(s, *february).toordinal(),
         )  # fmt: skip
+    if (root / "remembered.parquet").exists():
+        league.memory = _memory(root / "remembered.parquet", codes, seasons)
     return league
+
+
+def _memory(
+    path: Path, codes: pl.DataFrame, seasons: list[int]
+) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    from tools.models.cbb_pro_recipes.box import REMEMBERED
+
+    t = (
+        pl.read_parquet(path, columns=["season", "person_id", "game_date", "games", *REMEMBERED])
+        .join(codes, left_on="person_id", right_on="id", how="inner")
+        .sort("season", "code", "game_date", "games")
+    )
+    out = {}
+    for s in seasons:
+        x = t.filter(pl.col("season") == s)
+        out[s] = (
+            x["code"].to_numpy().astype(int),
+            _days(x["game_date"]),
+            x.select(REMEMBERED).to_numpy().astype(float),
+        )
+    return out
 
 
 def _days(s: pl.Series) -> np.ndarray:
@@ -190,7 +216,7 @@ def normal(lg: League, s: int, day: int | None) -> csr_matrix:
         a = lg.seasons[s]
         w = a.n if day is None else a.n * (a.day <= day)
         lg.cache[key] = (a.x.T @ diags(w) @ a.x).tocsr()
-    return lg.cache[key]  # type: ignore[return-value]
+    return lg.cache[key]
 
 
 def moment(lg: League, s: int, day: int | None, points: np.ndarray) -> np.ndarray:

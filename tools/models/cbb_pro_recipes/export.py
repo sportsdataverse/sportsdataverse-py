@@ -15,10 +15,12 @@ from tools.models.cbb_pro_recipes.evaluate import Scores, scored
 
 COLUMNS = {
     "STACK": "mix",
+    "STACK with memory": "mix_memory",
     "ROLE": "role",
     "ROLE + minutes": "role_minutes",
     "SKILL": "skill",
     "SKILL + minutes": "skill_minutes",
+    "MEMORY + minutes": "memory_minutes",
     "floor": "on_floor",
     "onoff": "on_off",
     "CHAIN": "chain",
