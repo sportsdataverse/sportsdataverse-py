@@ -236,6 +236,8 @@ def combine_box_priors(
     keys, sides = ["player_id", "season"], ["o_box_prior", "d_box_prior"]
     ids = [pl.col(c).cast(pl.Int64) for c in keys]
     out = base.with_columns(ids)
+    if out.select(keys).is_duplicated().any():
+        raise ValueError("base lists a player-season twice")
     for name, pair in changes.items():
         with_, without = (f.select(*ids, *(pl.col(c).cast(pl.Float64) for c in sides)) for f in pair)
         for frame in (with_, without):
@@ -469,7 +471,7 @@ def estimated_impact(ratings: pl.DataFrame, box_prior: pl.DataFrame) -> pl.DataF
 
     Returns:
         ``ratings`` with ``o_estimated_impact``, ``d_estimated_impact`` and ``estimated_impact`` in points per 100
-        possessions, centered over each season's possessions; null for a player without a box prior.
+        possessions, centered over each season's possessions; null for a player without both sides of a box prior.
 
     Example:
         Who is better than his box score says::
@@ -490,6 +492,7 @@ def estimated_impact(ratings: pl.DataFrame, box_prior: pl.DataFrame) -> pl.DataF
     return (
         ratings.join(own, on=keys, how="left", maintain_order="left", validate="1:1")
         .with_columns(pl.col(c).cast(pl.Float64).fill_nan(None) for c in sides)
+        .with_columns(pl.when(pl.all_horizontal(pl.col(sides).is_not_null())).then(pl.col(sides)))
         .with_columns(centered(c) for c in sides)
         .with_columns(estimated_impact=pl.sum_horizontal(sides, ignore_nulls=False))
     )

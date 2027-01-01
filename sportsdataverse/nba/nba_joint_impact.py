@@ -118,7 +118,7 @@ class JointImpactParams:
         growth: Yearly gain per year under 27.
         decline: Yearly loss per year over 29.
         luck_share: Share of a possession's ``three_point_luck`` taken out of its points. This setting and every one
-            below is 0 by default, which leaves its step out.
+            below, down to ``projection_share``, is 0 by default, which leaves its step out.
         context_share: Share of a possession's ``context_points`` taken out of its points.
         recency_share: How far a possession's weight follows its ``recency``, from 0 (all count the same) to 1.
         playoff_share: Weight of a possession marked ``playoffs``. Such rows never count as the season's possessions.
@@ -357,9 +357,11 @@ class _Equations:
             if getattr(p, share):
                 m = m.plus(sums, getattr(p, share))
         y = np.array([1.0, *(-getattr(p, share) for share, _ in _RESPONSES)])
+        on = np.flatnonzero(y)  # a column that isn't used may hold anything
+        y, sums = y[on], m.sums[on]
         mean = m.players / m.total
-        variance = float(y @ m.squares @ y) / m.total - (float(m.sums @ y) / m.total) ** 2
-        return m.gram - m.total * np.outer(mean, mean), m.points @ y - mean * float(m.sums @ y), variance
+        variance = float(y @ m.squares[np.ix_(on, on)] @ y) / m.total - (float(sums @ y) / m.total) ** 2
+        return m.gram - m.total * np.outer(mean, mean), m.points[:, on] @ y - mean * float(sums @ y), variance
 
 
 def _equations(possessions: pl.DataFrame) -> _Equations | None:
@@ -653,6 +655,10 @@ def joint_impact_season(
             raise ValueError(f"state must come from one season before {season}")
         if state["league_id"].unique().to_list() != [league]:
             raise ValueError(f"state is from league {state['league_id'].unique().to_list()}, the season from {league}")
+        if "career_poss" not in state.columns:  # saved before the column was added
+            if p.box_trust:
+                raise ValueError("box_trust needs a state with career_poss: fit the earlier seasons again")
+            state = state.with_columns(career_poss=pl.lit(float("nan")))
         state = _roll(
             state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items() if c != "league_id"),
             season,

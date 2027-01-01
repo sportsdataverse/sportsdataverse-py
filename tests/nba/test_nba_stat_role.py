@@ -17,6 +17,7 @@ import pytest
 
 from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, apply_box_prior, train_box_prior
 from sportsdataverse.nba.nba_stat_combine import (
+    NBA_STAT_DECAY,
     NBA_STAT_KALMAN,
     CombineInputs,
     combined_stat_line,
@@ -186,6 +187,27 @@ def test_roles_read_nothing_from_the_day_on(games, bio, mix, roles) -> None:
     whole, past = (i.features(i.seq.last_before(_MID), _DAY, 2013) for i in (roles, cut))
     for s in STAT_EXPOSURE:
         np.testing.assert_allclose(whole[s], past[s], rtol=0, atol=1e-9, err_msg=s)
+
+
+def test_a_role_reads_no_later_biography(games, bio, mix, roles) -> None:
+    later = bio.with_columns(season=pl.lit(2014), height_in=pl.lit(90.0), position_num=pl.lit(5.0))
+    same = RoleInputs(games, pl.concat([bio, later], how="vertical_relaxed"), mix, season=2013, first=2012)
+    unlisted = pl.when(pl.col("season") == 2013).then(pl.col("height_in", "position_num"))
+    late = RoleInputs(games, bio.with_columns(unlisted), mix, season=2013, first=2012)
+    at = roles.seq.last_before(_MID)
+    a, b = (i.features(at, _DAY, 2013) for i in (roles, same))
+    for s in STAT_EXPOSURE:
+        np.testing.assert_array_equal(a[s], b[s], err_msg=s)
+    early = late.seq.season == 2012
+    assert early.any() and (late._height[early] == 79.0).all() and (late._listed[early] == 3.0).all()
+    assert np.array_equal(late._height[~early], roles._height[~early])
+
+
+def test_roles_and_schedules_want_a_filter(games, bio, mix) -> None:
+    with pytest.raises(ValueError, match="Kalman filter for every stat"):
+        RoleInputs(games, bio, mix, season=2013, first=2012, kalman=NBA_STAT_DECAY)
+    with pytest.raises(ValueError, match="Kalman filter for every stat"):
+        schedule_adjusted_games(games, mix, kalman=NBA_STAT_DECAY)
 
 
 def test_a_combiner_with_roles(roles, games, bio, mix) -> None:

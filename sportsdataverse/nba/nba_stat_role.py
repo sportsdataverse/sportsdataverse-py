@@ -177,6 +177,13 @@ def _earlier_days(x: np.ndarray, n: np.ndarray, key: pl.Series, day: np.ndarray)
     return at["x_before"].to_numpy(), at["n_before"].to_numpy()
 
 
+def _only_kalman(memories: Mapping[str, StatMemory]) -> None:
+    """A decaying average's padding grows with time, so its state alone doesn't give the rate the code here reads."""
+    other = sorted(s for s, m in memories.items() if m.form != "kalman")
+    if other:
+        raise ValueError(f"kalman needs a Kalman filter for every stat; {other} have another form")
+
+
 def schedule_adjusted_games(
     games: pl.DataFrame,
     mix: pl.DataFrame,
@@ -194,18 +201,22 @@ def schedule_adjusted_games(
     Args:
         games: :func:`~sportsdataverse.nba.nba_stat_memory.player_stat_games` output.
         mix: :func:`shot_mix_games` of the same games. A game it lacks is left as it is.
-        kalman: The Kalman filter per stat, for what a player's history says.
+        kalman: The filter per stat, for what a player's history says. ``kalman`` memories only, not decaying averages.
         opponent_pad: :data:`OPPONENT_PAD`, in player-games of the average exposure over ``games``.
         warm_up: The first seasons of the table share one set of effects, because they have no earlier ones.
 
     Returns:
         ``games`` with new ``{stat}_x``.
 
+    Raises:
+        ValueError: If ``kalman`` holds a decaying average.
+
     Example:
         Before the combiner::
 
             inputs = RoleInputs(schedule_adjusted_games(games, mix), bio, mix, season=2026)
     """
+    _only_kalman(kalman)
     seq = GameSequence(games)
     at = _aligned(games, mix)
     design = np.column_stack(
@@ -285,10 +296,10 @@ class RoleInputs(CombineInputs):
         season: The roles are learned from the seasons before this one. A combiner can be fitted for it or a later one.
         first: The first season roles are learned from.
         decay: The decaying average per stat.
-        kalman: The Kalman filter per stat.
+        kalman: The Kalman filter per stat, not a decaying average.
 
     Raises:
-        ValueError: If no season before ``season`` can be learned from.
+        ValueError: If no season before ``season`` can be learned from, or ``kalman`` holds another form.
 
     Example:
         A line with roles::
@@ -308,6 +319,7 @@ class RoleInputs(CombineInputs):
         decay: Mapping[str, StatMemory] = NBA_STAT_DECAY,
         kalman: Mapping[str, StatMemory] = NBA_STAT_KALMAN,
     ) -> None:
+        _only_kalman(kalman)
         super().__init__(games, bio, decay=decay, kalman=kalman)
         self.learned_before = season
         seq = self.seq
@@ -316,13 +328,18 @@ class RoleInputs(CombineInputs):
         fade = StatMemory("decay", 0.0, half_life=SHOT_MIX_HALF_LIFE)
         zero = np.zeros(len(totals))
         self._mix = np.column_stack([stat_state(seq, c, zero, fade)[0] for c in totals.T])
-        body = pl.DataFrame({"player_id": seq.pid}).join(
-            bio.sort("season")
-            .group_by(pl.col("player_id").cast(pl.Int64))
-            .agg(pl.col("position_num", "height_in").drop_nulls().first().cast(pl.Float64)),
-            on="player_id",
-            how="left",
-            maintain_order="left",
+        facts = ["position_num", "height_in"]
+        known = (
+            bio.select(pl.col("player_id", "season").cast(pl.Int64), pl.col(facts).cast(pl.Float64))
+            .sort("season")
+            .with_columns(pl.col(facts).forward_fill().over("player_id"))
+        )
+        body = (  # as of each game's season, never a later one
+            pl.DataFrame({"i": np.arange(seq.pid.size), "player_id": seq.pid, "season": seq.season})
+            .with_columns(pl.col("player_id", "season").cast(pl.Int64))
+            .sort("season")
+            .join_asof(known, on="season", by="player_id", strategy="backward", check_sortedness=False)
+            .sort("i")
         )
         self._listed = body["position_num"].fill_null(3.0).to_numpy()
         self._height = body["height_in"].fill_null(79.0).to_numpy()
@@ -384,7 +401,7 @@ class RoleInputs(CombineInputs):
             coef = np.linalg.lstsq(system + np.diag(penalty), right, rcond=None)[0]
             expected = self._expected(role, coef)
             best = np.inf
-            for more in ROLE_PADS if kalman[s].form == "kalman" else ROLE_PADS[:1]:
+            for more in ROLE_PADS:
                 state = stat_state(seq, x - n * expected, n, dataclasses.replace(kalman[s], pad=kalman[s].pad * more))
                 rate = (state[0] / np.maximum(state[1], 1e-9))[learn - 1] + expected[learn]
                 some = n[learn] > 0
@@ -431,9 +448,15 @@ def shot_mix_features(
     Example:
         A box prior that reads them::
 
-            from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, train_box_prior
-            features = features.join(shot_mix_features(games, mix, bio), on="player_id", how="left")
+            from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, apply_box_prior, train_box_prior
+            by_season = [
+                shot_mix_features(games.filter(pl.col("season") == y), mix, bio).with_columns(season=pl.lit(y, pl.Int64))
+                for y in panel["season"].unique()
+            ]
+            panel = panel.join(pl.concat(by_season), on=["player_id", "season"])
             model = train_box_prior(panel, season=2026, features=[*BOX_PRIOR_FEATURES, *SHOT_MIX_FEATURES])
+            features = features.join(shot_mix_features(games, mix, bio, as_of=dt.date(2026, 1, 15)), on="player_id")
+            prior = apply_box_prior(features, model)
     """
     if as_of is not None:
         games = games.filter((pl.col("game_date") < as_of) & (pl.col("game_date") >= as_of - dt.timedelta(days=days)))

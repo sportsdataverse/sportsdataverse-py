@@ -153,6 +153,19 @@ def test_a_saved_belief_gives_the_same_second_season(halves, box, ages, tmp_path
     assert (gone["o_miss_after"] - gone["o_miss"] * P.miss_carry).abs().max() < 1e-12
 
 
+def test_a_belief_saved_before_careers_were_counted(halves, box, ages) -> None:
+    """Only ``box_trust`` reads career possessions, so other settings take an older saved belief as it is."""
+    _, state = joint_impact_season(halves[2023], box, ages, 2023)
+    old = state.drop("career_poss")
+    want, _ = joint_impact_season(halves[2024], box, ages, 2024, state=state)
+    got, after = joint_impact_season(halves[2024], box, ages, 2024, state=old)
+    assert got.equals(want)
+    carried = after.join(state, on="player_id", how="semi")["career_poss"]
+    assert carried.len() == state.height and carried.is_nan().all()  # not a count that starts late
+    with pytest.raises(ValueError, match="career_poss"):
+        joint_impact_season(halves[2024], box, ages, 2024, state=old, params=replace(P, box_trust=0.1))
+
+
 def test_a_skipped_season_only_ages_the_players(halves, box, ages) -> None:
     _, state = joint_impact_season(halves[2023], box, ages, 2023)
     none = halves[2024].clear()

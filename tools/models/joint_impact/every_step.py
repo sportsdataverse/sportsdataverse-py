@@ -587,17 +587,18 @@ def fit(target: int, start: np.ndarray, pool: Any, steps: int = 4) -> tuple[np.n
     def loss(e: np.ndarray, at: np.ndarray) -> float:
         return float(e @ e / (2 * gv) + 0.5 * (((at - FROM) / WIDE) ** 2).sum())
 
-    at_solution: tuple[np.ndarray, ...] = ()
-    for _ in range(steps + 1):
-        tries = [
-            x,
-            *(x + np.diag(width * np.where(x + width > 1.0, np.where(np.isin(np.arange(len(x)), free), -1, 1), 1))),
-        ]
+    def around(at: np.ndarray) -> tuple[np.ndarray, ...]:
+        step = width * np.where(at + width > 1.0, np.where(np.isin(np.arange(len(at)), free), -1, 1), 1)
+        tries = [at, *(at + np.diag(step))]
         here, *moved = pool.map(_misses, [(t, target) for t in tries], chunksize=1)
         slope = np.column_stack(
-            [(m - here) / (t - x)[i] for i, (m, t) in enumerate(zip(moved, tries[1:], strict=True))]
+            [(m - here) / (t - at)[i] for i, (m, t) in enumerate(zip(moved, tries[1:], strict=True))]
         )
-        at_solution = (x.copy(), here, slope)
+        return at.copy(), here, slope
+
+    at_solution = around(x)
+    for _ in range(steps + 1):
+        _, here, slope = at_solution
         left = slope.T @ slope / gv + np.diag(1 / WIDE**2)
         step = -np.linalg.solve(left, slope.T @ here / gv + (x - FROM) / WIDE**2).clip(-1.5 * WIDE, 1.5 * WIDE)
         tries = [x + step * a for a in (1.0, 0.6, 0.3, 0.1)]
@@ -610,6 +611,7 @@ def fit(target: int, start: np.ndarray, pool: Any, steps: int = 4) -> tuple[np.n
         if gain < 0.02:
             break
         x = tries[int(np.argmin(losses))]
+        at_solution = around(x)  # always the slopes of the settings returned
         if gain < 0.1:
             break
     return x, at_solution

@@ -353,6 +353,14 @@ def test_a_share_needs_its_column_and_does_nothing_at_zero(rows, box, ages, shar
         replace(P, **{share: 1.5})
 
 
+@pytest.mark.parametrize("column", ["three_point_luck", "context_points"])
+def test_a_hole_in_a_column_that_is_not_used(rows, box, ages, column) -> None:
+    hole = rows.with_columns(pl.when(pl.int_range(pl.len()) == 7).then(float("nan")).otherwise(column).alias(column))
+    for p in (P, replace(P, **{s: 0.5 for s, c in (("luck_share", "three_point_luck"), ("context_share", "context_points")) if c != column})):  # fmt: skip
+        want = joint_impact_season(rows, box, ages, 2024, params=p)[0]
+        assert joint_impact_season(hole, box, ages, 2024, params=p)[0].equals(want)
+
+
 def test_settings_that_need_players_say_so(rows, two, box, ages, players) -> None:
     before = two[1]
     assert len(OPTIONAL) == 15
@@ -430,6 +438,8 @@ def test_box_priors_added_up(box) -> None:
         combine_box_priors(now, {"a": (half, now)}, {})
     with pytest.raises(ValueError, match="twice"):
         combine_box_priors(now, {"a": (pl.concat([half, half]), now)}, {"a": 1.0})
+    with pytest.raises(ValueError, match="base lists"):
+        combine_box_priors(pl.concat([now, now]), {"a": (half, now)}, {"a": 1.0})
 
 
 def test_trees_read_nobodys_own_rows() -> None:
@@ -552,6 +562,14 @@ def test_estimated_and_actual_side_by_side(two, box) -> None:
     gap = j["estimated_impact"] - j["o_box_prior"] - j["d_box_prior"]
     assert gap.max() - gap.min() < 1e-9  # the box prior, less one number
     assert np.corrcoef(known["estimated_impact"], known["joint_impact"])[0, 1] > 0.5
+    # a player with one side only is left out of both, so the totals still average zero
+    starter = known.sort("off_poss")["player_id"][-1]
+    one = box.with_columns(o_box_prior=pl.when(pl.col("player_id") != starter).then("o_box_prior"))
+    less = estimated_impact(both, one)
+    assert less.filter(pl.col("player_id") == starter)["d_estimated_impact"].is_null().all()
+    left = less.drop_nulls("estimated_impact").group_by("season")
+    for c in ("o_estimated_impact", "d_estimated_impact", "estimated_impact"):
+        assert left.agg((pl.col(c) * w).sum() / w.sum())[c].to_numpy() == pytest.approx(0, abs=1e-9)
 
 
 def test_wins(two, box) -> None:

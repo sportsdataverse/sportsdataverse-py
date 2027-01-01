@@ -92,9 +92,15 @@ Where each player's shots came from over a window, for the box prior.
 **Example**
 
 ```python
-from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, train_box_prior
-features = features.join(shot_mix_features(games, mix, bio), on="player_id", how="left")
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, apply_box_prior, train_box_prior
+by_season = [
+    shot_mix_features(games.filter(pl.col("season") == y), mix, bio).with_columns(season=pl.lit(y, pl.Int64))
+    for y in panel["season"].unique()
+]
+panel = panel.join(pl.concat(by_season), on=["player_id", "season"])
 model = train_box_prior(panel, season=2026, features=[*BOX_PRIOR_FEATURES, *SHOT_MIX_FEATURES])
+features = features.join(shot_mix_features(games, mix, bio, as_of=dt.date(2026, 1, 15)), on="player_id")
+prior = apply_box_prior(features, model)
 ```
 
 ### shot_mix_games {#shot_mix_games}

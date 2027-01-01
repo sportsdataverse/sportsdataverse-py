@@ -427,7 +427,7 @@ The two differ where the lineups, or earlier seasons, disagree with the box scor
 
 **Returns**
 
-`ratings` with `o_estimated_impact`, `d_estimated_impact` and `estimated_impact` in points per 100 possessions, centered over each season's possessions; null for a player without a box prior.
+`ratings` with `o_estimated_impact`, `d_estimated_impact` and `estimated_impact` in points per 100 possessions, centered over each season's possessions; null for a player without both sides of a box prior.
 
 | col_name | type | description |
 |---|---|---|
