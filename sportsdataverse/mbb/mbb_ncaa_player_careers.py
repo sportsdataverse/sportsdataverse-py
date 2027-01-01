@@ -56,13 +56,42 @@ _COLUMNS = (
 
 
 def _plain(col: str) -> pl.Expr:
-    return pl.col(col).cast(pl.Utf8).str.to_lowercase().str.replace_all(r"[^a-z]", "").replace("", None)
+    """Letters only, accents dropped; null when none are left."""
+    return (pl.col(col).cast(pl.Utf8).str.normalize("NFKD").str.to_lowercase().str.replace_all(r"[^a-z]", "")).replace(
+        "", None
+    )
+
+
+def _id(col: str) -> pl.Expr:
+    """An id as text. A blank one is no id."""
+    return pl.col(col).cast(pl.Utf8).str.strip_chars().replace("", None)
+
+
+def _as_ids(frame: pl.DataFrame) -> pl.DataFrame:
+    """the published aliases, school seasons and player crosswalk under the names used here; anything else as it is."""
+    if "source_player_id" in frame.columns:
+        return frame.filter(pl.col("source") == "ncaa").select(
+            pl.col("valid_from").alias("season"),
+            pl.col("source_player_id").alias("player_id"),
+            pl.col("athlete_id").alias("espn_athlete_id"),
+        )
+    if "ncaa_team_id" in frame.columns and "team_id" not in frame.columns:  # its seasons read "2023-24"
+        return frame.select(
+            pl.col("season").cast(pl.Utf8).str.slice(0, 4).cast(pl.Int64) + 1,
+            pl.col("ncaa_team_id").alias("team_id"),
+            "ncaa_org_id",
+        )
+    if "ncaa_player_id" in frame.columns and "player_id" not in frame.columns:
+        return frame.rename({"ncaa_player_id": "player_id"})
+    return frame
 
 
 def _rows(
     rosters: pl.DataFrame, espn_ids: pl.DataFrame, schools: pl.DataFrame, other_ids: pl.DataFrame | None
 ) -> pl.DataFrame:
     """The roster rows with what the rules read, one per ``(season, player_id)``, in a fixed order."""
+    espn_ids, schools = _as_ids(espn_ids), _as_ids(schools)
+    other_ids = None if other_ids is None else _as_ids(other_ids)
     has = set(rosters.columns)
     text = [pl.lit(None, dtype=pl.Utf8).alias(c) for c in ("hometown", "high_school", "jersey") if c not in has]
     out = (
@@ -96,9 +125,13 @@ def _rows(
         .sort("season", "player_id")
         .unique(["season", "player_id"], keep="first", maintain_order=True)
     )
-    ids = espn_ids.select(
-        pl.col("season").cast(pl.Int64), pl.col("player_id").cast(pl.Utf8), pl.col("espn_athlete_id").cast(pl.Utf8)
-    ).unique(["season", "player_id"], keep="none")
+    # Two different ids for one player in one season say nothing; the same row twice is still one id.
+    ids = (
+        espn_ids.select(pl.col("season").cast(pl.Int64), _id("player_id"), _id("espn_athlete_id"))
+        .drop_nulls()
+        .unique()
+        .unique(["season", "player_id"], keep="none")
+    )
     orgs = schools.select(
         pl.col("season").cast(pl.Int64), pl.col("team_id").cast(pl.Int64), pl.col("ncaa_org_id").cast(pl.Int64)
     ).drop_nulls()
@@ -112,7 +145,7 @@ def _rows(
             continue
         # An id on two players in one season is a matching error there, so it says nothing that season.
         one = (
-            other_ids.select(pl.col("season").cast(pl.Int64), *(pl.col(c).cast(pl.Utf8) for c in ("player_id", col)))
+            other_ids.select(pl.col("season").cast(pl.Int64), _id("player_id"), _id(col))
             .drop_nulls()
             .unique()
             .filter((pl.len().over("season", "player_id") == 1) & (pl.len().over("season", col) == 1))
@@ -267,18 +300,21 @@ def _rare(rows: list[dict], careers: _Careers) -> set[str]:
     return {k for k, v in seen.items() if len(v) == 2}
 
 
-def _respelled(rows: list[dict], careers: _Careers) -> None:
+def _respelled(rows: list[dict], careers: _Careers, *, use_home: bool) -> None:
     """Join a career that ends to one that starts when only the spelling changed."""
     first = {min(m, key=lambda i: rows[i]["season"]) for m in careers.members.values()}
     last = {max(m, key=lambda i: rows[i]["season"]) for m in careers.members.values()}
     found = []
-    for cols, gap in ((("org",), SCHOOL_GAP), (("town", "school"), HOMETOWN_GAP)):
+    places: list[tuple[tuple[str, ...], int]] = [(("org",), SCHOOL_GAP)]
+    if use_home:
+        places.append((("town", "school"), HOMETOWN_GAP))
+    for cols, gap in places:
         for members in _groups(rows, *cols).values():
             ends, starts = [i for i in members if i in last], [i for i in members if i in first]
             for a in ends:
                 for b in starts:
                     ra, rb = rows[a], rows[b]
-                    if not 0 < rb["season"] - ra["season"] <= gap or _other_home(ra, rb):
+                    if not 0 < rb["season"] - ra["season"] <= gap or (use_home and _other_home(ra, rb)):
                         continue
                     if _height_ok(ra, rb, known=True) and _class_ok(ra, rb) and _same_name(ra["key"], rb["key"]):
                         found.append((a, b))
@@ -346,7 +382,7 @@ def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> 
                 continue
             if _height_ok(ra, rb, known=True) and _class_ok(ra, rb):
                 careers.join(a, b, "rare name")
-    _respelled(rows, careers)
+    _respelled(rows, careers, use_home=use_home)
     return careers
 
 
@@ -371,21 +407,23 @@ def link_player_careers(
 ) -> pl.DataFrame:
     """Give every college roster row a ``person_id`` that lasts across seasons and schools.
 
-    Run it on every season at once. Adding a season keeps the ids there are, except that new evidence can join two
-    careers, which then take the older one's id.
+    Run it on every season at once. Adding later seasons keeps the ids there are, except that new evidence can join
+    two careers, which then take the older one's id. Adding earlier seasons can change them: an id comes from a
+    career's first row.
 
     Args:
         rosters: ``ncaa_{mbb,wbb}_team_rosters`` of every season, in one frame.
-        espn_ids: ``season``, ``player_id``, ``espn_athlete_id`` (``load_{mbb,wbb}_player_aliases``, source ``ncaa``).
-        schools: ``season``, ``team_id``, ``ncaa_org_id`` (``ncaa_espn_team_crosswalk``): a team id is new every season.
-        other_ids: ``season``, ``player_id`` and any of ``fox_athlete_id`` and ``yahoo_player_id``
-            (``{mbb,wbb}_player_crosswalk``, its ``ncaa_player_id`` renamed). Settles most of the players ESPN gave two ids.
+        espn_ids: ``load_{mbb,wbb}_player_aliases()``, or any frame of ``season``, ``player_id``, ``espn_athlete_id``.
+        schools: ``ncaa_espn_school_seasons(league)``, or any frame of ``season``, ``team_id``, ``ncaa_org_id``. It says
+            which team ids, new every season, are one school.
+        other_ids: ``load_{mbb,wbb}_player_crosswalk(seasons)``, or any frame of ``season``, ``player_id`` and
+            ``fox_athlete_id`` or ``yahoo_player_id``. Settles most of the players ESPN gave two ids.
         league: ``"mbb"`` or ``"wbb"``, the first letter of the id.
         use_espn: False leaves ESPN's ids out (a check on them).
         use_home: False leaves hometowns and high schools out (a check with them).
 
     Returns:
-        One row per roster row.
+        One row per roster row (``season``, ``player_id``). Team totals and rows without a name are left out.
 
         |col_name        |types     |description                                                                      |
         |:---------------|:---------|:--------------------------------------------------------------------------------|
@@ -406,11 +444,14 @@ def link_player_careers(
         ValueError: If ``league`` is neither.
 
     Example:
-        Link the men's seasons::
+        Link three men's seasons::
 
-            from sportsdataverse.mbb.mbb_ncaa_player_careers import link_player_careers
+            from sportsdataverse.mbb import (
+                link_player_careers, load_mbb_player_aliases, load_ncaa_mbb_team_rosters, ncaa_espn_school_seasons,
+            )
 
-            careers = link_player_careers(rosters, espn_ids, schools)
+            rosters = load_ncaa_mbb_team_rosters([2024, 2025, 2026])
+            careers = link_player_careers(rosters, load_mbb_player_aliases(), ncaa_espn_school_seasons("mbb"))
             careers.group_by("person_id").len()
     """
     frame, rows = _prepared(rosters, espn_ids, schools, other_ids, league)
@@ -488,7 +529,13 @@ def possible_career_links(
     Example:
         Count the doubtful pairs by reason::
 
-            possible_career_links(rosters, espn_ids, schools)["reason"].value_counts()
+            from sportsdataverse.mbb import (
+                load_mbb_player_aliases, load_ncaa_mbb_team_rosters, ncaa_espn_school_seasons, possible_career_links,
+            )
+
+            rosters = load_ncaa_mbb_team_rosters([2024, 2025, 2026])
+            pairs = possible_career_links(rosters, load_mbb_player_aliases(), ncaa_espn_school_seasons("mbb"))
+            pairs["reason"].value_counts()
     """
     frame, rows = _prepared(rosters, espn_ids, schools, other_ids, league)
     careers = _link(rows)

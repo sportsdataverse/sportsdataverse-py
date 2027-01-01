@@ -1332,24 +1332,40 @@ players, info = solve_rapm_league(aggregate_stints(resolve_possessions(possessio
 
 Give every college roster row a `person_id` that lasts across seasons and schools.
 
-Run it on every season at once. Adding a season keeps the ids there are, except that new evidence can join two
-careers, which then take the older one's id.
+Run it on every season at once. Adding later seasons keeps the ids there are, except that new evidence can join
+two careers, which then take the older one's id. Adding earlier seasons can change them: an id comes from a
+career's first row.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `rosters` | `DataFrame` |  | `ncaa_{mbb,wbb}_team_rosters` of every season, in one frame. |
-| `espn_ids` | `DataFrame` |  | `season`, `player_id`, `espn_athlete_id` (`load_{mbb,wbb}_player_aliases`, source `ncaa`). |
-| `schools` | `DataFrame` |  | `season`, `team_id`, `ncaa_org_id` (`ncaa_espn_team_crosswalk`): a team id is new every season. |
-| `other_ids` | `DataFrame \| None` | `None` | `season`, `player_id` and any of `fox_athlete_id` and `yahoo_player_id` (`{mbb,wbb}_player_crosswalk`, its `ncaa_player_id` renamed). Settles most of the players ESPN gave two ids. |
+| `espn_ids` | `DataFrame` |  | `load_{mbb,wbb}_player_aliases()`, or any frame of `season`, `player_id`, `espn_athlete_id`. |
+| `schools` | `DataFrame` |  | `ncaa_espn_school_seasons(league)`, or any frame of `season`, `team_id`, `ncaa_org_id`. It says which team ids, new every season, are one school. |
+| `other_ids` | `DataFrame \| None` | `None` | `load_{mbb,wbb}_player_crosswalk(seasons)`, or any frame of `season`, `player_id` and `fox_athlete_id` or `yahoo_player_id`. Settles most of the players ESPN gave two ids. |
 | `league` | `str` | `'mbb'` | `"mbb"` or `"wbb"`, the first letter of the id. |
 | `use_espn` | `bool` | `True` | False leaves ESPN's ids out (a check on them). |
 | `use_home` | `bool` | `True` | False leaves hometowns and high schools out (a check with them). |
 
 **Returns**
 
-One row per roster row. |col_name |types |description | |:---------------|:---------|:--------------------------------------------------------------------------------| |season |integer |Ending year of the season. | |player_id |character |The stats.ncaa.org id, good for this season only. | |person_id |character |The lasting id: league letter and the `player_id` of the career's first row. | |link |character |Evidence that joined this row to an earlier one; null on a career's first row. | |team_id |integer |stats.ncaa.org team id, good for this season only. | |team |character |Team name on stats.ncaa.org. | |ncaa_org_id |integer |The school's lasting id. | |player |character |Display name that season. | |class |character |Class that season. | |ht_inches |integer |Listed height that season. | |gp |integer |Games played that season. | |espn_athlete_id |character |ESPN's id that season, if known. |
+One row per roster row (`season`, `player_id`). Team totals and rows without a name are left out. |col_name |types |description | |:---------------|:---------|:--------------------------------------------------------------------------------| |season |integer |Ending year of the season. | |player_id |character |The stats.ncaa.org id, good for this season only. | |person_id |character |The lasting id: league letter and the `player_id` of the career's first row. | |link |character |Evidence that joined this row to an earlier one; null on a career's first row. | |team_id |integer |stats.ncaa.org team id, good for this season only. | |team |character |Team name on stats.ncaa.org. | |ncaa_org_id |integer |The school's lasting id. | |player |character |Display name that season. | |class |character |Class that season. | |ht_inches |integer |Listed height that season. | |gp |integer |Games played that season. | |espn_athlete_id |character |ESPN's id that season, if known. |
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Ending year of the season. |
+| `player_id` | String | stats.ncaa.org player identifier, good for that season only. |
+| `person_id` | String | Lasting id of the player's career, the league's first letter and the player_id of its first row. |
+| `link` | String | Evidence that joined this row to another season of the same career; null on the career's first row. |
+| `team_id` | Int64 | stats.ncaa.org team identifier, good for that season only. |
+| `team` | String | Team name on stats.ncaa.org. |
+| `ncaa_org_id` | Int64 | The school's stats.ncaa.org organization id, the same every season. |
+| `player` | String | Player name as displayed that season. |
+| `class` | String | Class listed on that season's roster. |
+| `ht_inches` | Int64 | Height listed that season, in inches. |
+| `gp` | Int64 | Games played that season. |
+| `espn_athlete_id` | String | ESPN's athlete id for the player that season, if known. |
 
 **Raises**
 
@@ -1360,9 +1376,12 @@ One row per roster row. |col_name |types |description | |:---------------|:-----
 **Example**
 
 ```python
-from sportsdataverse.mbb.mbb_ncaa_player_careers import link_player_careers
+from sportsdataverse.mbb import (
+    link_player_careers, load_mbb_player_aliases, load_ncaa_mbb_team_rosters, ncaa_espn_school_seasons,
+)
 
-careers = link_player_careers(rosters, espn_ids, schools)
+rosters = load_ncaa_mbb_team_rosters([2024, 2025, 2026])
+careers = link_player_careers(rosters, load_mbb_player_aliases(), ncaa_espn_school_seasons("mbb"))
 careers.group_by("person_id").len()
 ```
 

@@ -82,6 +82,17 @@ a class that fits, heights that don't clash and no clashing hometown. A player c
 
 One row per pair. |col_name |types |description | |:---------------|:---------|:--------------------------------------------------------------------------------| |person_id |character |The earlier career. | |person_id_later |character |The later career. | |player |character |Name in the earlier career's last season. | |season |integer |Last season of the earlier career. | |season_later |integer |First season of the later career. | |team |character |Team in the earlier career's last season. | |team_later |character |Team in the later career's first season. | |reason |character |Why it is only possible: two espn ids, height unknown, common name or long gap. |
 
+| col_name | type | description |
+|---|---|---|
+| `person_id` | String | Lasting id of the earlier career. |
+| `person_id_later` | String | Lasting id of the later career. |
+| `player` | String | Player name in the earlier career's last season. |
+| `season` | Int64 | Last season of the earlier career. |
+| `season_later` | Int64 | First season of the later career. |
+| `team` | String | Team in the earlier career's last season. |
+| `team_later` | String | Team in the later career's first season. |
+| `reason` | String | Why the pair was not joined, "two espn ids", "height unknown", "common name" or "long gap". |
+
 **Raises**
 
 | Exception | Description |
@@ -91,7 +102,13 @@ One row per pair. |col_name |types |description | |:---------------|:---------|:
 **Example**
 
 ```python
-possible_career_links(rosters, espn_ids, schools)["reason"].value_counts()
+from sportsdataverse.mbb import (
+    load_mbb_player_aliases, load_ncaa_mbb_team_rosters, ncaa_espn_school_seasons, possible_career_links,
+)
+
+rosters = load_ncaa_mbb_team_rosters([2024, 2025, 2026])
+pairs = possible_career_links(rosters, load_mbb_player_aliases(), ncaa_espn_school_seasons("mbb"))
+pairs["reason"].value_counts()
 ```
 
 ### remove_diacritics {#remove_diacritics}

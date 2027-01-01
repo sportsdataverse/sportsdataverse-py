@@ -145,3 +145,39 @@ def test_no_rows_in_no_rows_out():
 def test_an_unknown_league_is_refused():
     with pytest.raises(ValueError, match="league must be"):
         link_player_careers(*_inputs("mbb"), league="nba")
+
+
+def test_published_tables_go_in_as_they_are(league, careers):
+    """The aliases, the team crosswalk and the player crosswalk under the releases' own column names."""
+    rosters, espn, schools, others = _inputs(league)
+    aliases = espn.select(
+        pl.lit("ncaa").alias("source"),
+        pl.col("player_id").alias("source_player_id"),
+        pl.col("espn_athlete_id").alias("athlete_id"),
+        pl.col("season").cast(pl.Int32).alias("valid_from"),
+    )
+    other_source = aliases.with_columns(pl.lit("fox").alias("source"), pl.lit("1").alias("athlete_id"))
+    teams = schools.select(
+        pl.format("{}-{}", pl.col("season") - 1, (pl.col("season") % 100).cast(pl.Utf8).str.zfill(2)).alias("season"),
+        pl.col("team_id").alias("ncaa_team_id"),
+        "ncaa_org_id",
+    )
+    again = link_player_careers(
+        rosters,
+        pl.concat([aliases, other_source]),
+        teams,
+        others.rename({"player_id": "ncaa_player_id"}),
+        league=league,
+    )
+    assert_frame_equal(again, careers)
+
+
+def test_blank_and_repeated_id_rows_change_nothing(league, careers):
+    rosters, espn, schools, others = _inputs(league)
+    unknown = rosters.select(pl.col("season").cast(espn.schema["season"]), pl.col("player_id").cast(pl.Utf8)).join(
+        espn.drop_nulls(), on=["season", "player_id"], how="anti"
+    )
+    blank = unknown.with_columns(pl.lit(" ").alias("espn_athlete_id")).select(espn.columns)
+    assert blank.height > 0
+    again = link_player_careers(rosters, pl.concat([espn, espn, blank]), schools, others, league=league)
+    assert_frame_equal(again, careers)
