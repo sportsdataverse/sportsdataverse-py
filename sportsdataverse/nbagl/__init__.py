@@ -8,3 +8,4 @@ from sportsdataverse.nbagl.nbagl_engine import (  # noqa: F401
 )
 from sportsdataverse.nbagl.nbagl_espn_ext import *
 from sportsdataverse.nbagl import nbagl_stats  # noqa: F401,E402  (the G League stats.nba.com wrappers, LeagueID=20)
+from sportsdataverse.nbagl.nbagl_loaders import *

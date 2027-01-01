@@ -39,6 +39,10 @@ CASES = [
     ("load_nba_stats_game_hustle", "nba", 2025, "game_hustle_2026.parquet"),
     ("load_nba_stats_l2m", "nba", 2018, "l2m_2019.parquet"),
     ("load_nba_stats_referee_assignments", "nba", 2015, "referee_assignments_2016.parquet"),
+    ("load_nbagl_stats_schedules", "nbagl", 2009, "nbagl_schedule_2010.parquet"),
+    ("load_nbagl_stats_pbp", "nbagl", 2009, "nbagl_play_by_play_2010.parquet"),
+    ("load_nbagl_stats_possessions", "nbagl", 2025, "nbagl_possessions_2026.parquet"),
+    ("load_nbagl_stats_lineups", "nbagl", 2025, "nbagl_lineups_2026.parquet"),
     ("load_wnba_stats_schedules", "wnba", 1997, "wnba_schedule_1997.parquet"),
     ("load_wnba_stats_schedules", "wnba", 2025, "wnba_schedule_2025.parquet"),
     ("load_wnba_stats_pbp", "wnba", 1997, "wnba_play_by_play_1997.parquet"),
@@ -98,7 +102,7 @@ def test_fill_season_offset_and_identity():
 
 
 def test_only_nba_stats_families_carry_the_end_year_offset():
-    """Guard the blast radius: the +1 belongs to nba_stats and the Yahoo NBA lines, and to nothing else.
+    """Guard the blast radius: the +1 belongs to nba_stats, nbagl_stats and the Yahoo NBA lines, and to nothing else.
 
     Every nba_stats release loader carries it as of the 2026-08-13 republish,
     which moved the remaining START-year-named assets onto END-year names. Before
@@ -120,6 +124,11 @@ def test_only_nba_stats_families_carry_the_end_year_offset():
         "load_nba_stats_pbp",
         "load_nba_stats_possessions",
         "load_nba_stats_game_lineups",
+        # the G League's seasons span two years too, and its assets are END-year named
+        "load_nbagl_stats_schedules",
+        "load_nbagl_stats_pbp",
+        "load_nbagl_stats_possessions",
+        "load_nbagl_stats_lineups",
         # moved onto END-year assets by the 2026-08-13 republish
         "load_nba_stats_coaches",
         "load_nba_stats_game_rosters",

@@ -1988,7 +1988,7 @@ def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict) -
 # loaders are generated; season-less loaders + module helpers that the loader template
 # can't express are preserved hand-written in {league}_loaders_extra.py residuals
 # (cfb: load_cfb_betting_lines + get_cfb_teams; nhl: nhl_teams).
-_GENERATED_LOADER_LEAGUES = {"cfb", "mbb", "mlb", "nba", "nhl", "pwhl", "soccer", "wbb", "wnba"}
+_GENERATED_LOADER_LEAGUES = {"cfb", "mbb", "mlb", "nba", "nbagl", "nhl", "pwhl", "soccer", "wbb", "wnba"}
 
 
 def _render_loaders_all() -> dict[str, str]:
