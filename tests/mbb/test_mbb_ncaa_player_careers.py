@@ -80,6 +80,12 @@ def test_hometowns_agree_with_links_made_without_them(league):
     assert linked.select(same.fill_null(False).mean()).item() > 0.97
 
 
+def test_use_home_off_is_the_same_as_having_no_hometowns(league):
+    rosters, *rest = _inputs(league)
+    blank = link_player_careers(rosters.drop("hometown", "high_school"), *rest, league=league)
+    assert link_player_careers(rosters, *rest, league=league, use_home=False).equals(blank)
+
+
 def test_yahoo_ids_agree_with_links_made_without_them(league):
     rosters, espn, schools, others = _inputs(league)
     linked = link_player_careers(rosters, espn, schools, league=league).join(

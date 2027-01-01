@@ -300,21 +300,18 @@ def _rare(rows: list[dict], careers: _Careers) -> set[str]:
     return {k for k, v in seen.items() if len(v) == 2}
 
 
-def _respelled(rows: list[dict], careers: _Careers, *, use_home: bool) -> None:
+def _respelled(rows: list[dict], careers: _Careers) -> None:
     """Join a career that ends to one that starts when only the spelling changed."""
     first = {min(m, key=lambda i: rows[i]["season"]) for m in careers.members.values()}
     last = {max(m, key=lambda i: rows[i]["season"]) for m in careers.members.values()}
     found = []
-    places: list[tuple[tuple[str, ...], int]] = [(("org",), SCHOOL_GAP)]
-    if use_home:
-        places.append((("town", "school"), HOMETOWN_GAP))
-    for cols, gap in places:
+    for cols, gap in ((("org",), SCHOOL_GAP), (("town", "school"), HOMETOWN_GAP)):
         for members in _groups(rows, *cols).values():
             ends, starts = [i for i in members if i in last], [i for i in members if i in first]
             for a in ends:
                 for b in starts:
                     ra, rb = rows[a], rows[b]
-                    if not 0 < rb["season"] - ra["season"] <= gap or (use_home and _other_home(ra, rb)):
+                    if not 0 < rb["season"] - ra["season"] <= gap or _other_home(ra, rb):
                         continue
                     if _height_ok(ra, rb, known=True) and _class_ok(ra, rb) and _same_name(ra["key"], rb["key"]):
                         found.append((a, b))
@@ -334,6 +331,8 @@ def _respelled(rows: list[dict], careers: _Careers, *, use_home: bool) -> None:
 
 def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> _Careers:
     """Run the rules in order. The two switches leave one kind of evidence out, so it can check the rest."""
+    if not use_home:  # blank them, so no rule and no conflict check can read them
+        rows = [{**row, "town": None, "school": None} for row in rows]
     careers = _Careers(rows)
     for members in _groups(rows, "season", "org", "key").values():
         for b in members[1:]:
@@ -356,11 +355,10 @@ def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> 
                 alike = _height_ok(ra, rb, known=True) and _class_ok(ra, rb)
                 if _shares_a_name(ra["key"], rb["key"]) or alike:
                     careers.join(a, b, "espn id, new name")
-    if use_home:
-        for members in by_name.values():
-            for a, b in _neighbours(rows, members, HOMETOWN_GAP):
-                if _same_home(rows[a], rows[b]):
-                    careers.join(a, b, "hometown")
+    for members in by_name.values():
+        for a, b in _neighbours(rows, members, HOMETOWN_GAP):
+            if _same_home(rows[a], rows[b]):
+                careers.join(a, b, "hometown")
     for col in _OTHER_IDS:
         for members in _groups(rows, col).values():
             for a, b in _neighbours(rows, members, ESPN_GAP):
@@ -369,7 +367,7 @@ def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> 
                     _same_name(ra["key"], rb["key"])
                     and _class_ok(ra, rb)
                     and _height_ok(ra, rb)
-                    and not (use_home and _other_home(ra, rb))
+                    and not _other_home(ra, rb)
                 ):
                     careers.join(a, b, "other id")
     rare = _rare(rows, careers)
@@ -378,11 +376,11 @@ def _link(rows: list[dict], *, use_espn: bool = True, use_home: bool = True) -> 
             continue
         for a, b in _neighbours(rows, members, NAME_GAP):
             ra, rb = rows[a], rows[b]
-            if (use_espn and _other_espn(ra, rb)) or (use_home and _other_home(ra, rb)):
+            if (use_espn and _other_espn(ra, rb)) or _other_home(ra, rb):
                 continue
             if _height_ok(ra, rb, known=True) and _class_ok(ra, rb):
                 careers.join(a, b, "rare name")
-    _respelled(rows, careers, use_home=use_home)
+    _respelled(rows, careers)
     return careers
 
 
@@ -407,9 +405,9 @@ def link_player_careers(
 ) -> pl.DataFrame:
     """Give every college roster row a ``person_id`` that lasts across seasons and schools.
 
-    Run it on every season at once. Adding later seasons keeps the ids there are, except that new evidence can join
-    two careers, which then take the older one's id. Adding earlier seasons can change them: an id comes from a
-    career's first row.
+    Run it on every season at once, and treat the ids as belonging to that run. Adding seasons can change them: new
+    evidence can join two careers, which then take the older one's id, a name that has become common no longer joins
+    rows by itself, and an id comes from a career's first row.
 
     Args:
         rosters: ``ncaa_{mbb,wbb}_team_rosters`` of every season, in one frame.

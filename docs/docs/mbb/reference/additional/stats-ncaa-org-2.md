@@ -1332,9 +1332,9 @@ players, info = solve_rapm_league(aggregate_stints(resolve_possessions(possessio
 
 Give every college roster row a `person_id` that lasts across seasons and schools.
 
-Run it on every season at once. Adding later seasons keeps the ids there are, except that new evidence can join
-two careers, which then take the older one's id. Adding earlier seasons can change them: an id comes from a
-career's first row.
+Run it on every season at once, and treat the ids as belonging to that run. Adding seasons can change them: new
+evidence can join two careers, which then take the older one's id, a name that has become common no longer joins
+rows by itself, and an id comes from a career's first row.
 
 **Parameters**
 
