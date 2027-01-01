@@ -35,6 +35,8 @@ class Stints:
     teams: list[str]
     freshman: Flags
     height: Array  #: z score within the season, 0 when unknown
+    height_feb: Array  #: the same against those who had played by February 1
+    seen: Flags  #: played by February 1
     off: Ints  #: stints x 5
     dfn: Ints
     off_team: Ints
@@ -118,6 +120,14 @@ def three_point_chances(threes: pl.DataFrame, pad: float = THREE_PAD) -> pl.Data
     )
 
 
+def _heights(inches: Array, among: Flags) -> Array:
+    """Heights as z scores against the players ``among``, 0 when unknown."""
+    known = inches[among & np.isfinite(inches)]
+    spread = float(known.std()) if len(known) else 0.0
+    out: Array = np.nan_to_num((inches - known.mean()) / spread) if spread > 0 else np.zeros(len(inches))
+    return out
+
+
 def season_arrays(
     season: Season,
     *,
@@ -162,8 +172,11 @@ def season_arrays(
         return np.fromiter((at[p] for p in flat), np.int64, len(flat)).reshape(-1, 5)
 
     inches = people["inches"].cast(pl.Float64).fill_null(float("nan")).to_numpy()
-    spread = np.nanstd(inches) if np.isfinite(inches).any() else 0.0
-    height = np.nan_to_num((inches - np.nanmean(inches)) / spread) if spread > 0 else np.zeros(len(inches))
+    off, dfn = five("off_ids"), five("def_ids")
+    early = (st["game_date"] <= cutoff(season.season)).to_numpy()
+    boxed = season.box.filter((pl.col("game_date") <= cutoff(season.season)) & (pl.col("minutes") > 0))["person_id"]
+    seen = np.isin(names, boxed.drop_nulls().unique().to_list())
+    seen[np.r_[off[early].ravel(), dfn[early].ravel()]] = True
     side = np.where(st["is_home_offense"].to_numpy(), 1.0, -1.0)
     return Stints(
         season=season.season,
@@ -171,9 +184,11 @@ def season_arrays(
         team=np.array([team_at[t] for t in people["team"]], dtype=np.int64),
         teams=teams,
         freshman=people["freshman"].to_numpy().astype(bool),
-        height=height,
-        off=five("off_ids"),
-        dfn=five("def_ids"),
+        height=_heights(inches, np.ones(len(inches), dtype=bool)),
+        height_feb=_heights(inches, seen),
+        seen=seen,
+        off=off,
+        dfn=dfn,
         off_team=np.array([team_at[t] for t in st["off_team"]], dtype=np.int64),
         def_team=np.array([team_at[t] for t in st["def_team"]], dtype=np.int64),
         side=side,
@@ -183,7 +198,7 @@ def season_arrays(
         threes=shots["threes"].to_numpy().astype(np.float64),
         chance_feb=shots["chance_feb"].to_numpy().astype(np.float64),
         chance_all=shots["chance_all"].to_numpy().astype(np.float64),
-        early=(st["game_date"] <= cutoff(season.season)).to_numpy(),
+        early=early,
         game=st["contest_id"].rank("dense").to_numpy().astype(np.int64) - 1,
         floor=st["floor"].to_numpy().astype(np.int64),
         box=season.box,
