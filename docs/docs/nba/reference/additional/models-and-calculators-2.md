@@ -433,7 +433,7 @@ The two differ where the lineups, or earlier seasons, disagree with the box scor
 |---|---|---|
 | `o_estimated_impact` | Float64 | Offense as the box score alone has it, points per 100 possessions above the season's average. |
 | `d_estimated_impact` | Float64 | Defense as the box score alone has it (positive = good defense). |
-| `estimated_impact` | Float64 | Both together. |
+| `estimated_impact` | Float64 | Offense and defense of the estimate together, points per 100 possessions. |
 
 **Example**
 

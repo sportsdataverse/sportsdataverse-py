@@ -95852,7 +95852,7 @@ career_blend:
 estimated_impact:
   o_estimated_impact: 'Offense as the box score alone has it, points per 100 possessions above the season''s average.'
   d_estimated_impact: 'Defense as the box score alone has it (positive = good defense).'
-  estimated_impact: 'Both together.'
+  estimated_impact: 'Offense and defense of the estimate together, points per 100 possessions.'
 impact_wins:
   joint_impact_wins: 'Wins above a replacement player over the possessions played; the column is named for the rating asked for.'
   joint_impact_wins_sd: 'Standard deviation of those wins from how unsure the rating is, when its own is there.'
@@ -95888,11 +95888,11 @@ shot_mix_games:
   ftm: 'Free throws made.'
   fta: 'Free throw attempts.'
   fga: 'Field goal attempts in the box score.'
-  ast: 'Assists.'
+  ast: 'Assists of the player in the game.'
   oreb: 'Offensive rebounds.'
   dreb: 'Defensive rebounds.'
-  tov: 'Turnovers.'
-  blk: 'Blocks.'
+  tov: 'Turnovers of the player in the game.'
+  blk: 'Shots the player blocked in the game.'
 shot_mix_features:
   player_id: 'NBA stats person id.'
   share_rim: 'Share of field goal tries from 4 feet or closer, padded toward his listed position and less the league''s.'

@@ -137,11 +137,11 @@ One row per row of `player_logs`: `player_id` (Int64), `game_id` (Utf8), `oppone
 | `ftm` | Float64 | Free throws made. |
 | `fta` | Float64 | Free throw attempts. |
 | `fga` | Float64 | Field goal attempts in the box score. |
-| `ast` | Float64 | Assists. |
+| `ast` | Float64 | Assists of the player in the game. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
-| `tov` | Float64 | Turnovers. |
-| `blk` | Float64 | Blocks. |
+| `tov` | Float64 | Turnovers of the player in the game. |
+| `blk` | Float64 | Shots the player blocked in the game. |
 
 **Example**
 
