@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1553,
+      "value": 1561,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1855,6 +1855,14 @@
       "tools/models/cbb_blended_rating/run.py",
       "tools/models/cbb_blended_rating/score.py",
       "tools/models/cbb_rapm_prior_se/compare.py",
+      "tools/models/cbb_rating_remodel/capture_fixtures.py",
+      "tools/models/cbb_rating_remodel/fit.py",
+      "tools/models/cbb_rating_remodel/inputs.py",
+      "tools/models/cbb_rating_remodel/model.py",
+      "tools/models/cbb_rating_remodel/rivals.py",
+      "tools/models/cbb_rating_remodel/run.py",
+      "tools/models/cbb_rating_remodel/score.py",
+      "tools/models/cbb_rating_remodel/walk.py",
       "tools/models/cfb_yards_projection/fit.py",
       "tools/models/college_home_edge/edge.py",
       "tools/models/freeze_socceraction_oracle.py",
@@ -1958,7 +1966,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,553 explicit mypy targets, including 1,343 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,561 explicit mypy targets, including 1,343 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

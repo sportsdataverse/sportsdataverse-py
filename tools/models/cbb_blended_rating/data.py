@@ -102,9 +102,18 @@ def coverage(slots: pl.DataFrame, di_games: int) -> dict[str, float]:
 
 
 def build_season(
-    season: int, frames: dict[str, pl.DataFrame], bridge: pl.DataFrame, name_changes: pl.DataFrame | None
+    season: int,
+    frames: dict[str, pl.DataFrame],
+    bridge: pl.DataFrame,
+    name_changes: pl.DataFrame | None,
+    *,
+    keep_possessions: bool = False,
 ) -> Season:
-    """Turn one season's release frames into a :class:`Season` (pure: no download)."""
+    """Turn one season's release frames into a :class:`Season` (pure: no download).
+
+    ``keep_possessions`` adds ``poss_nums`` to the stints, the release's possession numbers behind each row, so that
+    anything known per possession (shots, free throws, the score) can be added up per stint.
+    """
     rosters, possessions = frames["team_rosters"], frames["possessions"]
     changes = None if name_changes is None else name_changes.filter(pl.col("season").cast(pl.Utf8) == str(season))
     persons = bridge.filter(pl.col("season") == season).select("player_id", "person_id")
@@ -134,7 +143,8 @@ def build_season(
             pl.col("linked_id").is_not_null().alias(f"{player}_linked"),
         ).drop("_key", "linked_id")
 
-    slots = di_only(possessions.select("contest_id", "game_date", "home", "away", "poss_team", "pts", *SLOTS))
+    number = ["poss_num"] if keep_possessions else []
+    slots = di_only(possessions.select("contest_id", "game_date", "home", "away", *number, "poss_team", "pts", *SLOTS))
     for slot in SLOTS:
         slots = person(slots, slot[:4], slot, f"{slot}_id")
     schedule = di_only(frames["schedule"])
@@ -158,7 +168,11 @@ def build_season(
     )
     stints = (
         usable.group_by("contest_id", "game_date", "home", "away", "home_ids", "away_ids", "is_home_offense")
-        .agg(pl.len().cast(pl.Int64).alias("n_poss"), pl.col("pts").cast(pl.Int64).sum())
+        .agg(
+            pl.len().cast(pl.Int64).alias("n_poss"),
+            pl.col("pts").cast(pl.Int64).sum(),
+            *[pl.col(c).alias("poss_nums") for c in number],
+        )
         .sort("contest_id", pl.col("home_ids").list.join("|"), pl.col("away_ids").list.join("|"), "is_home_offense")
         .select(
             "contest_id",
@@ -176,6 +190,7 @@ def build_season(
             "is_home_offense",
             "n_poss",
             "pts",
+            *[f"{c}s" for c in number],
         )
     )
     box = person(
