@@ -13,7 +13,7 @@ The remodeled blend (`tools/models/cbb_rating_remodel`) with two changes:
 1. **Each box stat has its own memory.** An estimate carries over from game to game, season to season and school to
    school. Evidence fades with every day off, more over a summer, more again at a new school, each stat at its own pace. A new
    player starts where players of the same height, class and school strength start. Games are measured against the
-   opponent for all stats but shooting percentages and minutes (women: all but free throws, threes and minutes).
+   opponent for all stats but minutes, free throw and three-point percentage, and for men also midrange percentage.
 2. **The roster moves the team rating.** A team starts from last season's rating and from the quality of the players it
    has now: their stats, past ratings, class and height, weighted by expected minutes. In the remodeled blend it starts
    from last season alone.
