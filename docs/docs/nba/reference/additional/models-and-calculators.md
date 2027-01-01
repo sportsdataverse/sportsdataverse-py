@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–current_impact"
-sidebar_label: "Models and calculators: AdjRapmModel–current_impact"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–combined_stat"
+sidebar_label: "Models and calculators: AdjRapmModel–combined_stat"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–current_impact — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–combined_stat — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–current_impact
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–combined_stat
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -329,6 +329,45 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 | `forecast_corr` | `float` |  |  |
 | `baseline_rmse` | `float` |  |  |
 | `n_forecasts` | `int` |  |  |
+
+### JointImpactParams {#JointImpactParams}
+
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float') -> None`
+
+Settings of the filter, each for one side of the ball, in points per 100 possessions.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season_var` | `float` |  | Variance a player's skill gains from one season to the next. |
+| `noise_scale` | `float` |  | Multiplier on the season's variance of points per possession (times 100), the lineup noise. |
+| `miss_var` | `float` |  | Long-run variance of the box score's lasting miss. |
+| `box_var` | `float` |  | Variance of the box prior around skill plus miss that no number of possessions removes. |
+| `box_poss_var` | `float` |  | Variance of the box prior times possessions. |
+| `entry_var` | `float` |  | Variance of a newcomer's skill. |
+| `miss_carry` | `float` |  | Share of the miss kept from one season to the next. |
+| `entry_level` | `float` |  | Mean skill of a newcomer who plays a lot. |
+| `entry_low` | `float` |  | What is added to `entry_level` as possessions go to 0. |
+| `box_low` | `float` |  | What the box prior reads too high as possessions go to 0. |
+| `drift` | `float` |  | Yearly change at every age. |
+| `growth` | `float` |  | Yearly gain per year under 27. |
+| `decline` | `float` |  | Yearly loss per year over 29. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a setting is not finite, a variance or `noise_scale` is not positive, or `miss_carry` is outside [0, 1). |
+
+**Example**
+
+```python
+from dataclasses import replace
+from sportsdataverse.nba.nba_joint_impact import JOINT_IMPACT_PARAMS
+nba = JOINT_IMPACT_PARAMS["00"]
+faster = replace(nba, season_var=2 * nba.season_var)
+```
 
 ### LeagueConstants {#LeagueConstants}
 
@@ -1190,52 +1229,4 @@ Every player's combined, league-relative box line as of a date.
 from sportsdataverse.nba.nba_box_prior import box_prior_features
 line = combined_stat_line(inputs, combiner, dt.date(2013, 1, 15), 2013)
 feats = box_prior_features(logs_p, logs_t, possessions, bio, line=line)
-```
-
-### current_impact_prior {#current_impact_prior}
-
-`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-The box prior v2 as of a date: features from the box lines of the `window_days` before it.
-
-Only games dated before `as_of` (and on or after `as_of - window_days`) are read, so the prior holds
-nothing from the date itself or later. The logs and possessions may span two seasons.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `player_logs` | `DataFrame` |  | Per-player-game box lines (`leaguegamelog` `P`) with `game_id` and `game_date`. |
-| `team_logs` | `DataFrame` |  | Per-team-game lines (`leaguegamelog` `T`). |
-| `possessions` | `DataFrame` |  | Possession+lineup rows of the same games (`game_id`, `points`, the lineups). |
-| `bio` | `DataFrame` |  | `player_id`, `age`, `height_in`, `position_num` for the season of `as_of`. |
-| `model` | `BoxPriorModel` |  | The `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (one that did not learn from it: `~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`). |
-| `as_of` | `date \| str` |  | The date the prior is for. |
-| `window_days` | `int` | `365` | Days of box lines to score. |
-| `pad_poss` | `float \| None` | `None` | The features' padding possessions (the `pad_poss` the `model` was trained at). Default the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need theirs passed (or `~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`). |
-| `line` | `DataFrame \| None` | `None` | The players' filtered box line as of the same `as_of` (`~sportsdataverse.nba.nba_stat_memory.stat_line`), used instead of the window's rates. The window still sets who is rated and the lineup context. `model` must be trained on features built the same way: a rule learned on window rates does not fit filtered ones. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-`CURRENT_IMPACT_PRIOR_SCHEMA`: one row per player on court in the window, `prior_date` = `as_of`, `o_prior` / `d_prior` per 100 (`d` positive = good defense). Zero rows when the window has no games.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `prior_date` | Date | The date the prior is for: it reads only box lines of games dated before it (and within the window before it). |
-| `o_prior` | Float64 | Box prior v2 offense per 100, scored on the window's box lines with the season's out-of-fold rule. |
-| `d_prior` | Float64 | Box prior v2 defense per 100 (positive = good defense), scored the same way. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise; a window game without possessions is left out of the box lines too, so both come from the same games), or the possessions are not NBA games and `pad_poss` is not given (the NBA padding would apply). |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_current_impact import current_impact_prior
-prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024-10-22")
 ```

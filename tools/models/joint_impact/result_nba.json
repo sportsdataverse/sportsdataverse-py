@@ -1,0 +1,191 @@
+{
+  "league": "nba",
+  "settings": {
+    "season_var": 0.169595,
+    "noise_scale": 0.604179,
+    "miss_var": 0.48702,
+    "box_var": 0.118982,
+    "box_poss_var": 623.837,
+    "entry_var": 12.0505,
+    "miss_carry": 0.673502,
+    "entry_level": -2.25383,
+    "entry_low": -1.50784,
+    "box_low": 2.4823,
+    "drift": -0.0568239,
+    "growth": 0.0554016,
+    "decline": 0.0466151
+  },
+  "variance_factor": 0.6476,
+  "rmse": {
+    "2008-2013": {
+      "joint_impact": 12.1309,
+      "box_prior": 12.2594,
+      "reml_rapm": 12.3106,
+      "adj_rapm": 12.2997,
+      "rapm": 12.4096,
+      "boban_projected_rating": 12.3856
+    },
+    "2014-2026": {
+      "joint_impact": 13.23,
+      "box_prior": 13.4369,
+      "reml_rapm": 13.4127,
+      "adj_rapm": 13.4795,
+      "rapm": 13.6083,
+      "boban_projected_rating": 13.6245
+    }
+  },
+  "minus": {
+    "box_prior": {
+      "delta_mse": -4.7712,
+      "interval": [
+        -6.4572,
+        -3.0274
+      ],
+      "seasons_better": 16,
+      "seasons": 19
+    },
+    "reml_rapm": {
+      "delta_mse": -4.7192,
+      "interval": [
+        -6.4939,
+        -3.0701
+      ],
+      "seasons_better": 17,
+      "seasons": 19
+    },
+    "adj_rapm": {
+      "delta_mse": -5.8699,
+      "interval": [
+        -8.2132,
+        -3.5841
+      ],
+      "seasons_better": 18,
+      "seasons": 19
+    },
+    "rapm": {
+      "delta_mse": -9.1158,
+      "interval": [
+        -12.0455,
+        -6.4852
+      ],
+      "seasons_better": 18,
+      "seasons": 19
+    },
+    "boban_projected_rating": {
+      "delta_mse": -9.2342,
+      "interval": [
+        -12.2542,
+        -6.5182
+      ],
+      "seasons_better": 18,
+      "seasons": 19
+    }
+  },
+  "walk_forward_settings": {
+    "2007": {
+      "season_var": 0.1769,
+      "noise_scale": 1.119,
+      "miss_var": 0.2376,
+      "box_var": 0.5498,
+      "box_poss_var": 463.4,
+      "entry_var": 4.122,
+      "miss_carry": 0.8176,
+      "entry_level": -2.164,
+      "entry_low": -3.477,
+      "box_low": 1.572,
+      "drift": -0.2177,
+      "growth": 0.02306,
+      "decline": 0.01566
+    },
+    "2010": {
+      "season_var": 0.1647,
+      "noise_scale": 1.098,
+      "miss_var": 0.4116,
+      "box_var": 0.3341,
+      "box_poss_var": 470.6,
+      "entry_var": 8.694,
+      "miss_carry": 0.6834,
+      "entry_level": -1.821,
+      "entry_low": -3.019,
+      "box_low": 2.261,
+      "drift": -0.1018,
+      "growth": 0.05161,
+      "decline": 0.02475
+    },
+    "2013": {
+      "season_var": 0.18,
+      "noise_scale": 1.097,
+      "miss_var": 0.5282,
+      "box_var": 0.2271,
+      "box_poss_var": 648.1,
+      "entry_var": 12.89,
+      "miss_carry": 0.7425,
+      "entry_level": -1.685,
+      "entry_low": -2.841,
+      "box_low": 2.476,
+      "drift": -0.09399,
+      "growth": 0.05299,
+      "decline": 0.0324
+    },
+    "2016": {
+      "season_var": 0.3567,
+      "noise_scale": 1.003,
+      "miss_var": 0.4124,
+      "box_var": 0.3494,
+      "box_poss_var": 718.2,
+      "entry_var": 6.216,
+      "miss_carry": 0.7733,
+      "entry_level": -2.22,
+      "entry_low": -2.974,
+      "box_low": 1.802,
+      "drift": -0.1264,
+      "growth": 0.0643,
+      "decline": 0.03089
+    },
+    "2019": {
+      "season_var": 0.3912,
+      "noise_scale": 0.9929,
+      "miss_var": 0.4371,
+      "box_var": 0.3538,
+      "box_poss_var": 1983.0,
+      "entry_var": 4.772,
+      "miss_carry": 0.7252,
+      "entry_level": -2.53,
+      "entry_low": -1.059,
+      "box_low": 1.623,
+      "drift": -0.1962,
+      "growth": 0.05365,
+      "decline": 0.03777
+    },
+    "2022": {
+      "season_var": 0.2764,
+      "noise_scale": 0.9785,
+      "miss_var": 0.4613,
+      "box_var": 0.4291,
+      "box_poss_var": 2830.0,
+      "entry_var": 4.706,
+      "miss_carry": 0.6557,
+      "entry_level": -3.418,
+      "entry_low": -0.9477,
+      "box_low": 1.437,
+      "drift": -0.2469,
+      "growth": 0.04766,
+      "decline": 0.03459
+    },
+    "2025": {
+      "season_var": 0.28,
+      "noise_scale": 1.018,
+      "miss_var": 0.7841,
+      "box_var": 0.199,
+      "box_poss_var": 1580.0,
+      "entry_var": 10.07,
+      "miss_carry": 0.6527,
+      "entry_level": -2.868,
+      "entry_low": -1.39,
+      "box_low": 2.248,
+      "drift": -0.1169,
+      "growth": 0.05598,
+      "decline": 0.03821
+    }
+  }
+}

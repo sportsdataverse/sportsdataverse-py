@@ -1,0 +1,103 @@
+"""``tools/models/joint_impact/fit.py``: its scoring against the published scorer, and its bookkeeping by hand."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+import pytest
+from scipy.sparse import csr_matrix
+
+from sportsdataverse.nba.nba_joint_impact import _Equations
+from tools.models.joint_impact import fit as ft
+from tools.models.player_impact_next_season import score as sc
+
+COLS = [*sc.RATINGS, *sc.LATE_RATINGS]
+
+
+def _ratings(season: int, values: dict[int, float]) -> pl.DataFrame:
+    n = len(values)
+    base = {"player_id": list(values), "season": [season] * n, "off_poss": [500] * n, "def_poss": [500] * n}
+    return pl.DataFrame(base | {c: list(values.values()) for c in COLS})
+
+
+def _equations(pids: list[int], off: list[float]) -> _Equations:
+    n = len(pids)
+    return _Equations(
+        pids=np.array(pids),
+        counts=np.array([*off, *off], dtype=float),
+        gram=np.zeros((2 * n, 2 * n)),
+        rhs=np.zeros(2 * n),
+        variance=1.0,
+    )
+
+
+def _games(season: int, gid: str, home: dict[int, tuple[float, float]], away: dict[int, tuple[float, float]]) -> list:
+    return [
+        {"season": season, "game_id": gid, "team_id": team, "player_id": p, "home": team == 1, "min": m, "pts": pts}
+        for team, side in ((1, home), (2, away))
+        for p, (m, pts) in side.items()
+    ]
+
+
+def test_margins_are_the_published_scorers() -> None:
+    """Newcomers, a mover and a game without a home team, scored by both tools."""
+    ratings = pl.concat([_ratings(2007, {10: 9.0, 20: 9.0}), _ratings(2008, {10: 2.0, 20: 1.0, 30: -1.0})])
+    rows = _games(2008, "a", {10: (120, 60), 30: (120, 50)}, {20: (240, 100)})
+    rows += _games(2009, "b", {10: (60, 50), 20: (180, 40)}, {99: (240, 95)})
+    rows += [r | {"home": False} for r in _games(2009, "c", {10: (240, 80)}, {20: (200, 90), 98: (40, 6)})]
+    logs = pl.DataFrame(rows, schema_overrides={"min": pl.Float64, "pts": pl.Float64})
+    games = sc.team_games(logs)
+    theirs, _ = sc.predict_season(2009, ratings, logs, games)
+
+    data = ft.Data.__new__(ft.Data)
+    data.equations = {2007: _equations([10, 20], [750, 750]), 2008: _equations([10, 20, 30], [500, 500, 500])}
+    data.next_games = {2008: data._next(2008, logs, games)}
+    mine = data.errors(2008, ratings.filter(pl.col("season") == 2008), "rapm")
+    assert mine == pytest.approx((theirs["margin"] - theirs["rapm"]).to_numpy())
+
+
+def test_a_player_the_rating_leaves_out_counts_as_zero() -> None:
+    data = ft.Data.__new__(ft.Data)
+    matrix = csr_matrix(np.array([[1.0, -2.0]]))
+    data.next_games = {2008: ([10, 20], matrix, np.array([0.5]), np.array([0.0, 1.0]), np.array([7.0]))}
+    one = pl.DataFrame({"player_id": [10], "r": [3.0]})
+    assert data.errors(2008, one, "r").tolist() == [4.0]
+    both = pl.DataFrame({"player_id": [20, 10], "r": [1.0, 3.0]})
+    assert data.errors(2008, both, "r").tolist() == [7.0 - 3.0 + 2.0 - 0.5]
+
+
+def test_the_search_vector_covers_every_setting() -> None:
+    x = np.array([0.0, np.log(2), np.log(3), np.log(4), np.log(500), np.log(6), 0.0, -2.0, -1.0, 1.5, -0.1, 0.05, 0.02])
+    p = ft.to_params(x)
+    assert (p.season_var, p.noise_scale, p.box_poss_var, p.miss_carry) == pytest.approx((1.0, 2.0, 500.0, 0.5))
+    assert (p.miss_var, p.box_var, p.entry_var) == pytest.approx((3.0, 4.0, 6.0))
+    assert (p.entry_level, p.entry_low, p.box_low) == (-2.0, -1.0, 1.5)
+    assert (p.drift, p.growth, p.decline) == (-0.1, 0.05, 0.02)
+    assert all(len(v) == len(ft.NAMES) == len(ft.SPREAD) for v in ft.START.values())
+
+
+def test_compare_weighs_games_and_counts_seasons() -> None:
+    new = {2008: np.array([1.0, 1.0, 1.0]), 2009: np.array([4.0])}
+    old = {2008: np.array([2.0, 2.0, 2.0]), 2009: np.array([3.0])}
+    got = ft.compare(new, old)
+    assert got["delta_mse"] == pytest.approx((-3 + 1) / 4)
+    assert got["interval"] == pytest.approx([-1.0, 1.0])
+    assert (got["seasons_better"], got["seasons"]) == (1, 2)
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_the_saved_result_matches_the_written_one(league: str) -> None:
+    saved = json.loads((Path(ft.__file__).parent / f"result_{league}.json").read_text(encoding="utf-8"))
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    assert set(saved["settings"]) == set(ft.NAMES)
+    assert ft.__doc__ is not None
+    table = ft.__doc__
+    for era in ("2008-2013", "2014-2026"):
+        assert f"{saved['rmse'][era]['joint_impact']:.3f}" in table
+    for name in ft.RIVALS:
+        m = saved["minus"][name]
+        low, high = m["interval"]
+        assert f"{m['delta_mse']:.1f} ({low:.1f} to {high:.1f}), {m['seasons_better']}" in table
