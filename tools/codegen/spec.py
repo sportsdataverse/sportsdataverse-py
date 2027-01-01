@@ -659,8 +659,11 @@ def _parse_endpoint(e: dict, registry: dict[str, Param], path: Path, *, scoped_n
         raise SpecError(f"{path}: endpoint {ep.short!r} sets body {ep.body!r} but is not a post")
     if ep.body_builder and ep.body == "query":
         raise SpecError(f"{path}: endpoint {ep.short!r} sets body_builder but has no body kind (form or json)")
-    if ep.example_body and not ep.body_builder:
+    if "example_body" in e and not ep.body_builder:
         raise SpecError(f"{path}: endpoint {ep.short!r} sets example_body but has no body_builder")
+    already = sorted(set(ep.example_body) & {*ep.body_fixed, *(p.api for p in ep.query_params if p.in_body)})
+    if already:
+        raise SpecError(f"{path}: endpoint {ep.short!r} example_body repeats body keys the request sets: {already}")
     names = [p.python_name for p in (*ep.query_params, *ep.path_params)]
     if len(names) != len(set(names)):
         raise SpecError(f"{path}: endpoint {ep.short!r} repeats a parameter name: {sorted(names)}")
