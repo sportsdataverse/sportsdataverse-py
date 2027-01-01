@@ -779,6 +779,114 @@ games = team_second_chance_box(load_nba_pbp([2025])).join(box, on=["game_id", "t
 team_second_chance_season(games).sort("sc_pts", descending=True)
 ```
 
+### three_point_luck {#three_point_luck}
+
+`three_point_luck(possessions: 'pl.DataFrame', plays: 'Mapping[int, pl.DataFrame]', season: 'int', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Points of each possession that came from threes going in more or less often than usual.
+
+A shooter's usual rate is his makes over his attempts in this season and the three before, a season older counting
+0.6 times as much, after adding 250 threes at the season's league rate. A possession's luck is three points times
+makes less expected makes, over the threes taken in it; 0 without a three.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | The season's possession rows with `game_id`, `period` and `possession_number`. |
+| `plays` | `Mapping[int, DataFrame]` |  | Play-by-play rows by ending year with those three columns, `person_id`, `is_field_goal`, `shot_value` and `is_made_shot`: `~sportsdataverse.nba.nba_loaders.load_nba_stats_pbp`. Must hold `season`; up to three seasons before it are read when given, later ones never. Only regular-season games count. WNBA plays carry no `possession_number`, so they don't fit. |
+| `season` | `int` |  | The season's ending year. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of a polars one. |
+
+**Returns**
+
+`possessions` in its own order with one more column: |col_name |types |description | |:---|:---|:---| |`three_point_luck` |`float` |Points from threes less what these shooters usually get from them. |
+
+| col_name | type | description |
+|---|---|---|
+| `three_point_luck` | Float64 | Points the possession's threes brought in above what these shooters usually get from them; 0 without a three. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `plays` has no rows for `season` or no regular-season three in it. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions, three_point_luck
+plays = {y: load_nba_stats_pbp([y - 1]) for y in range(2023, 2027)}  # the loaders take the starting year
+possessions = load_nba_stats_possessions([2025]).filter(pl.col("game_id").str.starts_with("002"))
+possessions = three_point_luck(possessions, plays, 2026)
+print(possessions["three_point_luck"].describe())
+```
+
+### tracking_box_prior {#tracking_box_prior}
+
+`tracking_box_prior(box_prior: 'pl.DataFrame', tracking: 'pl.DataFrame', hustle: 'pl.DataFrame', targets: 'pl.DataFrame', season: 'int', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+A season's box priors with the defensive one corrected by hustle and tracking stats.
+
+The box score sees steals, blocks and rebounds but not who contests, boxes out or protects the rim. Fourteen stats
+of `nba_tracking_value` and `nba_stats_hustle` are read as rates a minute, each player's own padded with 400
+league-average minutes. A ridge learns from the seasons before `season`, and from other players only, how far the
+box prior was off a player's career RAPM. What it predicts for `season` is added to `d_box_prior`. Offense stays
+as it is.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior` for `season` and the seasons before it, as `~sportsdataverse.nba.nba_joint_impact.joint_impact_season` takes them. |
+| `tracking` | `DataFrame` |  | `~sportsdataverse.nba.nba_loaders.load_nba_tracking_value` rows of those seasons. |
+| `hustle` | `DataFrame` |  | `~sportsdataverse.nba.nba_loaders_extra.load_nba_stats_hustle_player` rows of those seasons, the regular season's totals. |
+| `targets` | `DataFrame` |  | `~sportsdataverse.nba.nba_box_prior.career_rapm_target` over earlier seasons only, centered on `season`. The tests used 2013-14 to the season before. |
+| `season` | `int` |  | The season's ending year. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of a polars one. |
+
+**Returns**
+
+The rows of `box_prior` for `season`, `d_box_prior` corrected, with one more column. Fewer than three seasons to learn from (before 2018-19), or a player without tracking stats, gives a correction of 0. |col_name |types |description | |:---|:---|:---| |`d_tracking_correction` |`float` |What was added to `d_box_prior`, points per 100 possessions. |
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `season` | Int64 | Ending year of the season. |
+| `o_box_prior` | Float64 | Offensive box prior, as it was given. |
+| `d_box_prior` | Float64 | Defensive box prior with the correction added, points per 100 possessions (positive = good defense). |
+| `d_tracking_correction` | Float64 | What the hustle and tracking stats added to the defensive box prior, points per 100 possessions. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `targets` holds `season` or a later one: it would tell the answer. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import (
+    load_nba_player_impact, load_nba_stats_hustle_player, load_nba_stats_possessions,
+    load_nba_tracking_value, nba_player_ages, tracking_box_prior
+)
+from sportsdataverse.nba.nba_box_prior import career_rapm_target, season_gram
+past = range(2014, 2026)
+grams = {
+    y: season_gram(load_nba_stats_possessions([y - 1]).filter(pl.col("game_id").str.starts_with("002")))
+    for y in past
+}
+ages = pl.concat(nba_player_ages(f"{y - 1}-{y % 100}").with_columns(season=pl.lit(y)) for y in past)
+targets = career_rapm_target(grams, ages, seasons=past, center=2026)
+years = list(range(2016, 2027))
+prior = load_nba_player_impact(years).filter(pl.col("season_type") == "Regular Season")
+hustle = load_nba_stats_hustle_player([y - 1 for y in years])
+corrected = tracking_box_prior(prior, load_nba_tracking_value(years), hustle, targets, 2026)
+print(corrected.select("player_id", "d_box_prior", "d_tracking_correction").head())
+```
+
 ### train_box_prior {#train_box_prior}
 
 `train_box_prior(panel: 'pl.DataFrame', *, season: 'int', half_life: 'float' = 4.0, alpha: 'float' = 1.0, folds: 'int' = 5) -> 'BoxPriorModel'`

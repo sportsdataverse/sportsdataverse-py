@@ -20,7 +20,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 334 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 336 | — |
 
 ## ESPN {#espn}
 
@@ -201,6 +201,8 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`team_game_rates`](reference/additional/models-and-calculators-5#team_game_rates)
 - [`team_second_chance_box`](reference/additional/models-and-calculators-5#team_second_chance_box)
 - [`team_second_chance_season`](reference/additional/models-and-calculators-5#team_second_chance_season)
+- [`three_point_luck`](reference/additional/models-and-calculators-5#three_point_luck)
+- [`tracking_box_prior`](reference/additional/models-and-calculators-5#tracking_box_prior)
 - [`train_box_prior`](reference/additional/models-and-calculators-5#train_box_prior)
 - [`train_spm`](reference/additional/models-and-calculators-5#train_spm)
 - [`validate_model`](reference/additional/models-and-calculators-5#validate_model)
