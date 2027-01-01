@@ -33,7 +33,7 @@ permissions:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: docs
@@ -88,6 +88,10 @@ jobs:
           DOCUSAURUS_SSG_WORKER_THREAD_COUNT: 2
           DOCUSAURUS_SSG_WORKER_THREAD_TASK_SIZE: 40
           DOCUSAURUS_SSR_CONCURRENCY: 10
+          # `faster` also turns on rspack's persistent cache, which writes 9 GB to node_modules/.cache
+          # that no later run reads, and holds it in memory meanwhile. With it, this build swapped for
+          # most of its time (33 to 35 GB peak, 18 to over 30 min); without it, 21 GB and 14 min, same files.
+          DOCUSAURUS_NO_PERSISTENT_CACHE: "true"
 
       - name: Publish to gh-pages
         # workflow_dispatch from a branch is a build-only check; only main publishes.
