@@ -332,7 +332,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### JointImpactParams {#JointImpactParams}
 
-`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float') -> None`
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0) -> None`
 
 Settings of the filter, each for one side of the ball, in points per 100 possessions.
 
@@ -353,12 +353,13 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `drift` | `float` |  | Yearly change at every age. |
 | `growth` | `float` |  | Yearly gain per year under 27. |
 | `decline` | `float` |  | Yearly loss per year over 29. |
+| `luck_share` | `float` | `0.0` | Share of a possession's three-point luck taken out of its points. 0, the default, reads the points as they were scored. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a setting is not finite, a variance or `noise_scale` is not positive, or `miss_carry` is outside [0, 1). |
+| `ValueError` | If a setting is not finite, a variance or `noise_scale` is not positive, `miss_carry` is outside [0, 1), or `luck_share` is outside [0, 1]. |
 
 **Example**
 

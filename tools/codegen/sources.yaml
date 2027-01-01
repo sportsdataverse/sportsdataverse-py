@@ -1332,6 +1332,7 @@ categories:
       - sportsdataverse.nba.nba_box_prior
       - sportsdataverse.nba.nba_reml_rapm
       - sportsdataverse.nba.nba_joint_impact
+      - sportsdataverse.nba.nba_joint_impact_inputs
       - sportsdataverse.nba.nba_current_impact
       - sportsdataverse.nba.nba_stat_memory
       - sportsdataverse.nba.nba_stat_combine
