@@ -29,5 +29,6 @@ If one fails, the published blend stays.
 7, 2028 or later with both seasons running into April, and writes `result_{league}.json` here, which blocks a second run.
 Commit that file whatever it says.
 
-Seasons already read: 2013 to 2019 chose everything. 2020 to 2022 were read twice. 2023 to 2026 were used up by
+Seasons already read: 2013 to 2019 chose everything. 2020 to 2022 were read twice, and
+scored again after the last fixes without a new choice. 2023 to 2026 were used up by
 earlier ratings and are refused by `score`. No setting is fitted to another site's rating.
