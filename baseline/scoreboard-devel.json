@@ -1169,6 +1169,7 @@
       "sportsdataverse/nba/nba_game_story.py",
       "sportsdataverse/nba/nba_inside_the_game.py",
       "sportsdataverse/nba/nba_joint_impact.py",
+      "sportsdataverse/nba/nba_joint_impact_inputs.py",
       "sportsdataverse/nba/nba_lineup_seasons.py",
       "sportsdataverse/nba/nba_lineups.py",
       "sportsdataverse/nba/nba_live.py",

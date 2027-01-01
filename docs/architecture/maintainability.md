@@ -61,7 +61,7 @@ The full gate includes 1,549 paths across the library and tooling.
 | `mbb` | 118 | 118 |
 | `mlb` | 55 | 55 |
 | `mma` | 4 | 4 |
-| `nba` | 122 | 122 |
+| `nba` | 123 | 123 |
 | `nbagl` | 4 | 4 |
 | `nfl` | 107 | 107 |
 | `nhl` | 46 | 46 |

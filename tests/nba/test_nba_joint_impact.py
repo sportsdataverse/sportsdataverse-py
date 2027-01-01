@@ -17,6 +17,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nba.nba_joint_impact import (
+    JOINT_IMPACT_OPTIONAL_PARAMS,
     JOINT_IMPACT_PARAMS,
     JOINT_IMPACT_SCHEMA,
     JOINT_IMPACT_STATE_SCHEMA,
@@ -230,4 +231,11 @@ def test_nothing_to_rate_and_bad_input(halves, box, ages) -> None:
 @pytest.mark.parametrize(("league", "league_id"), [("nba", "00"), ("wnba", "10")])
 def test_the_settings_are_the_fitted_ones(league: str, league_id: str) -> None:
     saved = json.loads((_TOOL / f"result_{league}.json").read_text(encoding="utf-8"))
-    assert asdict(JOINT_IMPACT_PARAMS[league_id]) == pytest.approx(saved["settings"])
+    settings = asdict(JOINT_IMPACT_PARAMS[league_id])
+    assert settings.pop("luck_share") == 0  # off: the published fit has thirteen settings
+    assert settings == pytest.approx(saved["settings"])
+
+
+def test_the_optional_settings_are_the_fitted_ones() -> None:
+    saved = json.loads((_TOOL / "result_nba_optional.json").read_text(encoding="utf-8"))
+    assert asdict(JOINT_IMPACT_OPTIONAL_PARAMS) == pytest.approx(saved["settings"])
