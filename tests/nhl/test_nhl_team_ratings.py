@@ -9,6 +9,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.nhl.nhl_prediction_constants import get_constants
 from sportsdataverse.nhl.nhl_team_ratings import _ratings_from_game_rates, adjust_rate_opponent, team_game_xg_rates
 
 
@@ -336,4 +337,4 @@ def test_goal_ratings_sit_on_the_even_strength_level():
     rates = pl.read_parquet(Path(__file__).parents[1] / "fixtures/nhl_prediction/team_xg_2023.parquet")
     out = _ratings_from_game_rates(rates, "nhl")
     for col in ("adj_gf", "adj_ga"):
-        assert abs(out[col].mean() - rates["gf"].mean()) < 0.05
+        assert abs(out[col].mean() - get_constants("nhl").avg_xgf) < 0.01

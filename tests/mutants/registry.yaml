@@ -19910,3 +19910,29 @@
   test: tests/nfl/test_nfl_declined_beside_enforced.py
   expected: kill
   note: "A declined foul would put the ball back at the snap on a play another foul walked off."
+
+- id: nhl-goal-ratings-all-goals-level
+  group: hockey-goal-rating-level
+  finding: ACC-2026-0718
+  file: sportsdataverse/nhl/nhl_team_ratings.py
+  snippet: |2-
+            against_col="ga",
+            hfa=const.hfa,
+            avg=const.avg_xgf,
+  mutant: |2-
+            against_col="ga",
+            hfa=const.hfa,
+            avg=const.avg_total_goals / 2.0,
+  test: tests/nhl/test_nhl_team_ratings.py -k "even_strength_level"
+  expected: kill
+  note: "Even-strength goal ratings would center on half of all goals, about a goal too high."
+
+- id: pwhl-goal-ratings-all-goals-level
+  group: hockey-goal-rating-level
+  finding: ACC-2026-0718
+  file: sportsdataverse/pwhl/pwhl_xg_proxy.py
+  snippet: 'for_col="gf", against_col="ga", hfa=const.hfa, avg=const.avg_xgf'
+  mutant: 'for_col="gf", against_col="ga", hfa=const.hfa, avg=const.avg_total_goals / 2.0'
+  test: tests/pwhl/test_pwhl_xg_proxy_oracle.py -k "even_strength_level"
+  expected: kill
+  note: "The same fault in the PWHL table."
