@@ -119,6 +119,7 @@ class JointImpactParams:
         decline: Yearly loss per year over 29.
         luck_share: Share of a possession's ``three_point_luck`` taken out of its points. This setting and every one
             below, down to ``projection_share``, is 0 by default, which leaves its step out.
+        free_throw_share: Share of a possession's ``free_throw_luck`` taken out of its points.
         context_share: Share of a possession's ``context_points`` taken out of its points.
         recency_share: How far a possession's weight follows its ``recency``, from 0 (all count the same) to 1.
         playoff_share: Weight of a possession marked ``playoffs``. Such rows never count as the season's possessions.
@@ -139,7 +140,7 @@ class JointImpactParams:
 
     Raises:
         ValueError: If a setting is not finite, a variance, ``noise_scale`` or a spread is not positive, ``miss_carry``
-            is outside [0, 1), or one of the four shares of points and possessions is outside [0, 1].
+            is outside [0, 1), or one of the five shares of points and possessions is outside [0, 1].
 
     Example:
         The NBA's settings with a skill that moves twice as fast::
@@ -173,6 +174,7 @@ class JointImpactParams:
     growth: float
     decline: float
     luck_share: float = 0.0
+    free_throw_share: float = 0.0
     context_share: float = 0.0
     recency_share: float = 0.0
     playoff_share: float = 0.0
@@ -195,7 +197,7 @@ class JointImpactParams:
             raise ValueError("the variances, noise_scale and the spreads must be positive")
         if not 0 <= self.miss_carry < 1:
             raise ValueError(f"miss_carry must be in [0, 1), got {self.miss_carry}")
-        for name in ("luck_share", "context_share", "recency_share", "playoff_share"):
+        for name in ("luck_share", "free_throw_share", "context_share", "recency_share", "playoff_share"):
             if not 0 <= getattr(self, name) <= 1:
                 raise ValueError(f"{name} must be in [0, 1], got {getattr(self, name)}")
 
@@ -259,7 +261,8 @@ JOINT_IMPACT_OPTIONAL_PARAMS: JointImpactParams = JointImpactParams(
 
 #: NBA settings with every optional step on, fitted together by ``tools/models/joint_impact/every_step.py`` on the same
 #: seasons. Use them only with all the inputs the steps read: possessions through
-#: :func:`~sportsdataverse.nba.nba_joint_impact_inputs.three_point_luck` and
+#: :func:`~sportsdataverse.nba.nba_joint_impact_inputs.three_point_luck`,
+#: :func:`~sportsdataverse.nba.nba_joint_impact_inputs.free_throw_luck` and
 #: :func:`~sportsdataverse.nba.nba_joint_impact_steps.lineup_context`, a box prior put together with
 #: :data:`~sportsdataverse.nba.nba_joint_impact_steps.FULL_BOX_AMOUNTS` and with next season's columns, who changed teams,
 #: and the players' draft slots and heights.
@@ -322,8 +325,12 @@ class _Moments:
         return _Moments(*(a + share * b for a, b in zip(vars(self).values(), vars(other).values(), strict=True)))
 
 
-#: Responses in points times 100: the points, then what ``luck_share`` and ``context_share`` can take out of them.
-_RESPONSES: tuple[tuple[str, str], ...] = (("luck_share", "three_point_luck"), ("context_share", "context_points"))
+#: Responses in points times 100: the points, then what each of these shares can take out of them.
+_RESPONSES: tuple[tuple[str, str], ...] = (
+    ("luck_share", "three_point_luck"),
+    ("free_throw_share", "free_throw_luck"),
+    ("context_share", "context_points"),
+)
 
 #: Possession weights by setting and column.
 _WEIGHTS: tuple[tuple[str, str], ...] = (("recency_share", "recency"), ("playoff_share", "playoffs"))

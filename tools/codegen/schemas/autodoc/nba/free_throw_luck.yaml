@@ -1,0 +1,7 @@
+schema: free_throw_luck
+kind: dataframe
+hand_authored: true
+columns:
+- name: free_throw_luck
+  type: double
+  description: ''

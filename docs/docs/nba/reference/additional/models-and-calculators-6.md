@@ -105,9 +105,9 @@ prior = apply_box_prior(features, model)
 
 ### shot_mix_games {#shot_mix_games}
 
-`shot_mix_games(plays: 'pl.DataFrame', player_logs: 'pl.DataFrame') -> 'pl.DataFrame'`
+`shot_mix_games(plays: 'pl.DataFrame', player_logs: 'pl.DataFrame', *, travel: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
 
-Home court, rest, opponent and shot places of every player-game.
+Home court, rest, travel, opponent and shot places of every player-game.
 
 **Parameters**
 
@@ -115,10 +115,11 @@ Home court, rest, opponent and shot places of every player-game.
 |---|---|---|---|
 | `plays` | `DataFrame` |  | Play-by-play rows with `game_id`, `person_id`, `is_field_goal`, `is_made_shot`, `shot_value`, `shot_distance`, `y_legacy`, `is_assisted`, `is_putback`, `is_tip` and `sub_type` (`~sportsdataverse.nba.nba_loaders_extra.load_nba_stats_pbp`). |
 | `player_logs` | `DataFrame` |  | Player game logs of the same games: `game_id`, `game_date`, `matchup`, `player_id`, `team_id` and the box counts. Rest is read from the games given, so give whole seasons. |
+| `travel` | `DataFrame \| None` | `None` | One row per team and game with `game_id`, `team_id` (NBA ids) and `travel_km`, the distance from the team's game before: `~sportsdataverse.nba.nba_rest_travel.team_game_rest_travel` from 2017-18 on. Without it, or for a game it lacks, travel is null. |
 
 **Returns**
 
-One row per row of `player_logs`: `player_id` (Int64), `game_id` (Utf8), `opponent_id` (Int64), `home`, `back_to_back`, `opponent_back_to_back` and `SHOT_MIX_COUNTS` (Float64).
+One row per row of `player_logs`: `player_id` (Int64), `game_id` (Utf8), `opponent_id` (Int64), `home`, `back_to_back`, `opponent_back_to_back`, `travel` and `opponent_travel` (thousands of km) and `SHOT_MIX_COUNTS` (Float64).
 
 | col_name | type | description |
 |---|---|---|
@@ -128,6 +129,8 @@ One row per row of `player_logs`: `player_id` (Int64), `game_id` (Utf8), `oppone
 | `home` | Float64 | 1 at home, 0 away. |
 | `back_to_back` | Float64 | 1 when the player's team also played the day before. |
 | `opponent_back_to_back` | Float64 | 1 when the other team also played the day before. |
+| `travel` | Float64 | How far the player's team came from its game before, in thousands of km; null when not given. |
+| `opponent_travel` | Float64 | How far the other team came from its game before, in thousands of km; null when not given. |
 | `shots` | Float64 | Field goal tries. |
 | `threes` | Float64 | Three-point tries. |
 | `rim` | Float64 | Two-point tries from 4 feet or closer. |

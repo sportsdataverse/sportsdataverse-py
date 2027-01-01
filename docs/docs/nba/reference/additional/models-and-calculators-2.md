@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: career_blend–league_pbp"
-sidebar_label: "Models and calculators: career_blend–league_pbp"
+title: "NBA — additional Python functions — Models and calculators: career_blend–joint_impact"
+sidebar_label: "Models and calculators: career_blend–joint_impact"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: career_blend–league_pbp — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: career_blend–joint_impact — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: career_blend–league_pbp
+# NBA — additional Python functions — Models and calculators: career_blend–joint_impact
 
 ### career_blend {#career_blend}
 
@@ -685,6 +685,50 @@ combiner = fit_stat_combiner(CombineInputs(games, bio), 2013)
 print(combiner.trained_on)
 ```
 
+### free_throw_luck {#free_throw_luck}
+
+`free_throw_luck(possessions: 'pl.DataFrame', plays: 'Mapping[int, pl.DataFrame]', season: 'int', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Points of each possession that came from free throws going in more or less often than usual.
+
+As `three_point_luck`, for free throws: a shooter's usual rate is over this season and the three before, a
+season older counting 0.6 times as much, after adding 25 free throws at the season's league rate. Technical and
+flagrant ones count too. 0 without a free throw.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | The season's possession rows with `game_id`, `period` and `possession_number`. |
+| `plays` | `Mapping[int, DataFrame]` |  | Play-by-play rows by ending year with those three columns, `person_id`, `action_type` and `description`: `~sportsdataverse.nba.nba_loaders.load_nba_stats_pbp`. Must hold `season`; up to three seasons before it are read when given, later ones never. Only regular-season games count. |
+| `season` | `int` |  | The season's ending year. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of a polars one. |
+
+**Returns**
+
+`possessions` in its own order with one more column: |col_name |types |description | |:---|:---|:---| |`free_throw_luck` |`float` |Points from free throws less what these shooters usually get from them. |
+
+| col_name | type | description |
+|---|---|---|
+| `free_throw_luck` | Float64 | Points the possession's free throws brought in above what these shooters usually get from them; 0 without one. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `plays` has no rows for `season` or no regular-season free throw in it. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import free_throw_luck, load_nba_stats_pbp, load_nba_stats_possessions, three_point_luck
+plays = {y: load_nba_stats_pbp([y - 1]) for y in range(2023, 2027)}  # the loaders take the starting year
+possessions = load_nba_stats_possessions([2025]).filter(pl.col("game_id").str.starts_with("002"))
+possessions = free_throw_luck(three_point_luck(possessions, plays, 2026), plays, 2026)
+print(possessions.select("three_point_luck", "free_throw_luck").describe())
+```
+
 ### game_excitement {#game_excitement}
 
 `game_excitement(scored: 'pl.DataFrame', *, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None, completed: 'bool | None' = None) -> 'dict[str, Any]'`
@@ -1270,40 +1314,4 @@ for season in (2025, 2026):
     ages = nba_player_ages(f"{season - 1}-{season % 100}").with_columns(season=pl.lit(season))
     ratings, belief = joint_impact_season(possessions, box_prior, ages, season, state=belief)
 print(ratings.head())
-```
-
-### league_pbp_functions {#league_pbp_functions}
-
-`league_pbp_functions(league: 'str') -> 'tuple[Callable[..., dict], Callable[[Any, dict], dict]]'`
-
-The ESPN fetch and parse pair for one league: `(espn_<league>_pbp, helper_<league>_pbp)`.
-
-A live processor fetches once (`fetch(game_id, raw=True)`, the summary with its keys
-defaulted and nothing parsed), checks the payload has plays, then parses (`parse(game_id,
-summary)`) and hands the result to `game_page_frames`. Splitting the two keeps an
-upstream failure (fetch) apart from a parsing bug (parse).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `league` | `str` |  | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"`. |
-
-**Returns**
-
-`(fetch, parse)`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league` is not one of the four. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_page import game_page_frames, league_pbp_functions
-fetch, parse = league_pbp_functions("wnba")
-summary = fetch(401726992, raw=True)
-frames = game_page_frames(parse(401726992, summary), league="wnba")
 ```

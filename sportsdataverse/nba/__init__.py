@@ -82,7 +82,11 @@ from sportsdataverse.nba.nba_joint_impact import (  # noqa: F401
     joint_impact_season,
     nba_joint_impact,
 )
-from sportsdataverse.nba.nba_joint_impact_inputs import three_point_luck, tracking_box_prior  # noqa: F401
+from sportsdataverse.nba.nba_joint_impact_inputs import (  # noqa: F401
+    free_throw_luck,
+    three_point_luck,
+    tracking_box_prior,
+)
 from sportsdataverse.nba.nba_joint_impact_steps import (  # noqa: F401
     FULL_BLEND,
     FULL_BOX_AMOUNTS,

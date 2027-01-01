@@ -226,6 +226,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fit_aging_curve](additional/models-and-calculators-2.md#fit_aging_curve) | Fit the aging curve by the delta method: avg YoY rating change grouped by starting age. |
 | [fit_reml_prior_ridge](additional/models-and-calculators-2.md#fit_reml_prior_ridge) | Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML. |
 | [fit_stat_combiner](additional/models-and-calculators-2.md#fit_stat_combiner) | Fit a season's combiner on every earlier season. |
+| [free_throw_luck](additional/models-and-calculators-2.md#free_throw_luck) | Points of each possession that came from free throws going in more or less often than usual. |
 | [game_excitement](additional/models-and-calculators-2.md#game_excitement) | How exciting one game was, with no direction: the game excitement index, lead changes and the biggest swing. |
 | [game_lines](additional/models-and-calculators-2.md#game_lines) | Per ESPN game: opening and closing spread, total and moneylines, the no-vig market WP, and the result. |
 | [game_minutes](additional/models-and-calculators-2.md#game_minutes) | Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime. |
@@ -239,7 +240,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [in_game_features](additional/models-and-calculators-2.md#in_game_features) | Per-play in-game win-probability features from a `load_nba_pbp` frame. |
 | [joint_impact_forecast](additional/models-and-calculators-2.md#joint_impact_forecast) | Next season's rating of anyone who may play in it, also of players who missed this one and of newcomers. |
 | [joint_impact_season](additional/models-and-calculators-2.md#joint_impact_season) | One season's ratings, and the belief to start the next season from. |
-| [league_pbp_functions](additional/models-and-calculators-2.md#league_pbp_functions) | The ESPN fetch and parse pair for one league: `(espn_<league>_pbp, helper_<league>_pbp)`. |
+| [league_pbp_functions](additional/models-and-calculators-3.md#league_pbp_functions) | The ESPN fetch and parse pair for one league: `(espn_<league>_pbp, helper_<league>_pbp)`. |
 | [lineup_context](additional/models-and-calculators-3.md#lineup_context) | What home court and the score explain of each possession, how recent it is, and whether it is a playoff one. |
 | [luck_adjusted_response](additional/models-and-calculators-3.md#luck_adjusted_response) | Attach a per-possession `la_points` expected-points response. |
 | [moved_seasons](additional/models-and-calculators-3.md#moved_seasons) | The seasons each player began with another team than he ended the one before with. |
@@ -279,14 +280,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [raw_game_efficiency](additional/models-and-calculators-5.md#raw_game_efficiency) | Per-team, per-game possessions + raw offensive/defensive rating. |
 | [render_report](additional/models-and-calculators-5.md#render_report) | Render a `ValidationReport` as a human-readable markdown validation card. |
 | [run_current_impact](additional/models-and-calculators-5.md#run_current_impact) | One pass of the filter over `possessions`, snapshotting before each `as_of` date. |
-| [schedule_adjusted_games](additional/models-and-calculators-5.md#schedule_adjusted_games) | The games table with home court, both teams' rest and the opponent taken out of every total. |
+| [schedule_adjusted_games](additional/models-and-calculators-5.md#schedule_adjusted_games) | The games table with home court, both teams' rest and travel, and the opponent taken out of every total. |
 | [score_win_prob](additional/models-and-calculators-5.md#score_win_prob) | Per-play home win probability, its play-to-play delta, and the prior, for one game. |
 | [season_game_excitement](additional/models-and-calculators-5.md#season_game_excitement) | Every game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [season_gram](additional/models-and-calculators-5.md#season_gram) | The `SeasonGram` of a possession frame (rows with a full lineup). |
 | [second_chance_plays](additional/models-and-calculators-5.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
 | [shot_coordinates](additional/models-and-calculators-6.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
 | [shot_mix_features](additional/models-and-calculators-6.md#shot_mix_features) | Where each player's shots came from over a window, for the box prior. |
-| [shot_mix_games](additional/models-and-calculators-6.md#shot_mix_games) | Home court, rest, opponent and shot places of every player-game. |
+| [shot_mix_games](additional/models-and-calculators-6.md#shot_mix_games) | Home court, rest, travel, opponent and shot places of every player-game. |
 | [stat_line](additional/models-and-calculators-6.md#stat_line) | Every player's filtered, league-relative box line as of a date. |
 | [team_game_rates](additional/models-and-calculators-6.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
 | [team_second_chance_box](additional/models-and-calculators-6.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |

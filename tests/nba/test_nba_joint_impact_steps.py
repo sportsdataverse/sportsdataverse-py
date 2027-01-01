@@ -27,7 +27,7 @@ from sportsdataverse.nba.nba_joint_impact import (
     joint_impact_forecast,
     joint_impact_season,
 )
-from sportsdataverse.nba.nba_joint_impact_inputs import three_point_luck
+from sportsdataverse.nba.nba_joint_impact_inputs import free_throw_luck, three_point_luck
 from sportsdataverse.nba.nba_joint_impact_steps import (
     BLEND_POSS,
     adjusted_points,
@@ -47,6 +47,7 @@ P = JOINT_IMPACT_PARAMS["00"]
 EVERY = replace(
     P,
     luck_share=0.7,
+    free_throw_share=0.9,
     context_share=0.4,
     recency_share=0.5,
     playoff_share=0.6,
@@ -93,7 +94,8 @@ def rows(slice_, logs) -> pl.DataFrame:
         2023: _read("nba_joint_impact_inputs/nba_threes_2023"),
         2024: _read("nba_joint_impact_inputs/nba_play_by_play_2024_slice"),
     }
-    return three_point_luck(lineup_context(slice_, logs), plays, 2024)
+    free = plays | {2023: _read("nba_joint_impact_inputs/nba_free_throws_2023")}
+    return free_throw_luck(three_point_luck(lineup_context(slice_, logs), plays, 2024), free, 2024)
 
 
 @pytest.fixture(scope="module")
@@ -101,7 +103,7 @@ def early() -> pl.DataFrame:
     """Twelve other games, taken as the season before: some players of ``rows`` are in them, some are new."""
     poss = _read("bb_box_prior_v2/nba_possessions_2024_slice")
     return poss.filter(pl.col("game_id").is_in(poss["game_id"].unique().sort()[-12:].to_list())).with_columns(
-        three_point_luck=pl.lit(0.0), context_points=pl.lit(0.0), recency=pl.lit(1.0), playoffs=pl.lit(False)
+        three_point_luck=pl.lit(0.0), free_throw_luck=pl.lit(0.0), context_points=pl.lit(0.0), recency=pl.lit(1.0), playoffs=pl.lit(False)
     )
 
 
@@ -181,13 +183,13 @@ def test_context_in_any_row_order_and_with_a_date(slice_, logs) -> None:
 
 
 def test_points_without_the_shares(rows) -> None:
-    got = adjusted_points(rows, luck_share=0.75, context_share=0.5)
-    want = rows["points"] - 0.75 * rows["three_point_luck"] - 0.5 * rows["context_points"]
+    got = adjusted_points(rows, luck_share=0.75, free_throw_share=0.25, context_share=0.5)
+    luck = 0.75 * rows["three_point_luck"] + 0.25 * rows["free_throw_luck"]
+    want = rows["points"] - luck - 0.5 * rows["context_points"]
     np.testing.assert_allclose(got["points"], want, rtol=0, atol=1e-12)
     assert got.drop("points").equals(rows.drop("points"))
-    assert (
-        adjusted_points(rows.drop("three_point_luck", "context_points"))["points"].to_list() == rows["points"].to_list()
-    )
+    bare = rows.drop("three_point_luck", "free_throw_luck", "context_points")
+    assert adjusted_points(bare)["points"].to_list() == rows["points"].to_list()
     a, b = season_gram(rows), season_gram(got)
     assert np.array_equal(a.gram, b.gram) and not np.allclose(a.xty, b.xty)
 
@@ -255,9 +257,7 @@ def test_every_setting_at_once_is_one_solve(rows, two, box, ages, players) -> No
     ids, design, _ = _dense(rows)  # playoff possessions count too, for the players of the regular season
     keep = np.isin(ids, pids)
     design = design[:, np.r_[keep, keep]]
-    points = adjusted_points(
-        rows.with_columns(pl.col("three_point_luck").fill_null(0.0)), luck_share=0.7, context_share=0.4
-    )
+    points = adjusted_points(rows, luck_share=0.7, free_throw_share=0.9, context_share=0.4)
     y = points["points"].to_numpy() * 100
     w = np.where(rows["playoffs"], p.playoff_share, 1 + p.recency_share * (rows["recency"].to_numpy() - 1))
     x = design - (w @ design) / w.sum()
@@ -332,6 +332,7 @@ def test_spreads_change_standard_deviations_only(rows, two, box, ages, players) 
     ("share", "column"),
     [
         ("luck_share", "three_point_luck"),
+        ("free_throw_share", "free_throw_luck"),
         ("context_share", "context_points"),
         ("recency_share", "recency"),
         ("playoff_share", "playoffs"),
@@ -343,7 +344,7 @@ def test_a_share_needs_its_column_and_does_nothing_at_zero(rows, box, ages, shar
         joint_impact_season(rows.drop(column), box, ages, 2024, params=on)
     regular = rows.filter(~pl.col("playoffs"))
     plain = joint_impact_season(
-        regular.select(pl.exclude("three_point_luck", "context_points", "recency", "playoffs")), box, ages, 2024
+        regular.drop("three_point_luck", "free_throw_luck", "context_points", "recency", "playoffs"), box, ages, 2024
     )[0]
     off = joint_impact_season(rows, box, ages, 2024)[0].sort("player_id")
     for c in ("joint_impact", "joint_impact_sd", "projected_rating"):
@@ -363,7 +364,7 @@ def test_a_hole_in_a_column_that_is_not_used(rows, box, ages, column) -> None:
 
 def test_settings_that_need_players_say_so(rows, two, box, ages, players) -> None:
     before = two[1]
-    assert len(OPTIONAL) == 15
+    assert len(OPTIONAL) == 16
     for p, gone in ((replace(P, move_speed=0.5), "moved_seasons"), (replace(P, entry_draft=1.0), "draft_pick")):
         with pytest.raises(ValueError, match=gone):
             joint_impact_season(rows, box, ages, 2024, state=before, params=p)

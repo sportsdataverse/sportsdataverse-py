@@ -5,8 +5,8 @@ are added here. Where his shots come from says what kind of player he is, and a 
 should be pulled toward centers who shoot like him rather than toward the league. And a game at home, without rest
 or against a team that gives up rebounds isn't the same evidence as any other.
 
-1. :func:`shot_mix_games` -- per player-game: home court, rest, opponent, and where his shots came from.
-2. :func:`schedule_adjusted_games` -- the games table with home court, rest and the opponent taken out.
+1. :func:`shot_mix_games` -- per player-game: home court, rest, travel, opponent, and where his shots came from.
+2. :func:`schedule_adjusted_games` -- the games table with home court, rest, travel and the opponent taken out.
 3. :class:`RoleInputs` -- :class:`~sportsdataverse.nba.nba_stat_combine.CombineInputs` with what the role says to
    expect, the player's form against that, and his free throws. ``fit_stat_combiner`` and ``combined_stat_line``
    take it as they are.
@@ -69,6 +69,15 @@ OPPONENT_PAD: dict[str, float] = {
 #: How many times more a player's own form is padded when it is measured against his role instead of the league.
 ROLE_PADS: tuple[float, ...] = (1.0, 2.0, 4.0, 8.0, 16.0, 32.0)
 
+#: What each schedule column is on average, in thousands of km for travel. A game without one counts as average.
+_SCHEDULE: dict[str, float] = {
+    "home": 0.5,
+    "back_to_back": 0.2,
+    "opponent_back_to_back": 0.2,
+    "travel": 0.9,
+    "opponent_travel": 0.9,
+}
+
 _ROLE_RIDGE = 0.003
 _CHUNK = 50000
 _COLUMNS = [*SHOT_MIX_COUNTS, "off_poss"]
@@ -79,8 +88,10 @@ def _game_id() -> pl.Expr:
     return pl.col("game_id").cast(pl.Utf8).str.zfill(10)
 
 
-def shot_mix_games(plays: pl.DataFrame, player_logs: pl.DataFrame) -> pl.DataFrame:
-    """Home court, rest, opponent and shot places of every player-game.
+def shot_mix_games(
+    plays: pl.DataFrame, player_logs: pl.DataFrame, *, travel: pl.DataFrame | None = None
+) -> pl.DataFrame:
+    """Home court, rest, travel, opponent and shot places of every player-game.
 
     Args:
         plays: Play-by-play rows with ``game_id``, ``person_id``, ``is_field_goal``, ``is_made_shot``, ``shot_value``,
@@ -88,10 +99,14 @@ def shot_mix_games(plays: pl.DataFrame, player_logs: pl.DataFrame) -> pl.DataFra
             (:func:`~sportsdataverse.nba.nba_loaders_extra.load_nba_stats_pbp`).
         player_logs: Player game logs of the same games: ``game_id``, ``game_date``, ``matchup``, ``player_id``,
             ``team_id`` and the box counts. Rest is read from the games given, so give whole seasons.
+        travel: One row per team and game with ``game_id``, ``team_id`` (NBA ids) and ``travel_km``, the distance from
+            the team's game before: :func:`~sportsdataverse.nba.nba_rest_travel.team_game_rest_travel` from 2017-18 on.
+            Without it, or for a game it lacks, travel is null.
 
     Returns:
         One row per row of ``player_logs``: ``player_id`` (Int64), ``game_id`` (Utf8), ``opponent_id`` (Int64),
-        ``home``, ``back_to_back``, ``opponent_back_to_back`` and :data:`SHOT_MIX_COUNTS` (Float64).
+        ``home``, ``back_to_back``, ``opponent_back_to_back``, ``travel`` and ``opponent_travel`` (thousands of km) and
+        :data:`SHOT_MIX_COUNTS` (Float64).
 
     Example:
         A season's games::
@@ -141,19 +156,24 @@ def shot_mix_games(plays: pl.DataFrame, player_logs: pl.DataFrame) -> pl.DataFra
             .cast(pl.Float64)
         )
     )
-    other = teams.select("game_id", opponent_id="team_id", opponent_back_to_back="back_to_back")
+    if travel is None:
+        teams = teams.with_columns(travel=pl.lit(None, pl.Float64))
+    else:
+        trips = travel.select(_game_id(), pl.col("team_id").cast(pl.Int64), travel=pl.col("travel_km") / 1000.0)
+        teams = teams.join(trips, on=["game_id", "team_id"], how="left", validate="1:1")
+    other = teams.select(
+        "game_id", opponent_id="team_id", opponent_back_to_back="back_to_back", opponent_travel="travel"
+    )
     teams = (
         teams.join(other, on="game_id")
         .filter(pl.col("opponent_id") != pl.col("team_id"))
-        .select("game_id", "team_id", "opponent_id", "back_to_back", "opponent_back_to_back")
+        .select("game_id", "team_id", "opponent_id", *(c for c in _SCHEDULE if c != "home"))
     )
     return (
         logs.join(teams, on=["game_id", "team_id"], how="left", maintain_order="left", validate="m:1")
         .join(shots, on=["game_id", "player_id"], how="left", maintain_order="left")
         .with_columns(pl.col(SHOT_MIX_COUNTS).fill_null(0.0))
-        .select(
-            *("player_id", "game_id", "opponent_id", "home", "back_to_back", "opponent_back_to_back"), *SHOT_MIX_COUNTS
-        )
+        .select("player_id", "game_id", "opponent_id", *_SCHEDULE, *SHOT_MIX_COUNTS)
     )
 
 
@@ -192,11 +212,11 @@ def schedule_adjusted_games(
     opponent_pad: Mapping[str, float] = OPPONENT_PAD,
     warm_up: int = 4,
 ) -> pl.DataFrame:
-    """The games table with home court, both teams' rest and the opponent taken out of every total.
+    """The games table with home court, both teams' rest and travel, and the opponent taken out of every total.
 
-    Each game is compared with what the player's earlier games said to expect. What is left is explained by home court
-    and back-to-backs, with effects from earlier seasons, and by the opponent, with what it allowed on earlier days of
-    the season. Both are taken out, and once more with the cleaned totals as the history.
+    Each game is compared with what the player's earlier games said to expect. What is left is explained by home
+    court, back-to-backs and travel, with effects from earlier seasons, and by the opponent, with what it allowed on
+    earlier days of the season. Both are taken out, and once more with the cleaned totals as the history.
 
     Args:
         games: :func:`~sportsdataverse.nba.nba_stat_memory.player_stat_games` output.
@@ -219,13 +239,7 @@ def schedule_adjusted_games(
     _only_kalman(kalman)
     seq = GameSequence(games)
     at = _aligned(games, mix)
-    design = np.column_stack(
-        [
-            at["home"].fill_null(0.5).to_numpy() - 0.5,
-            at["back_to_back"].fill_null(0.2).to_numpy() - 0.2,
-            at["opponent_back_to_back"].fill_null(0.2).to_numpy() - 0.2,
-        ]
-    )
+    design = np.column_stack([at[c].fill_null(usual).to_numpy() - usual for c, usual in _SCHEDULE.items()])
     key = at.select(pl.struct("opponent_id", season=pl.Series(seq.season)).rank("dense").alias("key"))["key"]
     known = at["opponent_id"].is_not_null().to_numpy()
     again = np.r_[False, seq.pid[1:] == seq.pid[:-1]] if seq.pid.size else np.zeros(0, dtype=bool)

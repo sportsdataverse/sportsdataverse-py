@@ -120,6 +120,31 @@ def test_home_rest_and_opponent(plays, logs) -> None:
     assert 0.1 < joined["back_to_back"].mean() < 0.4
 
 
+def test_travel_of_both_teams(plays, logs) -> None:
+    trips = _read("nba_stat_role/travel_2013_slice")
+    km = {(r["game_id"], r["team_id"]): r["travel_km"] for r in trips.iter_rows(named=True)}
+    got = shot_mix_games(plays, logs, travel=trips)
+    for r, team in zip(got.iter_rows(named=True), logs["team_id"], strict=True):
+        assert r["travel"] == pytest.approx(km[r["game_id"], team] / 1000, rel=1e-12)
+        assert r["opponent_travel"] == pytest.approx(km[r["game_id"], r["opponent_id"]] / 1000, rel=1e-12)
+    assert got["travel"].max() > 2 and (got["travel"] == 0).any()
+    without = shot_mix_games(plays, logs)
+    both = ["travel", "opponent_travel"]
+    assert without.schema == got.schema and without.drop(both).equals(got.drop(both))
+    assert without["travel"].is_null().all() and without["opponent_travel"].is_null().all()
+
+
+def test_travel_moves_little_and_none_is_average(games, mix) -> None:
+    """The most a game's points move for travel on this slice is 0.34; the whole schedule step moves one by 2.26."""
+    both = pl.col("travel", "opponent_travel")
+    have, none, usual = (
+        schedule_adjusted_games(games, m, warm_up=1)["pts_x"].to_numpy()
+        for m in (mix, mix.with_columns(both * None), mix.with_columns(both * 0 + 0.9))
+    )
+    np.testing.assert_allclose(none, usual, rtol=0, atol=1e-9)
+    assert 0.2 < np.abs(have - none).max() < 0.5 < 2 < np.abs(none - games["pts_x"].to_numpy()).max()
+
+
 def test_the_schedule_taken_out_by_hand(games, mix) -> None:
     """Points, both passes, with plain loops over the opponent's earlier days."""
     got = schedule_adjusted_games(games, mix, warm_up=1)
@@ -127,7 +152,13 @@ def test_the_schedule_taken_out_by_hand(games, mix) -> None:
     seq = GameSequence(games)
     at = games.select("player_id", "game_id").join(mix, on=["player_id", "game_id"], how="left", maintain_order="left")
     z = np.column_stack(
-        [at["home"].to_numpy() - 0.5, at["back_to_back"].to_numpy() - 0.2, at["opponent_back_to_back"].to_numpy() - 0.2]
+        [
+            at["home"].to_numpy() - 0.5,
+            at["back_to_back"].to_numpy() - 0.2,
+            at["opponent_back_to_back"].to_numpy() - 0.2,
+            at["travel"].to_numpy() - 0.9,
+            at["opponent_travel"].to_numpy() - 0.9,
+        ]
     )
     x, n = games["pts_x"].to_numpy(), games["pts_n"].to_numpy()
     first = ~np.r_[False, seq.pid[1:] == seq.pid[:-1]]

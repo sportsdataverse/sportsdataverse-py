@@ -689,11 +689,11 @@ One pass of the filter over `possessions`, snapshotting before each `as_of` date
 
 `schedule_adjusted_games(games: 'pl.DataFrame', mix: 'pl.DataFrame', *, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}, opponent_pad: 'Mapping[str, float]' = {'pts': 100.0, 'fga': 100.0, 'fg3a': 100.0, 'fta': 100.0, 'ast': 100.0, 'oreb': 300.0, 'tov': 100.0, 'dreb': 100.0, 'stl': 300.0, 'blk': 100.0, 'pf': 100.0, 'fg3_pct': 1000.0, 'mpg': 10000.0}, warm_up: 'int' = 4) -> 'pl.DataFrame'`
 
-The games table with home court, both teams' rest and the opponent taken out of every total.
+The games table with home court, both teams' rest and travel, and the opponent taken out of every total.
 
-Each game is compared with what the player's earlier games said to expect. What is left is explained by home court
-and back-to-backs, with effects from earlier seasons, and by the opponent, with what it allowed on earlier days of
-the season. Both are taken out, and once more with the cleaned totals as the history.
+Each game is compared with what the player's earlier games said to expect. What is left is explained by home
+court, back-to-backs and travel, with effects from earlier seasons, and by the opponent, with what it allowed on
+earlier days of the season. Both are taken out, and once more with the cleaned totals as the history.
 
 **Parameters**
 
@@ -716,19 +716,19 @@ the season. Both are taken out, and once more with the cleaned totals as the his
 | `game_date` | Date | Date of the game. |
 | `season` | Int64 | Season (end year) of the game. |
 | `team_id` | Int64 | NBA stats id of the team the player played for in the game. |
-| `pts_x` | Float64 | Points in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `fga_x` | Float64 | Field goal attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `fg3a_x` | Float64 | Three-point attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `fta_x` | Float64 | Free throw attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `ast_x` | Float64 | Assists in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `oreb_x` | Float64 | Offensive rebounds in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `tov_x` | Float64 | Turnovers in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `dreb_x` | Float64 | Defensive rebounds in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `stl_x` | Float64 | Steals in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `blk_x` | Float64 | Blocks in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `pf_x` | Float64 | Personal fouls in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
-| `fg3_pct_x` | Float64 | Three-pointers made minus the league three-point percentage times the player's attempts in the game, with home court, both teams' rest and the opponent taken out. |
-| `mpg_x` | Float64 | Minutes in the game minus the league's minutes per player-game, with home court, both teams' rest and the opponent taken out. |
+| `pts_x` | Float64 | Points in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `fga_x` | Float64 | Field goal attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `fg3a_x` | Float64 | Three-point attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `fta_x` | Float64 | Free throw attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `ast_x` | Float64 | Assists in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `oreb_x` | Float64 | Offensive rebounds in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `tov_x` | Float64 | Turnovers in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `dreb_x` | Float64 | Defensive rebounds in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `stl_x` | Float64 | Steals in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `blk_x` | Float64 | Blocks in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `pf_x` | Float64 | Personal fouls in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and travel, and the opponent taken out. |
+| `fg3_pct_x` | Float64 | Three-pointers made minus the league three-point percentage times the player's attempts in the game, with home court, both teams' rest and travel, and the opponent taken out. |
+| `mpg_x` | Float64 | Minutes in the game minus the league's minutes per player-game, with home court, both teams' rest and travel, and the opponent taken out. |
 | `pts_n` | Float64 | Offensive on-court possessions of the player in the game. |
 | `fga_n` | Float64 | Offensive on-court possessions of the player in the game. |
 | `fg3a_n` | Float64 | Offensive on-court possessions of the player in the game. |

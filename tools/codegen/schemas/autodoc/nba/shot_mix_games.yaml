@@ -20,6 +20,12 @@ columns:
 - name: opponent_back_to_back
   type: double
   description: ''
+- name: travel
+  type: double
+  description: ''
+- name: opponent_travel
+  type: double
+  description: ''
 - name: shots
   type: double
   description: ''

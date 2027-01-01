@@ -20,7 +20,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 351 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 352 | — |
 
 ## ESPN {#espn}
 
@@ -151,6 +151,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`fit_aging_curve`](reference/additional/models-and-calculators-2#fit_aging_curve)
 - [`fit_reml_prior_ridge`](reference/additional/models-and-calculators-2#fit_reml_prior_ridge)
 - [`fit_stat_combiner`](reference/additional/models-and-calculators-2#fit_stat_combiner)
+- [`free_throw_luck`](reference/additional/models-and-calculators-2#free_throw_luck)
 - [`game_excitement`](reference/additional/models-and-calculators-2#game_excitement)
 - [`game_lines`](reference/additional/models-and-calculators-2#game_lines)
 - [`game_minutes`](reference/additional/models-and-calculators-2#game_minutes)
@@ -164,7 +165,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`in_game_features`](reference/additional/models-and-calculators-2#in_game_features)
 - [`joint_impact_forecast`](reference/additional/models-and-calculators-2#joint_impact_forecast)
 - [`joint_impact_season`](reference/additional/models-and-calculators-2#joint_impact_season)
-- [`league_pbp_functions`](reference/additional/models-and-calculators-2#league_pbp_functions)
+- [`league_pbp_functions`](reference/additional/models-and-calculators-3#league_pbp_functions)
 - [`lineup_context`](reference/additional/models-and-calculators-3#lineup_context)
 - [`luck_adjusted_response`](reference/additional/models-and-calculators-3#luck_adjusted_response)
 - [`moved_seasons`](reference/additional/models-and-calculators-3#moved_seasons)
