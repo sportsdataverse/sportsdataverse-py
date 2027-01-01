@@ -41,6 +41,14 @@ The fix is a correction of units, so it has to show that the fault is real, that
 
 If one fails, say which, and change no floor.
 
+## Seasons held back for other tests
+
+- **Women's 2027 is not loaded at all.** Its regular season through January 31 is the one-time test of the women's `hfa` refit, scored
+  on or after February 2, 2027, and nothing about the women's home edge ships before that. That test rebuilds the ratings with `hfa`
+  in the engine, so `home_edge` has to stay unset for women until it has run.
+- **Men's 2027 is used for one thing only:** how far the ratings move. Neither the edge nor any miss is measured on it.
+- 2023 to 2026 get no forecast score here. Their edge per season is described, after the constant is set.
+
 ## Described, never chosen on
 
 How far each team's rating and rank moves in every published season, and which teams move most; what the constant
