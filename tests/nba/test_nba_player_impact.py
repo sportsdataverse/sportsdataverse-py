@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._common.league_context import MIN_COHORT_PLAYERS
-from sportsdataverse._common.rate_gates import ON_OFF_MIN_N
+from sportsdataverse._common.rate_gates import IMPACT_MIN_N, ON_OFF_MIN_N
 from sportsdataverse.nba import nba_player_impact_context, nba_player_impact_league_averages
 from sportsdataverse.nba.nba_player_impact import IMPACT_LOWER_IS_BETTER, IMPACT_RANKED
 
@@ -48,23 +48,32 @@ def test_n_is_the_possessions_of_the_metric_side(ranked) -> None:
         assert (out[f"{m}_n"] == want).all(), m
 
 
-def test_a_rating_is_ranked_exactly_when_its_n_reaches_the_side_gate(ranked) -> None:
-    """Ranked <=> finite metric and <m>_n >= the same side's on-court gate; war (a count) is ungated.
-    Observed on the 2024-25 NBA regular season: 298 o_rapm / 305 d_rapm / 314 rapm of 569 ranked;
-    2025 WNBA 131 / 92 / 121 of 181. No playoff run reaches a gate."""
+def test_a_rating_is_ranked_exactly_when_its_n_reaches_its_gate(ranked) -> None:
+    """Ranked <=> finite metric and <m>_n >= the rating's own gate, or the same side's on-court gate where it has
+    none; war (a count) is ungated. Observed on the 2024-25 NBA regular season (569 players) and 2025 WNBA (181)."""
     lg, _, out = ranked
     rs = out.filter(pl.col("season_type") == "Regular Season")
     for m, side in IMPACT_RANKED.items():
-        gate = 0 if m == "war" else ON_OFF_MIN_N[lg][_SIDE_GATE[side]]
+        gate = 0 if m == "war" else IMPACT_MIN_N[lg].get(m, ON_OFF_MIN_N[lg][_SIDE_GATE[side]])
         eligible = (pl.col(f"{m}_n") >= gate) & pl.col(m).is_finite()
         assert rs.filter(eligible).height >= MIN_COHORT_PLAYERS, m
         assert rs.filter(eligible & pl.col(f"{m}_rank").is_null()).height == 0, m
         assert rs.filter(~eligible & pl.col(f"{m}_rank").is_not_null()).height == 0, m
-    counts = {m: rs[f"{m}_rank"].count() for m in ("o_rapm", "d_rapm", "rapm", "war")}
-    assert counts == {"nba": {"o_rapm": 298, "d_rapm": 305, "rapm": 314, "war": 569},
-                      "wnba": {"o_rapm": 131, "d_rapm": 92, "rapm": 121, "war": 181}}[lg]  # fmt: skip
+    seen = ("o_rapm", "d_rapm", "rapm", "ospm", "dspm", "spm", "obpm", "dbpm", "bpm", "o_adj_rapm", "adj_rapm", "war")
+    counts = {"nba": [298, 305, 314, 447, 444, 433, 413, 460, 417, 307, 297, 569],
+              "wnba": [131, 92, 121, 133, 127, 133, 131, 139, 131, 131, 121, 181]}  # fmt: skip
+    assert {m: rs[f"{m}_rank"].count() for m in seen} == dict(zip(seen, counts[lg]))
     playoffs = out.filter(pl.col("season_type") == "Playoffs")
     assert playoffs["rapm_rank"].count() == 0 and playoffs["war_rank"].count() == playoffs.height
+
+
+def test_a_deep_playoff_run_is_ranked_on_the_box_ratings(ranked) -> None:
+    """Most playoff runs still fall short: 219 NBA and 91 WNBA players, 2025."""
+    lg, _, out = ranked
+    playoffs = out.filter(pl.col("season_type") == "Playoffs")
+    seen = ("ospm", "dspm", "spm", "obpm", "dbpm", "bpm", "o_adj_rapm", "adj_rapm")
+    counts = {"nba": [60, 55, 48, 36, 77, 38, 0, 0], "wnba": [13, 0, 12, 0, 16, 0, 0, 0]}
+    assert {m: playoffs[f"{m}_rank"].count() for m in seen} == dict(zip(seen, counts[lg]))
 
 
 def test_rank_one_is_the_highest_value_and_pct_follows_the_weibull_formula(ranked) -> None:
