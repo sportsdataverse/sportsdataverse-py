@@ -324,7 +324,7 @@ def adjustment_ledger(
         return pl.DataFrame(schema=LEDGER_SCHEMA)
     _check_two_sided(game_eff)
     _check_no_isolated_pairs(game_eff)
-    hfa = float(get_constants(league).hfa)
+    hfa = get_constants(league).rating_edge
     frames = []
     for season in game_eff.get_column("season").unique().sort().to_list():
         sub = game_eff.filter(pl.col("season") == season)

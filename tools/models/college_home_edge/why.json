@@ -1,0 +1,272 @@
+{
+ "mbb": {
+  "edge_by_kind": {
+   "conference": 4.636,
+   "non-conference": 4.791
+  },
+  "line_check": 0.02775,
+  "looks": {
+   "all": {
+    "games": 43958,
+    "bias_today": {
+     "slope": 0.7283,
+     "se": 0.1297,
+     "range": [
+      0.4742,
+      0.9825
+     ]
+    },
+    "bias_fixed": {
+     "slope": 1.2622,
+     "se": 0.1278,
+     "range": [
+      1.0118,
+      1.5127
+     ]
+    },
+    "log_loss_change": 0.000383,
+    "se": 9.2e-05
+   },
+   "non-conference": {
+    "games": 16986,
+    "bias_today": {
+     "slope": 0.8736,
+     "se": 0.1493,
+     "range": [
+      0.5808,
+      1.1663
+     ]
+    },
+    "bias_fixed": {
+     "slope": 1.2795,
+     "se": 0.1481,
+     "range": [
+      0.9892,
+      1.5697
+     ]
+    },
+    "log_loss_change": 0.001382,
+    "se": 0.000179
+   },
+   "conference": {
+    "games": 26972,
+    "bias_today": {
+     "slope": -0.1078,
+     "se": 0.3348,
+     "range": [
+      -0.764,
+      0.5483
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.6393,
+     "se": 0.334,
+     "range": [
+      -0.0155,
+      1.294
+     ]
+    },
+    "log_loss_change": -3.1e-05,
+    "se": 7.9e-05
+   },
+   "conference, 15 games played": {
+    "games": 22670,
+    "bias_today": {
+     "slope": -0.0659,
+     "se": 0.4303,
+     "range": [
+      -0.9093,
+      0.7774
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.7245,
+     "se": 0.4296,
+     "range": [
+      -0.1176,
+      1.5666
+     ]
+    },
+    "log_loss_change": -1.3e-05,
+    "se": 8.6e-05
+   },
+   "no prior, 10 games played": {
+    "games": 30404,
+    "bias_today": {
+     "slope": 0.8028,
+     "se": 0.2771,
+     "range": [
+      0.2596,
+      1.3459
+     ]
+    },
+    "bias_fixed": {
+     "slope": 1.7619,
+     "se": 0.2776,
+     "range": [
+      1.2178,
+      2.3059
+     ]
+    },
+    "log_loss_change": 0.000338,
+    "se": 0.0001
+   },
+   "no prior, conference, 15 games played": {
+    "games": 22670,
+    "bias_today": {
+     "slope": 0.1211,
+     "se": 0.4316,
+     "range": [
+      -0.7249,
+      0.967
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.9823,
+     "se": 0.4312,
+     "range": [
+      0.1371,
+      1.8276
+     ]
+    },
+    "log_loss_change": 0.000109,
+    "se": 9.6e-05
+   }
+  }
+ },
+ "wbb": {
+  "edge_by_kind": {
+   "conference": 4.002,
+   "non-conference": 4.388
+  },
+  "line_check": 0.05324,
+  "looks": {
+   "all": {
+    "games": 42569,
+    "bias_today": {
+     "slope": 0.2606,
+     "se": 0.1596,
+     "range": [
+      -0.0522,
+      0.5733
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.7986,
+     "se": 0.1591,
+     "range": [
+      0.4867,
+      1.1105
+     ]
+    },
+    "log_loss_change": 0.000298,
+    "se": 7.8e-05
+   },
+   "non-conference": {
+    "games": 16263,
+    "bias_today": {
+     "slope": 0.0234,
+     "se": 0.1843,
+     "range": [
+      -0.3378,
+      0.3847
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.5097,
+     "se": 0.1834,
+     "range": [
+      0.1502,
+      0.8692
+     ]
+    },
+    "log_loss_change": 0.000628,
+    "se": 0.000161
+   },
+   "conference": {
+    "games": 26306,
+    "bias_today": {
+     "slope": -1.3258,
+     "se": 0.3376,
+     "range": [
+      -1.9874,
+      -0.6641
+     ]
+    },
+    "bias_fixed": {
+     "slope": -0.5162,
+     "se": 0.3361,
+     "range": [
+      -1.1749,
+      0.1426
+     ]
+    },
+    "log_loss_change": 7.7e-05,
+    "se": 7.4e-05
+   },
+   "conference, 15 games played": {
+    "games": 19917,
+    "bias_today": {
+     "slope": -1.0307,
+     "se": 0.4583,
+     "range": [
+      -1.9289,
+      -0.1325
+     ]
+    },
+    "bias_fixed": {
+     "slope": -0.181,
+     "se": 0.4579,
+     "range": [
+      -1.0786,
+      0.7165
+     ]
+    },
+    "log_loss_change": 4.3e-05,
+    "se": 6.9e-05
+   },
+   "no prior, 10 games played": {
+    "games": 27724,
+    "bias_today": {
+     "slope": -0.7555,
+     "se": 0.3484,
+     "range": [
+      -1.4383,
+      -0.0727
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.1777,
+     "se": 0.3484,
+     "range": [
+      -0.5053,
+      0.8606
+     ]
+    },
+    "log_loss_change": 0.000113,
+    "se": 8.4e-05
+   },
+   "no prior, conference, 15 games played": {
+    "games": 19917,
+    "bias_today": {
+     "slope": -0.862,
+     "se": 0.461,
+     "range": [
+      -1.7656,
+      0.0417
+     ]
+    },
+    "bias_fixed": {
+     "slope": 0.0361,
+     "se": 0.4607,
+     "range": [
+      -0.8667,
+      0.939
+     ]
+    },
+    "log_loss_change": 6.9e-05,
+    "se": 7.4e-05
+   }
+  }
+ }
+}
