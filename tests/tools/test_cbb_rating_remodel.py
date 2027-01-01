@@ -222,23 +222,32 @@ def test_game_errors_equal_the_published_scorer(data, walked):
 
 def test_next_season_counts_newcomers_as_a_fifth_of_their_team(data, walked):
     s, last = data.arrays[2020], walked[0][2019].end
-    new = np.array([p not in last.at for p in s.people])
-    blank = replace(last, o=last.o * 0, d=last.d * 0)
-    moved = score.next_season(s, blank, last).error.sum() - score.next_season(s, blank, blank_team(last)).error.sum()
-    assert new.any() and moved != 0
+    teams = {t: i for i, t in enumerate(last.stints.teams)}
+    at = [teams.get(s.teams[t]) for t in s.team]
+    o, d = (
+        np.array(
+            [r[last.at[p]] if p in last.at else 0.0 if i is None else 0.8 * v[i] / 5 for p, i in zip(s.people, at)]
+        )
+        for r, v in ((last.o, last.team.o), (last.d, last.team.d))
+    )
+    assert any(p not in last.at for p in s.people)
+    expected = score.misses(s, np.ones(len(s.n), dtype=bool), o, d, last)
+    assert score.next_season(s, last).error == pytest.approx(expected.error)
 
 
-def test_next_season_does_not_depend_on_where_a_fit_puts_its_zero(data, walked):
-    """A solver can add a constant to every team's offense and take it from the scoring level: the score must not move."""
-    s, last = data.arrays[2020], walked[0][2019].end
-    shifted = replace(last, team=replace(last.team, o=last.team.o + 3.0, d=last.team.d - 2.0))
-    assert score.next_season(s, last, shifted).error == pytest.approx(score.next_season(s, last, last).error)
-    lifted = replace(last, o=last.o + 0.4, d=last.d - 0.2, level=last.level - 5 * 0.4 + 5 * -0.2)
-    assert score.next_season(s, lifted, last).error == pytest.approx(score.next_season(s, last, last).error)
-
-
-def blank_team(f: model.Fit) -> model.Fit:
-    return replace(f, team=replace(f.team, o=f.team.o * 0, d=f.team.d * 0))
+def test_borrowed_team_ratings_move_to_the_recipes_own_zero(data, walked):
+    """A solver can add a constant to every team's offense and take it from the scoring level: no score may move."""
+    fit = walked[0][2019].end
+    s, rows = data.arrays[2019], np.ones(len(data.arrays[2019].n), dtype=bool)
+    players = pl.DataFrame({"person_id": s.people[3:], "orapm": fit.o[3:], "drapm": fit.d[3:]})
+    rating = blend.Rating(players, fit.level, fit.home)
+    shifted = replace(fit.team, o=fit.team.o + 3.0, d=fit.team.d - 2.0)
+    one, other = (rivals._with(rating, t, s, rows) for t in (fit.team, shifted))
+    assert one.team.o == pytest.approx(other.team.o) and one.team.d == pytest.approx(other.team.d)
+    assert one.o == pytest.approx(other.o) and not np.isnan(one.o).any()
+    slots, n = s.off.ravel(), np.repeat(s.n, 5)
+    lineup = 5 * np.average(fit.o[slots[slots >= 3]], weights=n[slots >= 3])
+    assert np.average(one.team.o[s.off_team], weights=s.n) == pytest.approx(lineup)
 
 
 def test_the_pass_rule():

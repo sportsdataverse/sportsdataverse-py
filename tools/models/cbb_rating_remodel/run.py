@@ -221,7 +221,7 @@ def against_rivals(
             assert feb is not None
             later[y] = score.later_games(data.arrays[y], feb)
             if y - 1 in walked:
-                following[y] = score.next_season(data.arrays[y], walked[y - 1].end, base[y - 1].end)
+                following[y] = score.next_season(data.arrays[y], walked[y - 1].end)
         return later, following
 
     beaten = {name: scores(w) for name, w in old.items()}

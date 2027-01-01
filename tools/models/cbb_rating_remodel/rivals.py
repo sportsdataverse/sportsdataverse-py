@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +13,7 @@ from sportsdataverse.mbb.mbb_ncaa_rapm_league import solve_rapm_league, stack_se
 from tools.models.cbb_blended_rating import fit as blended
 from tools.models.cbb_blended_rating.data import Season, split
 from tools.models.cbb_blended_rating.model import Constants, Rating, blend
-from tools.models.cbb_rating_remodel.inputs import Stints, cutoff
+from tools.models.cbb_rating_remodel.inputs import Flags, Stints, cutoff
 from tools.models.cbb_rating_remodel.model import Fit, Team
 from tools.models.cbb_rating_remodel.walk import Walked
 
@@ -132,16 +132,27 @@ def three_season_rapm(
             )
             assert isinstance(fitted, pl.DataFrame)
             rating = Rating(fitted.rename({"player_id": "person_id"}), info["intercept"], info["hca"])
-            fits.append(_with(rating, known.team, arrays[y]))
+            rows = arrays[y].early if early else np.ones(len(arrays[y].n), dtype=bool)
+            fits.append(_with(rating, known.team, arrays[y], rows))
         assert fits[1] is not None
         out[y] = Walked(fits[0], fits[1])
     return out
 
 
-def _with(rating: Rating, team: Team, s: Stints) -> Fit:
-    """``as_fit`` for a recipe without team ratings. Someone it has not seen counts as a fifth of his team."""
-    frame = pl.DataFrame({"team": s.teams, "team_o": team.o, "team_d": team.d})
-    fit = as_fit(rating, frame, s)
+def _with(rating: Rating, team: Team, s: Stints, rows: Flags) -> Fit:
+    """``as_fit`` for a recipe without team ratings, which borrows ``team``.
+
+    The borrowed ratings are moved to this recipe's own zero: over ``rows`` (the games it has seen), the average team
+    is worth what the average lineup is. Someone it has not seen counts as a fifth of his team.
+    """
+    fit = as_fit(rating, pl.DataFrame({"team": s.teams, "team_o": team.o, "team_d": team.d}), s)
+    moved = []
+    for value, mine, ids, side in ((fit.o, fit.team.o, s.off, s.off_team), (fit.d, fit.team.d, s.dfn, s.def_team)):
+        rated = value[ids[rows]]
+        weight = np.where(np.isnan(rated), 0.0, s.n[rows][:, None])
+        lineup = 5.0 * np.average(np.nan_to_num(rated), weights=weight)
+        moved.append(mine + lineup - np.average(mine[side[rows]], weights=s.n[rows]))
+    fit.team = replace(fit.team, o=moved[0], d=moved[1])
     unseen = np.isnan(fit.o)
-    fit.o[unseen], fit.d[unseen] = team.o[s.team[unseen]] / 5.0, team.d[s.team[unseen]] / 5.0
+    fit.o[unseen], fit.d[unseen] = (v[s.team[unseen]] / 5.0 for v in moved)
     return fit

@@ -43,25 +43,17 @@ def later_games(s: Stints, feb: Fit) -> Miss:
     return misses(s, ~s.early, feb.o, feb.d, feb)
 
 
-def next_season(s: Stints, last: Fit, unrated: Fit) -> Miss:
+def next_season(s: Stints, last: Fit) -> Miss:
     """Last season's final ratings on all of this season's games.
 
-    ``unrated`` supplies the team ratings newcomers stand on, so that every version treats them alike. Two fits can put
-    their zero in different places (the league's scoring level takes up the rest), so those team ratings are moved onto
-    the scale of ``last``: an average team's newcomers count as a fifth of an average lineup there.
+    Newcomers count as a fifth of their team's carried rating, by the version's own team ratings. Two fits can put their
+    zero in different places (the scoring level takes up the rest), so one version's team ratings can't stand in for
+    another's: that would move every newcomer against every returning player.
     """
     j: Ints = np.fromiter((last.at.get(c, -1) for c in s.people), np.int64, len(s.people))
-    at = {t: i for i, t in enumerate(unrated.stints.teams)}
+    at = {t: i for i, t in enumerate(last.stints.teams)}
     t = np.array([at.get(s.teams[i], -1) for i in s.team])
-    mine, theirs = last.stints, unrated.stints
-    base = []
-    for team, value, ids, side in (
-        (unrated.team.o, last.o, mine.off, theirs.off_team),
-        (unrated.team.d, last.d, mine.dfn, theirs.def_team),
-    ):
-        lineup = np.average(value[ids].sum(1), weights=mine.n)
-        average = np.average(team[side], weights=theirs.n)
-        base.append((lineup + np.where(t >= 0, UNRATED_CARRY * (team[t] - average), 0.0)) / 5.0)
+    base = [np.where(t >= 0, UNRATED_CARRY * v[t] / 5.0, 0.0) for v in (last.team.o, last.team.d)]
     o, d = np.where(j >= 0, last.o[j], base[0]), np.where(j >= 0, last.d[j], base[1])
     return misses(s, np.ones(len(s.n), dtype=bool), o, d, last)
 
