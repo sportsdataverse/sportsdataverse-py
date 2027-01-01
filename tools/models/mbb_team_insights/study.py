@@ -9,6 +9,7 @@ Stages, in order (``--dir`` holds the release files, and the as-of ratings once 
     uv run python -m tools.models.mbb_team_insights.study tune  --dir D     # 2015 to 2022 -> frozen.json
     (commit frozen.json)
     uv run python -m tools.models.mbb_team_insights.study check --dir D     # 2023 to 2026 -> result.json, once
+    uv run python -m tools.models.mbb_team_insights.study describe --dir D  # the usual gaps the page shows -> described.json
 
 ``D`` holds ``root/`` (stats.ncaa.org ``<dataset>_<season>.parquet``, downloaded when missing) and ``espn/``
 (``schedule_``, ``team_box_`` and ``ledger_<season>.parquet``: ``espn_mens_college_basketball_schedules``,
@@ -20,7 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from datetime import date
@@ -34,7 +35,7 @@ import polars as pl
 
 from tools.models.cbb_blended_rating.data import Season, load_seasons, split
 from tools.models.cbb_blended_rating.fit import look_at
-from tools.models.cbb_blended_rating.model import Constants, blend
+from tools.models.cbb_blended_rating.model import Constants, Rating, blend
 from tools.models.cbb_blended_rating.run import name_changes
 
 HERE = Path(__file__).resolve().parent
@@ -87,7 +88,7 @@ def spread(change: Floats, groups: npt.NDArray[Any]) -> dict[str, float]:
 def _asof_season(path: Path) -> Path:
     """Players and teams as known at each cutoff of one season, one row per player (parquet beside the pickle)."""
     season, last_team, past = pickle.loads(path.read_bytes())  # written by seasons_on_disk() below
-    k = Constants(**json.loads(CONSTANTS.read_text(encoding="utf-8"))["constants"])
+    k = constants()
     parts = []
     for cut in dates(season.season):
         look = look_at(*split(season, cut), k, last_team, past)
@@ -151,29 +152,41 @@ def known_players(seen: Season) -> pl.DataFrame:
     )
 
 
-def seasons_on_disk(folder: Path) -> list[Path]:
-    """Every scored season with what was known before it, one pickle each, so the ratings by date can run side by side."""
-    paths = [folder / f"season_{year}.pkl" for year in (*CHOOSE, *CHECK)]
-    if all(p.exists() for p in paths):
-        return paths
-    k = Constants(**json.loads(CONSTANTS.read_text(encoding="utf-8"))["constants"])
-    seasons = load_seasons(list(range(FIRST, CHECK[-1] + 1)), folder / "root", name_changes=name_changes("mens"))
-    finals: dict[int, Any] = {}
+def constants() -> Constants:
+    """The blended rating's frozen men's constants."""
+    return Constants(**json.loads(CONSTANTS.read_text(encoding="utf-8"))["constants"])
+
+
+def rated_seasons(root: Path, last: int) -> Iterator[tuple[Season, pl.DataFrame | None, list[Rating], Rating]]:
+    """Each season through ``last``, what was known before it (last teams, past ratings) and its final blended rating."""
+    k = constants()
+    seasons = load_seasons(list(range(FIRST, last + 1)), root, name_changes=name_changes("mens"))
+    finals: dict[int, Rating] = {}
     last_team: pl.DataFrame | None = None
     for year in sorted(seasons):
         season = seasons[year]
         past = [finals[y] for y in (year - 1, year - 2) if y in finals]
-        season.box.select("contest_id", "game_date", "team", "person_id", "minutes").write_parquet(
-            folder / f"played_{year}.parquet"
-        )
-        if year in (*CHOOSE, *CHECK):
-            (folder / f"season_{year}.pkl").write_bytes(pickle.dumps((season, last_team, past)))
         whole = look_at(
             season, replace(season, stints=season.stints.clear(), box=season.box.clear()), k, last_team, past
         )
-        finals[year], last_team = blend(season, whole.features, whole.team, k.starting, k), whole.team
-        print(year, "final rating", flush=True)
-    return paths
+        finals[year] = blend(season, whole.features, whole.team, k.starting, k)
+        yield season, last_team, past, finals[year]
+        last_team = whole.team
+
+
+def seasons_on_disk(folder: Path) -> list[Path]:
+    """Every scored season with what was known before it, one pickle each, so the ratings by date can run side by side."""
+    paths = {year: folder / f"season_{year}.pkl" for year in (*CHOOSE, *CHECK)}
+    if all(p.exists() for p in paths.values()):
+        return list(paths.values())
+    for season, last_team, past, _ in rated_seasons(folder / "root", CHECK[-1]):
+        season.box.select("contest_id", "game_date", "team", "person_id", "minutes").write_parquet(
+            folder / f"played_{season.season}.parquet"
+        )
+        if season.season in paths:
+            paths[season.season].write_bytes(pickle.dumps((season, last_team, past)))
+        print(season.season, "final rating", flush=True)
+    return list(paths.values())
 
 
 def asof(folder: Path) -> None:
@@ -732,12 +745,39 @@ def check(folder: Path) -> None:
     save(RESULT, {name: part(folder, frozen[name]) for name, part in parts.items()})
 
 
+def usual_gaps(folder: Path) -> dict[str, Any]:
+    """What a team averages in its wins less its losses, over every team with enough of both in a whole season."""
+    by_season = {}
+    for season in (*CHOOSE, *CHECK):
+        own = []
+        for _, g in factor_games(folder, season).group_by(["team_id"], maintain_order=True):
+            won = g["won"].to_numpy()
+            if min(won.sum(), (~won).sum()) >= MIN_EACH:
+                _, a, b = gaps(won, g.select(NUMBERS).to_numpy())
+                own.append(a - b)
+        by_season[season] = (len(own), np.mean(own, axis=0))
+    teams = sum(n for n, _ in by_season.values())
+    mean = sum(n * v for n, v in by_season.values()) / teams
+    each = np.array([v for _, v in by_season.values()])
+    return {
+        "team_seasons": teams,
+        "gap": dict(zip(NUMBERS, mean.tolist())),
+        "lowest_season": dict(zip(NUMBERS, each.min(0).tolist())),
+        "highest_season": dict(zip(NUMBERS, each.max(0).tolist())),
+    }
+
+
+def describe(folder: Path) -> None:
+    """Numbers the page shows that decide nothing: the usual gaps."""
+    save(HERE / "described.json", {"usual_gaps": usual_gaps(folder)})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("stage", choices=("asof", "tune", "check"))
+    parser.add_argument("stage", choices=("asof", "tune", "check", "describe"))
     parser.add_argument("--dir", type=Path, required=True)
     args = parser.parse_args()
-    {"asof": asof, "tune": tune, "check": check}[args.stage](args.dir)
+    {"asof": asof, "tune": tune, "check": check, "describe": describe}[args.stage](args.dir)
 
 
 if __name__ == "__main__":
