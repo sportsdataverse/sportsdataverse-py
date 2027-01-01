@@ -276,6 +276,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [team_game_rates](additional/models-and-calculators-5.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
 | [team_second_chance_box](additional/models-and-calculators-5.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |
 | [team_second_chance_season](additional/models-and-calculators-5.md#team_second_chance_season) | Second-chance totals per team, season and season type, summed from `team_second_chance_box`. |
+| [three_point_luck](additional/models-and-calculators-5.md#three_point_luck) | Points of each possession that came from threes going in more or less often than usual. |
+| [tracking_box_prior](additional/models-and-calculators-5.md#tracking_box_prior) | A season's box priors with the defensive one corrected by hustle and tracking stats. |
 | [train_box_prior](additional/models-and-calculators-5.md#train_box_prior) | Possession-weighted ridge of the career target on the box-prior features, cross-fit by player. |
 | [train_spm](additional/models-and-calculators-5.md#train_spm) | Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions). |
 | [validate_model](additional/models-and-calculators-5.md#validate_model) | Run the selected oracles and assemble a `ValidationReport`. |

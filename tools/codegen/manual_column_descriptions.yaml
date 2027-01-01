@@ -95745,6 +95745,14 @@ nba_joint_impact:
   projected_sd: 'Standard deviation of projected_rating: that of joint_impact plus a season of change on each side.'
   off_poss: 'Offensive possessions in the season''s fit.'
   def_poss: 'Defensive possessions in the season''s fit.'
+three_point_luck:
+  three_point_luck: 'Points the possession''s threes brought in above what these shooters usually get from them; 0 without a three.'
+tracking_box_prior:
+  player_id: 'NBA stats person id.'
+  season: 'Ending year of the season.'
+  o_box_prior: 'Offensive box prior, as it was given.'
+  d_box_prior: 'Defensive box prior with the correction added, points per 100 possessions (positive = good defense).'
+  d_tracking_correction: 'What the hustle and tracking stats added to the defensive box prior, points per 100 possessions.'
 nba_multiseason_rapm:
   player_id: 'NBA stats person id.'
   o_multiseason_rapm: 'Offensive RAPM per 100 possessions from one ridge fit over every possession of the pooled seasons, all weighted equally, at the league fixed penalty (RAPM_PENALTY) unless alpha= is given.'
