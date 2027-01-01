@@ -44,8 +44,9 @@ is not shown that this rating predicts better. Those games are used up.
 
 Rule for the one test left, written 2026-12-31: NBA regular-season games from 2027-01-01 to the season's end, the
 same frozen 2025-26 ratings, scored once after the last game. It passes if the squared error is below that of
-``nba_darko`` with ``rating_penalty``, with a 95% interval (10,000 resamples of whole game dates) below zero. The NBA
-seasons 2003 to 2026 and WNBA seasons 2001 to 2026 never test this rating again, in this form or another.
+``nba_darko`` with ``rating_penalty``, with a 95% interval (10,000 resamples of whole game dates) below zero. The frozen
+ratings come from an earlier run of this fit; their projections correlate at 0.999 with those of the settings here. The
+NBA seasons 2003 to 2026 and WNBA seasons 2001 to 2026 never test this rating again, in this form or another.
 
 Left out because it did not lower the error: playoff lineups, more weight on recent games within a season, a ridge or
 boosted trees on top of the finished rating, boosted trees in place of the box prior, and sixty other player
