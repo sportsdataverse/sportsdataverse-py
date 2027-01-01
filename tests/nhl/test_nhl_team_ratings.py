@@ -9,7 +9,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent, team_game_xg_rates
+from sportsdataverse.nhl.nhl_prediction_constants import get_constants
+from sportsdataverse.nhl.nhl_team_ratings import _ratings_from_game_rates, adjust_rate_opponent, team_game_xg_rates
 
 
 def _mini():
@@ -329,3 +330,11 @@ def test_later_days_have_not_moved(early):
     before = {"SJS": (1.789036, 2.193901), "TOR": (1.967365, 1.876100), "WPG": (2.023979, 2.008208)}
     for team, values in before.items():
         assert ratings.filter(team=team).select("adj_for", "adj_against").row(0) == pytest.approx(values, abs=2e-4)
+
+
+def test_goal_ratings_sit_on_the_even_strength_level():
+    """Every 2022-23 game: 2.076 even-strength goals a team, ratings at 2.04; they stood at 3.10 (half of all goals)."""
+    rates = pl.read_parquet(Path(__file__).parents[1] / "fixtures/nhl_prediction/team_xg_2023.parquet")
+    out = _ratings_from_game_rates(rates, "nhl")
+    for col in ("adj_gf", "adj_ga"):
+        assert abs(out[col].mean() - get_constants("nhl").avg_xgf) < 0.01

@@ -1005,9 +1005,9 @@ def _adjust_proxy_rates(game_rates: pl.DataFrame, const: LeagueConstants) -> pl.
         xg_adj = adjust_rate_opponent(
             season_rates, for_col="xgf", against_col="xga", hfa=const.hfa, avg=const.avg_xgf, shrink_k=const.shrink_k
         )
-        avg_goals = const.avg_total_goals / 2.0
+        # even-strength goals sit on the even-strength xG level (1.64 and 1.62 per team-game, 2023-24 .. 2025-26)
         goal_adj = adjust_rate_opponent(
-            season_rates, for_col="gf", against_col="ga", hfa=const.hfa, avg=avg_goals, shrink_k=const.shrink_k
+            season_rates, for_col="gf", against_col="ga", hfa=const.hfa, avg=const.avg_xgf, shrink_k=const.shrink_k
         )
         assert xg_adj.schema["team"] == goal_adj.schema["team"]
         season_out = xg_adj.join(

@@ -417,13 +417,14 @@ def _ratings_from_game_rates(game_rates: pl.DataFrame, league: str) -> pl.DataFr
         avg=const.avg_xgf,
         shrink_k=const.shrink_k,
     )
-    avg_goals = const.avg_total_goals / 2.0
+    # These goals are even-strength too, and the xG model is calibrated to them, so they sit on the xG level
+    # (2.035 goals and 2.040 xG per team-game, 2022-23 .. 2025-26), not on half of every goal in the game.
     goal_adj = adjust_rate_opponent(
         game_rates,
         for_col="gf",
         against_col="ga",
         hfa=const.hfa,
-        avg=avg_goals,
+        avg=const.avg_xgf,
         shrink_k=const.shrink_k,
     )
 
