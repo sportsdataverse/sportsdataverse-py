@@ -1326,6 +1326,46 @@ links = link_floor_names(possessions, load_ncaa_mbb_team_rosters([2014]))
 players, info = solve_rapm_league(aggregate_stints(resolve_possessions(possessions, links)))
 ```
 
+### link_player_careers {#link_player_careers}
+
+`link_player_careers(rosters: 'pl.DataFrame', espn_ids: 'pl.DataFrame', schools: 'pl.DataFrame', other_ids: 'pl.DataFrame | None' = None, *, league: 'str' = 'mbb', use_espn: 'bool' = True, use_home: 'bool' = True) -> 'pl.DataFrame'`
+
+Give every college roster row a `person_id` that lasts across seasons and schools.
+
+Run it on every season at once. Adding a season keeps the ids there are, except that new evidence can join two
+careers, which then take the older one's id.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rosters` | `DataFrame` |  | `ncaa_{mbb,wbb}_team_rosters` of every season, in one frame. |
+| `espn_ids` | `DataFrame` |  | `season`, `player_id`, `espn_athlete_id` (`load_{mbb,wbb}_player_aliases`, source `ncaa`). |
+| `schools` | `DataFrame` |  | `season`, `team_id`, `ncaa_org_id` (`ncaa_espn_team_crosswalk`): a team id is new every season. |
+| `other_ids` | `DataFrame \| None` | `None` | `season`, `player_id` and any of `fox_athlete_id` and `yahoo_player_id` (`{mbb,wbb}_player_crosswalk`, its `ncaa_player_id` renamed). Settles most of the players ESPN gave two ids. |
+| `league` | `str` | `'mbb'` | `"mbb"` or `"wbb"`, the first letter of the id. |
+| `use_espn` | `bool` | `True` | False leaves ESPN's ids out (a check on them). |
+| `use_home` | `bool` | `True` | False leaves hometowns and high schools out (a check with them). |
+
+**Returns**
+
+One row per roster row. |col_name |types |description | |:---------------|:---------|:--------------------------------------------------------------------------------| |season |integer |Ending year of the season. | |player_id |character |The stats.ncaa.org id, good for this season only. | |person_id |character |The lasting id: league letter and the `player_id` of the career's first row. | |link |character |Evidence that joined this row to an earlier one; null on a career's first row. | |team_id |integer |stats.ncaa.org team id, good for this season only. | |team |character |Team name on stats.ncaa.org. | |ncaa_org_id |integer |The school's lasting id. | |player |character |Display name that season. | |class |character |Class that season. | |ht_inches |integer |Listed height that season. | |gp |integer |Games played that season. | |espn_athlete_id |character |ESPN's id that season, if known. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is neither. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_player_careers import link_player_careers
+
+careers = link_player_careers(rosters, espn_ids, schools)
+careers.group_by("person_id").len()
+```
+
 ### load_proxybonanza_pool {#load_proxybonanza_pool}
 
 `load_proxybonanza_pool(api_key: 'str', pkg: 'str', *, transport: 'PoolTransport | None' = None) -> 'list[str]'`
@@ -1540,69 +1580,4 @@ agg = ncaa_mbb_box_scores(ids, multi_games=True)
 # Offline with an injected fetcher
 
 df = ncaa_mbb_box_scores("6470186", fetcher=my_fetcher)
-```
-
-### ncaa_mbb_date_games {#ncaa_mbb_date_games}
-
-`ncaa_mbb_date_games(date: 'str | None' = None, *, conference: 'str' = 'All', conference_id: 'int | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Discover every NCAA MBB game played on a date (bigballR `get_date_games`).
-
-Fetches `stats.ncaa.org/season_divisions/{sid}/scoreboards` for the
-date's season and returns one row per game with the `/contests/{id}`
-game id needed by the play-by-play / box-score scrapers. Port of bigballR
-`get_date_games` (all_functions.R:1119-1427).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `date` | `str \| None` | `None` | `"MM/DD/YYYY"`. Defaults to yesterday (R default). |
-| `conference` | `str` | `'All'` | Conference name filter (e.g. `"ACC"`, `"Big Ten"`, `"Metro"` / `"MAAC"`); case/punctuation-insensitive, and both the current stats.ncaa.org label and bigballR's abbreviation work. Default `"All"` (every conference). Unknown names raise. |
-| `conference_id` | `int \| None` | `None` | Explicit stats.ncaa.org conference id; overrides *conference* when given (R's `conference.ID`). |
-| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch .NcaaFetcher` (tests pass an offline fake). `None` uses `NcaaFetcher.with_browser()` — the page is JS-rendered behind Akamai bm-verify, so the browser transport is the live default. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per game with columns `date, start_time, home, away, box_id, game_id, home_score, away_score, attendance, neutral_site, home_wins, home_losses, away_wins, away_losses` (`SCOREBOARD_SCHEMA`). Scores stay Utf8 — they hold `"Canceled"` / `"Ppd"` for unplayed games; `game_id` is null for games without a box score.
-
-| col_name | type | description |
-|---|---|---|
-| `date` | String | Date in YYYY-MM-DD format. |
-| `start_time` | String | Scheduled start time of the game as text, taken from the time portion of the game's date and time on the stats.ncaa.org scoreboard. |
-| `home` | String | Home. |
-| `away` | String | Away record. |
-| `box_id` | String | Contest id issued by stats.ncaa.org for the game's box score, identical to `game_id` and null for games without a box score. |
-| `game_id` | String | Unique game identifier. |
-| `home_score` | String | Home team score at the time of the play. |
-| `away_score` | String | Away team score at the time of the play. |
-| `attendance` | String | Reported attendance. |
-| `neutral_site` | Boolean | Neutral site. |
-| `home_wins` | Int64 | Home team's wins. |
-| `home_losses` | Int64 | Home team's losses. |
-| `away_wins` | Int64 | Away team's wins. |
-| `away_losses` | Int64 | Away team's losses. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | The date's season has no known `season_divisions` id (R returns the string `"Season Not Available"` — deliberate fix), *conference* is not a known conference (R falls back to all conferences), the date is not `MM/DD/YYYY`, the fetched page has no games table, or the game-id link count mismatches the schedule. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_scoreboard import ncaa_mbb_date_games
-games = ncaa_mbb_date_games("11/11/2025")
-print(games.shape)
-
-# Useful parameter combination
-
-acc_pd = ncaa_mbb_date_games("02/01/2025", conference="ACC",
-                             return_as_pandas=True)
-
-# Pipeline next step (one line)
-
-games.filter(pl.col("game_id").is_not_null())["game_id"].to_list()
 ```

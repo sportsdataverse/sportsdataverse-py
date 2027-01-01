@@ -6,6 +6,71 @@ description: "Men's college basketball — additional Python functions — stats
 ---
 # Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb
 
+### ncaa_mbb_date_games {#ncaa_mbb_date_games}
+
+`ncaa_mbb_date_games(date: 'str | None' = None, *, conference: 'str' = 'All', conference_id: 'int | None' = None, fetcher: 'NcaaFetcher | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Discover every NCAA MBB game played on a date (bigballR `get_date_games`).
+
+Fetches `stats.ncaa.org/season_divisions/{sid}/scoreboards` for the
+date's season and returns one row per game with the `/contests/{id}`
+game id needed by the play-by-play / box-score scrapers. Port of bigballR
+`get_date_games` (all_functions.R:1119-1427).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `date` | `str \| None` | `None` | `"MM/DD/YYYY"`. Defaults to yesterday (R default). |
+| `conference` | `str` | `'All'` | Conference name filter (e.g. `"ACC"`, `"Big Ten"`, `"Metro"` / `"MAAC"`); case/punctuation-insensitive, and both the current stats.ncaa.org label and bigballR's abbreviation work. Default `"All"` (every conference). Unknown names raise. |
+| `conference_id` | `int \| None` | `None` | Explicit stats.ncaa.org conference id; overrides *conference* when given (R's `conference.ID`). |
+| `fetcher` | `NcaaFetcher \| None` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch .NcaaFetcher` (tests pass an offline fake). `None` uses `NcaaFetcher.with_browser()` — the page is JS-rendered behind Akamai bm-verify, so the browser transport is the live default. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per game with columns `date, start_time, home, away, box_id, game_id, home_score, away_score, attendance, neutral_site, home_wins, home_losses, away_wins, away_losses` (`SCOREBOARD_SCHEMA`). Scores stay Utf8 — they hold `"Canceled"` / `"Ppd"` for unplayed games; `game_id` is null for games without a box score.
+
+| col_name | type | description |
+|---|---|---|
+| `date` | String | Date in YYYY-MM-DD format. |
+| `start_time` | String | Scheduled start time of the game as text, taken from the time portion of the game's date and time on the stats.ncaa.org scoreboard. |
+| `home` | String | Home. |
+| `away` | String | Away record. |
+| `box_id` | String | Contest id issued by stats.ncaa.org for the game's box score, identical to `game_id` and null for games without a box score. |
+| `game_id` | String | Unique game identifier. |
+| `home_score` | String | Home team score at the time of the play. |
+| `away_score` | String | Away team score at the time of the play. |
+| `attendance` | String | Reported attendance. |
+| `neutral_site` | Boolean | Neutral site. |
+| `home_wins` | Int64 | Home team's wins. |
+| `home_losses` | Int64 | Home team's losses. |
+| `away_wins` | Int64 | Away team's wins. |
+| `away_losses` | Int64 | Away team's losses. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | The date's season has no known `season_divisions` id (R returns the string `"Season Not Available"` — deliberate fix), *conference* is not a known conference (R falls back to all conferences), the date is not `MM/DD/YYYY`, the fetched page has no games table, or the game-id link count mismatches the schedule. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_scoreboard import ncaa_mbb_date_games
+games = ncaa_mbb_date_games("11/11/2025")
+print(games.shape)
+
+# Useful parameter combination
+
+acc_pd = ncaa_mbb_date_games("02/01/2025", conference="ACC",
+                             return_as_pandas=True)
+
+# Pipeline next step (one line)
+
+games.filter(pl.col("game_id").is_not_null())["game_id"].to_list()
+```
+
 ### ncaa_mbb_join_pbp_shots {#ncaa_mbb_join_pbp_shots}
 
 `ncaa_mbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`

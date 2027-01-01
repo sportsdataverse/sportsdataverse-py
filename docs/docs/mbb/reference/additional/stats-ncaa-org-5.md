@@ -59,6 +59,41 @@ d = possession_deciles(players)
 assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
 ```
 
+### possible_career_links {#possible_career_links}
+
+`possible_career_links(rosters: 'pl.DataFrame', espn_ids: 'pl.DataFrame', schools: 'pl.DataFrame', other_ids: 'pl.DataFrame | None' = None, *, league: 'str' = 'mbb') -> 'pl.DataFrame'`
+
+The career pairs that could be one person but aren't joined: same name, and nothing that rules it out.
+
+A pair is the last row of one career and the first row of a later one, up to five seasons on, with the same name,
+a class that fits, heights that don't clash and no clashing hometown. A player can be in more than one pair.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rosters` | `DataFrame` |  | See `link_player_careers`. |
+| `espn_ids` | `DataFrame` |  | See `link_player_careers`. |
+| `schools` | `DataFrame` |  | See `link_player_careers`. |
+| `other_ids` | `DataFrame \| None` | `None` | See `link_player_careers`. |
+| `league` | `str` | `'mbb'` | `"mbb"` or `"wbb"`. |
+
+**Returns**
+
+One row per pair. |col_name |types |description | |:---------------|:---------|:--------------------------------------------------------------------------------| |person_id |character |The earlier career. | |person_id_later |character |The later career. | |player |character |Name in the earlier career's last season. | |season |integer |Last season of the earlier career. | |season_later |integer |First season of the later career. | |team |character |Team in the earlier career's last season. | |team_later |character |Team in the later career's first season. | |reason |character |Why it is only possible: two espn ids, height unknown, common name or long gap. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is neither. |
+
+**Example**
+
+```python
+possible_career_links(rosters, espn_ids, schools)["reason"].value_counts()
+```
+
 ### remove_diacritics {#remove_diacritics}
 
 `remove_diacritics(fragment: 'str') -> 'str'`
