@@ -857,7 +857,7 @@ adding a season leaves the earlier ones as they were. Works for the WNBA too: th
 | `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior` for those seasons. |
 | `ages` | `DataFrame` |  | `player_id`, `season`, `age`. |
 | `league_id` | `str \| None` | `None` | `"00"`, `"10"` or `"20"`; read from `game_id` when None. The G League ("20") has no fitted settings and needs `params`. |
-| `params` | `JointImpactParams \| None` | `None` | Settings to use instead of the league's `JOINT_IMPACT_PARAMS`. Settings above 0 from `luck_share` on read more columns, named in `JointImpactParams`. |
+| `params` | `JointImpactParams \| None` | `None` | Settings to use instead of the league's `JOINT_IMPACT_PARAMS`. Settings other than 0 from `luck_share` on read more columns, named in `JointImpactParams`. |
 | `players` | `DataFrame \| None` | `None` | Read for the `entry_` and `move_speed` settings only: `player_id`, `draft_pick` (overall, null when undrafted) and `height_in`, one row per player, and for `move_speed` also `moved_seasons`, a list of the seasons he began with another team than he ended the one before with. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of a polars one. |
 

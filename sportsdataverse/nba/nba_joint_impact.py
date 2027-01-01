@@ -263,7 +263,8 @@ JOINT_IMPACT_OPTIONAL_PARAMS: JointImpactParams = JointImpactParams(
 #: :func:`~sportsdataverse.nba.nba_joint_impact_steps.lineup_context`, a box prior put together with
 #: :data:`~sportsdataverse.nba.nba_joint_impact_steps.FULL_BOX_AMOUNTS` and with next season's columns, who changed teams,
 #: and the players' draft slots and heights.
-#: The three spreads are measured, not fitted to the margins. No published file reads them.
+#: ``box_trust`` came out below 0: the box prior is trusted more with a longer career, not less. The three spreads are
+#: measured, not fitted to the margins. No published file reads them.
 JOINT_IMPACT_FULL_PARAMS: JointImpactParams = JointImpactParams(
     season_var=0.216772,
     noise_scale=0.678094,
@@ -597,8 +598,8 @@ def joint_impact_season(
             seasons only age the players.
         league_id: ``"00"``, ``"10"`` or ``"20"``; read from ``game_id`` when None, so give it for a season
             without rows. The G League ("20") has no fitted settings and needs ``params``.
-        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings above 0 from
-            ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
+        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings other than 0
+            from ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
         players: Read for the ``entry_`` and ``move_speed`` settings only: ``player_id``, ``draft_pick`` (overall, null
             when undrafted) and ``height_in``, one row per player, and for ``move_speed`` also ``moved_seasons``, a list
             of the seasons he began with another team than he ended the one before with.
@@ -912,8 +913,8 @@ def nba_joint_impact(
         ages: ``player_id``, ``season``, ``age``.
         league_id: ``"00"``, ``"10"`` or ``"20"``; read from ``game_id`` when None. The G League ("20") has no fitted
             settings and needs ``params``.
-        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings above 0 from
-            ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
+        params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings other than 0
+            from ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
         players: Read for the ``entry_`` and ``move_speed`` settings only: ``player_id``, ``draft_pick`` (overall, null
             when undrafted) and ``height_in``, one row per player, and for ``move_speed`` also ``moved_seasons``, a list
             of the seasons he began with another team than he ended the one before with.
