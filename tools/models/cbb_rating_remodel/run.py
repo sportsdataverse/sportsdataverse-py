@@ -41,7 +41,7 @@ import numpy as np
 import polars as pl
 
 from tools.models.cbb_blended_rating import rate as tables
-from tools.models.cbb_blended_rating.data import DATASETS, Season, _read, build_season
+from tools.models.cbb_blended_rating.data import BOX, DATASETS, Season, _read, build_season
 from tools.models.cbb_blended_rating.model import Constants, Rating
 from tools.models.cbb_blended_rating.run import frozen_constants, name_changes
 from tools.models.cbb_rating_remodel import rivals, score
@@ -142,7 +142,7 @@ def three_attempts(plays: pl.DataFrame, schedule: pl.DataFrame, careers: pl.Data
     )
 
 
-def load(root: Path, league: str, seasons: list[int]) -> Loaded:
+def load(root: Path, league: str, seasons: list[int], box_columns: dict[str, str] = BOX) -> Loaded:
     """Read, link and shape ``seasons``."""
     root.mkdir(parents=True, exist_ok=True)
     careers, changes = career_links(root, league, seasons), name_changes(league)
@@ -152,6 +152,7 @@ def load(root: Path, league: str, seasons: list[int]) -> Loaded:
         careers,
         {y: neutral_games(root, league, y) for y in seasons},
         changes,
+        box_columns,
     )
 
 
@@ -161,13 +162,14 @@ def shape(
     careers: pl.DataFrame,
     neutral: dict[int, pl.DataFrame],
     changes: pl.DataFrame,
+    box_columns: dict[str, str] = BOX,
 ) -> Loaded:
     """Both shapes of every season. ``read(dataset, season)`` gives its release frames: :data:`DATASETS` and ``pbp``."""
     out = Loaded({}, {}, careers, {}, {}, pl.DataFrame(), neutral)
     threes = []
     for y in years:
         frames = {d: read(d, y) for d in DATASETS}
-        out.seasons[y] = build_season(y, frames, careers, changes, keep_possessions=True)
+        out.seasons[y] = build_season(y, frames, careers, changes, keep_possessions=True, box_columns=box_columns)
         out.rosters[y], out.boxes[y] = frames["team_rosters"], frames["player_box"]
         threes.append(three_attempts(read("pbp", y), frames["schedule"], careers, y))
     out.threes = pl.concat(threes)

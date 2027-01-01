@@ -101,13 +101,11 @@ def responses(s: Stints, share: float, *, early: bool) -> Array:
     return adjusted
 
 
-def team_fit(s: Stints, rows: Flags, pts: Array, k: Settings, last: Fit | None) -> Team:
-    """Team offense and defense on ``rows``, pulled toward ``team_carry`` of last season's."""
-    teams, n = len(s.teams), s.n[rows]
-    y = 100.0 * pts[rows] / n
-    count = len(y)
+def team_design(s: Stints, rows: Flags) -> csr_matrix:
+    """One row a stint in ``rows``: its offense, minus its defense, the home edge and the level."""
+    teams, count = len(s.teams), int(rows.sum())
     i = np.arange(count)
-    x = csr_matrix(
+    design: csr_matrix = csr_matrix(
         (
             np.r_[np.ones(count), -np.ones(count), s.edge[rows], np.ones(count)],
             (
@@ -119,6 +117,20 @@ def team_fit(s: Stints, rows: Flags, pts: Array, k: Settings, last: Fit | None) 
         ),
         (count, 2 * teams + 2),
     )
+    return design
+
+
+def team_pull(s: Stints, k: Settings) -> Array:
+    """A team is five players, each a fifth of it: the same pull as ``team_lambda`` on every one of them."""
+    pull: Array = np.r_[np.full(2 * len(s.teams), k.team_lambda / 25.0), k.home_lambda, 1e-6]
+    return pull
+
+
+def team_fit(s: Stints, rows: Flags, pts: Array, k: Settings, last: Fit | None) -> Team:
+    """Team offense and defense on ``rows``, pulled toward ``team_carry`` of last season's."""
+    teams, n = len(s.teams), s.n[rows]
+    y = 100.0 * pts[rows] / n
+    x = team_design(s, rows)
     start = np.zeros(2 * teams + 2)
     if last is not None:
         old = {t: j for j, t in enumerate(last.stints.teams)}
@@ -126,9 +138,7 @@ def team_fit(s: Stints, rows: Flags, pts: Array, k: Settings, last: Fit | None) 
             if t in old:
                 start[j] = k.team_carry * last.team.o[old[t]]
                 start[teams + j] = k.team_carry * last.team.d[old[t]]
-    #: A team is five players, each a fifth of it: the same pull as ``team_lambda`` on every one of them.
-    pull = np.r_[np.full(2 * teams, k.team_lambda / 25.0), k.home_lambda, 1e-6]
-    lhs = (x.T @ x.multiply(n[:, None])).toarray() + np.diag(pull)
+    lhs = (x.T @ x.multiply(n[:, None])).toarray() + np.diag(team_pull(s, k))
     z = start + np.linalg.solve(lhs, x.T @ (n * (y - x @ start)))
     o, d = z[:teams], z[teams : 2 * teams]
     played = np.bincount(s.off_team[rows], n, teams)
@@ -136,7 +146,11 @@ def team_fit(s: Stints, rows: Flags, pts: Array, k: Settings, last: Fit | None) 
     return Team(o - mid_o, d - mid_d, float(z[-1]) + mid_o - mid_d, float(z[-2]))
 
 
-def _box(s: Stints, k: Settings, *, early: bool) -> tuple[dict[str, Array], Array, Array]:
+#: Box rates as z scores, minutes, and the share of his team's minutes.
+Box = tuple[dict[str, Array], Array, Array]
+
+
+def _box(s: Stints, k: Settings, *, early: bool) -> Box:
     """Box rates as padded z scores, minutes, and the share of his team's minutes."""
     box = s.box
     if early:
@@ -196,9 +210,15 @@ def _on_floor(s: Stints, k: Settings, past: list[Fit], minutes: Array, rows: Fla
     return out
 
 
-def features(s: Stints, k: Settings, team: Team, past: list[Fit], *, early: bool) -> tuple[dict[str, Array], Array]:
-    """Every feature by name, before teammates are taken off, and minutes. ``past`` is newest first."""
-    f, minutes, share = _box(s, k, early=early)
+def features(
+    s: Stints, k: Settings, team: Team, past: list[Fit], *, early: bool, box: Box | None = None
+) -> tuple[dict[str, Array], Array]:
+    """Every feature by name, before teammates are taken off, and minutes. ``past`` is newest first.
+
+    ``box`` stands in for :func:`_box` where a version has box rates of its own.
+    """
+    f, minutes, share = _box(s, k, early=early) if box is None else box
+    f = dict(f)
     size = len(s.people)
     last = {c: np.zeros(size) for c in ("o", "d", "start_o", "start_d", "net")}
     known: Flags = np.zeros(size, dtype=bool)
