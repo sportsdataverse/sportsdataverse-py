@@ -788,3 +788,43 @@ def test_a_repeated_param_name_is_a_spec_error(tmp_path):
     )
     with pytest.raises(spec.SpecError, match="repeats a parameter"):
         spec.load_flat_api(y, {})
+
+
+def test_an_example_request_does_not_change_with_the_year(monkeypatch):
+    # tourCups sends this year at run time; the docs example did too, so every pull request failed the
+    # staleness check from January 1, 2027 until the files were regenerated.
+    from datetime import datetime as real
+
+    from sportsdataverse.golf import pgatour_runtime
+
+    def examples(year):
+        clock = type("Clock", (real,), {"now": classmethod(lambda cls, tz=None: real(year, 1, 1, tzinfo=tz))})
+        monkeypatch.setattr(pgatour_runtime, "datetime", clock)
+        api = spec.load_flat_api(generate.ENDPOINTS / "pgatour.yaml", {})
+        return {v.short: v.curl_example for v in generate._flat_views(api)}
+
+    assert examples(2031) == examples(2026)
+    assert pgatour_runtime.graphql_body({"operation": "tourCups", "tour": "R"})["variables"]["year"] == 2026
+
+
+@pytest.mark.parametrize(
+    "fields, match",
+    [
+        ("example_body: {year: 2026}", "has no body_builder"),
+        ("example_body: {}", "has no body_builder"),
+        ("fixed_params: {op: x}, body_builder: b, example_body: {op: y}", r"repeats body keys .*\['op'\]"),
+        (
+            "extra_params: [{name: season, query_key: year, in_body: true}], body_builder: b, example_body: {year: 1}",
+            r"repeats body keys .*\['year'\]",
+        ),
+    ],
+)
+def test_a_bad_example_body_is_a_spec_error(tmp_path, fields, match):
+    y = tmp_path / "z.yaml"
+    y.write_text(
+        "api: z\nhost: 'https://z.test'\nname_pattern: 'z_{short}'\nmodule: z\n"
+        f"endpoints:\n  - {{ short: a, path: '/a', method: post, body: json, {fields} }}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(spec.SpecError, match=match):
+        spec.load_flat_api(y, {})

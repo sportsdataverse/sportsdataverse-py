@@ -580,6 +580,8 @@ endpoints:
   fixed_params:
     operation: tourCups
   body_builder: graphql_body
+  example_body:  # the runtime sends this year; the docs must not change with it
+    year: 2026
   returns_schema: native/pgatour/tour_cups
   short: tour_cups
   summary: The leaders of each of a tour's current points races (FedExCup, Charles Schwab Cup,

@@ -165,7 +165,8 @@ def _example_url(
 
 def _example_body(ep: spec.Endpoint, getter_module: str) -> dict:
     """The body :func:`_example_url` leaves out: ``in_body`` params + ``fixed_params`` of a body endpoint,
-    passed through the endpoint's ``body_builder`` when it declares one (as the wrapper does).
+    passed through the endpoint's ``body_builder`` when it declares one (as the wrapper does), with ``example_body``
+    standing in for anything the builder would read from the clock.
     Only top-level None values are dropped; a builder owns None handling inside what it nests."""
     body = {**ep.body_fixed}
     vals = {p.python_name: ep.example_args.get(p.python_name, p.default) for p in (*ep.path_params, *ep.query_params)}
@@ -176,7 +177,7 @@ def _example_body(ep: spec.Endpoint, getter_module: str) -> dict:
             if p.wire_transform and body[p.api] is not None:  # what the runtime really sends
                 body[p.api] = _transform(p.wire_transform, getter_module)(body[p.api])
     if ep.body_builder:
-        body = _transform(ep.body_builder, getter_module)(body)
+        body = _transform(ep.body_builder, getter_module)({**body, **ep.example_body})
     return {k: v for k, v in body.items() if v is not None}
 
 
