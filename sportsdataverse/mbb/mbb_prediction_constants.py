@@ -74,7 +74,8 @@ class LeagueConstants:
             ``sportsdataverse/mbb/models`` (fitted + committed in Phase 3).
         home_edge: Home-court advantage in points per 100 possessions, for the code that adjusts per-100
             efficiencies (:attr:`rating_edge`). ``None`` uses ``hfa`` there, which is in points a game and so
-            about a third too small (``tools/models/college_home_edge``).
+            about a third too small; correcting it alone predicted slightly worse, so it is unset
+            (``tools/models/college_home_edge/RESULT.md``).
     """
 
     hfa: float
