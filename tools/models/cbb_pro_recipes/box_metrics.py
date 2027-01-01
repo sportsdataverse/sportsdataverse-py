@@ -83,7 +83,7 @@ def box_metrics(players: pl.DataFrame, teams: pl.DataFrame, opponents: pl.DataFr
 
 
 def _possessions(a: str, b: str) -> pl.Expr:
-    """Basketball-Reference's possession estimate, averaged over the two sides."""
+    """The usual box score possession estimate, averaged over the two sides."""
 
     def one(s: str, r: str) -> pl.Expr:
         c = lambda k: pl.col(f"{s}_{k}")  # noqa: E731
