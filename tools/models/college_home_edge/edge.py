@@ -2,7 +2,9 @@
 
     python -m tools.models.college_home_edge.edge measure --dir CACHE   # -> measured.json
     python -m tools.models.college_home_edge.edge score --dir CACHE     # -> scored.json (parts 1 to 3 of the rule)
+    python -m tools.models.college_home_edge.edge why --dir CACHE       # -> why.json: looks taken after the score
     python -m tools.models.college_home_edge.edge ratings --dir CACHE   # -> ratings.json: how far each season's ratings move
+    python -m tools.models.college_home_edge.edge net                   # -> net.json: agreement with the real NET
 
 ``CACHE`` is the cache of ``rating_ideas.py`` (released schedules and boxes, about 400 MB once filled).
 """
@@ -12,9 +14,11 @@ from __future__ import annotations
 import argparse
 import contextlib
 import dataclasses
+import functools
+import importlib
 import json
 import warnings
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
@@ -22,10 +26,11 @@ import polars as pl
 
 from sportsdataverse.errors import RatingsConvergenceWarning
 from sportsdataverse.mbb import mbb_prediction_constants as pc
+from sportsdataverse.mbb.mbb_college_season import season_inputs
 from tools.models.mbb_prediction import rating_ideas as ri
 
 HERE = Path(__file__).resolve().parent
-MEASURED, SCORED, RATINGS = (HERE / f"{n}.json" for n in ("measured", "scored", "ratings"))
+MEASURED, SCORED, WHY, RATINGS, NET = (HERE / f"{n}.json" for n in ("measured", "scored", "why", "ratings", "net"))
 
 LEAGUES = ri.LEAGUES
 FIT = ri.FIT  # 2012 to 2020 and 2022
@@ -41,8 +46,7 @@ def edge_set(lg: str, edge: float, *, walk: bool = False) -> Iterator[None]:
     """The league's rating edge set to ``edge``. ``walk`` sets ``hfa`` too, which ``rating_ideas``' own solver reads."""
     league = LEAGUES[lg]
     kept = pc.LEAGUE_CONSTANTS[league]
-    change = {"home_edge": edge, "hfa": edge} if walk else {"home_edge": edge}
-    pc.LEAGUE_CONSTANTS[league] = dataclasses.replace(kept, **change)
+    pc.LEAGUE_CONSTANTS[league] = dataclasses.replace(kept, home_edge=edge, hfa=edge if walk else kept.hfa)
     try:
         yield
     finally:
@@ -139,7 +143,9 @@ def walk(lg: str, season: int, cache: Path) -> pl.DataFrame:
 
 def at_edge(frame: pl.DataFrame, base: float, edge: float) -> pl.DataFrame:
     """``frame`` with ``fixed``: the gap at ``edge``, on the line between the two edges it was walked at."""
-    return frame.with_columns((pl.col("today") + (pl.col("more") - pl.col("today")) * (edge - base) / STEP).alias("fixed"))
+    return frame.with_columns(
+        (pl.col("today") + (pl.col("more") - pl.col("today")) * (edge - base) / STEP).alias("fixed")
+    )
 
 
 def slope(y: np.ndarray, x: np.ndarray, controls: list[np.ndarray], date: np.ndarray) -> dict[str, object]:
@@ -162,9 +168,8 @@ def score(cache: Path) -> dict[str, object]:
     for lg, league in LEAGUES.items():
         base = pc.get_constants(league).rating_edge
         frames = {s: walk(lg, s, cache) for s in FIT}
-        margin, today, fixed, gap_t, gap_f = ([] for _ in range(5))
         used: dict[str, dict[str, float]] = {}
-        balance, dates, seasons, loss = [], [], [], []
+        parts: list[tuple[np.ndarray, ...]] = []
         for s in TESTED:
             before = tuple(x for x in FIT if x < s)
             edge = constant(measured[lg]["by_season"], before)
@@ -173,13 +178,10 @@ def score(cache: Path) -> dict[str, object]:
             g = ri.Games(at_edge(frames[s], base, edge), league)
             used[str(s)] = {"edge": round(edge, 4), "scale_ratio": round(ratio, 5)}
             a, b = g.expected("today"), g.expected("fixed", ratio)
-            margin.append(g.margin), today.append(a), fixed.append(b)
-            gap_t.append(g.gap("today")), gap_f.append(g.gap("fixed"))
-            balance.append((g.frame["home_balance"] - g.frame["away_balance"]).to_numpy())
-            dates.append(g.date), seasons.append(g.season), loss.append(g.loss(b) - g.loss(a))
-        y, a, b, gt, gf, v, d, yr, dl = (
-            np.concatenate(z) for z in (margin, today, fixed, gap_t, gap_f, balance, dates, seasons, loss)
-        )
+            balance = (g.frame["home_balance"] - g.frame["away_balance"]).to_numpy()
+            gaps = (g.gap("today"), g.gap("fixed"))
+            parts.append((g.margin, a, b, *gaps, balance, g.date, g.season, g.loss(b) - g.loss(a)))
+        y, a, b, gt, gf, v, d, yr, dl = (np.concatenate(z) for z in zip(*parts, strict=True))
         mean, se = ri.by_date(dl, d)
         miss = np.abs(y - b) - np.abs(y - a)
         bias_today, bias_fixed = slope(y - a, v, [gt], d), slope(y - b, v, [gf], d)
@@ -205,13 +207,235 @@ def score(cache: Path) -> dict[str, object]:
     return out
 
 
+def line_check(lg: str, season: int, cache: Path) -> float:
+    """Largest gap between a season walked at the constant itself and the same season read off the line."""
+    edge = json.loads(MEASURED.read_text())[lg]["constant"]
+    line = at_edge(walk(lg, season, cache), pc.get_constants(LEAGUES[lg]).rating_edge, edge)
+    with edge_set(lg, edge, walk=True):
+        own = ri.rate_season(lg, season, (), 1.0, cache).select("game_id", "today")
+    j = line.select("game_id", "fixed").join(own, on="game_id", how="left", validate="1:1")
+    return float((j["fixed"] - j["today"]).abs().max())
+
+
+# ------------------------------------------------------------------------------------------- why
+NO_PRIOR = "W0.001"  # rating_ideas' option for the prior's weight in games
+
+
+def _with_counts(lg: str, season: int, cache: Path) -> pl.DataFrame:
+    """:func:`walk` plus the same gaps without a prior and ``n``, the rated games of the team with fewer before the date."""
+    path = cache / f"edge_why_{lg}_{season}.parquet"
+    if not path.exists():
+        base, edge = pc.get_constants(LEAGUES[lg]).rating_edge, json.loads(MEASURED.read_text())[lg]["constant"]
+        out = walk(lg, season, cache)
+        for name, e in (("bare_today", base), ("bare_fixed", edge)):
+            with edge_set(lg, e, walk=True):
+                bare = ri.rate_season(lg, season, (NO_PRIOR,), 1.0, cache)
+            out = out.join(
+                bare.select("game_id", pl.col(NO_PRIOR).alias(name)), on="game_id", how="left", validate="1:1"
+            )
+        data = ri.load_season(lg, season, cache)
+        played = (
+            data.eff.group_by("team_id", "date")
+            .agg(pl.len().cast(pl.Int64).alias("n"))
+            .sort("team_id", "date")
+            .with_columns(pl.col("n").cum_sum().over("team_id"))
+            .sort("date")
+        )
+        out = out.join(data.schedule.select("game_id", "home_team_id", "away_team_id"), on="game_id", how="left").sort(
+            "date"
+        )
+        for side in ("home", "away"):
+            out = out.join_asof(
+                played.rename({"n": f"{side}_n"}), on="date", by_left=f"{side}_team_id", by_right="team_id",
+                strategy="backward", allow_exact_matches=False,
+            )  # fmt: skip
+        out.with_columns(n=pl.min_horizontal(pl.col("home_n", "away_n").fill_null(0))).write_parquet(path)
+    return pl.read_parquet(path)
+
+
+def why(cache: Path) -> dict[str, object]:
+    """Looks taken after :func:`score` failed: where the home-heavy teams beat their ratings, and the edge by kind of game.
+
+    Both versions' scale and temperature are fitted on the same games they are read on, so this describes and doesn't test.
+    """
+    measured = json.loads(MEASURED.read_text())
+    conf = pl.col("conference_competition")
+    slices: dict[str, tuple[pl.Expr, str, str]] = {
+        "all": (pl.lit(True), "today", "fixed"),
+        "non-conference": (~conf, "today", "fixed"),
+        "conference": (conf, "today", "fixed"),
+        "conference, 15 games played": (conf & (pl.col("n") >= 15), "today", "fixed"),
+        "no prior, 10 games played": (pl.col("n") >= 10, "bare_today", "bare_fixed"),
+        "no prior, conference, 15 games played": (conf & (pl.col("n") >= 15), "bare_today", "bare_fixed"),
+    }
+    out: dict[str, object] = {}
+    for lg, league in LEAGUES.items():
+        edges: dict[str, object] = {}
+        for name, value in (("conference", True), ("non-conference", False)):
+            found = {}
+            for s in FIT:
+                data = ri.load_season(lg, s, cache)
+                kind = data.schedule.select("game_id", conf.fill_null(False).alias("kind"))
+                eff = data.eff.join(kind, on="game_id", how="left", validate="m:1").filter(pl.col("kind") == value)
+                found[str(s)] = season_edge(eff)
+            edges[name] = round(constant(found, FIT), 3)
+        base, edge = pc.get_constants(league).rating_edge, measured[lg]["constant"]
+        every = at_edge(pl.concat([_with_counts(lg, s, cache) for s in TESTED]), base, edge)
+        looks: dict[str, object] = {}
+        for name, (keep, a, b) in slices.items():
+            x = every.filter(keep & pl.col(a).is_not_nan() & pl.col(b).is_not_nan())
+            g = ri.Games(x, league)
+            balance = (x["home_balance"] - x["away_balance"]).to_numpy()
+            margins = [g.slope(c) * g.gap(c) + g.edge for c in (a, b)]
+            bias = [slope(g.margin - m, balance, [g.gap(c)], g.date) for c, m in zip((a, b), margins, strict=True)]
+            losses = [g.loss(m, ri._best_k(g, m)) for m in margins]
+            mean, se = ri.by_date(losses[1] - losses[0], g.date)
+            looks[name] = {
+                "games": x.height,
+                "bias_today": bias[0],
+                "bias_fixed": bias[1],
+                "log_loss_change": round(mean, 6),
+                "se": round(se, 6),
+            }
+        out[lg] = {"edge_by_kind": edges, "line_check": round(line_check(lg, 2019, cache), 5), "looks": looks}
+    return out
+
+
+# --------------------------------------------------------------------------------------- ratings
+@contextlib.contextmanager
+def _loaded_once() -> Iterator[None]:
+    """The released schedules and boxes read once each, for the many builds of :func:`ratings`."""
+    engine = importlib.import_module("sportsdataverse.mbb.mbb_team_ratings")
+    shipped = engine._league_loaders
+
+    @functools.cache
+    def pair(league: str) -> tuple[Callable[[list[int]], pl.DataFrame], ...]:
+        kept = [functools.lru_cache(maxsize=3)(lambda key, load=load: load(list(key))) for load in shipped(league)]
+        return tuple(lambda seasons, read=read: read(tuple(seasons)) for read in kept)
+
+    setattr(engine, "_league_loaders", pair)
+    try:
+        yield
+    finally:
+        setattr(engine, "_league_loaders", shipped)
+
+
+def _moved(old: pl.DataFrame, new: pl.DataFrame, col: str, rank: str, names: dict[str, str]) -> dict[str, object]:
+    """How far the ranked teams move between two builds of one season."""
+    j = (
+        old.filter(pl.col(rank).is_not_null() & pl.col("team_id").is_in(list(names)))
+        .select("team_id", pl.col(col).alias("old"))
+        .join(new.select("team_id", pl.col(col).alias("new")), on="team_id", how="left", validate="1:1")
+        .with_columns(
+            (pl.col("new") - pl.col("old")).alias("change"),
+            pl.col("old").rank("min", descending=True).alias("old_rank"),
+            pl.col("new").rank("min", descending=True).alias("new_rank"),
+        )
+        .with_columns((pl.col("old_rank").cast(pl.Int64) - pl.col("new_rank").cast(pl.Int64)).alias("places"))
+    )
+    size = j["change"].abs()
+
+    def swapped(top: int) -> int:
+        return j.filter((pl.col("old_rank") <= top) & (pl.col("new_rank") > top)).height
+
+    def teams(frame: pl.DataFrame) -> list[list[object]]:
+        return [[names[t], round(c, 2), a, b] for t, c, a, b in frame.iter_rows()]
+
+    shown = j.select("team_id", "change", "old_rank", "new_rank").sort("change", "team_id")
+    return {
+        "teams": j.height,
+        "mean_size": round(float(size.mean()), 3),
+        "largest": round(float(size.max()), 2),
+        "mean_places": round(float(j["places"].abs().mean()), 2),
+        "most_places": int(j["places"].abs().max()),
+        "leave_top_25": swapped(25),
+        "leave_top_68": swapped(68),
+        "down_most": teams(shown.head(3)),
+        "up_most": teams(shown.tail(3).reverse()),
+    }
+
+
+def ratings(cache: Path) -> dict[str, object]:
+    """Every season's ratings built as they are published, at today's edge and at the measured constant."""
+    from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
+
+    measured = json.loads(MEASURED.read_text())
+    engine = importlib.import_module("sportsdataverse.mbb.mbb_team_ratings")
+    out: dict[str, object] = {}
+    with _loaded_once():
+        for lg, league in LEAGUES.items():
+            seasons: dict[str, object] = {}
+            for s in RATED[lg]:
+                sched = engine._league_loaders(league)[0]([s])
+                d1 = set(ri.college_teams(ri.normalize_college_schedule(sched))["team_id"].to_list())
+                sides = pl.concat(
+                    sched.select(
+                        pl.col(f"{x}_id").cast(pl.Int64).cast(pl.Utf8).alias("id"),
+                        pl.col(f"{x}_location").alias("name"),
+                    )
+                    for x in ("home", "away")
+                ).drop_nulls()
+                names = {t: n for t, n in sides.iter_rows() if t in d1}
+                old = mbb_team_ratings(s, league=league)
+                with edge_set(lg, measured[lg]["constant"]):
+                    new = mbb_team_ratings(s, league=league)
+                old.write_parquet(cache / f"ratings_{lg}_{s}_today.parquet")
+                new.write_parquet(cache / f"ratings_{lg}_{s}_fixed.parquet")
+                seasons[str(s)] = {
+                    "adj_em": _moved(old, new, "adj_em", "rank", names),
+                    "adj_em_blend": _moved(old, new, "adj_em_blend", "rank_blend", names),
+                }
+                print(lg, s, json.dumps(seasons[str(s)]["adj_em"]), flush=True)  # type: ignore[index]
+            out[lg] = seasons
+    return out
+
+
+def net(_: Path) -> dict[str, object]:
+    """Spearman of the NET estimate with the real NET, as ``tests/mbb/test_mbb_college_season.py`` measures it."""
+    fixtures = HERE.parents[2] / "tests" / "fixtures"
+    season = fixtures / "bb_college_season"
+    measured = json.loads(MEASURED.read_text())
+    out: dict[str, object] = {}
+    for lg, league in LEAGUES.items():
+        first = (
+            pl.read_parquet(season / f"{lg}_schedule_2024.parquet"),
+            pl.read_parquet(fixtures / f"{lg}_prediction" / "team_box_2024.parquet"),
+        )
+        second = (
+            pl.read_parquet(season / f"{lg}_schedule_2025.parquet"),
+            pl.read_parquet(season / f"{lg}_team_box_2025.parquet"),
+        )
+        years: dict[str, object] = {}
+        for year, (sched, box), prior in ((2024, first, None), (2025, second, first)):
+            real = pl.read_parquet(season / f"{lg}_warrennolan_{year}.parquet").select("team_id", "net_rank")
+            found = {}
+            for name, change in (
+                ("today", contextlib.nullcontext()),
+                ("fixed", edge_set(lg, measured[lg]["constant"])),
+            ):
+                with change:
+                    r = season_inputs(sched, box, league=league, ineligible=None, prior_season=prior).resume
+                r = r.join(real, on="team_id", how="inner", validate="1:1")
+                found[name] = round(pc.spearman_corr(r["net_estimate_rank"].to_numpy(), r["net_rank"].to_numpy()), 5)
+            years[str(year)] = found
+        out[lg] = years
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    ap.add_argument("stage", choices=("measure", "score"))
-    ap.add_argument("--dir", type=Path, required=True)
+    ap.add_argument("stage", choices=("measure", "score", "why", "ratings", "net"))
+    ap.add_argument("--dir", type=Path, default=Path("rating_ideas_cache"))
     args = ap.parse_args()
     warnings.simplefilter("ignore", RatingsConvergenceWarning)
-    target, run = {"measure": (MEASURED, measure), "score": (SCORED, score)}[args.stage]
+    stages: dict[str, tuple[Path, Callable[[Path], dict[str, object]]]] = {
+        "measure": (MEASURED, measure),
+        "score": (SCORED, score),
+        "why": (WHY, why),
+        "ratings": (RATINGS, ratings),
+        "net": (NET, net),
+    }
+    target, run = stages[args.stage]
     target.write_text(json.dumps(run(args.dir), indent=1) + "\n")
     print(target.read_text())
 

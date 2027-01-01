@@ -1,0 +1,4106 @@
+{
+ "mbb": {
+  "2005": {
+   "adj_em": {
+    "teams": 337,
+    "mean_size": 0.603,
+    "largest": 2.4,
+    "mean_places": 2.58,
+    "most_places": 19,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Grand Canyon",
+      -2.07,
+      298,
+      312
+     ],
+     [
+      "Illinois",
+      -1.44,
+      2,
+      2
+     ],
+     [
+      "Indiana",
+      -1.42,
+      53,
+      55
+     ]
+    ],
+    "up_most": [
+     [
+      "SIU Edwardsville",
+      2.4,
+      203,
+      184
+     ],
+     [
+      "Houston Christian",
+      2.32,
+      337,
+      337
+     ],
+     [
+      "South Dakota State",
+      2.09,
+      310,
+      299
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 337,
+    "mean_size": 0.391,
+    "largest": 1.49,
+    "mean_places": 2.55,
+    "most_places": 13,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Illinois",
+      -1.1,
+      1,
+      2
+     ],
+     [
+      "Kentucky",
+      -1.08,
+      11,
+      12
+     ],
+     [
+      "Duke",
+      -1.07,
+      5,
+      5
+     ]
+    ],
+    "up_most": [
+     [
+      "Charleston Southern",
+      1.49,
+      289,
+      281
+     ],
+     [
+      "Utah Valley",
+      1.48,
+      319,
+      311
+     ],
+     [
+      "South Dakota State",
+      1.46,
+      313,
+      305
+     ]
+    ]
+   }
+  },
+  "2006": {
+   "adj_em": {
+    "teams": 337,
+    "mean_size": 0.546,
+    "largest": 1.84,
+    "mean_places": 2.57,
+    "most_places": 14,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Texas",
+      -1.6,
+      2,
+      3
+     ],
+     [
+      "Kansas",
+      -1.51,
+      6,
+      6
+     ],
+     [
+      "Illinois",
+      -1.29,
+      11,
+      11
+     ]
+    ],
+    "up_most": [
+     [
+      "UC San Diego",
+      1.84,
+      276,
+      271
+     ],
+     [
+      "Alcorn State",
+      1.75,
+      318,
+      314
+     ],
+     [
+      "Charleston Southern",
+      1.63,
+      271,
+      264
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 337,
+    "mean_size": 0.54,
+    "largest": 1.58,
+    "mean_places": 2.33,
+    "most_places": 13,
+    "leave_top_25": 0,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Texas",
+      -1.54,
+      2,
+      3
+     ],
+     [
+      "Kansas",
+      -1.45,
+      6,
+      7
+     ],
+     [
+      "Illinois",
+      -1.31,
+      8,
+      8
+     ]
+    ],
+    "up_most": [
+     [
+      "Charleston Southern",
+      1.58,
+      270,
+      260
+     ],
+     [
+      "Alcorn State",
+      1.51,
+      326,
+      322
+     ],
+     [
+      "UC San Diego",
+      1.47,
+      337,
+      337
+     ]
+    ]
+   }
+  },
+  "2007": {
+   "adj_em": {
+    "teams": 345,
+    "mean_size": 0.579,
+    "largest": 2.26,
+    "mean_places": 2.41,
+    "most_places": 14,
+    "leave_top_25": 2,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Florida",
+      -1.51,
+      2,
+      2
+     ],
+     [
+      "North Carolina",
+      -1.48,
+      1,
+      1
+     ],
+     [
+      "Louisville",
+      -1.37,
+      26,
+      31
+     ]
+    ],
+    "up_most": [
+     [
+      "Presbyterian",
+      2.26,
+      331,
+      325
+     ],
+     [
+      "Cal State Bakersfield",
+      2.0,
+      240,
+      227
+     ],
+     [
+      "Florida Gulf Coast",
+      1.77,
+      298,
+      290
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 345,
+    "mean_size": 0.546,
+    "largest": 1.5,
+    "mean_places": 2.23,
+    "most_places": 14,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Florida",
+      -1.4,
+      2,
+      2
+     ],
+     [
+      "North Carolina",
+      -1.39,
+      1,
+      1
+     ],
+     [
+      "Kansas",
+      -1.36,
+      3,
+      3
+     ]
+    ],
+    "up_most": [
+     [
+      "UC San Diego",
+      1.5,
+      294,
+      281
+     ],
+     [
+      "Cal State Bakersfield",
+      1.25,
+      239,
+      230
+     ],
+     [
+      "Winston Salem",
+      1.16,
+      337,
+      336
+     ]
+    ]
+   }
+  },
+  "2008": {
+   "adj_em": {
+    "teams": 347,
+    "mean_size": 0.418,
+    "largest": 1.76,
+    "mean_places": 1.96,
+    "most_places": 19,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Boston College",
+      -1.17,
+      93,
+      97
+     ],
+     [
+      "Texas A&M",
+      -0.98,
+      15,
+      16
+     ],
+     [
+      "South Carolina",
+      -0.96,
+      86,
+      90
+     ]
+    ],
+    "up_most": [
+     [
+      "North Alabama",
+      1.76,
+      307,
+      300
+     ],
+     [
+      "Queens University",
+      1.74,
+      159,
+      144
+     ],
+     [
+      "UC San Diego",
+      1.7,
+      223,
+      204
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 347,
+    "mean_size": 0.44,
+    "largest": 1.5,
+    "mean_places": 1.91,
+    "most_places": 12,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Boston College",
+      -1.18,
+      83,
+      90
+     ],
+     [
+      "Texas A&M",
+      -1.01,
+      12,
+      12
+     ],
+     [
+      "Notre Dame",
+      -0.97,
+      21,
+      21
+     ]
+    ],
+    "up_most": [
+     [
+      "UC San Diego",
+      1.5,
+      300,
+      294
+     ],
+     [
+      "Presbyterian",
+      1.25,
+      291,
+      285
+     ],
+     [
+      "North Carolina Central",
+      1.22,
+      346,
+      345
+     ]
+    ]
+   }
+  },
+  "2009": {
+   "adj_em": {
+    "teams": 350,
+    "mean_size": 0.515,
+    "largest": 1.64,
+    "mean_places": 2.53,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 3,
+    "down_most": [
+     [
+      "Alabama",
+      -1.13,
+      90,
+      98
+     ],
+     [
+      "UCLA",
+      -1.11,
+      10,
+      10
+     ],
+     [
+      "Washington",
+      -1.11,
+      18,
+      18
+     ]
+    ],
+    "up_most": [
+     [
+      "North Dakota",
+      1.64,
+      321,
+      318
+     ],
+     [
+      "SIU Edwardsville",
+      1.46,
+      319,
+      314
+     ],
+     [
+      "UC San Diego",
+      1.36,
+      242,
+      229
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 350,
+    "mean_size": 0.477,
+    "largest": 1.45,
+    "mean_places": 2.18,
+    "most_places": 16,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Alabama",
+      -1.08,
+      89,
+      94
+     ],
+     [
+      "Illinois",
+      -1.03,
+      25,
+      27
+     ],
+     [
+      "Louisville",
+      -1.03,
+      5,
+      5
+     ]
+    ],
+    "up_most": [
+     [
+      "UC San Diego",
+      1.45,
+      240,
+      224
+     ],
+     [
+      "North Dakota",
+      1.4,
+      332,
+      330
+     ],
+     [
+      "North Alabama",
+      1.38,
+      326,
+      323
+     ]
+    ]
+   }
+  },
+  "2010": {
+   "adj_em": {
+    "teams": 349,
+    "mean_size": 0.514,
+    "largest": 1.37,
+    "mean_places": 2.02,
+    "most_places": 11,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Arkansas",
+      -1.19,
+      103,
+      107
+     ],
+     [
+      "Washington",
+      -1.11,
+      25,
+      26
+     ],
+     [
+      "Notre Dame",
+      -1.11,
+      39,
+      41
+     ]
+    ],
+    "up_most": [
+     [
+      "UC San Diego",
+      1.37,
+      273,
+      265
+     ],
+     [
+      "California Baptist",
+      1.35,
+      222,
+      213
+     ],
+     [
+      "Howard",
+      0.92,
+      342,
+      341
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 349,
+    "mean_size": 0.506,
+    "largest": 1.17,
+    "mean_places": 2.0,
+    "most_places": 15,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Arkansas",
+      -1.14,
+      103,
+      109
+     ],
+     [
+      "Washington",
+      -1.09,
+      19,
+      20
+     ],
+     [
+      "Notre Dame",
+      -1.09,
+      37,
+      40
+     ]
+    ],
+    "up_most": [
+     [
+      "UC San Diego",
+      1.17,
+      238,
+      230
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.9,
+      247,
+      244
+     ],
+     [
+      "Alabama State",
+      0.9,
+      303,
+      302
+     ]
+    ]
+   }
+  },
+  "2011": {
+   "adj_em": {
+    "teams": 350,
+    "mean_size": 0.531,
+    "largest": 2.31,
+    "mean_places": 2.35,
+    "most_places": 14,
+    "leave_top_25": 1,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Oregon",
+      -1.16,
+      85,
+      90
+     ],
+     [
+      "California",
+      -1.1,
+      67,
+      72
+     ],
+     [
+      "Syracuse",
+      -1.1,
+      9,
+      10
+     ]
+    ],
+    "up_most": [
+     [
+      "Queens University",
+      2.31,
+      304,
+      295
+     ],
+     [
+      "California Baptist",
+      1.97,
+      292,
+      280
+     ],
+     [
+      "New Orleans",
+      1.8,
+      335,
+      328
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 350,
+    "mean_size": 0.512,
+    "largest": 1.38,
+    "mean_places": 2.33,
+    "most_places": 11,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Oregon",
+      -1.15,
+      86,
+      89
+     ],
+     [
+      "California",
+      -1.09,
+      65,
+      69
+     ],
+     [
+      "Louisville",
+      -1.08,
+      15,
+      16
+     ]
+    ],
+    "up_most": [
+     [
+      "California Baptist",
+      1.38,
+      245,
+      234
+     ],
+     [
+      "New Orleans",
+      1.25,
+      323,
+      321
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.94,
+      341,
+      340
+     ]
+    ]
+   }
+  },
+  "2012": {
+   "adj_em": {
+    "teams": 347,
+    "mean_size": 0.514,
+    "largest": 1.21,
+    "mean_places": 2.43,
+    "most_places": 16,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "UCLA",
+      -1.21,
+      47,
+      51
+     ],
+     [
+      "Washington",
+      -1.13,
+      50,
+      57
+     ],
+     [
+      "Arizona State",
+      -1.11,
+      199,
+      215
+     ]
+    ],
+    "up_most": [
+     [
+      "Omaha",
+      1.2,
+      335,
+      331
+     ],
+     [
+      "Grand Canyon",
+      1.15,
+      172,
+      167
+     ],
+     [
+      "Alabama A&M",
+      1.13,
+      340,
+      338
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 347,
+    "mean_size": 0.51,
+    "largest": 1.16,
+    "mean_places": 2.35,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "UCLA",
+      -1.16,
+      43,
+      46
+     ],
+     [
+      "Washington",
+      -1.09,
+      44,
+      47
+     ],
+     [
+      "Syracuse",
+      -1.07,
+      5,
+      5
+     ]
+    ],
+    "up_most": [
+     [
+      "Grand Canyon",
+      1.11,
+      322,
+      317
+     ],
+     [
+      "New Orleans",
+      1.06,
+      346,
+      346
+     ],
+     [
+      "Alabama A&M",
+      1.06,
+      339,
+      339
+     ]
+    ]
+   }
+  },
+  "2013": {
+   "adj_em": {
+    "teams": 348,
+    "mean_size": 0.527,
+    "largest": 1.91,
+    "mean_places": 2.69,
+    "most_places": 19,
+    "leave_top_25": 0,
+    "leave_top_68": 3,
+    "down_most": [
+     [
+      "Northwestern",
+      -1.17,
+      115,
+      120
+     ],
+     [
+      "UCLA",
+      -1.15,
+      42,
+      45
+     ],
+     [
+      "Texas Tech",
+      -1.13,
+      223,
+      238
+     ]
+    ],
+    "up_most": [
+     [
+      "North Alabama",
+      1.91,
+      249,
+      230
+     ],
+     [
+      "Grambling",
+      1.01,
+      348,
+      348
+     ],
+     [
+      "Jackson State",
+      0.91,
+      321,
+      320
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 348,
+    "mean_size": 0.516,
+    "largest": 1.16,
+    "mean_places": 2.57,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "UCLA",
+      -1.16,
+      45,
+      46
+     ],
+     [
+      "Northwestern",
+      -1.1,
+      111,
+      115
+     ],
+     [
+      "Texas Tech",
+      -1.07,
+      219,
+      232
+     ]
+    ],
+    "up_most": [
+     [
+      "Grambling",
+      1.06,
+      348,
+      348
+     ],
+     [
+      "Jackson State",
+      0.97,
+      325,
+      322
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.91,
+      314,
+      313
+     ]
+    ]
+   }
+  },
+  "2014": {
+   "adj_em": {
+    "teams": 351,
+    "mean_size": 0.551,
+    "largest": 1.18,
+    "mean_places": 2.6,
+    "most_places": 12,
+    "leave_top_25": 0,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Arkansas",
+      -1.18,
+      32,
+      35
+     ],
+     [
+      "Missouri",
+      -1.16,
+      63,
+      64
+     ],
+     [
+      "Kansas State",
+      -1.13,
+      41,
+      42
+     ]
+    ],
+    "up_most": [
+     [
+      "Alcorn State",
+      1.01,
+      324,
+      321
+     ],
+     [
+      "Alabama A&M",
+      0.99,
+      312,
+      309
+     ],
+     [
+      "Howard",
+      0.98,
+      340,
+      337
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 351,
+    "mean_size": 0.539,
+    "largest": 1.12,
+    "mean_places": 2.44,
+    "most_places": 13,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Arkansas",
+      -1.12,
+      33,
+      33
+     ],
+     [
+      "Missouri",
+      -1.09,
+      61,
+      62
+     ],
+     [
+      "Pittsburgh",
+      -1.07,
+      13,
+      13
+     ]
+    ],
+    "up_most": [
+     [
+      "Alcorn State",
+      1.0,
+      326,
+      325
+     ],
+     [
+      "Bethune-Cookman",
+      0.97,
+      338,
+      338
+     ],
+     [
+      "Alabama A&M",
+      0.97,
+      320,
+      317
+     ]
+    ]
+   }
+  },
+  "2015": {
+   "adj_em": {
+    "teams": 352,
+    "mean_size": 0.564,
+    "largest": 1.22,
+    "mean_places": 2.99,
+    "most_places": 16,
+    "leave_top_25": 0,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "NC State",
+      -1.22,
+      28,
+      29
+     ],
+     [
+      "Florida State",
+      -1.15,
+      90,
+      95
+     ],
+     [
+      "Indiana",
+      -1.14,
+      37,
+      41
+     ]
+    ],
+    "up_most": [
+     [
+      "Howard",
+      1.21,
+      288,
+      282
+     ],
+     [
+      "Maryland-Eastern Shore",
+      1.04,
+      234,
+      226
+     ],
+     [
+      "Delaware State",
+      1.01,
+      290,
+      286
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 352,
+    "mean_size": 0.561,
+    "largest": 1.18,
+    "mean_places": 2.81,
+    "most_places": 19,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "NC State",
+      -1.18,
+      32,
+      34
+     ],
+     [
+      "Kentucky",
+      -1.12,
+      1,
+      1
+     ],
+     [
+      "Indiana",
+      -1.11,
+      37,
+      38
+     ]
+    ],
+    "up_most": [
+     [
+      "Howard",
+      1.18,
+      298,
+      295
+     ],
+     [
+      "Maryland-Eastern Shore",
+      1.01,
+      266,
+      257
+     ],
+     [
+      "Prairie View A&M",
+      0.98,
+      308,
+      305
+     ]
+    ]
+   }
+  },
+  "2016": {
+   "adj_em": {
+    "teams": 351,
+    "mean_size": 0.57,
+    "largest": 1.25,
+    "mean_places": 2.66,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Arizona",
+      -1.19,
+      15,
+      16
+     ],
+     [
+      "Stanford",
+      -1.16,
+      78,
+      84
+     ],
+     [
+      "Xavier",
+      -1.14,
+      20,
+      21
+     ]
+    ],
+    "up_most": [
+     [
+      "Mississippi Valley State",
+      1.25,
+      345,
+      344
+     ],
+     [
+      "Alabama State",
+      1.21,
+      302,
+      298
+     ],
+     [
+      "Alabama A&M",
+      1.18,
+      309,
+      307
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 351,
+    "mean_size": 0.566,
+    "largest": 1.2,
+    "mean_places": 2.51,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Arizona",
+      -1.14,
+      13,
+      13
+     ],
+     [
+      "Stanford",
+      -1.11,
+      76,
+      81
+     ],
+     [
+      "Ohio State",
+      -1.11,
+      59,
+      60
+     ]
+    ],
+    "up_most": [
+     [
+      "Mississippi Valley State",
+      1.2,
+      347,
+      347
+     ],
+     [
+      "Alabama State",
+      1.16,
+      310,
+      308
+     ],
+     [
+      "Alabama A&M",
+      1.13,
+      326,
+      322
+     ]
+    ]
+   }
+  },
+  "2017": {
+   "adj_em": {
+    "teams": 351,
+    "mean_size": 0.594,
+    "largest": 1.24,
+    "mean_places": 2.99,
+    "most_places": 18,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Syracuse",
+      -1.19,
+      43,
+      44
+     ],
+     [
+      "Minnesota",
+      -1.19,
+      37,
+      38
+     ],
+     [
+      "Iowa",
+      -1.16,
+      70,
+      73
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama A&M",
+      1.24,
+      351,
+      351
+     ],
+     [
+      "Mississippi Valley State",
+      1.21,
+      344,
+      343
+     ],
+     [
+      "Alabama State",
+      1.21,
+      341,
+      341
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 351,
+    "mean_size": 0.587,
+    "largest": 1.25,
+    "mean_places": 2.8,
+    "most_places": 16,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Syracuse",
+      -1.15,
+      40,
+      41
+     ],
+     [
+      "Minnesota",
+      -1.15,
+      47,
+      48
+     ],
+     [
+      "Iowa",
+      -1.11,
+      67,
+      69
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama A&M",
+      1.25,
+      351,
+      351
+     ],
+     [
+      "Mississippi Valley State",
+      1.23,
+      343,
+      342
+     ],
+     [
+      "Alabama State",
+      1.21,
+      339,
+      339
+     ]
+    ]
+   }
+  },
+  "2018": {
+   "adj_em": {
+    "teams": 351,
+    "mean_size": 0.582,
+    "largest": 1.3,
+    "mean_places": 2.68,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Oklahoma State",
+      -1.3,
+      55,
+      56
+     ],
+     [
+      "Rutgers",
+      -1.28,
+      112,
+      119
+     ],
+     [
+      "Marquette",
+      -1.22,
+      49,
+      53
+     ]
+    ],
+    "up_most": [
+     [
+      "Grambling",
+      1.26,
+      315,
+      305
+     ],
+     [
+      "Jackson State",
+      1.21,
+      339,
+      339
+     ],
+     [
+      "Mississippi Valley State",
+      1.2,
+      348,
+      347
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 351,
+    "mean_size": 0.585,
+    "largest": 1.27,
+    "mean_places": 2.7,
+    "most_places": 16,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Oklahoma State",
+      -1.23,
+      45,
+      47
+     ],
+     [
+      "Rutgers",
+      -1.22,
+      111,
+      114
+     ],
+     [
+      "Marquette",
+      -1.18,
+      44,
+      46
+     ]
+    ],
+    "up_most": [
+     [
+      "Grambling",
+      1.27,
+      322,
+      316
+     ],
+     [
+      "Jackson State",
+      1.22,
+      340,
+      340
+     ],
+     [
+      "Mississippi Valley State",
+      1.22,
+      348,
+      348
+     ]
+    ]
+   }
+  },
+  "2019": {
+   "adj_em": {
+    "teams": 355,
+    "mean_size": 0.592,
+    "largest": 1.34,
+    "mean_places": 2.8,
+    "most_places": 14,
+    "leave_top_25": 1,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Kansas",
+      -1.3,
+      17,
+      17
+     ],
+     [
+      "Texas",
+      -1.26,
+      22,
+      26
+     ],
+     [
+      "Northwestern",
+      -1.25,
+      61,
+      66
+     ]
+    ],
+    "up_most": [
+     [
+      "Lindenwood",
+      1.34,
+      342,
+      342
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      1.19,
+      323,
+      322
+     ],
+     [
+      "Prairie View A&M",
+      1.18,
+      230,
+      222
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 355,
+    "mean_size": 0.584,
+    "largest": 1.27,
+    "mean_places": 2.69,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Kansas",
+      -1.27,
+      14,
+      14
+     ],
+     [
+      "Texas",
+      -1.23,
+      22,
+      25
+     ],
+     [
+      "TCU",
+      -1.21,
+      40,
+      40
+     ]
+    ],
+    "up_most": [
+     [
+      "Arkansas-Pine Bluff",
+      1.19,
+      330,
+      327
+     ],
+     [
+      "Prairie View A&M",
+      1.18,
+      242,
+      235
+     ],
+     [
+      "South Carolina State",
+      1.14,
+      344,
+      341
+     ]
+    ]
+   }
+  },
+  "2020": {
+   "adj_em": {
+    "teams": 354,
+    "mean_size": 0.624,
+    "largest": 1.49,
+    "mean_places": 2.79,
+    "most_places": 16,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "TCU",
+      -1.29,
+      75,
+      83
+     ],
+     [
+      "Indiana",
+      -1.28,
+      36,
+      36
+     ],
+     [
+      "UCLA",
+      -1.27,
+      69,
+      73
+     ]
+    ],
+    "up_most": [
+     [
+      "Lindenwood",
+      1.49,
+      354,
+      354
+     ],
+     [
+      "Mississippi Valley State",
+      1.25,
+      352,
+      352
+     ],
+     [
+      "Grambling",
+      1.16,
+      314,
+      313
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 354,
+    "mean_size": 0.613,
+    "largest": 1.29,
+    "mean_places": 2.66,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "TCU",
+      -1.25,
+      69,
+      73
+     ],
+     [
+      "Indiana",
+      -1.25,
+      36,
+      36
+     ],
+     [
+      "UCLA",
+      -1.18,
+      76,
+      84
+     ]
+    ],
+    "up_most": [
+     [
+      "Lindenwood",
+      1.29,
+      352,
+      352
+     ],
+     [
+      "Mississippi Valley State",
+      1.26,
+      353,
+      353
+     ],
+     [
+      "Grambling",
+      1.18,
+      319,
+      316
+     ]
+    ]
+   }
+  },
+  "2021": {
+   "adj_em": {
+    "teams": 348,
+    "mean_size": 0.571,
+    "largest": 1.4,
+    "mean_places": 2.64,
+    "most_places": 12,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Clemson",
+      -1.4,
+      48,
+      53
+     ],
+     [
+      "Miami",
+      -1.39,
+      133,
+      144
+     ],
+     [
+      "Minnesota",
+      -1.33,
+      63,
+      65
+     ]
+    ],
+    "up_most": [
+     [
+      "Arkansas-Pine Bluff",
+      1.31,
+      343,
+      343
+     ],
+     [
+      "Chicago State",
+      1.3,
+      347,
+      347
+     ],
+     [
+      "SE Louisiana",
+      1.25,
+      327,
+      323
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 348,
+    "mean_size": 0.591,
+    "largest": 1.34,
+    "mean_places": 2.53,
+    "most_places": 11,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Minnesota",
+      -1.34,
+      60,
+      61
+     ],
+     [
+      "Clemson",
+      -1.31,
+      47,
+      48
+     ],
+     [
+      "Miami",
+      -1.26,
+      128,
+      134
+     ]
+    ],
+    "up_most": [
+     [
+      "Arkansas-Pine Bluff",
+      1.27,
+      343,
+      343
+     ],
+     [
+      "Mississippi Valley State",
+      1.2,
+      348,
+      348
+     ],
+     [
+      "Maine",
+      1.06,
+      323,
+      320
+     ]
+    ]
+   }
+  },
+  "2022": {
+   "adj_em": {
+    "teams": 358,
+    "mean_size": 0.594,
+    "largest": 1.28,
+    "mean_places": 2.99,
+    "most_places": 18,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Xavier",
+      -1.28,
+      37,
+      42
+     ],
+     [
+      "Kansas",
+      -1.23,
+      4,
+      4
+     ],
+     [
+      "California",
+      -1.22,
+      125,
+      135
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama A&M",
+      1.22,
+      324,
+      318
+     ],
+     [
+      "Maryland-Eastern Shore",
+      1.2,
+      316,
+      313
+     ],
+     [
+      "North Carolina Central",
+      1.18,
+      286,
+      282
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 358,
+    "mean_size": 0.575,
+    "largest": 1.23,
+    "mean_places": 2.61,
+    "most_places": 14,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Xavier",
+      -1.23,
+      39,
+      40
+     ],
+     [
+      "Maryland",
+      -1.21,
+      70,
+      72
+     ],
+     [
+      "Pittsburgh",
+      -1.2,
+      162,
+      173
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama A&M",
+      1.22,
+      339,
+      334
+     ],
+     [
+      "Southern",
+      1.14,
+      234,
+      228
+     ],
+     [
+      "Jackson State",
+      1.12,
+      289,
+      284
+     ]
+    ]
+   }
+  },
+  "2023": {
+   "adj_em": {
+    "teams": 363,
+    "mean_size": 0.585,
+    "largest": 1.35,
+    "mean_places": 3.14,
+    "most_places": 22,
+    "leave_top_25": 1,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Oregon",
+      -1.35,
+      36,
+      37
+     ],
+     [
+      "Stanford",
+      -1.18,
+      77,
+      81
+     ],
+     [
+      "Notre Dame",
+      -1.18,
+      153,
+      160
+     ]
+    ],
+    "up_most": [
+     [
+      "Chicago State",
+      1.26,
+      311,
+      303
+     ],
+     [
+      "Alabama State",
+      0.94,
+      348,
+      347
+     ],
+     [
+      "South Carolina State",
+      0.93,
+      349,
+      348
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 363,
+    "mean_size": 0.587,
+    "largest": 1.31,
+    "mean_places": 3.15,
+    "most_places": 24,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Oregon",
+      -1.31,
+      41,
+      44
+     ],
+     [
+      "Stanford",
+      -1.15,
+      78,
+      83
+     ],
+     [
+      "Utah",
+      -1.15,
+      66,
+      68
+     ]
+    ],
+    "up_most": [
+     [
+      "Chicago State",
+      1.13,
+      317,
+      310
+     ],
+     [
+      "Alabama State",
+      0.98,
+      352,
+      351
+     ],
+     [
+      "South Carolina State",
+      0.98,
+      351,
+      350
+     ]
+    ]
+   }
+  },
+  "2024": {
+   "adj_em": {
+    "teams": 362,
+    "mean_size": 0.611,
+    "largest": 1.28,
+    "mean_places": 2.57,
+    "most_places": 16,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "West Virginia",
+      -1.28,
+      131,
+      137
+     ],
+     [
+      "Ohio State",
+      -1.28,
+      46,
+      47
+     ],
+     [
+      "Butler",
+      -1.26,
+      59,
+      61
+     ]
+    ],
+    "up_most": [
+     [
+      "Long Island University",
+      1.03,
+      348,
+      348
+     ],
+     [
+      "Le Moyne",
+      1.02,
+      303,
+      297
+     ],
+     [
+      "Wagner",
+      1.0,
+      298,
+      294
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 362,
+    "mean_size": 0.602,
+    "largest": 1.24,
+    "mean_places": 2.7,
+    "most_places": 19,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Ohio State",
+      -1.24,
+      45,
+      47
+     ],
+     [
+      "West Virginia",
+      -1.22,
+      115,
+      121
+     ],
+     [
+      "Utah",
+      -1.19,
+      30,
+      32
+     ]
+    ],
+    "up_most": [
+     [
+      "Prairie View A&M",
+      0.98,
+      332,
+      329
+     ],
+     [
+      "Jackson State",
+      0.97,
+      308,
+      305
+     ],
+     [
+      "Alcorn State",
+      0.96,
+      313,
+      308
+     ]
+    ]
+   }
+  },
+  "2025": {
+   "adj_em": {
+    "teams": 364,
+    "mean_size": 0.611,
+    "largest": 1.25,
+    "mean_places": 2.42,
+    "most_places": 13,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Indiana",
+      -1.25,
+      46,
+      49
+     ],
+     [
+      "Colorado",
+      -1.23,
+      76,
+      78
+     ],
+     [
+      "Ohio State",
+      -1.23,
+      32,
+      34
+     ]
+    ],
+    "up_most": [
+     [
+      "Prairie View A&M",
+      0.99,
+      355,
+      355
+     ],
+     [
+      "Jackson State",
+      0.98,
+      263,
+      254
+     ],
+     [
+      "South Carolina State",
+      0.95,
+      201,
+      195
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 364,
+    "mean_size": 0.61,
+    "largest": 1.21,
+    "mean_places": 2.45,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Indiana",
+      -1.21,
+      53,
+      55
+     ],
+     [
+      "Ohio State",
+      -1.21,
+      34,
+      35
+     ],
+     [
+      "Colorado",
+      -1.2,
+      70,
+      75
+     ]
+    ],
+    "up_most": [
+     [
+      "Prairie View A&M",
+      1.01,
+      358,
+      356
+     ],
+     [
+      "Jackson State",
+      0.99,
+      275,
+      270
+     ],
+     [
+      "Alcorn State",
+      0.97,
+      334,
+      331
+     ]
+    ]
+   }
+  },
+  "2026": {
+   "adj_em": {
+    "teams": 365,
+    "mean_size": 0.641,
+    "largest": 1.36,
+    "mean_places": 2.24,
+    "most_places": 14,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "St. John's",
+      -1.36,
+      15,
+      15
+     ],
+     [
+      "Oklahoma State",
+      -1.31,
+      72,
+      79
+     ],
+     [
+      "Oregon",
+      -1.3,
+      91,
+      95
+     ]
+    ],
+    "up_most": [
+     [
+      "Little Rock",
+      0.97,
+      313,
+      312
+     ],
+     [
+      "South Carolina State",
+      0.96,
+      359,
+      359
+     ],
+     [
+      "Tennessee State",
+      0.96,
+      218,
+      210
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 365,
+    "mean_size": 0.63,
+    "largest": 1.32,
+    "mean_places": 2.22,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "St. John's",
+      -1.32,
+      14,
+      15
+     ],
+     [
+      "Oregon",
+      -1.26,
+      82,
+      85
+     ],
+     [
+      "Oklahoma State",
+      -1.25,
+      76,
+      79
+     ]
+    ],
+    "up_most": [
+     [
+      "South Carolina State",
+      0.98,
+      358,
+      357
+     ],
+     [
+      "Maryland Eastern Shore",
+      0.96,
+      348,
+      347
+     ],
+     [
+      "Wagner",
+      0.95,
+      315,
+      314
+     ]
+    ]
+   }
+  },
+  "2027": {
+   "adj_em": {
+    "teams": 365,
+    "mean_size": 0.682,
+    "largest": 1.83,
+    "mean_places": 2.71,
+    "most_places": 19,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "North Carolina",
+      -1.83,
+      55,
+      58
+     ],
+     [
+      "Notre Dame",
+      -1.75,
+      54,
+      55
+     ],
+     [
+      "Utah",
+      -1.75,
+      200,
+      216
+     ]
+    ],
+    "up_most": [
+     [
+      "Binghamton",
+      1.24,
+      335,
+      333
+     ],
+     [
+      "Central Connecticut",
+      1.18,
+      347,
+      345
+     ],
+     [
+      "Northern Illinois",
+      1.11,
+      145,
+      134
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 365,
+    "mean_size": 0.668,
+    "largest": 1.58,
+    "mean_places": 2.33,
+    "most_places": 18,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "North Carolina",
+      -1.58,
+      48,
+      49
+     ],
+     [
+      "Utah",
+      -1.53,
+      154,
+      172
+     ],
+     [
+      "Notre Dame",
+      -1.48,
+      57,
+      62
+     ]
+    ],
+    "up_most": [
+     [
+      "Binghamton",
+      1.23,
+      344,
+      341
+     ],
+     [
+      "Central Connecticut",
+      1.16,
+      337,
+      337
+     ],
+     [
+      "Northern Illinois",
+      1.09,
+      184,
+      175
+     ]
+    ]
+   }
+  }
+ },
+ "wbb": {
+  "2009": {
+   "adj_em": {
+    "teams": 348,
+    "mean_size": 0.327,
+    "largest": 2.41,
+    "mean_places": 1.39,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Texas Tech",
+      -0.87,
+      45,
+      45
+     ],
+     [
+      "New Mexico",
+      -0.81,
+      49,
+      49
+     ],
+     [
+      "Baylor",
+      -0.73,
+      11,
+      11
+     ]
+    ],
+    "up_most": [
+     [
+      "Northern Kentucky",
+      2.41,
+      193,
+      178
+     ],
+     [
+      "Utah Tech",
+      2.26,
+      336,
+      330
+     ],
+     [
+      "UC San Diego",
+      1.2,
+      285,
+      281
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 348,
+    "mean_size": 0.327,
+    "largest": 2.41,
+    "mean_places": 1.39,
+    "most_places": 15,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Texas Tech",
+      -0.87,
+      45,
+      45
+     ],
+     [
+      "New Mexico",
+      -0.81,
+      49,
+      49
+     ],
+     [
+      "Baylor",
+      -0.73,
+      11,
+      11
+     ]
+    ],
+    "up_most": [
+     [
+      "Northern Kentucky",
+      2.41,
+      193,
+      178
+     ],
+     [
+      "Utah Tech",
+      2.26,
+      336,
+      330
+     ],
+     [
+      "UC San Diego",
+      1.2,
+      285,
+      281
+     ]
+    ]
+   }
+  },
+  "2010": {
+   "adj_em": {
+    "teams": 348,
+    "mean_size": 0.291,
+    "largest": 1.75,
+    "mean_places": 1.19,
+    "most_places": 10,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Northern Kentucky",
+      -1.32,
+      316,
+      324
+     ],
+     [
+      "Colorado",
+      -0.74,
+      78,
+      79
+     ],
+     [
+      "Minnesota",
+      -0.72,
+      56,
+      57
+     ]
+    ],
+    "up_most": [
+     [
+      "Utah Tech",
+      1.75,
+      307,
+      297
+     ],
+     [
+      "Incarnate Word",
+      1.58,
+      300,
+      293
+     ],
+     [
+      "UC San Diego",
+      1.24,
+      306,
+      303
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 348,
+    "mean_size": 0.262,
+    "largest": 1.44,
+    "mean_places": 1.22,
+    "most_places": 8,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Colorado",
+      -0.7,
+      83,
+      86
+     ],
+     [
+      "Minnesota",
+      -0.64,
+      59,
+      62
+     ],
+     [
+      "Ohio State",
+      -0.63,
+      10,
+      10
+     ]
+    ],
+    "up_most": [
+     [
+      "Utah Tech",
+      1.44,
+      300,
+      293
+     ],
+     [
+      "UC San Diego",
+      0.85,
+      269,
+      266
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.84,
+      307,
+      304
+     ]
+    ]
+   }
+  },
+  "2011": {
+   "adj_em": {
+    "teams": 347,
+    "mean_size": 0.294,
+    "largest": 2.03,
+    "mean_places": 1.27,
+    "most_places": 9,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Baylor",
+      -0.86,
+      2,
+      3
+     ],
+     [
+      "Colorado",
+      -0.76,
+      85,
+      94
+     ],
+     [
+      "Oklahoma State",
+      -0.75,
+      44,
+      46
+     ]
+    ],
+    "up_most": [
+     [
+      "Lindenwood",
+      2.03,
+      346,
+      346
+     ],
+     [
+      "Utah Tech",
+      1.29,
+      116,
+      111
+     ],
+     [
+      "Grambling",
+      1.14,
+      261,
+      258
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 347,
+    "mean_size": 0.257,
+    "largest": 1.12,
+    "mean_places": 1.33,
+    "most_places": 11,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Baylor",
+      -0.8,
+      3,
+      3
+     ],
+     [
+      "Colorado",
+      -0.71,
+      91,
+      97
+     ],
+     [
+      "Oklahoma State",
+      -0.69,
+      44,
+      45
+     ]
+    ],
+    "up_most": [
+     [
+      "Utah Tech",
+      1.12,
+      220,
+      215
+     ],
+     [
+      "Grambling",
+      1.01,
+      262,
+      257
+     ],
+     [
+      "Alabama A&M",
+      0.87,
+      280,
+      277
+     ]
+    ]
+   }
+  },
+  "2012": {
+   "adj_em": {
+    "teams": 344,
+    "mean_size": 0.303,
+    "largest": 1.95,
+    "mean_places": 1.4,
+    "most_places": 10,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Oklahoma State",
+      -0.84,
+      33,
+      35
+     ],
+     [
+      "Texas Tech",
+      -0.83,
+      27,
+      29
+     ],
+     [
+      "Kansas",
+      -0.78,
+      36,
+      36
+     ]
+    ],
+    "up_most": [
+     [
+      "Lindenwood",
+      1.95,
+      340,
+      340
+     ],
+     [
+      "New Orleans",
+      1.34,
+      344,
+      344
+     ],
+     [
+      "Omaha",
+      1.07,
+      291,
+      286
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 344,
+    "mean_size": 0.265,
+    "largest": 1.39,
+    "mean_places": 1.3,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Oklahoma State",
+      -0.77,
+      34,
+      37
+     ],
+     [
+      "Texas Tech",
+      -0.75,
+      27,
+      30
+     ],
+     [
+      "Kansas",
+      -0.72,
+      39,
+      39
+     ]
+    ],
+    "up_most": [
+     [
+      "Lindenwood",
+      1.39,
+      342,
+      342
+     ],
+     [
+      "Omaha",
+      0.96,
+      303,
+      298
+     ],
+     [
+      "Southern",
+      0.94,
+      278,
+      277
+     ]
+    ]
+   }
+  },
+  "2013": {
+   "adj_em": {
+    "teams": 346,
+    "mean_size": 0.34,
+    "largest": 2.26,
+    "mean_places": 1.62,
+    "most_places": 10,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Minnesota",
+      -0.84,
+      50,
+      51
+     ],
+     [
+      "TCU",
+      -0.79,
+      96,
+      97
+     ],
+     [
+      "Texas",
+      -0.78,
+      58,
+      63
+     ]
+    ],
+    "up_most": [
+     [
+      "Texas A&M-Commerce",
+      2.26,
+      345,
+      345
+     ],
+     [
+      "Central Arkansas",
+      0.92,
+      238,
+      232
+     ],
+     [
+      "SE Louisiana",
+      0.89,
+      310,
+      305
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 346,
+    "mean_size": 0.293,
+    "largest": 0.75,
+    "mean_places": 1.63,
+    "most_places": 10,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Minnesota",
+      -0.75,
+      54,
+      58
+     ],
+     [
+      "TCU",
+      -0.72,
+      100,
+      103
+     ],
+     [
+      "Texas",
+      -0.72,
+      64,
+      65
+     ]
+    ],
+    "up_most": [
+     [
+      "Central Arkansas",
+      0.72,
+      227,
+      222
+     ],
+     [
+      "SE Louisiana",
+      0.71,
+      309,
+      304
+     ],
+     [
+      "Delaware State",
+      0.71,
+      318,
+      315
+     ]
+    ]
+   }
+  },
+  "2014": {
+   "adj_em": {
+    "teams": 349,
+    "mean_size": 0.313,
+    "largest": 0.93,
+    "mean_places": 1.36,
+    "most_places": 8,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Baylor",
+      -0.89,
+      4,
+      4
+     ],
+     [
+      "Oklahoma State",
+      -0.85,
+      16,
+      16
+     ],
+     [
+      "Kansas",
+      -0.85,
+      64,
+      64
+     ]
+    ],
+    "up_most": [
+     [
+      "Grambling",
+      0.93,
+      327,
+      325
+     ],
+     [
+      "Mississippi Valley State",
+      0.8,
+      328,
+      328
+     ],
+     [
+      "Southern",
+      0.79,
+      279,
+      277
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 349,
+    "mean_size": 0.286,
+    "largest": 0.84,
+    "mean_places": 1.4,
+    "most_places": 7,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Baylor",
+      -0.81,
+      3,
+      3
+     ],
+     [
+      "Kansas",
+      -0.77,
+      63,
+      63
+     ],
+     [
+      "Oklahoma State",
+      -0.76,
+      16,
+      16
+     ]
+    ],
+    "up_most": [
+     [
+      "Grambling",
+      0.84,
+      325,
+      324
+     ],
+     [
+      "Mississippi Valley State",
+      0.72,
+      327,
+      326
+     ],
+     [
+      "Alabama A&M",
+      0.69,
+      342,
+      340
+     ]
+    ]
+   }
+  },
+  "2015": {
+   "adj_em": {
+    "teams": 349,
+    "mean_size": 0.317,
+    "largest": 1.08,
+    "mean_places": 1.43,
+    "most_places": 8,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Texas Tech",
+      -0.96,
+      87,
+      91
+     ],
+     [
+      "Kansas",
+      -0.89,
+      61,
+      63
+     ],
+     [
+      "West Virginia",
+      -0.87,
+      45,
+      45
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama State",
+      1.08,
+      291,
+      286
+     ],
+     [
+      "Alabama A&M",
+      0.99,
+      341,
+      341
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.94,
+      344,
+      344
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 349,
+    "mean_size": 0.284,
+    "largest": 0.93,
+    "mean_places": 1.3,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Texas Tech",
+      -0.88,
+      94,
+      99
+     ],
+     [
+      "Kansas",
+      -0.82,
+      62,
+      66
+     ],
+     [
+      "West Virginia",
+      -0.81,
+      44,
+      46
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama State",
+      0.93,
+      284,
+      283
+     ],
+     [
+      "Alabama A&M",
+      0.88,
+      341,
+      341
+     ],
+     [
+      "Grambling",
+      0.83,
+      338,
+      335
+     ]
+    ]
+   }
+  },
+  "2016": {
+   "adj_em": {
+    "teams": 350,
+    "mean_size": 0.308,
+    "largest": 1.72,
+    "mean_places": 1.28,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Illinois",
+      -0.76,
+      91,
+      97
+     ],
+     [
+      "North Carolina",
+      -0.76,
+      121,
+      123
+     ],
+     [
+      "Nebraska",
+      -0.73,
+      52,
+      55
+     ]
+    ],
+    "up_most": [
+     [
+      "Utah Tech",
+      1.72,
+      275,
+      266
+     ],
+     [
+      "Grambling",
+      0.96,
+      318,
+      315
+     ],
+     [
+      "Alcorn State",
+      0.89,
+      339,
+      339
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 350,
+    "mean_size": 0.274,
+    "largest": 0.88,
+    "mean_places": 1.34,
+    "most_places": 9,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "North Carolina",
+      -0.72,
+      114,
+      117
+     ],
+     [
+      "Baylor",
+      -0.69,
+      2,
+      2
+     ],
+     [
+      "Oregon",
+      -0.69,
+      40,
+      40
+     ]
+    ],
+    "up_most": [
+     [
+      "Grambling",
+      0.88,
+      311,
+      309
+     ],
+     [
+      "Utah Tech",
+      0.85,
+      274,
+      271
+     ],
+     [
+      "Alcorn State",
+      0.8,
+      335,
+      332
+     ]
+    ]
+   }
+  },
+  "2017": {
+   "adj_em": {
+    "teams": 349,
+    "mean_size": 0.338,
+    "largest": 0.98,
+    "mean_places": 1.5,
+    "most_places": 10,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Iowa State",
+      -0.84,
+      35,
+      38
+     ],
+     [
+      "Oklahoma State",
+      -0.81,
+      48,
+      49
+     ],
+     [
+      "Iowa",
+      -0.81,
+      32,
+      34
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama A&M",
+      0.98,
+      349,
+      349
+     ],
+     [
+      "Alcorn State",
+      0.89,
+      323,
+      321
+     ],
+     [
+      "Alabama State",
+      0.87,
+      300,
+      297
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 349,
+    "mean_size": 0.295,
+    "largest": 0.86,
+    "mean_places": 1.27,
+    "most_places": 7,
+    "leave_top_25": 0,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Iowa State",
+      -0.76,
+      43,
+      44
+     ],
+     [
+      "Iowa",
+      -0.76,
+      32,
+      35
+     ],
+     [
+      "Oklahoma State",
+      -0.72,
+      50,
+      50
+     ]
+    ],
+    "up_most": [
+     [
+      "Alabama A&M",
+      0.86,
+      349,
+      349
+     ],
+     [
+      "Alcorn State",
+      0.8,
+      326,
+      326
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.77,
+      329,
+      329
+     ]
+    ]
+   }
+  },
+  "2018": {
+   "adj_em": {
+    "teams": 349,
+    "mean_size": 0.315,
+    "largest": 0.94,
+    "mean_places": 1.54,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "West Virginia",
+      -0.87,
+      22,
+      23
+     ],
+     [
+      "Kansas State",
+      -0.81,
+      60,
+      64
+     ],
+     [
+      "Oklahoma State",
+      -0.8,
+      21,
+      22
+     ]
+    ],
+    "up_most": [
+     [
+      "Alcorn State",
+      0.94,
+      328,
+      326
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.92,
+      338,
+      337
+     ],
+     [
+      "Jackson State",
+      0.79,
+      296,
+      293
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 349,
+    "mean_size": 0.287,
+    "largest": 0.86,
+    "mean_places": 1.42,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "West Virginia",
+      -0.82,
+      19,
+      21
+     ],
+     [
+      "Oklahoma State",
+      -0.74,
+      23,
+      24
+     ],
+     [
+      "Kansas State",
+      -0.74,
+      59,
+      66
+     ]
+    ],
+    "up_most": [
+     [
+      "Alcorn State",
+      0.86,
+      327,
+      323
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.84,
+      337,
+      335
+     ],
+     [
+      "Alabama A&M",
+      0.72,
+      326,
+      326
+     ]
+    ]
+   }
+  },
+  "2019": {
+   "adj_em": {
+    "teams": 351,
+    "mean_size": 0.356,
+    "largest": 0.95,
+    "mean_places": 1.46,
+    "most_places": 7,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Oregon State",
+      -0.89,
+      10,
+      10
+     ],
+     [
+      "Arizona",
+      -0.87,
+      30,
+      31
+     ],
+     [
+      "Iowa State",
+      -0.83,
+      9,
+      9
+     ]
+    ],
+    "up_most": [
+     [
+      "Mississippi Valley State",
+      0.95,
+      339,
+      338
+     ],
+     [
+      "Texas Southern",
+      0.93,
+      282,
+      278
+     ],
+     [
+      "South Carolina Upstate",
+      0.87,
+      327,
+      326
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 351,
+    "mean_size": 0.312,
+    "largest": 0.85,
+    "mean_places": 1.37,
+    "most_places": 9,
+    "leave_top_25": 1,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Iowa State",
+      -0.77,
+      10,
+      10
+     ],
+     [
+      "Oregon State",
+      -0.77,
+      9,
+      9
+     ],
+     [
+      "Arizona",
+      -0.75,
+      35,
+      36
+     ]
+    ],
+    "up_most": [
+     [
+      "Mississippi Valley State",
+      0.85,
+      340,
+      337
+     ],
+     [
+      "Texas Southern",
+      0.83,
+      279,
+      272
+     ],
+     [
+      "South Carolina Upstate",
+      0.73,
+      328,
+      327
+     ]
+    ]
+   }
+  },
+  "2020": {
+   "adj_em": {
+    "teams": 352,
+    "mean_size": 0.352,
+    "largest": 1.33,
+    "mean_places": 1.68,
+    "most_places": 7,
+    "leave_top_25": 1,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Georgia",
+      -0.88,
+      65,
+      68
+     ],
+     [
+      "Baylor",
+      -0.85,
+      3,
+      3
+     ],
+     [
+      "Washington",
+      -0.84,
+      61,
+      62
+     ]
+    ],
+    "up_most": [
+     [
+      "Utah Tech",
+      1.33,
+      335,
+      330
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.8,
+      328,
+      326
+     ],
+     [
+      "Florida A&M",
+      0.65,
+      339,
+      338
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 354,
+    "mean_size": 0.315,
+    "largest": 0.8,
+    "mean_places": 1.47,
+    "most_places": 10,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Georgia",
+      -0.75,
+      65,
+      66
+     ],
+     [
+      "Baylor",
+      -0.73,
+      2,
+      2
+     ],
+     [
+      "Oregon State",
+      -0.72,
+      9,
+      9
+     ]
+    ],
+    "up_most": [
+     [
+      "Arkansas-Pine Bluff",
+      0.8,
+      332,
+      332
+     ],
+     [
+      "Morris College",
+      0.73,
+      312,
+      311
+     ],
+     [
+      "Utah Tech",
+      0.69,
+      301,
+      300
+     ]
+    ]
+   }
+  },
+  "2021": {
+   "adj_em": {
+    "teams": 343,
+    "mean_size": 0.378,
+    "largest": 1.74,
+    "mean_places": 1.68,
+    "most_places": 13,
+    "leave_top_25": 0,
+    "leave_top_68": 3,
+    "down_most": [
+     [
+      "Duke",
+      -1.74,
+      63,
+      75
+     ],
+     [
+      "Purdue",
+      -1.04,
+      86,
+      91
+     ],
+     [
+      "Michigan State",
+      -1.0,
+      31,
+      31
+     ]
+    ],
+    "up_most": [
+     [
+      "Canisius",
+      1.2,
+      341,
+      341
+     ],
+     [
+      "Mississippi Valley State",
+      1.14,
+      334,
+      333
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      1.08,
+      318,
+      314
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 343,
+    "mean_size": 0.309,
+    "largest": 1.08,
+    "mean_places": 1.64,
+    "most_places": 8,
+    "leave_top_25": 1,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Duke",
+      -1.08,
+      54,
+      54
+     ],
+     [
+      "Arizona State",
+      -0.89,
+      73,
+      75
+     ],
+     [
+      "Texas",
+      -0.86,
+      23,
+      27
+     ]
+    ],
+    "up_most": [
+     [
+      "Mississippi Valley State",
+      0.95,
+      340,
+      339
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.93,
+      326,
+      326
+     ],
+     [
+      "Canisius",
+      0.89,
+      336,
+      335
+     ]
+    ]
+   }
+  },
+  "2022": {
+   "adj_em": {
+    "teams": 356,
+    "mean_size": 0.34,
+    "largest": 0.99,
+    "mean_places": 1.48,
+    "most_places": 7,
+    "leave_top_25": 1,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "NC State",
+      -0.91,
+      2,
+      2
+     ],
+     [
+      "Stanford",
+      -0.89,
+      3,
+      3
+     ],
+     [
+      "Oklahoma",
+      -0.86,
+      36,
+      36
+     ]
+    ],
+    "up_most": [
+     [
+      "Florida A&M",
+      0.99,
+      351,
+      351
+     ],
+     [
+      "Bethune-Cookman",
+      0.89,
+      338,
+      337
+     ],
+     [
+      "Alabama A&M",
+      0.87,
+      286,
+      285
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 356,
+    "mean_size": 0.306,
+    "largest": 0.88,
+    "mean_places": 1.32,
+    "most_places": 10,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "NC State",
+      -0.82,
+      3,
+      3
+     ],
+     [
+      "Oklahoma",
+      -0.76,
+      36,
+      36
+     ],
+     [
+      "Stanford",
+      -0.73,
+      2,
+      2
+     ]
+    ],
+    "up_most": [
+     [
+      "Florida A&M",
+      0.88,
+      351,
+      351
+     ],
+     [
+      "Alabama A&M",
+      0.79,
+      281,
+      276
+     ],
+     [
+      "Bethune-Cookman",
+      0.79,
+      337,
+      334
+     ]
+    ]
+   }
+  },
+  "2023": {
+   "adj_em": {
+    "teams": 364,
+    "mean_size": 0.394,
+    "largest": 1.96,
+    "mean_places": 1.43,
+    "most_places": 14,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Kansas",
+      -1.01,
+      28,
+      28
+     ],
+     [
+      "Washington",
+      -0.96,
+      60,
+      60
+     ],
+     [
+      "Indiana",
+      -0.95,
+      5,
+      5
+     ]
+    ],
+    "up_most": [
+     [
+      "St Thomas University-Houston",
+      1.96,
+      364,
+      364
+     ],
+     [
+      "Texas Lutheran",
+      1.9,
+      356,
+      354
+     ],
+     [
+      "Western Colorado",
+      1.49,
+      348,
+      343
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 364,
+    "mean_size": 0.337,
+    "largest": 0.91,
+    "mean_places": 1.29,
+    "most_places": 8,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Kansas",
+      -0.91,
+      29,
+      29
+     ],
+     [
+      "Washington",
+      -0.87,
+      63,
+      64
+     ],
+     [
+      "Indiana",
+      -0.85,
+      5,
+      5
+     ]
+    ],
+    "up_most": [
+     [
+      "St Thomas University-Houston",
+      0.91,
+      359,
+      359
+     ],
+     [
+      "Texas Lutheran",
+      0.89,
+      324,
+      321
+     ],
+     [
+      "Hartford",
+      0.81,
+      364,
+      364
+     ]
+    ]
+   }
+  },
+  "2024": {
+   "adj_em": {
+    "teams": 360,
+    "mean_size": 0.345,
+    "largest": 0.95,
+    "mean_places": 1.33,
+    "most_places": 7,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Oregon State",
+      -0.95,
+      15,
+      16
+     ],
+     [
+      "Ohio State",
+      -0.95,
+      9,
+      9
+     ],
+     [
+      "California",
+      -0.93,
+      58,
+      60
+     ]
+    ],
+    "up_most": [
+     [
+      "North Carolina Central",
+      0.88,
+      322,
+      321
+     ],
+     [
+      "South Carolina State",
+      0.78,
+      357,
+      357
+     ],
+     [
+      "Norfolk State",
+      0.72,
+      133,
+      128
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 360,
+    "mean_size": 0.318,
+    "largest": 0.85,
+    "mean_places": 1.36,
+    "most_places": 8,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Oregon State",
+      -0.85,
+      18,
+      19
+     ],
+     [
+      "Ohio State",
+      -0.85,
+      9,
+      9
+     ],
+     [
+      "California",
+      -0.84,
+      61,
+      62
+     ]
+    ],
+    "up_most": [
+     [
+      "North Carolina Central",
+      0.81,
+      321,
+      320
+     ],
+     [
+      "South Carolina State",
+      0.74,
+      359,
+      359
+     ],
+     [
+      "Norfolk State",
+      0.67,
+      128,
+      124
+     ]
+    ]
+   }
+  },
+  "2025": {
+   "adj_em": {
+    "teams": 362,
+    "mean_size": 0.36,
+    "largest": 1.07,
+    "mean_places": 1.44,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 1,
+    "down_most": [
+     [
+      "Northwestern",
+      -1.07,
+      103,
+      112
+     ],
+     [
+      "Oregon",
+      -1.04,
+      38,
+      39
+     ],
+     [
+      "TCU",
+      -0.97,
+      8,
+      9
+     ]
+    ],
+    "up_most": [
+     [
+      "Alcorn State",
+      0.92,
+      313,
+      310
+     ],
+     [
+      "Jackson State",
+      0.89,
+      291,
+      283
+     ],
+     [
+      "Prairie View A&M",
+      0.83,
+      344,
+      342
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 362,
+    "mean_size": 0.328,
+    "largest": 0.93,
+    "mean_places": 1.36,
+    "most_places": 7,
+    "leave_top_25": 0,
+    "leave_top_68": 2,
+    "down_most": [
+     [
+      "Northwestern",
+      -0.93,
+      120,
+      124
+     ],
+     [
+      "Oregon",
+      -0.91,
+      40,
+      40
+     ],
+     [
+      "TCU",
+      -0.89,
+      9,
+      9
+     ]
+    ],
+    "up_most": [
+     [
+      "Alcorn State",
+      0.81,
+      310,
+      309
+     ],
+     [
+      "Jackson State",
+      0.78,
+      277,
+      274
+     ],
+     [
+      "Prairie View A&M",
+      0.71,
+      342,
+      341
+     ]
+    ]
+   }
+  },
+  "2026": {
+   "adj_em": {
+    "teams": 363,
+    "mean_size": 0.388,
+    "largest": 1.01,
+    "mean_places": 1.58,
+    "most_places": 9,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Arizona",
+      -1.01,
+      108,
+      110
+     ],
+     [
+      "West Virginia",
+      -0.99,
+      16,
+      17
+     ],
+     [
+      "Louisville",
+      -0.98,
+      10,
+      11
+     ]
+    ],
+    "up_most": [
+     [
+      "UMass Lowell",
+      0.83,
+      352,
+      350
+     ],
+     [
+      "New Hampshire",
+      0.81,
+      281,
+      276
+     ],
+     [
+      "Prairie View A&M",
+      0.73,
+      359,
+      359
+     ]
+    ]
+   },
+   "adj_em_blend": {
+    "teams": 363,
+    "mean_size": 0.346,
+    "largest": 0.89,
+    "mean_places": 1.61,
+    "most_places": 10,
+    "leave_top_25": 0,
+    "leave_top_68": 0,
+    "down_most": [
+     [
+      "Louisville",
+      -0.89,
+      9,
+      11
+     ],
+     [
+      "Arizona",
+      -0.88,
+      108,
+      110
+     ],
+     [
+      "West Virginia",
+      -0.87,
+      15,
+      15
+     ]
+    ],
+    "up_most": [
+     [
+      "Prairie View A&M",
+      0.75,
+      358,
+      358
+     ],
+     [
+      "Arkansas-Pine Bluff",
+      0.67,
+      333,
+      333
+     ],
+     [
+      "Bethune-Cookman",
+      0.67,
+      349,
+      348
+     ]
+    ]
+   }
+  }
+ }
+}
