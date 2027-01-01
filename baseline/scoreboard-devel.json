@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1564,
+      "value": 1574,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1856,6 +1856,16 @@
       "tools/models/cbb_blended_rating/rate.py",
       "tools/models/cbb_blended_rating/run.py",
       "tools/models/cbb_blended_rating/score.py",
+      "tools/models/cbb_pro_recipes/beside.py",
+      "tools/models/cbb_pro_recipes/box.py",
+      "tools/models/cbb_pro_recipes/box_metrics.py",
+      "tools/models/cbb_pro_recipes/capture_fixtures.py",
+      "tools/models/cbb_pro_recipes/engine.py",
+      "tools/models/cbb_pro_recipes/evaluate.py",
+      "tools/models/cbb_pro_recipes/export.py",
+      "tools/models/cbb_pro_recipes/prep.py",
+      "tools/models/cbb_pro_recipes/recipes.py",
+      "tools/models/cbb_pro_recipes/rivals.py",
       "tools/models/cbb_rapm_prior_se/compare.py",
       "tools/models/cbb_rating_remodel/capture_fixtures.py",
       "tools/models/cbb_rating_remodel/fit.py",
@@ -1969,7 +1979,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,564 explicit mypy targets, including 1,345 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,574 explicit mypy targets, including 1,345 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
