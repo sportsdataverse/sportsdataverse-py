@@ -500,7 +500,9 @@ def test_committed_settings(league):
 
 def test_a_table_has_everyone_who_played(data, finals, settings):
     got = run.table(data, 2020, DAY, rating.rate(data.years[2020], DAY, rating.earlier(finals, 2020), settings))
-    played = data.seasons[2020].box.filter((pl.col("game_date") < DAY) & (pl.col("o_poss") > 0))["person_id"].unique()
+    box = data.seasons[2020].box.filter(pl.col("game_date") < DAY)
+    played = box["person_id"].unique()  # also who was on for seconds of defense only
+    assert got["minutes"].sum() == pytest.approx(box["minutes"].sum())
     assert set(got["person_id"]) == set(played)
     assert got["person_id"].is_unique().all()
     assert got.filter(pl.col("person_id").str.starts_with("m"))["player"].null_count() == 0

@@ -156,6 +156,8 @@ def fit_league(loaded: remodel.Loaded, people: pl.DataFrame, league: str) -> dic
 def table(data: Data, season: int, day: date | None, fit: Fit) -> pl.DataFrame:
     """One row per player who has played: rating, starting value and minutes."""
     s = fit.stints
+    box = s.box if day is None else s.box.filter(pl.col("game_date") < day)
+    minutes = box.group_by("person_id").agg(pl.col("minutes").sum()).filter(pl.col("minutes") > 0)
     names = data.people.filter(pl.col("season") == season).sort("gp", descending=True, nulls_last=True)
     return (
         pl.DataFrame(
@@ -163,7 +165,6 @@ def table(data: Data, season: int, day: date | None, fit: Fit) -> pl.DataFrame:
                 "season": np.full(len(s.people), season),
                 "person_id": s.people,
                 "team": [s.teams[t] for t in s.team],
-                "minutes": fit.minutes,
                 "offense": fit.o,
                 "defense": fit.d,
                 "net": fit.o + fit.d,
@@ -174,7 +175,21 @@ def table(data: Data, season: int, day: date | None, fit: Fit) -> pl.DataFrame:
         )
         .with_columns(pl.lit(day, dtype=pl.Date).alias("as_of"))
         .join(names.select("person_id", "player").unique("person_id", keep="first"), on="person_id", how="left")
-        .filter(pl.col("minutes") > 0)
+        .join(minutes, on="person_id")
+        .select(
+            "season",
+            "as_of",
+            "person_id",
+            "player",
+            "team",
+            "minutes",
+            "offense",
+            "defense",
+            "net",
+            "start_offense",
+            "start_defense",
+            "team_net",
+        )
         .sort("net", descending=True)
     )
 
