@@ -148,6 +148,9 @@ class Endpoint:
     # else ``sportsdataverse._codegen_runtime`` (the generated import follows). Only top-level None
     # values are stripped from its output: the builder owns None handling inside what it nests.
     body_builder: str | None = None
+    # Body keys the generated example request sets before ``body_builder`` runs, for a value the builder would
+    # otherwise read from the clock (PGA TOUR ``tourCups(year:)`` sends this year, which staled the docs each January).
+    example_body: dict[str, object] = field(default_factory=dict)
     # Per-route getter: the callable this route's wrapper calls instead of the family ``_get``. A bare name
     # is looked up in the family ``getter_module``; ``pkg.module:name`` imports it from that module (a
     # multi-host family whose routes need different transports). Its module supplies the route's
@@ -642,6 +645,7 @@ def _parse_endpoint(e: dict, registry: dict[str, Param], path: Path, *, scoped_n
         body=body,
         fixed_in_query=list(e.get("fixed_in_query") or []),
         body_builder=e.get("body_builder"),
+        example_body=dict(e.get("example_body") or {}),
         getter=e.get("getter"),
     )
     if ep.method not in ("get", "post"):
@@ -655,6 +659,8 @@ def _parse_endpoint(e: dict, registry: dict[str, Param], path: Path, *, scoped_n
         raise SpecError(f"{path}: endpoint {ep.short!r} sets body {ep.body!r} but is not a post")
     if ep.body_builder and ep.body == "query":
         raise SpecError(f"{path}: endpoint {ep.short!r} sets body_builder but has no body kind (form or json)")
+    if ep.example_body and not ep.body_builder:
+        raise SpecError(f"{path}: endpoint {ep.short!r} sets example_body but has no body_builder")
     names = [p.python_name for p in (*ep.query_params, *ep.path_params)]
     if len(names) != len(set(names)):
         raise SpecError(f"{path}: endpoint {ep.short!r} repeats a parameter name: {sorted(names)}")
