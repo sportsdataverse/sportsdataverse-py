@@ -1,0 +1,13 @@
+schema: lineup_context
+kind: dataframe
+hand_authored: true
+columns:
+- name: context_points
+  type: double
+  description: ''
+- name: recency
+  type: double
+  description: ''
+- name: playoffs
+  type: logical
+  description: ''

@@ -1,0 +1,853 @@
+{
+  "settings": {
+    "season_var": 0.216772,
+    "noise_scale": 0.678094,
+    "miss_var": 0.284091,
+    "box_var": 0.302694,
+    "box_poss_var": 178.757,
+    "entry_var": 2.73119,
+    "miss_carry": 0.864248,
+    "entry_level": -2.71672,
+    "entry_low": -1.27213,
+    "box_low": 1.16863,
+    "drift": -0.220444,
+    "growth": 0.0848089,
+    "decline": 0.0586616,
+    "luck_share": 0.829514,
+    "context_share": 0.38015,
+    "recency_share": 0.344226,
+    "playoff_share": 0.460692,
+    "box_trust": -1.46307,
+    "young_speed": -0.52655,
+    "move_speed": 0.614776,
+    "entry_draft": 1.01616,
+    "entry_age": 1.46774,
+    "entry_height_off": 0.230477,
+    "entry_height_def": 0.236117,
+    "projection_share": 0.339769,
+    "belief_spread": 2.10156,
+    "noise_spread": 1.47472,
+    "ahead_spread": 1.79145
+  },
+  "box_amounts": {
+    "line": 0.846241,
+    "shot_mix": 0.433741,
+    "target_luck": 1.62499,
+    "target_context": 0.195943,
+    "target_playoffs": -0.143946,
+    "tracking": 1.25822,
+    "trees": 0.140701
+  },
+  "blend": {
+    "decay": 0.6,
+    "weight": 0.15
+  },
+  "variance_factor": 0.5989,
+  "rmse": {
+    "every step": 12.7972,
+    "plain": 12.8412,
+    "optional": 12.8152
+  },
+  "minus": {
+    "plain": {
+      "as_played": {
+        "delta_mse": -1.1284,
+        "interval": [
+          -1.7548,
+          -0.5083
+        ],
+        "seasons_better": 15,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -1.019,
+        "interval": [
+          -1.7077,
+          -0.3339
+        ],
+        "seasons_better": 14,
+        "seasons": 19
+      }
+    },
+    "plain, same newcomers": {
+      "as_played": {
+        "delta_mse": -0.9473,
+        "interval": [
+          -1.5398,
+          -0.3547
+        ],
+        "seasons_better": 13,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -1.1403,
+        "interval": [
+          -1.7768,
+          -0.4967
+        ],
+        "seasons_better": 14,
+        "seasons": 19
+      }
+    },
+    "optional": {
+      "as_played": {
+        "delta_mse": -0.461,
+        "interval": [
+          -1.0347,
+          0.156
+        ],
+        "seasons_better": 14,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.1249,
+        "interval": [
+          -0.6111,
+          0.3827
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      }
+    },
+    "optional, same newcomers": {
+      "as_played": {
+        "delta_mse": -0.2088,
+        "interval": [
+          -0.7424,
+          0.3581
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.223,
+        "interval": [
+          -0.651,
+          0.2255
+        ],
+        "seasons_better": 11,
+        "seasons": 19
+      }
+    }
+  },
+  "blend_minus_every_step": {
+    "as_played": {
+      "delta_mse": -0.1271,
+      "interval": [
+        -0.2819,
+        0.0255
+      ],
+      "seasons_better": 11,
+      "seasons": 19
+    },
+    "without_luck": {
+      "delta_mse": -0.4187,
+      "interval": [
+        -0.5592,
+        -0.2918
+      ],
+      "seasons_better": 18,
+      "seasons": 19
+    }
+  },
+  "estimated_minus_every_step": {
+    "as_played": {
+      "delta_mse": 5.0346,
+      "interval": [
+        3.7218,
+        6.3909
+      ],
+      "seasons_better": 1,
+      "seasons": 19
+    },
+    "without_luck": {
+      "delta_mse": 2.9245,
+      "interval": [
+        1.7756,
+        4.0877
+      ],
+      "seasons_better": 2,
+      "seasons": 19
+    }
+  },
+  "by_season": {
+    "2008": {
+      "every step": 150.9832,
+      "plain": 153.3124,
+      "optional": 152.8931
+    },
+    "2009": {
+      "every step": 142.8148,
+      "plain": 143.7638,
+      "optional": 143.8308
+    },
+    "2010": {
+      "every step": 154.8307,
+      "plain": 157.5292,
+      "optional": 157.2757
+    },
+    "2011": {
+      "every step": 131.0348,
+      "plain": 130.6093,
+      "optional": 130.9857
+    },
+    "2012": {
+      "every step": 152.2661,
+      "plain": 150.9363,
+      "optional": 150.8169
+    },
+    "2013": {
+      "every step": 143.9744,
+      "plain": 144.1187,
+      "optional": 144.0149
+    },
+    "2014": {
+      "every step": 147.4553,
+      "plain": 150.3938,
+      "optional": 149.0988
+    },
+    "2015": {
+      "every step": 145.8457,
+      "plain": 146.5427,
+      "optional": 147.1154
+    },
+    "2016": {
+      "every step": 138.5566,
+      "plain": 139.4157,
+      "optional": 138.7159
+    },
+    "2017": {
+      "every step": 159.5864,
+      "plain": 158.5735,
+      "optional": 157.5279
+    },
+    "2018": {
+      "every step": 163.4615,
+      "plain": 164.464,
+      "optional": 163.985
+    },
+    "2019": {
+      "every step": 172.1995,
+      "plain": 174.6059,
+      "optional": 172.829
+    },
+    "2020": {
+      "every step": 167.938,
+      "plain": 170.0683,
+      "optional": 168.5858
+    },
+    "2021": {
+      "every step": 188.2297,
+      "plain": 188.8663,
+      "optional": 189.9093
+    },
+    "2022": {
+      "every step": 191.3184,
+      "plain": 194.9414,
+      "optional": 193.3057
+    },
+    "2023": {
+      "every step": 157.7565,
+      "plain": 158.8686,
+      "optional": 157.7829
+    },
+    "2024": {
+      "every step": 196.5682,
+      "plain": 196.0801,
+      "optional": 196.1936
+    },
+    "2025": {
+      "every step": 194.6602,
+      "plain": 197.341,
+      "optional": 195.7355
+    },
+    "2026": {
+      "every step": 213.4287,
+      "plain": 213.5167,
+      "optional": 210.8678
+    }
+  },
+  "worth": {
+    "line": {
+      "as_played": {
+        "delta_mse": -0.1756,
+        "interval": [
+          -0.4709,
+          0.1049
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0659,
+        "interval": [
+          -0.305,
+          0.1666
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      }
+    },
+    "shot_mix": {
+      "as_played": {
+        "delta_mse": 0.0469,
+        "interval": [
+          -0.0958,
+          0.1874
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.1118,
+        "interval": [
+          -0.0277,
+          0.2639
+        ],
+        "seasons_better": 8,
+        "seasons": 19
+      }
+    },
+    "target_luck": {
+      "as_played": {
+        "delta_mse": -0.0964,
+        "interval": [
+          -0.2546,
+          0.0739
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.2447,
+        "interval": [
+          -0.3513,
+          -0.1399
+        ],
+        "seasons_better": 15,
+        "seasons": 19
+      }
+    },
+    "target_context": {
+      "as_played": {
+        "delta_mse": -0.0005,
+        "interval": [
+          -0.0356,
+          0.0421
+        ],
+        "seasons_better": 11,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0099,
+        "interval": [
+          -0.0262,
+          0.0621
+        ],
+        "seasons_better": 8,
+        "seasons": 19
+      }
+    },
+    "target_playoffs": {
+      "as_played": {
+        "delta_mse": 0.0098,
+        "interval": [
+          -0.0069,
+          0.0326
+        ],
+        "seasons_better": 9,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0103,
+        "interval": [
+          -0.0075,
+          0.0371
+        ],
+        "seasons_better": 8,
+        "seasons": 19
+      }
+    },
+    "tracking": {
+      "as_played": {
+        "delta_mse": -0.2464,
+        "interval": [
+          -0.4042,
+          -0.0471
+        ],
+        "seasons_better": 6,
+        "seasons": 7
+      },
+      "without_luck": {
+        "delta_mse": -0.2785,
+        "interval": [
+          -0.4342,
+          -0.1143
+        ],
+        "seasons_better": 6,
+        "seasons": 7
+      }
+    },
+    "trees": {
+      "as_played": {
+        "delta_mse": 0.0088,
+        "interval": [
+          -0.0313,
+          0.0515
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0121,
+        "interval": [
+          -0.0147,
+          0.0409
+        ],
+        "seasons_better": 9,
+        "seasons": 19
+      }
+    },
+    "luck_share": {
+      "as_played": {
+        "delta_mse": -0.4638,
+        "interval": [
+          -0.7403,
+          -0.2082
+        ],
+        "seasons_better": 13,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.3841,
+        "interval": [
+          -0.6623,
+          -0.1367
+        ],
+        "seasons_better": 15,
+        "seasons": 19
+      }
+    },
+    "context_share": {
+      "as_played": {
+        "delta_mse": -0.0219,
+        "interval": [
+          -0.1196,
+          0.0795
+        ],
+        "seasons_better": 11,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0134,
+        "interval": [
+          -0.0819,
+          0.1174
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      }
+    },
+    "recency_share": {
+      "as_played": {
+        "delta_mse": 0.0048,
+        "interval": [
+          -0.0184,
+          0.026
+        ],
+        "seasons_better": 9,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0005,
+        "interval": [
+          -0.017,
+          0.0194
+        ],
+        "seasons_better": 13,
+        "seasons": 19
+      }
+    },
+    "playoff_share": {
+      "as_played": {
+        "delta_mse": 0.0158,
+        "interval": [
+          -0.0899,
+          0.1254
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0855,
+        "interval": [
+          -0.013,
+          0.1833
+        ],
+        "seasons_better": 8,
+        "seasons": 19
+      }
+    },
+    "box_trust": {
+      "as_played": {
+        "delta_mse": -0.0369,
+        "interval": [
+          -0.1788,
+          0.1072
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0258,
+        "interval": [
+          -0.1644,
+          0.1106
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      }
+    },
+    "young_speed": {
+      "as_played": {
+        "delta_mse": 0.0108,
+        "interval": [
+          -0.0378,
+          0.0612
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0174,
+        "interval": [
+          -0.0707,
+          0.0414
+        ],
+        "seasons_better": 11,
+        "seasons": 19
+      }
+    },
+    "move_speed": {
+      "as_played": {
+        "delta_mse": 0.0099,
+        "interval": [
+          -0.0225,
+          0.0423
+        ],
+        "seasons_better": 9,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0071,
+        "interval": [
+          -0.0216,
+          0.0364
+        ],
+        "seasons_better": 9,
+        "seasons": 19
+      }
+    },
+    "entry": {
+      "as_played": {
+        "delta_mse": -0.6927,
+        "interval": [
+          -1.1609,
+          -0.3059
+        ],
+        "seasons_better": 15,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0806,
+        "interval": [
+          -0.3076,
+          0.4187
+        ],
+        "seasons_better": 6,
+        "seasons": 19
+      }
+    },
+    "projection_share": {
+      "as_played": {
+        "delta_mse": -0.0018,
+        "interval": [
+          -0.0161,
+          0.0123
+        ],
+        "seasons_better": 11,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0022,
+        "interval": [
+          -0.0167,
+          0.0163
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      }
+    }
+  },
+  "walk_forward_settings": {
+    "2007": {
+      "season_var": 0.2628,
+      "noise_scale": 1.161,
+      "miss_var": 0.1737,
+      "box_var": 0.4636,
+      "box_poss_var": 374.4,
+      "entry_var": 3.242,
+      "miss_carry": 0.8306,
+      "entry_level": -0.8442,
+      "entry_low": -2.739,
+      "box_low": 1.196,
+      "drift": -0.02359,
+      "growth": 0.06725,
+      "decline": 0.01258,
+      "luck_share": 0.4119,
+      "context_share": 0.05032,
+      "recency_share": 0.2866,
+      "playoff_share": 0.612,
+      "box_trust": -0.1224,
+      "young_speed": -0.3021,
+      "move_speed": 0.2988,
+      "entry_draft": 0.2023,
+      "entry_age": 0.8908,
+      "entry_height_off": -0.5213,
+      "entry_height_def": -0.5207,
+      "projection_share": -0.0894,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 0.8344,
+      "shot_mix": 1.008,
+      "target_luck": 1.016,
+      "target_context": 0.3154,
+      "target_playoffs": 0.4741,
+      "tracking": 0.5,
+      "trees": -0.0294
+    },
+    "2010": {
+      "season_var": 0.394,
+      "noise_scale": 0.9965,
+      "miss_var": 0.1172,
+      "box_var": 0.614,
+      "box_poss_var": 841.0,
+      "entry_var": 2.679,
+      "miss_carry": 0.6446,
+      "entry_level": -0.7985,
+      "entry_low": -2.511,
+      "box_low": 1.36,
+      "drift": -0.01926,
+      "growth": 0.08112,
+      "decline": 0.02046,
+      "luck_share": 0.6493,
+      "context_share": 0.0,
+      "recency_share": 0.3123,
+      "playoff_share": 0.8696,
+      "box_trust": -0.1959,
+      "young_speed": -0.4763,
+      "move_speed": 0.4811,
+      "entry_draft": 0.2858,
+      "entry_age": 0.9183,
+      "entry_height_off": -0.7004,
+      "entry_height_def": -0.699,
+      "projection_share": 0.01829,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 1.028,
+      "shot_mix": 1.234,
+      "target_luck": 1.134,
+      "target_context": 0.3326,
+      "target_playoffs": 0.2853,
+      "tracking": 0.5,
+      "trees": 0.1137
+    },
+    "2013": {
+      "season_var": 0.3886,
+      "noise_scale": 0.9946,
+      "miss_var": 0.1263,
+      "box_var": 0.5264,
+      "box_poss_var": 956.1,
+      "entry_var": 3.657,
+      "miss_carry": 0.9308,
+      "entry_level": -0.8371,
+      "entry_low": -2.7,
+      "box_low": 1.231,
+      "drift": -0.07223,
+      "growth": 0.08518,
+      "decline": 0.03771,
+      "luck_share": 0.5779,
+      "context_share": 0.3639,
+      "recency_share": 0.309,
+      "playoff_share": 0.8548,
+      "box_trust": -0.9331,
+      "young_speed": -0.3109,
+      "move_speed": 0.4778,
+      "entry_draft": 0.3391,
+      "entry_age": 1.061,
+      "entry_height_off": -0.5055,
+      "entry_height_def": -0.505,
+      "projection_share": -0.03192,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 0.9433,
+      "shot_mix": 0.7529,
+      "target_luck": 1.461,
+      "target_context": 0.2417,
+      "target_playoffs": 0.2044,
+      "tracking": 0.5,
+      "trees": 0.2282
+    },
+    "2016": {
+      "season_var": 0.5837,
+      "noise_scale": 0.9597,
+      "miss_var": 0.1447,
+      "box_var": 0.4739,
+      "box_poss_var": 746.5,
+      "entry_var": 3.197,
+      "miss_carry": 0.9583,
+      "entry_level": -1.471,
+      "entry_low": -2.427,
+      "box_low": 1.158,
+      "drift": -0.06172,
+      "growth": 0.09331,
+      "decline": 0.05003,
+      "luck_share": 0.8357,
+      "context_share": 0.4736,
+      "recency_share": 0.318,
+      "playoff_share": 0.7848,
+      "box_trust": -0.8486,
+      "young_speed": -0.2618,
+      "move_speed": 0.5812,
+      "entry_draft": 0.3524,
+      "entry_age": 1.181,
+      "entry_height_off": -0.1793,
+      "entry_height_def": -0.1761,
+      "projection_share": -0.1175,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 0.8668,
+      "shot_mix": 0.5843,
+      "target_luck": 1.868,
+      "target_context": 0.1839,
+      "target_playoffs": 0.01942,
+      "tracking": 0.5,
+      "trees": 0.2086
+    },
+    "2019": {
+      "season_var": 0.6612,
+      "noise_scale": 0.9105,
+      "miss_var": 0.1675,
+      "box_var": 0.4931,
+      "box_poss_var": 943.8,
+      "entry_var": 3.626,
+      "miss_carry": 0.9512,
+      "entry_level": -1.823,
+      "entry_low": -1.339,
+      "box_low": 1.265,
+      "drift": -0.04773,
+      "growth": 0.07703,
+      "decline": 0.05764,
+      "luck_share": 0.8647,
+      "context_share": 0.3385,
+      "recency_share": 0.3631,
+      "playoff_share": 0.558,
+      "box_trust": -0.8362,
+      "young_speed": -0.3355,
+      "move_speed": 0.3958,
+      "entry_draft": 0.4851,
+      "entry_age": 1.094,
+      "entry_height_off": -0.1321,
+      "entry_height_def": -0.1284,
+      "projection_share": 0.0114,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 0.7964,
+      "shot_mix": 0.4936,
+      "target_luck": 2.086,
+      "target_context": 0.208,
+      "target_playoffs": -0.124,
+      "tracking": 0.5,
+      "trees": 0.2564
+    },
+    "2022": {
+      "season_var": 0.5272,
+      "noise_scale": 0.9375,
+      "miss_var": 0.1622,
+      "box_var": 0.5399,
+      "box_poss_var": 1222.0,
+      "entry_var": 3.785,
+      "miss_carry": 0.9478,
+      "entry_level": -2.142,
+      "entry_low": -1.203,
+      "box_low": 1.245,
+      "drift": -0.1195,
+      "growth": 0.08589,
+      "decline": 0.05095,
+      "luck_share": 0.9073,
+      "context_share": 0.415,
+      "recency_share": 0.4121,
+      "playoff_share": 0.6067,
+      "box_trust": -0.7166,
+      "young_speed": -0.4456,
+      "move_speed": 0.2847,
+      "entry_draft": 0.5866,
+      "entry_age": 1.461,
+      "entry_height_off": 0.09576,
+      "entry_height_def": 0.09875,
+      "projection_share": 0.03787,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 0.8793,
+      "shot_mix": 0.5132,
+      "target_luck": 2.169,
+      "target_context": 0.2913,
+      "target_playoffs": -0.189,
+      "tracking": 0.7415,
+      "trees": 0.149
+    },
+    "2025": {
+      "season_var": 0.4753,
+      "noise_scale": 0.9715,
+      "miss_var": 0.2392,
+      "box_var": 0.5128,
+      "box_poss_var": 1500.0,
+      "entry_var": 3.762,
+      "miss_carry": 0.9398,
+      "entry_level": -2.638,
+      "entry_low": -1.007,
+      "box_low": 1.198,
+      "drift": -0.1943,
+      "growth": 0.0909,
+      "decline": 0.04878,
+      "luck_share": 0.7867,
+      "context_share": 0.3584,
+      "recency_share": 0.3647,
+      "playoff_share": 0.5804,
+      "box_trust": -0.9146,
+      "young_speed": -0.4889,
+      "move_speed": 0.5242,
+      "entry_draft": 0.9073,
+      "entry_age": 1.589,
+      "entry_height_off": 0.1497,
+      "entry_height_def": 0.1557,
+      "projection_share": 0.3132,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "line": 0.8392,
+      "shot_mix": 0.5942,
+      "target_luck": 1.843,
+      "target_context": 0.1847,
+      "target_playoffs": -0.1438,
+      "tracking": 1.152,
+      "trees": 0.1443
+    }
+  }
+}

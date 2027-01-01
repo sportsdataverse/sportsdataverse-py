@@ -168,6 +168,7 @@ from sportsdataverse.nba import NbaBpmModel as NbaBpmModel  # noqa: F401
 from sportsdataverse.nba import NbaSpmModel as NbaSpmModel  # noqa: F401
 from sportsdataverse.nba import RemlFit as RemlFit  # noqa: F401
 from sportsdataverse.nba import RidgeRapmModel as RidgeRapmModel  # noqa: F401
+from sportsdataverse.nba import RoleInputs as RoleInputs  # noqa: F401
 from sportsdataverse.nba import SeasonGram as SeasonGram  # noqa: F401
 from sportsdataverse.nba import SpmCoefficients as SpmCoefficients  # noqa: F401
 from sportsdataverse.nba import StatCombiner as StatCombiner  # noqa: F401
@@ -183,9 +184,11 @@ from sportsdataverse.nba import add_transition as add_transition  # noqa: F401
 from sportsdataverse.nba import add_two_for_one_flags as add_two_for_one_flags  # noqa: F401
 from sportsdataverse.nba import adjust_efficiency as adjust_efficiency  # noqa: F401
 from sportsdataverse.nba import adjust_pace as adjust_pace  # noqa: F401
+from sportsdataverse.nba import adjusted_points as adjusted_points  # noqa: F401
 from sportsdataverse.nba import advanced_min_poss as advanced_min_poss  # noqa: F401
 from sportsdataverse.nba import apply_box_prior as apply_box_prior  # noqa: F401
 from sportsdataverse.nba import as_of_ratings_split as as_of_ratings_split  # noqa: F401
+from sportsdataverse.nba import boosted_box_misses as boosted_box_misses  # noqa: F401
 from sportsdataverse.nba import box_features as box_features  # noqa: F401
 from sportsdataverse.nba import box_prior_features as box_prior_features  # noqa: F401
 from sportsdataverse.nba import box_prior_training_seasons as box_prior_training_seasons  # noqa: F401
@@ -206,15 +209,18 @@ from sportsdataverse.nba import calculate_nba_player_stats as calculate_nba_play
 from sportsdataverse.nba import calculate_nba_team_stats as calculate_nba_team_stats  # noqa: F401
 from sportsdataverse.nba import calibrate_pts_per_win as calibrate_pts_per_win  # noqa: F401
 from sportsdataverse.nba import calibrate_replacement_level as calibrate_replacement_level  # noqa: F401
+from sportsdataverse.nba import career_blend as career_blend  # noqa: F401
 from sportsdataverse.nba import career_rapm_target as career_rapm_target  # noqa: F401
 from sportsdataverse.nba import center_current_impact as center_current_impact  # noqa: F401
 from sportsdataverse.nba import clutch_delta as clutch_delta  # noqa: F401
+from sportsdataverse.nba import combine_box_priors as combine_box_priors  # noqa: F401
 from sportsdataverse.nba import combined_stat_line as combined_stat_line  # noqa: F401
 from sportsdataverse.nba import compile_nba_season as compile_nba_season  # noqa: F401
 from sportsdataverse.nba import current_impact_prior as current_impact_prior  # noqa: F401
 from sportsdataverse.nba import darko_forecast_accuracy as darko_forecast_accuracy  # noqa: F401
 from sportsdataverse.nba import decay_weights as decay_weights  # noqa: F401
 from sportsdataverse.nba import download as download  # noqa: F401
+from sportsdataverse.nba import entry_profile as entry_profile  # noqa: F401
 from sportsdataverse.nba import espn_nba_calendar as espn_nba_calendar  # noqa: F401
 from sportsdataverse.nba import espn_nba_game_all as espn_nba_game_all  # noqa: F401
 from sportsdataverse.nba import espn_nba_game_rosters as espn_nba_game_rosters  # noqa: F401
@@ -223,8 +229,10 @@ from sportsdataverse.nba import espn_nba_player_stats as espn_nba_player_stats  
 from sportsdataverse.nba import espn_nba_schedule as espn_nba_schedule  # noqa: F401
 from sportsdataverse.nba import espn_nba_team_box as espn_nba_team_box  # noqa: F401
 from sportsdataverse.nba import espn_nba_teams as espn_nba_teams  # noqa: F401
+from sportsdataverse.nba import estimated_impact as estimated_impact  # noqa: F401
 from sportsdataverse.nba import expected_possessions as expected_possessions  # noqa: F401
 from sportsdataverse.nba import external_validity as external_validity  # noqa: F401
+from sportsdataverse.nba import fading_rapm as fading_rapm  # noqa: F401
 from sportsdataverse.nba import fit_aging_curve as fit_aging_curve  # noqa: F401
 from sportsdataverse.nba import fit_reml_prior_ridge as fit_reml_prior_ridge  # noqa: F401
 from sportsdataverse.nba import fit_stat_combiner as fit_stat_combiner  # noqa: F401
@@ -279,9 +287,12 @@ from sportsdataverse.nba import helper_nba_team_items as helper_nba_team_items  
 from sportsdataverse.nba import helper_nba_team_season_stats as helper_nba_team_season_stats  # noqa: F401
 from sportsdataverse.nba import home_prior as home_prior  # noqa: F401
 from sportsdataverse.nba import hoopshype_salaries as hoopshype_salaries  # noqa: F401
+from sportsdataverse.nba import impact_wins as impact_wins  # noqa: F401
 from sportsdataverse.nba import in_game_features as in_game_features  # noqa: F401
+from sportsdataverse.nba import joint_impact_forecast as joint_impact_forecast  # noqa: F401
 from sportsdataverse.nba import joint_impact_season as joint_impact_season  # noqa: F401
 from sportsdataverse.nba import league_pbp_functions as league_pbp_functions  # noqa: F401
+from sportsdataverse.nba import lineup_context as lineup_context  # noqa: F401
 from sportsdataverse.nba import lineup_play_context as lineup_play_context  # noqa: F401
 from sportsdataverse.nba import load_darko_dpm as load_darko_dpm  # noqa: F401
 from sportsdataverse.nba import load_dunks_threes_stats as load_dunks_threes_stats  # noqa: F401
@@ -400,6 +411,7 @@ from sportsdataverse.nba import luck_adjusted_response as luck_adjusted_response
 from sportsdataverse.nba import make_prob_by_context as make_prob_by_context  # noqa: F401
 from sportsdataverse.nba import make_prob_joint as make_prob_joint  # noqa: F401
 from sportsdataverse.nba import most_recent_nba_season as most_recent_nba_season  # noqa: F401
+from sportsdataverse.nba import moved_seasons as moved_seasons  # noqa: F401
 from sportsdataverse.nba import nba_adj_rapm as nba_adj_rapm  # noqa: F401
 from sportsdataverse.nba import nba_aging_curve as nba_aging_curve  # noqa: F401
 from sportsdataverse.nba import nba_availability as nba_availability  # noqa: F401
@@ -583,6 +595,7 @@ from sportsdataverse.nba import render_report as render_report  # noqa: F401
 from sportsdataverse.nba import repair_espn_pbp_order as repair_espn_pbp_order  # noqa: F401
 from sportsdataverse.nba import rotowire_injuries as rotowire_injuries  # noqa: F401
 from sportsdataverse.nba import run_current_impact as run_current_impact  # noqa: F401
+from sportsdataverse.nba import schedule_adjusted_games as schedule_adjusted_games  # noqa: F401
 from sportsdataverse.nba import score_shot_xpoints as score_shot_xpoints  # noqa: F401
 from sportsdataverse.nba import score_win_prob as score_win_prob  # noqa: F401
 from sportsdataverse.nba import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
@@ -591,6 +604,8 @@ from sportsdataverse.nba import season_gram as season_gram  # noqa: F401
 from sportsdataverse.nba import second_chance_plays as second_chance_plays  # noqa: F401
 from sportsdataverse.nba import shooter_talent as shooter_talent  # noqa: F401
 from sportsdataverse.nba import shot_coordinates as shot_coordinates  # noqa: F401
+from sportsdataverse.nba import shot_mix_features as shot_mix_features  # noqa: F401
+from sportsdataverse.nba import shot_mix_games as shot_mix_games  # noqa: F401
 from sportsdataverse.nba import shot_selection_quality as shot_selection_quality  # noqa: F401
 from sportsdataverse.nba import shrink_clutch as shrink_clutch  # noqa: F401
 from sportsdataverse.nba import spotrac_team_cap as spotrac_team_cap  # noqa: F401
@@ -631,6 +646,7 @@ __all__ = [
     "NbaSpmModel",
     "RemlFit",
     "RidgeRapmModel",
+    "RoleInputs",
     "SeasonGram",
     "SpmCoefficients",
     "StatCombiner",
@@ -646,9 +662,11 @@ __all__ = [
     "add_two_for_one_flags",
     "adjust_efficiency",
     "adjust_pace",
+    "adjusted_points",
     "advanced_min_poss",
     "apply_box_prior",
     "as_of_ratings_split",
+    "boosted_box_misses",
     "box_features",
     "box_prior_features",
     "box_prior_training_seasons",
@@ -669,15 +687,18 @@ __all__ = [
     "calculate_nba_team_stats",
     "calibrate_pts_per_win",
     "calibrate_replacement_level",
+    "career_blend",
     "career_rapm_target",
     "center_current_impact",
     "clutch_delta",
+    "combine_box_priors",
     "combined_stat_line",
     "compile_nba_season",
     "current_impact_prior",
     "darko_forecast_accuracy",
     "decay_weights",
     "download",
+    "entry_profile",
     "espn_nba_award",
     "espn_nba_awards",
     "espn_nba_calendar",
@@ -805,8 +826,10 @@ __all__ = [
     "espn_nba_transactions",
     "espn_nba_venue",
     "espn_nba_venues",
+    "estimated_impact",
     "expected_possessions",
     "external_validity",
+    "fading_rapm",
     "fit_aging_curve",
     "fit_reml_prior_ridge",
     "fit_stat_combiner",
@@ -870,9 +893,12 @@ __all__ = [
     "helper_nba_team_season_stats",
     "home_prior",
     "hoopshype_salaries",
+    "impact_wins",
     "in_game_features",
+    "joint_impact_forecast",
     "joint_impact_season",
     "league_pbp_functions",
+    "lineup_context",
     "lineup_play_context",
     "load_darko_dpm",
     "load_dunks_threes_stats",
@@ -989,6 +1015,7 @@ __all__ = [
     "make_prob_by_context",
     "make_prob_joint",
     "most_recent_nba_season",
+    "moved_seasons",
     "nba_adj_rapm",
     "nba_aging_curve",
     "nba_availability",
@@ -1173,6 +1200,7 @@ __all__ = [
     "repair_espn_pbp_order",
     "rotowire_injuries",
     "run_current_impact",
+    "schedule_adjusted_games",
     "score_shot_xpoints",
     "score_win_prob",
     "scoreboard_event_parsing",
@@ -1181,6 +1209,8 @@ __all__ = [
     "second_chance_plays",
     "shooter_talent",
     "shot_coordinates",
+    "shot_mix_features",
+    "shot_mix_games",
     "shot_selection_quality",
     "shrink_clutch",
     "spotrac_team_cap",

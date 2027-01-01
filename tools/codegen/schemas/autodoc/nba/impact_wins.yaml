@@ -1,0 +1,10 @@
+schema: impact_wins
+kind: dataframe
+hand_authored: true
+columns:
+- name: joint_impact_wins
+  type: double
+  description: ''
+- name: joint_impact_wins_sd
+  type: double
+  description: ''

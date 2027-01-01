@@ -17,13 +17,16 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nba.nba_joint_impact import (
+    JOINT_IMPACT_FULL_PARAMS,
     JOINT_IMPACT_OPTIONAL_PARAMS,
     JOINT_IMPACT_PARAMS,
     JOINT_IMPACT_SCHEMA,
     JOINT_IMPACT_STATE_SCHEMA,
+    JointImpactParams,
     joint_impact_season,
     nba_joint_impact,
 )
+from sportsdataverse.nba.nba_joint_impact_steps import FULL_BLEND, FULL_BOX_AMOUNTS
 from sportsdataverse.nba.nba_rapm import build_rapm_design
 from sportsdataverse.nba.nba_reml_rapm import nba_reml_rapm
 
@@ -150,6 +153,19 @@ def test_a_saved_belief_gives_the_same_second_season(halves, box, ages, tmp_path
     assert (gone["o_miss_after"] - gone["o_miss"] * P.miss_carry).abs().max() < 1e-12
 
 
+def test_a_belief_saved_before_careers_were_counted(halves, box, ages) -> None:
+    """Only ``box_trust`` reads career possessions, so other settings take an older saved belief as it is."""
+    _, state = joint_impact_season(halves[2023], box, ages, 2023)
+    old = state.drop("career_poss")
+    want, _ = joint_impact_season(halves[2024], box, ages, 2024, state=state)
+    got, after = joint_impact_season(halves[2024], box, ages, 2024, state=old)
+    assert got.equals(want)
+    carried = after.join(state, on="player_id", how="semi")["career_poss"]
+    assert carried.len() == state.height and carried.is_nan().all()  # not a count that starts late
+    with pytest.raises(ValueError, match="career_poss"):
+        joint_impact_season(halves[2024], box, ages, 2024, state=old, params=replace(P, box_trust=0.1))
+
+
 def test_a_skipped_season_only_ages_the_players(halves, box, ages) -> None:
     _, state = joint_impact_season(halves[2023], box, ages, 2023)
     none = halves[2024].clear()
@@ -232,10 +248,22 @@ def test_nothing_to_rate_and_bad_input(halves, box, ages) -> None:
 def test_the_settings_are_the_fitted_ones(league: str, league_id: str) -> None:
     saved = json.loads((_TOOL / f"result_{league}.json").read_text(encoding="utf-8"))
     settings = asdict(JOINT_IMPACT_PARAMS[league_id])
-    assert settings.pop("luck_share") == 0  # off: the published fit has thirteen settings
-    assert settings == pytest.approx(saved["settings"])
+    assert len(saved["settings"]) == 13
+    off = asdict(JointImpactParams(**saved["settings"]))
+    assert {n: settings.pop(n) for n in saved["settings"]} == pytest.approx(saved["settings"])
+    assert settings == {n: off[n] for n in settings}  # every optional step is off
 
 
 def test_the_optional_settings_are_the_fitted_ones() -> None:
     saved = json.loads((_TOOL / "result_nba_optional.json").read_text(encoding="utf-8"))
-    assert asdict(JOINT_IMPACT_OPTIONAL_PARAMS) == pytest.approx(saved["settings"])
+    settings = asdict(JOINT_IMPACT_OPTIONAL_PARAMS)
+    off = asdict(JointImpactParams(**saved["settings"]))
+    assert {n: settings.pop(n) for n in saved["settings"]} == pytest.approx(saved["settings"])
+    assert settings == {n: off[n] for n in settings}
+
+
+def test_the_settings_of_every_step_are_the_fitted_ones() -> None:
+    saved = json.loads((_TOOL / "result_nba_every_step.json").read_text(encoding="utf-8"))
+    assert asdict(JOINT_IMPACT_FULL_PARAMS) == saved["settings"]
+    assert FULL_BOX_AMOUNTS == saved["box_amounts"]
+    assert FULL_BLEND == saved["blend"]

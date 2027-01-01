@@ -1,0 +1,7 @@
+schema: adjusted_points
+kind: dataframe
+hand_authored: true
+columns:
+- name: points
+  type: double
+  description: ''

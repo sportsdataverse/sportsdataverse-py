@@ -1,0 +1,19 @@
+schema: fading_rapm
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: o_fading_rapm
+  type: double
+  description: ''
+- name: d_fading_rapm
+  type: double
+  description: ''
+- name: faded_poss
+  type: double
+  description: ''

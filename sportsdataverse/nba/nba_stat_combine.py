@@ -96,6 +96,9 @@ class CombineInputs:
             line = combined_stat_line(inputs, combiner, dt.date(2013, 1, 15), 2013)
     """
 
+    #: The first season whose games the inputs themselves learned nothing from; None when they learn nothing.
+    learned_before: int | None = None
+
     def __init__(
         self,
         games: pl.DataFrame,
@@ -265,12 +268,17 @@ def fit_stat_combiner(
     Returns:
         A :class:`StatCombiner`, or ``None`` when there are too few earlier seasons.
 
+    Raises:
+        ValueError: If the inputs learned anything from ``season`` or a later one.
+
     Example:
         The model a 2012-13 rating would have used::
 
             combiner = fit_stat_combiner(CombineInputs(games, bio), 2013)
             print(combiner.trained_on)
     """
+    if inputs.learned_before is not None and season < inputs.learned_before:
+        raise ValueError(f"the inputs learned from games through {inputs.learned_before - 1}, too late for {season}")
     from sklearn.ensemble import HistGradientBoostingRegressor
     from sklearn.linear_model import RidgeCV
     from sklearn.preprocessing import StandardScaler
