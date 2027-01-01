@@ -5,27 +5,27 @@
   "leagues": {
     "mens": {
       "weights": {
-        "ROLE + minutes": 0.43,
-        "SKILL + minutes": 0.36,
-        "onoff": 0.12,
+        "ROLE + minutes": 0.37,
+        "MEMORY + minutes": 0.42,
+        "onoff": 0.1,
         "CHAIN": 0.0
       },
       "settings": {
         "ROLE + minutes": "role_min/10000/luck1",
-        "SKILL + minutes": "skill_min/10000/0.75/luck0",
+        "MEMORY + minutes": "memory_min/10000/0.75/luck0",
         "CHAIN": "chain/30000"
       }
     },
     "womens": {
       "weights": {
-        "ROLE + minutes": 0.44,
-        "SKILL + minutes": 0.48,
-        "onoff": 0.05,
+        "ROLE + minutes": 0.42,
+        "MEMORY + minutes": 0.51,
+        "onoff": 0.04,
         "CHAIN": 0.0
       },
       "settings": {
         "ROLE + minutes": "role_min/3000/luck1",
-        "SKILL + minutes": "skill_min/3000/0.75/luck0",
+        "MEMORY + minutes": "memory_min/10000/0.75/luck0",
         "CHAIN": "chain/10000"
       }
     }

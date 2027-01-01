@@ -205,6 +205,8 @@ def remembered(lg: League, s: int, day: int | None, k: SkillSettings) -> np.ndar
     out = skills(lg, s, day, k).copy()
     who, when, rates = lg.memory[s]
     keep = np.ones(len(when), bool) if day is None else when <= day
+    if not keep.any():
+        return out
     who, rates = who[keep], rates[keep]  # sorted by person and day: the last row of each person is the latest
     last = np.flatnonzero(np.r_[who[1:] != who[:-1], True])
     got = {c: rates[last, j] for j, c in enumerate(REMEMBERED)}

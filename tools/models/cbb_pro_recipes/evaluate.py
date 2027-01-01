@@ -193,7 +193,10 @@ class Scores:
     # ---------------------------------------------------------- comparisons
 
     def next_errors(self, version: str) -> dict[int, tuple[np.ndarray, np.ndarray]]:
-        """Next-season errors by scored season, with one carry-over factor fitted on earlier pairs of seasons."""
+        """Next-season errors by scored season, with one carry-over factor fitted on earlier pairs of seasons.
+
+        A version's first pair of seasons has no earlier one, so it is not scored.
+        """
         if version in self.following_errors:
             return self.following_errors[version]
         out: dict[int, tuple[np.ndarray, np.ndarray]] = {}
@@ -205,7 +208,9 @@ class Scores:
         for t in stats:
             if t + 1 not in SCORED:
                 continue
-            past = [y for y in stats if y < t] or [t]  # the first pair has no past: its own factor, for every version
+            past = [y for y in stats if y < t]
+            if not past:  # nothing earlier to fit the factor on: not scored
+                continue
             scale = sum(stats[y][1] for y in past) / sum(stats[y][0] for y in past)
             lt, b = self.following[t], self.beta[version, t, "end"]
             out[t + 1] = (errors(lt, b, scale=scale), errors(lt, b, scale=scale, luck_free=True))
@@ -241,7 +246,9 @@ class Scores:
         for t, (p, rest) in parts.items():
             if t + 1 not in SCORED:
                 continue
-            past = [y for y in parts if y < t] or [t]
+            past = [y for y in parts if y < t]
+            if not past:
+                continue
             square, right = (np.sum([m[y] for y in past], axis=0) for m in (gram, cross))
             factors = np.linalg.lstsq(square, right, rcond=1e-9)[0]  # a team-only rating has no gaps
             lt, left = self.following[t], rest - p @ factors
@@ -288,7 +295,9 @@ class Scores:
         for t, (p, rest) in parts.items():
             if t + 1 not in SCORED:
                 continue
-            past = [y for y in parts if y < t] or [t]
+            past = [y for y in parts if y < t]
+            if not past:
+                continue
             square, right = (np.sum([m[y] for y in past], axis=0) for m in (gram, cross))
             fit = np.linalg.lstsq(square, right, rcond=1e-9)[0]
             lt, left = self.following[t], rest - p @ fit

@@ -17,7 +17,7 @@ import pytest
 from tools.models.cbb_blended_rating.data import person_bridge
 from tools.models.cbb_blended_rating.run import name_changes
 from tools.models.cbb_pro_recipes import box as bx
-from tools.models.cbb_pro_recipes import engine, evaluate, prep, recipes
+from tools.models.cbb_pro_recipes import beside, engine, evaluate, prep, recipes, rivals
 from tools.models.cbb_pro_recipes.box_metrics import COUNTS, box_metrics
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -70,6 +70,33 @@ def test_luck_is_zero_for_a_shooter_at_their_own_rate_and_three_points_a_make(wa
     assert np.all(got <= 3 * made) and np.all(got >= -3 * tried)
 
 
+def test_before_a_season_starts_shooters_are_held_to_last_seasons_rate(walk):
+    lg = walk.lg
+    last = int(lg.seasons[2019].day.max())
+    assert last < lg.seasons[2020].day.min()
+    league = engine.shot_rates(lg, 2020, last, False, 200.0)[2]
+    assert league == engine.shot_rates(lg, 2019, last, False, 200.0)[2] and 0.3 < league < 0.4
+
+
+def test_a_carry_over_factor_is_never_fitted_on_the_season_it_scores(walk, inputs, tmp_path):
+    """The same real rating for 2018 and 2019: 2019's games have no earlier pair to fit on, 2020's have one."""
+    beta = recipes.rate_season(walk, 2020)["plain/1000/0.5", "end"]
+    for y in (2018, 2019):
+        np.savez(tmp_path / f"ratings_{y}.npz", names=np.array(["plain|end"]), beta=beta[None])
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(evaluate, "load", lambda *_: walk.lg)
+        sc = evaluate.Scores(inputs, tmp_path, [2018, 2019])
+    for errors in (sc.next_errors, sc.two_factor_errors, sc.newcomer_errors):
+        assert set(errors("plain")) == {2020}
+
+
+def test_incomplete_commands_stop_before_any_work(tmp_path):
+    with pytest.raises(SystemExit):
+        beside.main(["walk", "--league", "mens", "--root", str(tmp_path), "--runs", str(tmp_path)])
+    with pytest.raises(SystemExit, match="2014 or later"):
+        rivals.main([str(tmp_path), str(tmp_path / "out"), "mens", "refit", "2013"])
+
+
 def test_nothing_after_the_rating_date_reaches_the_rating(inputs, walk, tmp_path):
     """Every later stint and box score of 2020 is doubled: the February ratings must not move, the final ones must."""
     for f in inputs.iterdir():
@@ -119,6 +146,8 @@ def test_remembered_stats_are_the_last_ones_on_or_before_the_date(walk):
     assert np.array_equal(got[played > 0], played[played > 0])
     without = np.flatnonzero(played == 0)
     np.testing.assert_array_equal(got[without], bx.skills(lg, 2020, cut, walk.k)[without, 0])
+    nobody = replace(lg, memory={2020: (who[:0], day[:0], table[:0])})
+    np.testing.assert_array_equal(bx.remembered(nobody, 2020, cut, walk.k), bx.skills(lg, 2020, cut, walk.k))
 
 
 def test_later_games_score_a_perfect_rating_at_its_floor_and_flag_a_worse_one(walk):

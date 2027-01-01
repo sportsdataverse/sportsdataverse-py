@@ -23,7 +23,11 @@ from tools.models.cbb_rating_remodel.walk import walk
 
 YEARS = list(range(2011, 2023))
 BOTH = (2016, 2017, 2018, 2019, 2020, 2022)  #: seasons both ratings are scored on
-MEMBERS = ["ROLE + minutes", "SKILL + minutes", "onoff", "CHAIN", "remodel"]
+#: the two mixes with the blend as a fifth member
+FIVE = {
+    "STACK with remodel": ["ROLE + minutes", "SKILL + minutes", "onoff", "CHAIN", "remodel"],
+    "STACK with memory and remodel": ["ROLE + minutes", "MEMORY + minutes", "onoff", "CHAIN", "remodel"],
+}
 
 
 def export(root: Path, runs: Path, league: str, settings: Path) -> None:
@@ -56,16 +60,17 @@ def as_fit(sc: Scores, name: str, season: int, when: str, s: Stints) -> Fit:
 
 
 def compare(root: Path, runs: Path, inputs: Path) -> list[dict[str, object]]:
-    """The blend against the mix, and the mix with the blend as a fifth member against the blend."""
+    """The blend against the mix, with and without remembered stats, and each with the blend as a fifth member against it."""
     arrays, walked = pickle.loads((root / "walked.pkl").read_bytes())
     sc, _ = scored(inputs, runs)
-    sc.stack("STACK with remodel", MEMBERS)
+    for name, members in FIVE.items():
+        sc.stack(name, members)
     fits = {("remodel", y, when): getattr(w, when) for y, w in walked.items() for when in ("feb", "end")}
-    for v in ("STACK", "STACK with remodel"):
+    for v in ("STACK", "STACK with memory", *FIVE):
         for y in (2015, *BOTH, 2021):
             fits |= {(v, y, w): as_fit(sc, v, y, w, arrays[y]) for w in ("feb", "end") if (v, y, w) in sc.beta}
     rows = []
-    for a, b in (("remodel", "STACK"), ("STACK with remodel", "remodel")):
+    for a, b in (("remodel", "STACK"), ("remodel", "STACK with memory"), *((five, "remodel") for five in FIVE)):
         row = sc.compare(a, b, BOTH)
         later = [{y: score.later_games(arrays[y], fits[v, y, "feb"]) for y in BOTH} for v in (a, b)]
         following = [{y: score.next_season(arrays[y], fits[v, y - 1, "end"]) for y in BOTH} for v in (a, b)]
@@ -87,6 +92,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--inputs", type=Path, help="score only: the folder prep wrote")
     ap.add_argument("--out", type=Path, help="score only: a csv")
     a = ap.parse_args(argv)
+    needed = ("settings",) if a.step == "walk" else ("inputs", "out")
+    if missing := [f"--{n}" for n in needed if getattr(a, n) is None]:
+        ap.error(f"{a.step} needs {' and '.join(missing)}")
     if a.step == "walk":
         export(a.root, a.runs, a.league, a.settings)
         return

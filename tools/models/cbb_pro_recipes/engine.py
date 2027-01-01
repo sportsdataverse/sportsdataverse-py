@@ -181,15 +181,18 @@ def _days(s: pl.Series) -> np.ndarray:
 
 
 def shot_rates(lg: League, s: int, day: int, ft: bool, k: float) -> tuple[np.ndarray, np.ndarray, float]:
-    """Makes and attempts per person in every game through ``day`` (earlier seasons too), and the league's rate."""
-    made, att = np.zeros(lg.people), np.zeros(lg.people)
+    """Makes and attempts per person in every game through ``day`` (earlier seasons too), and the league's rate.
+
+    The league's rate is that of the latest season with an attempt by then: last season's, for a day before ``s`` began.
+    """
+    made, att, league = np.zeros(lg.people), np.zeros(lg.people), 0.0
     for q in [y for y in lg.seasons if y <= s]:
         a = lg.seasons[q]
         keep = (a.shots["ft"] == ft) & (a.day[a.shots["stint"]] <= day)
         made += np.bincount(a.shots["who"][keep], a.shots["made"][keep], lg.people)
         att += np.bincount(a.shots["who"][keep], a.shots["att"][keep], lg.people)
-        if q == s and att.sum() > 0:
-            league = float(a.shots["made"][keep].sum() / max(a.shots["att"][keep].sum(), 1.0))
+        if a.shots["att"][keep].sum() > 0:
+            league = float(a.shots["made"][keep].sum() / a.shots["att"][keep].sum())
     return made, att, league
 
 

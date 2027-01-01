@@ -41,6 +41,8 @@ def main(argv: list[str]) -> None:
     """``INPUTS OUT LEAGUE frozen|refit SEASON...``"""
     root, out, league, how = Path(argv[0]), Path(argv[1]), argv[2], argv[3]
     targets = [int(v) for v in argv[4:]]
+    if how == "refit" and min(targets) <= min(FIT_TARGETS):
+        raise SystemExit(f"refit needs a season to fit on before the first target: {min(FIT_TARGETS) + 1} or later")
     out.mkdir(parents=True, exist_ok=True)
     data = seasons(root, list(range(2012, max(targets) + 1)))
     for group in [targets] if how == "frozen" else [[t] for t in targets]:
