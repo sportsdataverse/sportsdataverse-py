@@ -58,6 +58,7 @@ from __future__ import annotations
 import argparse
 import json
 import multiprocessing as mp
+import os
 import sys
 from dataclasses import asdict
 from functools import partial
@@ -72,6 +73,7 @@ REPO = Path(__file__).resolve().parents[3]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from sportsdataverse._codegen_runtime import _fetch_release_parquet  # noqa: E402
 from sportsdataverse.nba.nba_joint_impact import (  # noqa: E402
     JointImpactParams,
     _equations,
@@ -151,7 +153,9 @@ class Data:
         path = data / self.league / name
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            pl.read_parquet(f"{RELEASES}/{tag}/{name}").write_parquet(path)
+            part = path.with_suffix(f".{os.getpid()}.part")  # a half-written file never takes the name
+            _fetch_release_parquet(f"{RELEASES}/{tag}/{name}").write_parquet(part)
+            part.replace(path)
         return pl.read_parquet(path)
 
     def _logs(self, data: Path, season: int) -> pl.DataFrame:

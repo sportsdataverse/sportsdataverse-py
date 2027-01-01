@@ -1,10 +1,58 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: darko_forecast–nba_current"
-sidebar_label: "Models and calculators: darko_forecast–nba_current"
+title: "NBA — additional Python functions — Models and calculators: current_impact–nba_current"
+sidebar_label: "Models and calculators: current_impact–nba_current"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: darko_forecast–nba_current — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: current_impact–nba_current — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: darko_forecast–nba_current
+# NBA — additional Python functions — Models and calculators: current_impact–nba_current
+
+### current_impact_prior {#current_impact_prior}
+
+`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The box prior v2 as of a date: features from the box lines of the `window_days` before it.
+
+Only games dated before `as_of` (and on or after `as_of - window_days`) are read, so the prior holds
+nothing from the date itself or later. The logs and possessions may span two seasons.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_logs` | `DataFrame` |  | Per-player-game box lines (`leaguegamelog` `P`) with `game_id` and `game_date`. |
+| `team_logs` | `DataFrame` |  | Per-team-game lines (`leaguegamelog` `T`). |
+| `possessions` | `DataFrame` |  | Possession+lineup rows of the same games (`game_id`, `points`, the lineups). |
+| `bio` | `DataFrame` |  | `player_id`, `age`, `height_in`, `position_num` for the season of `as_of`. |
+| `model` | `BoxPriorModel` |  | The `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (one that did not learn from it: `~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`). |
+| `as_of` | `date \| str` |  | The date the prior is for. |
+| `window_days` | `int` | `365` | Days of box lines to score. |
+| `pad_poss` | `float \| None` | `None` | The features' padding possessions (the `pad_poss` the `model` was trained at). Default the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need theirs passed (or `~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`). |
+| `line` | `DataFrame \| None` | `None` | The players' filtered box line as of the same `as_of` (`~sportsdataverse.nba.nba_stat_memory.stat_line`), used instead of the window's rates. The window still sets who is rated and the lineup context. `model` must be trained on features built the same way: a rule learned on window rates does not fit filtered ones. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`CURRENT_IMPACT_PRIOR_SCHEMA`: one row per player on court in the window, `prior_date` = `as_of`, `o_prior` / `d_prior` per 100 (`d` positive = good defense). Zero rows when the window has no games.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `prior_date` | Date | The date the prior is for: it reads only box lines of games dated before it (and within the window before it). |
+| `o_prior` | Float64 | Box prior v2 offense per 100, scored on the window's box lines with the season's out-of-fold rule. |
+| `d_prior` | Float64 | Box prior v2 defense per 100 (positive = good defense), scored the same way. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise; a window game without possessions is left out of the box lines too, so both come from the same games), or the possessions are not NBA games and `pad_poss` is not given (the NBA padding would apply). |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_current_impact import current_impact_prior
+prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024-10-22")
+```
 
 ### darko_forecast_accuracy {#darko_forecast_accuracy}
 
@@ -745,7 +793,7 @@ night) starts from the belief after the season before, never from its own.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | The season's possession rows: `points`, `off_player_1..5`, `def_player_1..5`, and `game_id` to tell the league. Regular season only, as the settings were fitted. Rows with an empty lineup slot are dropped. |
-| `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior` (`~sportsdataverse.nba.nba_box_prior.apply_box_prior`); other seasons' rows are ignored. A player without a row is rated on the past and the lineups. |
+| `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior`, the columns of `~sportsdataverse.nba.nba_loaders.load_nba_player_impact`'s regular-season rows. From `~sportsdataverse.nba.nba_box_prior.apply_box_prior`, rename `o_prior` and `d_prior` and add the season. Other seasons' rows are ignored. A player without a row is rated on the past and the lineups. |
 | `ages` | `DataFrame` |  | `player_id`, `season`, `age`. Only a player's first season is looked up: the listed age nearest to it, which then counts on by one a year. A player without any is given no growth or decline. |
 | `season` | `int` |  | The season's ending year. |
 | `state` | `DataFrame \| None` | `None` | The belief after an earlier season (`JOINT_IMPACT_STATE_SCHEMA`), or None to start here. Skipped seasons only age the players. |
@@ -754,20 +802,28 @@ night) starts from the belief after the season before, never from its own.
 
 **Returns**
 
-`(ratings, state)`. **ratings** has one row per player of the season (`JOINT_IMPACT_SCHEMA`), in points per 100 possessions, best first. Both sides are centered, so the average over possessions is 0 and a positive defense is good. `projected_rating` is a year of aging later, centered on the same players. Next season's newcomers are usually below average, so those who stay end up about 0.2 above it. The standard deviations are the filter's own, given its settings. **state** holds everyone seen so far. Both are empty for a season without usable possessions, except that `state` then comes back aged to `season`.
+`(ratings, state)`. **ratings** has one row per player of the season (`JOINT_IMPACT_SCHEMA`), in points per 100 possessions, best first. Both sides are centered, so the average over possessions is 0 and a positive defense is good. `projected_rating` is a year of aging later, centered on the same players. Next season's newcomers are usually below average, so those who stay end up about 0.2 above it. The standard deviations are the filter's own, given its settings, and leave out how sure the average itself is (less than 2% either way in the seasons 1997 to 2004). **state** holds everyone seen so far. Both are empty for a season without usable possessions, except that `state` then comes back aged to `season`.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `state` is from `season` or later, `box_prior` lists a player twice, or the possessions name another league than `league_id`. |
+| `ValueError` | If `state` is from `season` or later or from another league, `box_prior` lists a player twice, or the possessions name another league than `league_id`. |
 
 **Example**
 
 ```python
-from sportsdataverse.nba import joint_impact_season
-first, belief = joint_impact_season(possessions_2025, box_prior, ages, 2025)
-second, belief = joint_impact_season(possessions_2026, box_prior, ages, 2026, state=belief)
+import polars as pl
+from sportsdataverse.nba import (
+    joint_impact_season, load_nba_player_impact, load_nba_stats_possessions, nba_player_ages
+)
+belief = None
+for season in (2025, 2026):
+    possessions = load_nba_stats_possessions([season]).filter(pl.col("game_id").str.starts_with("002"))
+    box_prior = load_nba_player_impact([season]).filter(pl.col("season_type") == "Regular Season")
+    ages = nba_player_ages(f"{season - 1}-{season % 100}").with_columns(season=pl.lit(season))
+    ratings, belief = joint_impact_season(possessions, box_prior, ages, season, state=belief)
+print(ratings.head())
 ```
 
 ### league_pbp_functions {#league_pbp_functions}

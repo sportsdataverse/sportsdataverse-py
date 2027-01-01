@@ -210,7 +210,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [career_rapm_target](additional/models-and-calculators.md#career_rapm_target) | Age-adjusted, time-weighted career RAPM over `seasons`: the box prior's training target. |
 | [center_current_impact](additional/models-and-calculators.md#center_current_impact) | Shift current impact so 0 is the league average on each date. |
 | [combined_stat_line](additional/models-and-calculators.md#combined_stat_line) | Every player's combined, league-relative box line as of a date. |
-| [current_impact_prior](additional/models-and-calculators.md#current_impact_prior) | The box prior v2 as of a date: features from the box lines of the `window_days` before it. |
+| [current_impact_prior](additional/models-and-calculators-2.md#current_impact_prior) | The box prior v2 as of a date: features from the box lines of the `window_days` before it. |
 | [darko_forecast_accuracy](additional/models-and-calculators-2.md#darko_forecast_accuracy) | Holdout forecast accuracy: for each transition, forecast N+1 from history <= N vs actual. |
 | [decay_weights](additional/models-and-calculators-2.md#decay_weights) | Exponential time-decay sample weights `w = 0.5 ** (days_ago / half_life)`. |
 | [expected_possessions](additional/models-and-calculators-2.md#expected_possessions) | Expected regulation possessions for a matchup: `home_pace * away_pace / avg_pace`. |

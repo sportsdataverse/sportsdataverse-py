@@ -135,7 +135,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`career_rapm_target`](reference/additional/models-and-calculators#career_rapm_target)
 - [`center_current_impact`](reference/additional/models-and-calculators#center_current_impact)
 - [`combined_stat_line`](reference/additional/models-and-calculators#combined_stat_line)
-- [`current_impact_prior`](reference/additional/models-and-calculators#current_impact_prior)
+- [`current_impact_prior`](reference/additional/models-and-calculators-2#current_impact_prior)
 - [`darko_forecast_accuracy`](reference/additional/models-and-calculators-2#darko_forecast_accuracy)
 - [`decay_weights`](reference/additional/models-and-calculators-2#decay_weights)
 - [`expected_possessions`](reference/additional/models-and-calculators-2#expected_possessions)

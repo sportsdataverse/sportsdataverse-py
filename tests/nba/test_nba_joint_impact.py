@@ -12,6 +12,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -125,7 +126,9 @@ def test_ratings_are_centered_and_the_sides_add_up(halves, box, ages) -> None:
     assert means.drop("season").to_numpy() == pytest.approx(0, abs=1e-9)
     assert (out["o_joint_impact"] + out["d_joint_impact"] - out["joint_impact"]).abs().max() < 1e-12
     assert (out["projected_sd"] > out["joint_impact_sd"]).all()
-    assert nba_joint_impact(halves, box, ages, return_as_pandas=True).shape == (out.height, out.width)
+    pdf = nba_joint_impact(halves, box, ages, return_as_pandas=True)
+    assert isinstance(pdf, pd.DataFrame)
+    assert pdf.shape == (out.height, out.width)
 
 
 def test_a_saved_belief_gives_the_same_second_season(halves, box, ages, tmp_path) -> None:
@@ -208,6 +211,8 @@ def test_nothing_to_rate_and_bad_input(halves, box, ages) -> None:
     _, state = joint_impact_season(halves[2023], box, ages, 2023)
     with pytest.raises(ValueError, match="before 2023"):
         joint_impact_season(halves[2023], box, ages, 2023, state=state)
+    with pytest.raises(ValueError, match="state is from league"):
+        joint_impact_season(halves[2024], box, ages, 2024, state=state.with_columns(league_id=pl.lit("10")))
     with pytest.raises(ValueError, match="twice"):
         joint_impact_season(halves[2023], pl.concat([box, box]), ages, 2023)
     with pytest.raises(ValueError, match="league"):

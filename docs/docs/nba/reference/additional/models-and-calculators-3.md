@@ -456,11 +456,16 @@ One row per player and season, seasons in order and the best first in each: |col
 
 ```python
 import polars as pl
-from sportsdataverse.nba import load_nba_player_impact, load_nba_stats_possessions, nba_joint_impact
-seasons = {y: load_nba_stats_possessions([y]) for y in (2025, 2026)}
+from sportsdataverse.nba import (
+    load_nba_player_impact, load_nba_stats_possessions, nba_joint_impact, nba_player_ages
+)
+years = (2025, 2026)
+seasons = {y: load_nba_stats_possessions([y]) for y in years}
 seasons = {y: p.filter(pl.col("game_id").str.starts_with("002")) for y, p in seasons.items()}
-prior = load_nba_player_impact([2025, 2026]).filter(pl.col("season_type") == "Regular Season")
+prior = load_nba_player_impact(list(years)).filter(pl.col("season_type") == "Regular Season")
+ages = pl.concat(nba_player_ages(f"{y - 1}-{y % 100}").with_columns(season=pl.lit(y)) for y in years)
 ratings = nba_joint_impact(seasons, prior, ages)
+print(ratings.head())
 ```
 
 ### nba_la_rapm {#nba_la_rapm}

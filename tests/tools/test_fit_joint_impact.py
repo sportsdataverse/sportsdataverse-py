@@ -70,9 +70,10 @@ def test_a_player_the_rating_leaves_out_counts_as_zero() -> None:
 
 
 def test_the_search_vector_covers_every_setting() -> None:
-    x = np.array([0.0, np.log(2), 0.0, 0.0, np.log(500), 0.0, 0.0, -2.0, -1.0, 1.5, -0.1, 0.05, 0.02])
+    x = np.array([0.0, np.log(2), np.log(3), np.log(4), np.log(500), np.log(6), 0.0, -2.0, -1.0, 1.5, -0.1, 0.05, 0.02])
     p = ft.to_params(x)
     assert (p.season_var, p.noise_scale, p.box_poss_var, p.miss_carry) == pytest.approx((1.0, 2.0, 500.0, 0.5))
+    assert (p.miss_var, p.box_var, p.entry_var) == pytest.approx((3.0, 4.0, 6.0))
     assert (p.entry_level, p.entry_low, p.box_low) == (-2.0, -1.0, 1.5)
     assert (p.drift, p.growth, p.decline) == (-0.1, 0.05, 0.02)
     assert all(len(v) == len(ft.NAMES) == len(ft.SPREAD) for v in ft.START.values())

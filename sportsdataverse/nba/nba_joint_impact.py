@@ -12,6 +12,7 @@ and for defense, and a season updates everyone's belief together:
    teammates: what a lineup scored is split by how sure the filter is of each of its ten players. What the lineups say
    beyond the box score also teaches the miss.
 
+What one season's lineups say about two players together is not carried to the next: a belief is kept per player.
 With no earlier seasons and no miss this is the ridge of ``nba_reml_rapm`` with one penalty per player. The thirteen
 settings in :data:`JOINT_IMPACT_PARAMS` were fitted on how well a season's ratings predict the margins of the next
 season's games (``tools/models/joint_impact/fit.py``, with the results beside it). No published file reads this rating.
@@ -57,6 +58,7 @@ JOINT_IMPACT_SCHEMA: dict[str, type[pl.DataType]] = {
 #: Columns of the belief that :func:`joint_impact_season` returns and takes back. Ratings here are on the filter's own
 #: level, not centered; ``birth_season`` is the season of age 0, null while no age is known.
 JOINT_IMPACT_STATE_SCHEMA: dict[str, type[pl.DataType]] = {
+    "league_id": pl.Utf8,
     "player_id": pl.Int64,
     "season": pl.Int64,
     "birth_season": pl.Float64,
@@ -99,6 +101,27 @@ class JointImpactParams:
         drift: Yearly change at every age.
         growth: Yearly gain per year under 27.
         decline: Yearly loss per year over 29.
+
+    Raises:
+        ValueError: If a setting is not finite, a variance or ``noise_scale`` is not positive, or ``miss_carry`` is
+            outside [0, 1).
+
+    Example:
+        The NBA's settings with a skill that moves twice as fast::
+
+            from dataclasses import replace
+            from sportsdataverse.nba.nba_joint_impact import JOINT_IMPACT_PARAMS
+            nba = JOINT_IMPACT_PARAMS["00"]
+            faster = replace(nba, season_var=2 * nba.season_var)
+
+    See Also:
+        * `hoopR`_ -- NBA data in R
+        * `wehoop`_ -- WNBA data in R
+        * `nba_api`_ -- stats.nba.com in Python
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
+    .. _nba_api: https://github.com/swar/nba_api
     """
 
     season_var: float
@@ -307,9 +330,10 @@ def joint_impact_season(
         possessions: The season's possession rows: ``points``, ``off_player_1..5``, ``def_player_1..5``, and
             ``game_id`` to tell the league. Regular season only, as the settings were fitted. Rows with an empty
             lineup slot are dropped.
-        box_prior: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior``
-            (:func:`~sportsdataverse.nba.nba_box_prior.apply_box_prior`); other seasons' rows are ignored. A player
-            without a row is rated on the past and the lineups.
+        box_prior: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior``, the columns of
+            :func:`~sportsdataverse.nba.nba_loaders.load_nba_player_impact`'s regular-season rows. From
+            :func:`~sportsdataverse.nba.nba_box_prior.apply_box_prior`, rename ``o_prior`` and ``d_prior`` and add the
+            season. Other seasons' rows are ignored. A player without a row is rated on the past and the lineups.
         ages: ``player_id``, ``season``, ``age``. Only a player's first season is looked up: the listed age nearest to
             it, which then counts on by one a year. A player without any is given no growth or decline.
         season: The season's ending year.
@@ -324,19 +348,37 @@ def joint_impact_season(
         per 100 possessions, best first. Both sides are centered, so the average over possessions is 0 and a positive
         defense is good. ``projected_rating`` is a year of aging later, centered on the same players. Next season's
         newcomers are usually below average, so those who stay end up about 0.2 above it. The standard deviations are
-        the filter's own, given its settings. **state** holds everyone seen so far. Both are empty for a season without
+        the filter's own, given its settings, and leave out how sure the average itself is (less than 2% either way in
+        the seasons 1997 to 2004). **state** holds everyone seen so far. Both are empty for a season without
         usable possessions, except that ``state`` then comes back aged to ``season``.
 
     Raises:
-        ValueError: If ``state`` is from ``season`` or later, ``box_prior`` lists a player twice, or the possessions
+        ValueError: If ``state`` is from ``season`` or later or from another league, ``box_prior`` lists a player twice, or the possessions
             name another league than ``league_id``.
 
     Example:
-        Two seasons, the second from the first one's belief::
+        Two seasons, the second from the first one's belief (the ages need a residential IP)::
 
-            from sportsdataverse.nba import joint_impact_season
-            first, belief = joint_impact_season(possessions_2025, box_prior, ages, 2025)
-            second, belief = joint_impact_season(possessions_2026, box_prior, ages, 2026, state=belief)
+            import polars as pl
+            from sportsdataverse.nba import (
+                joint_impact_season, load_nba_player_impact, load_nba_stats_possessions, nba_player_ages
+            )
+            belief = None
+            for season in (2025, 2026):
+                possessions = load_nba_stats_possessions([season]).filter(pl.col("game_id").str.starts_with("002"))
+                box_prior = load_nba_player_impact([season]).filter(pl.col("season_type") == "Regular Season")
+                ages = nba_player_ages(f"{season - 1}-{season % 100}").with_columns(season=pl.lit(season))
+                ratings, belief = joint_impact_season(possessions, box_prior, ages, season, state=belief)
+            print(ratings.head())
+
+        See Also:
+            * `hoopR`_ -- NBA data in R
+            * `wehoop`_ -- WNBA data in R
+            * `nba_api`_ -- stats.nba.com in Python
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+        .. _nba_api: https://github.com/swar/nba_api
     """
     league = _possessions_league(possessions, league_id)
     if params is None and league not in JOINT_IMPACT_PARAMS:
@@ -347,12 +389,19 @@ def joint_impact_season(
     if state is not None:
         if state["season"].n_unique() != 1 or int(state["season"][0]) >= season:
             raise ValueError(f"state must come from one season before {season}")
-        state = _roll(state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items()), season, p)
+        if state["league_id"].unique().to_list() != [league]:
+            raise ValueError(f"state is from league {state['league_id'].unique().to_list()}, the season from {league}")
+        state = _roll(
+            state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items() if c != "league_id"), season, p
+        )
     eq = _equations(possessions)
     if eq is None:
-        empty = pl.DataFrame(schema=JOINT_IMPACT_STATE_SCHEMA)
-        return pl.DataFrame(schema=JOINT_IMPACT_SCHEMA), empty if state is None else state
-    return _rate(eq, box_prior, ages, season, state, p)
+        ratings = pl.DataFrame(schema=JOINT_IMPACT_SCHEMA)
+        if state is None:
+            return ratings, pl.DataFrame(schema=JOINT_IMPACT_STATE_SCHEMA)
+    else:
+        ratings, state = _rate(eq, box_prior, ages, season, state, p)
+    return ratings, state.select(pl.lit(league).alias("league_id"), *list(JOINT_IMPACT_STATE_SCHEMA)[1:])
 
 
 def _rate(
@@ -488,14 +537,28 @@ def nba_joint_impact(
             the possessions name another league than ``league_id``.
 
     Example:
-        Rate two seasons from the public releases::
+        Rate two seasons from the public releases (the ages need a residential IP)::
 
             import polars as pl
-            from sportsdataverse.nba import load_nba_player_impact, load_nba_stats_possessions, nba_joint_impact
-            seasons = {y: load_nba_stats_possessions([y]) for y in (2025, 2026)}
+            from sportsdataverse.nba import (
+                load_nba_player_impact, load_nba_stats_possessions, nba_joint_impact, nba_player_ages
+            )
+            years = (2025, 2026)
+            seasons = {y: load_nba_stats_possessions([y]) for y in years}
             seasons = {y: p.filter(pl.col("game_id").str.starts_with("002")) for y, p in seasons.items()}
-            prior = load_nba_player_impact([2025, 2026]).filter(pl.col("season_type") == "Regular Season")
+            prior = load_nba_player_impact(list(years)).filter(pl.col("season_type") == "Regular Season")
+            ages = pl.concat(nba_player_ages(f"{y - 1}-{y % 100}").with_columns(season=pl.lit(y)) for y in years)
             ratings = nba_joint_impact(seasons, prior, ages)
+            print(ratings.head())
+
+        See Also:
+            * `hoopR`_ -- NBA data in R
+            * `wehoop`_ -- WNBA data in R
+            * `nba_api`_ -- stats.nba.com in Python
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+        .. _nba_api: https://github.com/swar/nba_api
     """
     leagues = {_possessions_league(p, league_id) for p in possessions.values() if not p.is_empty()}
     if len(leagues) > 1:
