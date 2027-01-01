@@ -117,10 +117,23 @@ def test_a_share_takes_that_much_luck_out_of_the_points(poss, plays, box, ages) 
     got, _ = joint_impact_season(with_luck, box, ages, 2024, params=replace(P, luck_share=0.75))
     by_hand = with_luck.with_columns(points=pl.col("points") - 0.75 * pl.col("three_point_luck"))
     want, _ = joint_impact_season(by_hand, box, ages, 2024)
+    assert got["player_id"].to_list() == want["player_id"].to_list()
     for c in ("o_joint_impact", "d_joint_impact", "joint_impact_sd", "projected_rating"):
         assert got[c].to_numpy() == pytest.approx(want[c].to_numpy(), abs=1e-9)
     plain, _ = joint_impact_season(poss, box, ages, 2024)
-    assert (got["joint_impact"] - plain["joint_impact"]).abs().max() > 0.05
+    both = got.join(plain, on="player_id", suffix="_plain", validate="1:1")
+    assert both.height == got.height
+    assert (both["joint_impact"] - both["joint_impact_plain"]).abs().max() > 0.05
+
+
+def test_players_tied_but_for_rounding_are_listed_by_id(poss, plays, box, ages) -> None:
+    """Teammates who were only ever on the floor together are tied; the last bits of a solve must not order them."""
+    with_luck = three_point_luck(poss, plays, 2024)
+    for share in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        got, _ = joint_impact_season(with_luck, box, ages, 2024, params=replace(P, luck_share=share))
+        rows = got.select("player_id", r=pl.col("joint_impact").round(9))
+        assert rows["r"].n_unique() < rows.height
+        assert rows.equals(rows.sort("r", "player_id", descending=[True, False])), share
 
 
 def test_a_share_needs_the_column_and_a_sane_value(poss, box, ages) -> None:
