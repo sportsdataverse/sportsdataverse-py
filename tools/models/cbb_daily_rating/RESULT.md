@@ -50,7 +50,7 @@ A season's last ratings on the next season's games, against the blend's recipe: 
   other numbers on this page are from before.
 - About 20 versions were tried. An earlier one predicted well but was dropped, because its players added up to their
   team for only 60% to 78% of teams.
-- Players add up to within a point of their team for at least 99% (men) and 95% (women) of teams in 2020 to 2022. The gate is 90%.
+- Players add up to within a point of their team for at least 98% (men) and 95% (women) of teams in 2020 to 2022. The gate is 90%.
 - In the scores of 2013 to 2019 each season uses the slopes of the other six, but last season's ratings and the
   memories were fitted with that season included. The same holds for every version they were compared with.
 - The ranges draw games again for 2013 to 2019 and for the two paragraphs above, and whole conferences for 2020 to 2022.
