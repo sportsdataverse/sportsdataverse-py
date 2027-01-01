@@ -247,7 +247,8 @@ def _share_matrix(totals: np.ndarray, pad_to: np.ndarray, league: np.ndarray, na
     column = {c: i for i, c in enumerate(_COLUMNS)}
 
     def total(source: np.ndarray, of: Mapping[str, float]) -> np.ndarray:
-        return np.asarray(sum(k * source[:, column[c]] for c, k in of.items()), dtype=np.float64)
+        sums: np.ndarray = np.asarray(sum(k * source[:, column[c]] for c, k in of.items()), dtype=np.float64)
+        return sums
 
     out = []
     for name in names:
@@ -255,12 +256,14 @@ def _share_matrix(totals: np.ndarray, pad_to: np.ndarray, league: np.ndarray, na
         usual = total(pad_to, part) / np.maximum(total(pad_to, whole), 1.0)
         share = (total(totals, part) + pad * usual) / (total(totals, whole) + pad)
         out.append(share - total(league, part) / np.maximum(total(league, whole), 1.0))
-    return np.column_stack(out)
+    shares: np.ndarray = np.column_stack(out)
+    return shares
 
 
 def _quadratic(x: np.ndarray) -> np.ndarray:
     i, j = np.triu_indices(x.shape[1])
-    return np.column_stack([np.ones(len(x)), x, x[:, i] * x[:, j]])
+    columns: np.ndarray = np.column_stack([np.ones(len(x)), x, x[:, i] * x[:, j]])
+    return columns
 
 
 class RoleInputs(CombineInputs):
@@ -344,11 +347,13 @@ class RoleInputs(CombineInputs):
         usual = self._usual[before, self._position[rows]]
         league = self._usual.sum(axis=1)[before]
         shares = _share_matrix(self._mix[rows] * keep[:, None], usual, league, list(_SHARES))
-        return np.column_stack([shares, (self._height[rows] - 79.0) / 3.5, self._listed[rows] - 3.0])
+        role: np.ndarray = np.column_stack([shares, (self._height[rows] - 79.0) / 3.5, self._listed[rows] - 3.0])
+        return role
 
     def _expected(self, role: np.ndarray, coef: np.ndarray) -> np.ndarray:
         parts = [_quadratic(role[i : i + _CHUNK]) @ coef for i in range(0, max(len(role), 1), _CHUNK)]
-        return np.concatenate(parts)
+        expected: np.ndarray = np.concatenate(parts)
+        return expected
 
     def _learn_roles(self, first: int, season: int, kalman: Mapping[str, StatMemory]) -> None:
         seq = self.seq
@@ -392,7 +397,7 @@ class RoleInputs(CombineInputs):
 
     def features(self, rows: np.ndarray, day: np.ndarray | int, season: np.ndarray | int) -> dict[str, np.ndarray]:
         """Each stat's feature matrix at ``day``: :meth:`CombineInputs.features` and the five columns of the role."""
-        out = super().features(rows, day, season)
+        out: dict[str, np.ndarray] = super().features(rows, day, season)
         days, seasons = np.broadcast_to(np.asarray(day), rows.shape), np.broadcast_to(np.asarray(season), rows.shape)
         role = self._role(rows, days, seasons)
         born, _ = self._person(rows, seasons)

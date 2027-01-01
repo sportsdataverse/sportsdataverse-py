@@ -44,6 +44,24 @@ FADING_PENALTY: float = 3000.0
 #: Possessions of a career, both sides, at which :func:`career_blend` trusts lineups and box score alike: offense, defense.
 BLEND_POSS: tuple[float, float] = (10000.0, 6000.0)
 
+#: ``decay`` of :func:`fading_rapm` and ``weight`` of :func:`career_blend` with every step on. The weight is near what the
+#: walk-forward fits picked, the decay is a priori.
+FULL_BLEND: dict[str, float] = {"decay": 0.6, "weight": 0.15}
+
+#: Amounts for :func:`combine_box_priors` with every step on, fitted with
+#: :data:`~sportsdataverse.nba.nba_joint_impact.JOINT_IMPACT_FULL_PARAMS`. ``line``, ``target_*``: that version less the
+#: plain box prior; ``shot_mix``: less the ``line`` version; ``tracking``: with the correction less without;
+#: ``trees``: the boosted misses.
+FULL_BOX_AMOUNTS: dict[str, float] = {
+    "line": 0.846241,
+    "shot_mix": 0.433741,
+    "target_luck": 1.62499,
+    "target_context": 0.195943,
+    "target_playoffs": -0.143946,
+    "tracking": 1.25822,
+    "trees": 0.140701,
+}
+
 #: Trees of :func:`boosted_box_misses`: few and shallow, because little is left to find. A priori.
 _TREES = {
     "learning_rate": 0.05,

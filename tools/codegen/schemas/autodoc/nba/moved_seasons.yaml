@@ -1,0 +1,10 @@
+schema: moved_seasons
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: moved_seasons
+  type: list
+  description: ''

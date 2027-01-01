@@ -11,6 +11,7 @@ import pytest
 from scipy.sparse import csr_matrix
 
 from sportsdataverse.nba.nba_joint_impact import _Equations, _Moments
+from tools.models.joint_impact import every_step
 from tools.models.joint_impact import fit as ft
 from tools.models.player_impact_next_season import score as sc
 
@@ -117,6 +118,26 @@ def test_the_saved_optional_result_matches_the_written_one() -> None:
     m = saved["minus"]["without_them"]
     low, high = m["interval"]
     assert f"{m['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {m['seasons_better']} of {m['seasons']}" in ft.__doc__
+
+
+def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
+    saved = json.loads((Path(ft.__file__).parent / "result_nba_every_step.json").read_text(encoding="utf-8"))
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    assert set(saved["worth"]) == set(every_step.WORTH)
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split())
+    for m in (saved["minus"]["plain"], saved["minus"]["optional"], saved["blend_minus_every_step"]):
+        for part in (m["as_played"], m["without_luck"]):
+            low, high = part["interval"]
+            assert f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {part['seasons_better']}" in text
+    for name in ("luck_share", "tracking", "target_luck", "entry"):
+        pair = [saved["worth"][name][k]["delta_mse"] for k in ("as_played", "without_luck")]
+        assert f"{pair[0]:.2f} and {pair[1]:{'+' if pair[1] > 0 else ''}.2f}" in text
+    named = {"luck_share", "tracking", "target_luck", "entry"}
+    for name in set(saved["worth"]) - named:
+        for part in saved["worth"][name].values():
+            assert abs(part["delta_mse"]) < 0.18
+            assert part["interval"][0] < 0 < part["interval"][1]
 
 
 @pytest.mark.parametrize("league", ["nba", "wnba"])

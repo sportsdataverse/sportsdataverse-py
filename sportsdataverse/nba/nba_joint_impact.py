@@ -257,6 +257,44 @@ JOINT_IMPACT_OPTIONAL_PARAMS: JointImpactParams = JointImpactParams(
     luck_share=0.787156,
 )
 
+#: NBA settings with every optional step on, fitted together by ``tools/models/joint_impact/every_step.py`` on the same
+#: seasons. Use them only with all the inputs the steps read: possessions through
+#: :func:`~sportsdataverse.nba.nba_joint_impact_inputs.three_point_luck` and
+#: :func:`~sportsdataverse.nba.nba_joint_impact_steps.lineup_context`, a box prior put together with
+#: :data:`~sportsdataverse.nba.nba_joint_impact_steps.FULL_BOX_AMOUNTS` and with next season's columns, who changed teams,
+#: and the players' draft slots and heights.
+#: The three spreads are measured, not fitted to the margins. No published file reads them.
+JOINT_IMPACT_FULL_PARAMS: JointImpactParams = JointImpactParams(
+    season_var=0.216772,
+    noise_scale=0.678094,
+    miss_var=0.284091,
+    box_var=0.302694,
+    box_poss_var=178.757,
+    entry_var=2.73119,
+    miss_carry=0.864248,
+    entry_level=-2.71672,
+    entry_low=-1.27213,
+    box_low=1.16863,
+    drift=-0.220444,
+    growth=0.0848089,
+    decline=0.0586616,
+    luck_share=0.829514,
+    context_share=0.38015,
+    recency_share=0.344226,
+    playoff_share=0.460692,
+    box_trust=-1.46307,
+    young_speed=-0.52655,
+    move_speed=0.614776,
+    entry_draft=1.01616,
+    entry_age=1.46774,
+    entry_height_off=0.230477,
+    entry_height_def=0.236117,
+    projection_share=0.339769,
+    belief_spread=2.10156,
+    noise_spread=1.47472,
+    ahead_spread=1.79145,
+)
+
 
 @dataclass(frozen=True)
 class _Moments:

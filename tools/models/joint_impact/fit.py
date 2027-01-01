@@ -61,10 +61,11 @@ of those seasons have both. A correction built the same way from the box score's
 
 About 90 versions of this rating were tried on these seasons before this one was picked, so the gain is likely smaller
 than it looks. Tried on top of it and left out: luck taken out of the career RAPM the box prior learns from as well, and
-home court and score margin in the lineup fit and that career RAPM. Starting rookies from draft slot, age and height, and
-leaving players who miss a season at their own rating, lowered the error of the forecasts but hardly moved anyone's
-rating; neither is built. The correction needs the season's ``nba_tracking_value`` and ``nba_stats_hustle`` files, which
-are published after the nightly build of ``nba_player_impact``: there it would read the files of the day before.
+home court and score margin in the lineup fit and that career RAPM. Starting rookies from draft slot, age and height,
+and leaving players who miss a season at their own rating, lowered the error of the forecasts but hardly moved anyone's
+rating. All of these, and the other steps that public ratings describe, are in ``every_step.py``, fitted together. The
+correction needs the season's ``nba_tracking_value`` and ``nba_stats_hustle`` files, which are published after the
+nightly build of ``nba_player_impact``: there it would read the files of the day before.
 
 Rule for the one test left, written 2027-01-01 before any game of 2027 was read: NBA regular-season games from
 2027-01-01 to the season's end, the ratings of 2025-26 frozen with the settings in ``result_nba_optional.json`` against

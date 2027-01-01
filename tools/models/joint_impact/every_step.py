@@ -39,8 +39,20 @@ played by then, and the next three seasons are predicted. Newcomers and returner
 :func:`~sportsdataverse.nba.nba_joint_impact.joint_impact_forecast`. A step's worth is the error with all steps less
 the error without it, the other settings moved by one Gauss-Newton step to make up for it.
 
+Results, predicted seasons 2008 to 2026, squared points a game, negative is better, with a 95% interval over seasons. The
+second number of a pair is on margins without the shooters' three-point luck.
+
+* Every step against ``JOINT_IMPACT_PARAMS``: -1.13 (-1.75 to -0.51), 15 of 19 seasons; -1.02 (-1.71 to -0.33), 14.
+* Against ``JOINT_IMPACT_OPTIONAL_PARAMS``: -0.46 (-1.03 to 0.16), 14 of 19; -0.12 (-0.61 to 0.38), 10. So it is **not
+  shown** to be better than the two optional inputs alone.
+* Worth of a step, the others on. Clear: luck out of the lineups -0.46 and -0.38, tracking -0.25 and -0.28 (since 2020),
+  luck out of the target -0.10 and -0.24. Rookies from draft slot, age and height: -0.69 and +0.08. All the others are
+  within 0.18 of zero with an interval on both sides of it.
+* The blend on top of every step: -0.13 (-0.28 to 0.03), 11 of 19; -0.42 (-0.56 to -0.29), 18 of 19.
+* The box score alone (``estimated_impact``) in place of the rating: +5.03, 1 of 19. The lineups are needed.
+
 This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
-one at a time first.
+one at a time first. A test needs games from 2027 on.
 """
 
 from __future__ import annotations
@@ -54,6 +66,7 @@ import os
 import pickle
 import sys
 import time
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -634,11 +647,13 @@ def _predict(job: tuple[str, np.ndarray, int]) -> tuple[str, dict[int, dict[str,
         out[s + 1] = {"all": _DATA.misses(s, f), "forecast": f["forecast"].to_numpy(), "source": f["source"].to_numpy()}
         if name == "every step":
             ratings, state = rated[s]
-            blended = career_blend(ratings, _DATA.fading[s], box, weight=BLEND_WEIGHT)
+            blended = career_blend(ratings, _DATA.fading[s], box, weight=BLEND_WEIGHT).select(ratings.columns)
             out[s + 1]["blend"] = _DATA.misses(s, _DATA.forecast(s, rated | {s: (blended, state)}, p))
             then = box.select("player_id", "season", **{a: a.replace("prior", "next") for a in SIDES})
-            estimated = estimated_impact(ratings, then).with_columns(
-                projected_rating=pl.coalesce("estimated_impact", "projected_rating")
+            estimated = (
+                estimated_impact(ratings, then)
+                .with_columns(projected_rating=pl.coalesce("estimated_impact", "projected_rating"))
+                .select(ratings.columns)
             )
             out[s + 1]["estimated"] = _DATA.misses(s, _DATA.forecast(s, rated | {s: (estimated, state)}, p))
     return name, out
@@ -821,9 +836,9 @@ def run_fit(at: Paths, workers: int) -> None:
         },
     }
     path = HERE / "result_nba_every_step.json"
-    part = path.with_suffix(f".{os.getpid()}.part")
-    part.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
-    part.replace(path)
+    partial = path.with_suffix(f".{os.getpid()}.part")
+    partial.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    partial.replace(path)
     print("done", round(time.time() - t0), flush=True)
 
 
@@ -844,7 +859,7 @@ def main(argv: list[str] | None = None) -> None:
     t0 = time.time()
     if args.stage == "lines":
         adjusted_games(at)
-    plan = {
+    plan: dict[str, list[tuple[Callable[[tuple[Paths, int]], int], Iterable[int]]]] = {
         "seasons": [(one_season, SEASONS)],
         "lines": [(one_anchor, reversed(LINE_ANCHORS)), (one_line, SEASONS)],
         "boxes": [(one_box, SEASONS)],

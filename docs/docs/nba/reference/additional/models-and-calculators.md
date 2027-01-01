@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–combined_stat"
-sidebar_label: "Models and calculators: AdjRapmModel–combined_stat"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–calibrate_replacement"
+sidebar_label: "Models and calculators: AdjRapmModel–calibrate_replacement"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–combined_stat — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–calibrate_replacement — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–combined_stat
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–calibrate_replacement
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -332,7 +332,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### JointImpactParams {#JointImpactParams}
 
-`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0) -> None`
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0) -> None`
 
 Settings of the filter, each for one side of the ball, in points per 100 possessions.
 
@@ -353,13 +353,27 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `drift` | `float` |  | Yearly change at every age. |
 | `growth` | `float` |  | Yearly gain per year under 27. |
 | `decline` | `float` |  | Yearly loss per year over 29. |
-| `luck_share` | `float` | `0.0` | Share of a possession's three-point luck taken out of its points. 0, the default, reads the points as they were scored. |
+| `luck_share` | `float` | `0.0` | Share of a possession's `three_point_luck` taken out of its points. This setting and every one below is 0 by default, which leaves its step out. |
+| `context_share` | `float` | `0.0` | Share of a possession's `context_points` taken out of its points. |
+| `recency_share` | `float` | `0.0` | How far a possession's weight follows its `recency`, from 0 (all count the same) to 1. |
+| `playoff_share` | `float` | `0.0` | Weight of a possession marked `playoffs`. Such rows never count as the season's possessions. |
+| `box_trust` | `float` | `0.0` | Power of career possessions in the box prior's noise: above 0, it is trusted less as a career grows. |
+| `young_speed` | `float` | `0.0` | Log of how much faster the skill's variance grows at age 22 than at 25. |
+| `move_speed` | `float` | `0.0` | Log of how much faster it grows into a season that starts with another team. |
+| `entry_draft` | `float` | `0.0` | What the first pick adds to a newcomer's mean skill, over an undrafted one. |
+| `entry_age` | `float` | `0.0` | What three years of age at entry add to it. |
+| `entry_height_off` | `float` | `0.0` | What 3.5 inches of height add to a newcomer's offense. |
+| `entry_height_def` | `float` | `0.0` | What they add to the defense. |
+| `projection_share` | `float` | `0.0` | Share of the change from `o_box_prior` to `o_box_next` (and `d_`) that the projection takes over. |
+| `belief_spread` | `float` | `1.0` | How many times larger the variance of a belief is, once the box prior is read, than the filter says. This and the next two change standard deviations only, never a rating; at 1, the default, they do nothing. |
+| `noise_spread` | `float` | `1.0` | The same for the lineup noise, which `noise_scale` sets for the best forecasts. |
+| `ahead_spread` | `float` | `1.0` | The same for `projected_sd`. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a setting is not finite, a variance or `noise_scale` is not positive, `miss_carry` is outside [0, 1), or `luck_share` is outside [0, 1]. |
+| `ValueError` | If a setting is not finite, a variance, `noise_scale` or a spread is not positive, `miss_carry` is outside [0, 1), or one of the four shares of points and possessions is outside [0, 1]. |
 
 **Example**
 
@@ -580,6 +594,60 @@ Fit RidgeCV and return coefficients + intercept (no posterior).
 **Returns**
 
 FitResult with `coef` shape `(2P,)`, scalar `intercept`, and `posterior=None`.
+
+### RoleInputs {#RoleInputs}
+
+`RoleInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', mix: 'pl.DataFrame', *, season: 'int', first: 'int' = 1998, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}) -> 'None'`
+
+What a combiner reads, with a player's role beside his own history.
+
+The role is where his shots come from, what he does besides shooting, his height and his listed position, over the
+past year. A regression on the seasons before `season` says what players like that do in each stat. His own form
+is then also followed as the distance from that, so a player with few games is pulled toward his role.
+
+Five columns are added to each stat's features: the free throw rate, years under 27 and over 29, what the role says,
+and the role plus the player's form against it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | `~sportsdataverse.nba.nba_stat_memory.player_stat_games` output, or `schedule_adjusted_games` of it. |
+| `bio` | `DataFrame` |  | One row per player and season with `player_id`, `season`, `age`, `height_in` and `position_num` (1 to 5). |
+| `mix` | `DataFrame` |  | `shot_mix_games` of the same games. |
+| `season` | `int` |  | The roles are learned from the seasons before this one. A combiner can be fitted for it or a later one. |
+| `first` | `int` | `1998` | The first season roles are learned from. |
+| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}` | The decaying average per stat. |
+| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}` | The Kalman filter per stat. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If no season before `season` can be learned from. |
+
+**Example**
+
+```python
+inputs = RoleInputs(schedule_adjusted_games(games, mix), bio, mix, season=2026)
+line = combined_stat_line(inputs, fit_stat_combiner(inputs, 2026), dt.date(2026, 1, 15), 2026)
+```
+
+**Methods**
+
+#### RoleInputs.features
+
+`RoleInputs.features(rows: 'np.ndarray', day: 'np.ndarray | int', season: 'np.ndarray | int') -> 'dict[str, np.ndarray]'`
+
+Each stat's feature matrix at `day`: `CombineInputs.features` and the five columns of the role.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rows` | `ndarray` |  |  |
+| `day` | `ndarray \| int` |  |  |
+| `season` | `ndarray \| int` |  |  |
 
 ### SeasonGram {#SeasonGram}
 
@@ -807,6 +875,38 @@ from sportsdataverse.nba.nba_team_ratings import adjust_pace, raw_game_efficienc
 pace = adjust_pace(raw_game_efficiency(sched, box))
 ```
 
+### adjusted_points {#adjusted_points}
+
+`adjusted_points(possessions: 'pl.DataFrame', *, luck_share: 'float' = 0.0, context_share: 'float' = 0.0) -> 'pl.DataFrame'`
+
+Possessions whose `points` leave out a share of shooting luck and of what home court and the score explain.
+
+For `~sportsdataverse.nba.nba_box_prior.season_gram`, so that the long-run rating the box prior learns from
+is free of them too. Keep the playoff rows in, and the target counts the playoffs.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Possession rows with `three_point_luck` (for `luck_share`) and `context_points` (for `context_share`). |
+| `luck_share` | `float` | `0.0` | Share of `three_point_luck` taken out. |
+| `context_share` | `float` | `0.0` | Share of `context_points` taken out. |
+
+**Returns**
+
+`possessions` with new `points`.
+
+| col_name | type | description |
+|---|---|---|
+| `points` | Float64 | Points of the possession less the shares of shooting luck and of home court and score that were asked for. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_box_prior import season_gram
+gram = season_gram(adjusted_points(three_point_luck(possessions, plays, 2026), luck_share=0.75))
+```
+
 ### advanced_min_poss {#advanced_min_poss}
 
 `advanced_min_poss(league_id: 'str' = '00') -> 'float'`
@@ -846,7 +946,7 @@ Score box-prior features with each player's out-of-fold rule.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `features` | `DataFrame` |  | Output of `box_prior_features` (`player_id` and `BOX_PRIOR_FEATURES`). |
+| `features` | `DataFrame` |  | Output of `box_prior_features`: `player_id` and the columns the model was trained on. |
 | `model` | `BoxPriorModel` |  | A `BoxPriorModel` from `train_box_prior`. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
@@ -904,6 +1004,48 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 import datetime as dt
 from sportsdataverse._common.metrics import as_of_ratings_split
 as_of_ratings_split(results, dt.date(2023, 9, 8))
+```
+
+### boosted_box_misses {#boosted_box_misses}
+
+`boosted_box_misses(panel: 'pl.DataFrame', features: 'pl.DataFrame', columns: 'Sequence[str]', *, season: 'int') -> 'pl.DataFrame'`
+
+What boosted trees find in the box prior's misses on the long-run rating.
+
+The box prior is a straight line in every stat. Trees are fitted on what that line missed in other seasons, so they
+only add what a line can't say. A player's own rows are never used for him, as in
+`~sportsdataverse.nba.nba_box_prior.train_box_prior`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `panel` | `DataFrame` |  | Rows of other seasons: `player_id`, `season`, `poss`, `def_poss`, `o_miss` and `d_miss` (the long-run rating less the prior) and `columns`. |
+| `features` | `DataFrame` |  | The season's rows with `player_id` and `columns`. |
+| `columns` | `Sequence[str]` |  | What the trees read. |
+| `season` | `int` |  | The season the prior is for. |
+
+**Returns**
+
+`player_id`, `season`, `o_boost`, `d_boost` in points per 100 possessions.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `season` | Int64 | Ending year of the season. |
+| `o_boost` | Float64 | What the trees add to the offensive box prior, points per 100 possessions. |
+| `d_boost` | Float64 | What the trees add to the defensive box prior, points per 100 possessions. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `panel` holds a row of `season`. |
+
+**Example**
+
+```python
+add = boosted_box_misses(panel, features, BOX_PRIOR_FEATURES, season=2026)
 ```
 
 ### box_prior_features {#box_prior_features}
@@ -1067,167 +1209,4 @@ from sportsdataverse.nba.nba_war import calibrate_replacement_level
 repl = calibrate_replacement_level(
     ratings, poss, pts_per_win=250.0, target_total_war=300.0,
 )
-```
-
-### career_rapm_target {#career_rapm_target}
-
-`career_rapm_target(grams: 'Mapping[int, SeasonGram]', ages: 'pl.DataFrame', *, seasons: 'Sequence[int]', center: 'int', half_life: 'float' = 4.0, penalty: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Age-adjusted, time-weighted career RAPM over `seasons`: the box prior's training target.
-
-One ridge fit over every possession of `seasons`. Each player has one offensive and one defensive
-career coefficient (penalty `penalty`, the plain-RAPM per-possession penalty by default); the
-on-court players' ages enter through a quadratic aging curve per side, and each season has its own
-points-per-possession level (both unpenalized). A season's possessions are weighted
-`0.5 ** (|t - center| / half_life)`, so the career rating leans toward the seasons near
-`center`. The fit is assembled from the per-season `SeasonGram` blocks (no possession is
-re-read) and solved by one Cholesky factorization.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `grams` | `Mapping[int, SeasonGram]` |  | `{season: SeasonGram}`; must hold every season of `seasons`. |
-| `ages` | `DataFrame` |  | `player_id` (Int64), `season` (Int64), `age` (Float64) rows. A missing age is taken as `BOX_PRIOR_AGE_CENTER`. |
-| `seasons` | `Sequence[int]` |  | The seasons to fit over. |
-| `center` | `int` |  | The season the time weight is centered on (the season the prior is for). |
-| `half_life` | `float` | `4.0` | Half-life of the time weight, in seasons. |
-| `penalty` | `float \| None` | `None` | Ridge penalty on the career coefficients; default the NBA plain-RAPM penalty. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-One row per player-season of `seasons`: `player_id` (Int64), `season` (Int64), `o_target` / `d_target` (Float64, per 100, `d` positive = good defense), `off_poss` / `def_poss` (Float64, that season's possessions).
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `season` | Int64 | Season (end year) of the row. |
-| `o_target` | Float64 | Career offensive RAPM per 100 plus the league aging curve at the player's age that season: the box prior's offensive target. |
-| `d_target` | Float64 | Career defensive RAPM per 100 (positive = good defense) plus the defensive aging curve at their age that season. |
-| `off_poss` | Float64 | Offensive possessions that season. |
-| `def_poss` | Float64 | Defensive possessions that season. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `seasons` is empty or a season has no gram. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_box_prior import box_prior_training_seasons, career_rapm_target
-train = box_prior_training_seasons(2015, grams)
-target = career_rapm_target(grams, ages, seasons=train, center=2015)
-```
-
-### center_current_impact {#center_current_impact}
-
-`center_current_impact(ratings: 'pl.DataFrame', possessions: 'pl.DataFrame', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Shift current impact so 0 is the league average on each date.
-
-On each `as_of`, the average offense rating (weighted by offensive possessions) and the average defense
-rating (weighted by defensive possessions) of the games in the `window_days` before the date are subtracted
-from every player on that date. The window, not the season so far, sets the weights, so opening night is
-centered too and the shift moves slowly. Every player on a date moves by the same amount: ranks and gaps on a
-date do not change, and only games before the date are read. `o_prior` / `d_prior` move with the ratings,
-so `o_current_impact - o_prior` is still the filter's deviation.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | `nba_current_impact` rows, or a table with its `as_of`, `player_id`, `o_current_impact`, `d_current_impact`, `current_impact`, `o_prior` and `d_prior`. |
-| `possessions` | `DataFrame` |  | The possessions the ratings were built from, covering `window_days` before every date. Pass the same season type as the filter read. |
-| `window_days` | `int` | `365` | Days of games before each date that set the average (default `CURRENT_IMPACT_PRIOR_WINDOW_DAYS`). |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-`ratings` with the five rating columns shifted; same rows, order and columns.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `as_of` | Date | The rating date: only games dated strictly before it are used. |
-| `season` | Int64 | Season (end year) of the last game before as_of. |
-| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of, against the average offensive possession of the games in the window before it (0 = league average). |
-| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense), against the average defensive possession of the games in the window before it (0 = league average). |
-| `current_impact` | Float64 | o_current_impact + d_current_impact; 0 = league average. |
-| `o_prior` | Float64 | The offensive box prior in force on as_of, per 100, less the same shift as o_current_impact. |
-| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense), less the same shift as d_current_impact. |
-| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
-| `def_poss` | Int64 | Defensive possessions this season before as_of. |
-| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
-| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between their games, and sits above it with shocks. 1 before their first game; falls as their games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
-| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
-| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
-| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as their games accumulate. |
-| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
-| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a date has no possessions by its rated players in the window, so has no average. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import center_current_impact, nba_current_impact
-cur = center_current_impact(nba_current_impact(possessions, priors, "2025-03-01"), possessions)
-print(cur.sort("current_impact", descending=True).head())
-```
-
-### combined_stat_line {#combined_stat_line}
-
-`combined_stat_line(inputs: 'CombineInputs', combiner: 'StatCombiner | None', as_of: 'dt.date', season: 'int', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Every player's combined, league-relative box line as of a date.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `inputs` | `CombineInputs` |  | The games' `CombineInputs`. |
-| `combiner` | `StatCombiner \| None` |  | The season's `fit_stat_combiner` output. `None` gives the `~sportsdataverse.nba.nba_stat_memory.stat_line` of `NBA_STAT_MEMORY`. |
-| `as_of` | `date` |  | The date; only games before it count. |
-| `season` | `int` |  | The season (end year) the date belongs to. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-`player_id` (Int64) and `~sportsdataverse.nba.nba_stat_memory.STAT_LINE_COLUMNS` (Float64), as `stat_line` returns them.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `pts_rel` | Float64 | Points per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `fg3m_rel` | Float64 | Three-pointers made per 100 possessions above the league rate, from the combined attempts and percentage. |
-| `fga_rel` | Float64 | Field goal attempts per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `fta_rel` | Float64 | Free throw attempts per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `ast_rel` | Float64 | Assists per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `oreb_rel` | Float64 | Offensive rebounds per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `dreb_rel` | Float64 | Defensive rebounds per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `stl_rel` | Float64 | Steals per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `blk_rel` | Float64 | Blocks per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `tov_rel` | Float64 | Turnovers per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `pf_rel` | Float64 | Personal fouls per 100 possessions above the league rate, as the fitted combiner estimates it for the date. |
-| `mpg_rel` | Float64 | Minutes per game above the league mean, as the fitted combiner estimates it for the date. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the combiner was fitted for another season, or lacks a stat. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_box_prior import box_prior_features
-line = combined_stat_line(inputs, combiner, dt.date(2013, 1, 15), 2013)
-feats = box_prior_features(logs_p, logs_t, possessions, bio, line=line)
 ```

@@ -1,0 +1,43 @@
+schema: shot_mix_features
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: share_rim
+  type: double
+  description: ''
+- name: share_short_mid
+  type: double
+  description: ''
+- name: share_long_mid
+  type: double
+  description: ''
+- name: share_putbacks
+  type: double
+  description: ''
+- name: share_hooks
+  type: double
+  description: ''
+- name: share_corner_threes
+  type: double
+  description: ''
+- name: share_assisted_twos
+  type: double
+  description: ''
+- name: share_assisted_threes
+  type: double
+  description: ''
+- name: free_throw_rate
+  type: double
+  description: ''
+- name: pass_share
+  type: double
+  description: ''
+- name: offensive_rebound_share
+  type: double
+  description: ''
+- name: usage
+  type: double
+  description: ''

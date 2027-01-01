@@ -73,13 +73,29 @@ from sportsdataverse.nba.nba_box_prior import (  # noqa: F401
 )
 from sportsdataverse.nba.nba_reml_rapm import RemlFit, fit_reml_prior_ridge, nba_reml_rapm  # noqa: F401
 from sportsdataverse.nba.nba_joint_impact import (  # noqa: F401
+    JOINT_IMPACT_FULL_PARAMS,
     JOINT_IMPACT_OPTIONAL_PARAMS,
     JOINT_IMPACT_PARAMS,
     JointImpactParams,
+    entry_profile,
+    joint_impact_forecast,
     joint_impact_season,
     nba_joint_impact,
 )
 from sportsdataverse.nba.nba_joint_impact_inputs import three_point_luck, tracking_box_prior  # noqa: F401
+from sportsdataverse.nba.nba_joint_impact_steps import (  # noqa: F401
+    FULL_BLEND,
+    FULL_BOX_AMOUNTS,
+    adjusted_points,
+    boosted_box_misses,
+    career_blend,
+    combine_box_priors,
+    estimated_impact,
+    fading_rapm,
+    impact_wins,
+    lineup_context,
+    moved_seasons,
+)
 from sportsdataverse.nba.nba_current_impact import (  # noqa: F401
     CurrentImpactFilter,
     CurrentImpactParams,
@@ -100,6 +116,14 @@ from sportsdataverse.nba.nba_stat_combine import (
     StatCombiner,
     combined_stat_line,
     fit_stat_combiner,
+)
+from sportsdataverse.nba.nba_stat_role import (  # noqa: F401
+    SHOT_MIX_COUNTS,
+    SHOT_MIX_FEATURES,
+    RoleInputs,
+    schedule_adjusted_games,
+    shot_mix_features,
+    shot_mix_games,
 )
 from sportsdataverse.nba.nba_player_ages import nba_player_ages  # noqa: F401
 from sportsdataverse.nba.nba_darko import (  # noqa: F401

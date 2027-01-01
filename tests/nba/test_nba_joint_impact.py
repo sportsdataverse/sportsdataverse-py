@@ -17,6 +17,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nba.nba_joint_impact import (
+    JOINT_IMPACT_FULL_PARAMS,
     JOINT_IMPACT_OPTIONAL_PARAMS,
     JOINT_IMPACT_PARAMS,
     JOINT_IMPACT_SCHEMA,
@@ -25,6 +26,7 @@ from sportsdataverse.nba.nba_joint_impact import (
     joint_impact_season,
     nba_joint_impact,
 )
+from sportsdataverse.nba.nba_joint_impact_steps import FULL_BLEND, FULL_BOX_AMOUNTS
 from sportsdataverse.nba.nba_rapm import build_rapm_design
 from sportsdataverse.nba.nba_reml_rapm import nba_reml_rapm
 
@@ -245,3 +247,10 @@ def test_the_optional_settings_are_the_fitted_ones() -> None:
     off = asdict(JointImpactParams(**saved["settings"]))
     assert {n: settings.pop(n) for n in saved["settings"]} == pytest.approx(saved["settings"])
     assert settings == {n: off[n] for n in settings}
+
+
+def test_the_settings_of_every_step_are_the_fitted_ones() -> None:
+    saved = json.loads((_TOOL / "result_nba_every_step.json").read_text(encoding="utf-8"))
+    assert asdict(JOINT_IMPACT_FULL_PARAMS) == saved["settings"]
+    assert FULL_BOX_AMOUNTS == saved["box_amounts"]
+    assert FULL_BLEND == saved["blend"]
