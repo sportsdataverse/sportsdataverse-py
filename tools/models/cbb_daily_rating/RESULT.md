@@ -28,10 +28,10 @@ Against the published blended rating, 2020 to 2022 (`scores_mens.json`, `scores_
 
 | Stints | Men | Each season | Women | Each season |
 |---|---|---|---|---|
-| All | -5.06 (-5.71 to -4.39) | -5.25, -6.31, -3.94 | -5.92 (-6.94 to -4.94) | -5.19, -8.47, -4.82 |
-| With a transfer on the floor | -5.12 (-5.86 to -4.38) | -6.06, -5.67, -4.02 | -6.41 (-7.61 to -5.22) | -5.65, -8.59, -5.48 |
-| With a freshman on the floor | -5.29 (-5.98 to -4.57) | -5.08, -6.61, -4.49 | -6.09 (-7.23 to -4.97) | -5.05, -9.00, -5.03 |
-| First four weeks | -15.20 (-17.45 to -12.88) | -15.37, -21.35, -10.34 | -18.55 (-22.58 to -14.73) | -15.22, -34.58, -10.03 |
+| All | -5.15 (-5.80 to -4.49) | -5.28, -6.56, -3.98 | -6.07 (-7.07 to -5.12) | -5.21, -8.81, -4.98 |
+| With a transfer on the floor | -5.20 (-5.93 to -4.48) | -6.10, -5.85, -4.07 | -6.49 (-7.68 to -5.30) | -5.62, -8.67, -5.63 |
+| With a freshman on the floor | -5.35 (-6.05 to -4.62) | -5.09, -6.77, -4.52 | -6.23 (-7.33 to -5.14) | -5.06, -9.31, -5.17 |
+| First four weeks | -15.35 (-17.51 to -13.21) | -15.63, -21.28, -10.54 | -18.79 (-22.44 to -15.25) | -15.34, -33.54, -11.33 |
 
 2013 to 2019, against the same recipe fitted on those seasons: men -3.77 (-4.12 to -3.43) and women -5.04 (-5.54 to
 -4.59), better in 7 of 7 seasons each.
@@ -45,9 +45,13 @@ A season's last ratings on the next season's games, against the blend's recipe: 
 
 ## Limits
 
-- Review found three small ways in which later games touched earlier ratings: opponent effects, heights, and who would
-  play again. They are fixed and tested, and the settings were fitted again. Only the table above was scored again; the
-  other numbers on this page are from before.
+- Review found five small ways in which later games touched earlier ratings: opponent effects, heights, who would play
+  again, who would join a team that hadn't played yet, and the stats of players with only seconds of defense so far.
+  They are fixed and tested, and the settings were fitted again. Ratings made from files cut off at a morning now equal
+  the ones made from the whole season (women 2021 and men 2022, four mornings each). One thing is left: about 1 in 350
+  names in the lineups is matched to its roster player only once more games are in.
+- Only the table above was scored again after the fixes; the other numbers on this page are from before, and so is the
+  choice of the two penalties.
 - About 20 versions were tried. An earlier one predicted well but was dropped, because its players added up to their
   team for only 60% to 78% of teams.
 - Players add up to within a point of their team for at least 98% (men) and 95% (women) of teams in 2020 to 2022. The gate is 90%.

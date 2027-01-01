@@ -21,7 +21,8 @@ The daily rating passes if all of these hold:
    the first four weeks of a season. 2027 has no first four weeks here, because the test starts in January.
 5. A morning's rating is the same whether it is computed that day or later, within 0.0004. Every rating is a full
    rebuild from the games before the morning, and two tests hold it to that: one rewrites every later result, the other
-   takes later games and players away.
+   takes later games and players away. One thing may differ: about 1 in 350 names in the lineups is matched to its
+   roster player only once more games are in. In the test both ratings use the matches of the whole season.
 
 If one fails, the published blend stays.
 

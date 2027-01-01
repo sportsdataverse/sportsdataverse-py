@@ -10,4 +10,5 @@ against each other, 2018 to 2020.
 | `made_{season}.parquet` | `ncaa_mbb_player_box` | made shots at the rim, from mid-range and at the line, for every row of the other folder's box scores |
 | `people.parquet` | `ncaa_mbb_team_rosters` | class, height, games, school and one id across seasons (`link_player_careers` on every roster from 2010 to 2027, these teams' players kept) |
 
-In every season the three kinds of made shots add up to the box score's field goals.
+In every season rim, mid-range and three-point makes add up to the box score's field goals. Free throws ("at the line")
+are counted apart.

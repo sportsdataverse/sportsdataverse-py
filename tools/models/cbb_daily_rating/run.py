@@ -265,6 +265,10 @@ def main(argv: list[str] | None = None) -> int:
         a.settings, a.out = HERE / f"settings_{a.league}.json", HERE / f"result_{a.league}.json"
     if a.out is None:
         ap.error(f"{a.step} needs --out")
+    if a.day and a.step != "rate":
+        ap.error("only rate takes --day")
+    if a.step == "fit" and (a.settings or a.seasons):
+        ap.error(f"fit writes new settings from {min(FITTED)} to {max(FITTED)}: it takes no --settings or --seasons")
     if a.step == "fit":
         _write(a.out, fit_league(*read(a.root, a.league, max(FITTED)), a.league))
         return 0

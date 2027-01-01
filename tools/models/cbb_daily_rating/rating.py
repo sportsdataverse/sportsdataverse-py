@@ -224,7 +224,8 @@ def remembered_box(year: Year, day: date | None, k: Daily) -> Box:
     #: later game is in the files, and no weight among his teammates.
     known = as_of(year.states, day)
     counted = pl.col("contest_id").is_not_null()
-    known = known.filter(counted | ~pl.col("person_id").is_in(s.people[year.here(day)].tolist()))
+    come = {*s.people[year.here(day)].tolist(), *box["person_id"].to_list()}
+    known = known.filter(counted | ~pl.col("person_id").is_in(list(come)))
     rates = people.join(
         box_features(known, k.memories.minutes_per_possession),
         on="person_id",
@@ -277,6 +278,8 @@ class Ready:
 def prepare(year: Year, day: date | None, past: list[Fit], k: Daily) -> Ready:
     """Inputs as of the morning of ``day``. ``past`` is newest first."""
     rows, base = year.before(day), k.base
+    if not rows.any():
+        raise ValueError(f"no games before {day}: the first ratings of a season come the morning after its first games")
     s = replace(year.stints, early=rows)
     share = base.luck_share if day is not None else 0.0
     pts = responses(s, share, early=True) if share else s.pts
@@ -290,7 +293,10 @@ def prepare(year: Year, day: date | None, past: list[Fit], k: Daily) -> Ready:
     half = len(TEAM_TERMS)
     team = moved(s, rows, plain, answer @ np.r_[terms @ k.teams[:half], terms @ k.teams[half:]])
     f, minutes = features(s, base, team, past, early=True, box=box)
-    return Ready(s, rows, pts, team, centered(s, f, minutes, base.use), minutes, terms, answer)
+    x = centered(s, f, minutes, base.use)
+    #: Nobody knows yet who a team that hasn't played will use, so its players start alike, whoever is listed later.
+    x[np.bincount(s.team, minutes, len(s.teams))[s.team] == 0] = 0.0
+    return Ready(s, rows, pts, team, x, minutes, terms, answer)
 
 
 def team_answer(s: Stints, rows: Flags, k: Settings) -> Array:

@@ -289,6 +289,35 @@ def test_players_and_games_still_to_come_change_nothing(people, data, finals, se
     at = [a.at[p] for p in b.stints.people]
     np.testing.assert_allclose(a.o[at], b.o, atol=1e-8)
     np.testing.assert_allclose(a.d[at], b.d, atol=1e-8)
+    #: After the first day some teams haven't played. Whoever joins them after DAY may not move their teammates.
+    first = (data.years[2020].day.min() + np.timedelta64(1, "D")).astype(object)
+    a, b = (rating.rate(d.years[2020], first, past, settings) for d in (data, other))
+    waiting = np.bincount(a.stints.team, a.minutes, len(a.stints.teams)) == 0
+    assert waiting[[a.stints.team[a.at[p]] for p in later]].any()
+    for side in ("start_o", "start_d", "o", "d"):
+        np.testing.assert_allclose(getattr(a, side)[at], getattr(b, side), atol=1e-8)
+
+
+def test_seconds_without_a_possession_leave_no_stats(data, settings):
+    """Files cut off at the morning have no stats for him, so stats carried over for his later games may not count."""
+    year = data.years[2020]
+    s, here = year.stints, year.here(DAY)
+    box, waiting = s.box, set(year.states.filter(pl.col("contest_id").is_null())["person_id"])
+    i = next(i for i, p in enumerate(s.people) if p in waiting and not here[i])
+    z, _, _ = rating.remembered_box(year, DAY, settings)
+    assert any(v[i] for v in z.values()), "his stats from before the season are the point of the test"
+    row = box.filter(pl.col("person_id") == s.people[i]).head(1)
+    early = row.with_columns(pl.lit(DAY - timedelta(days=1)).alias("game_date"), pl.lit(0.2).alias("minutes"))
+    seconds = replace(year, stints=replace(s, box=pl.concat([box, early])))
+    z, minutes, share = rating.remembered_box(seconds, DAY, settings)
+    assert not any(v[i] for v in z.values())
+    assert minutes[i] == share[i] == 0.0
+
+
+def test_a_morning_before_the_first_game_is_refused(data, finals, settings):
+    year = data.years[2020]
+    with pytest.raises(ValueError, match="no games before"):
+        rating.rate(year, year.day.min().astype(object), rating.earlier(finals, 2020), settings)
 
 
 def test_first_weeks_are_the_first_four_weeks_of_games(data, settings, conferences):
@@ -515,6 +544,21 @@ def test_used_up_seasons_are_refused(tmp_path):
         with pytest.raises(SystemExit):
             run.main(["score", *args, "--seasons", str(season)])
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    ("step", "extra", "says"),
+    [
+        ("score", ["--seasons", "2022", "--day", "2022-01-10"], "only rate takes --day"),
+        ("fit", ["--day", "2022-01-10"], "only rate takes --day"),
+        ("fit", ["--seasons", "2018"], "takes no --settings or --seasons"),
+    ],
+)
+def test_choices_a_step_would_ignore_are_refused(step, extra, says, tmp_path, capsys):
+    args = ["--root", str(tmp_path), "--out", str(tmp_path / "x.json")]
+    with pytest.raises(SystemExit):
+        run.main([step, *args, *extra])
+    assert says in capsys.readouterr().err
 
 
 def test_final_runs_once_on_frozen_settings(tmp_path):
