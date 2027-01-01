@@ -133,7 +133,17 @@ def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
     for name in ("luck_share", "tracking", "target_luck", "entry"):
         pair = [saved["worth"][name][k]["delta_mse"] for k in ("as_played", "without_luck")]
         assert f"{pair[0]:.2f} and {pair[1]:{'+' if pair[1] > 0 else ''}.2f}" in text
-    named = {"luck_share", "tracking", "target_luck", "entry"}
+    # Two more are named with their ranges: one moves the error by more than the limit below without being clear, the
+    # other is small but clear once the shooters' luck is out.
+    for name, clear in (("line", (False, False)), ("projection_share", (False, True))):
+        said = []
+        for key, sure in zip(("as_played", "without_luck"), clear, strict=True):
+            part = saved["worth"][name][key]
+            low, high = part["interval"]
+            assert (high < 0) is sure and low < 0
+            said.append(f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f})")
+        assert " and ".join(said) in text
+    named = {"luck_share", "tracking", "target_luck", "entry", "line", "projection_share"}
     for name in set(saved["worth"]) - named:
         for part in saved["worth"][name].values():
             assert abs(part["delta_mse"]) < 0.18
