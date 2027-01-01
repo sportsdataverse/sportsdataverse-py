@@ -443,6 +443,19 @@ def _roll(state: pl.DataFrame, season: int, p: JointImpactParams, moved: list[in
     return state
 
 
+def _saved(state: pl.DataFrame, season: int, league: str, p: JointImpactParams) -> pl.DataFrame:
+    """A belief from an earlier season, checked, without its league."""
+    if state["season"].n_unique() != 1 or int(state["season"][0]) >= season:
+        raise ValueError(f"state must come from one season before {season}")
+    if state["league_id"].unique().to_list() != [league]:
+        raise ValueError(f"state is from league {state['league_id'].unique().to_list()}, the season from {league}")
+    if "career_poss" not in state.columns:  # saved before the column was added
+        if p.box_trust:
+            raise ValueError("box_trust needs a state with career_poss: fit the earlier seasons again")
+        state = state.with_columns(career_poss=pl.lit(float("nan")))
+    return state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items() if c != "league_id")
+
+
 def _birth_seasons(ages: pl.DataFrame, who: pl.DataFrame) -> pl.DataFrame:
     """``(player_id, season, birth)`` for rows of ``(player_id, season)``, from the listed age nearest to the season.
 
@@ -651,20 +664,7 @@ def joint_impact_season(
     if state is not None and state.is_empty():
         state = None
     if state is not None:
-        if state["season"].n_unique() != 1 or int(state["season"][0]) >= season:
-            raise ValueError(f"state must come from one season before {season}")
-        if state["league_id"].unique().to_list() != [league]:
-            raise ValueError(f"state is from league {state['league_id'].unique().to_list()}, the season from {league}")
-        if "career_poss" not in state.columns:  # saved before the column was added
-            if p.box_trust:
-                raise ValueError("box_trust needs a state with career_poss: fit the earlier seasons again")
-            state = state.with_columns(career_poss=pl.lit(float("nan")))
-        state = _roll(
-            state.select(pl.col(c).cast(t) for c, t in JOINT_IMPACT_STATE_SCHEMA.items() if c != "league_id"),
-            season,
-            p,
-            _moved(players, season, p),
-        )
+        state = _roll(_saved(state, season, league, p), season, p, _moved(players, season, p))
     eq = _equations(possessions)
     if eq is None:
         ratings = pl.DataFrame(schema=JOINT_IMPACT_SCHEMA)
