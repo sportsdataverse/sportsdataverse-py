@@ -22,7 +22,7 @@ from tools.models.cbb_blended_rating import score as blend_score
 from tools.models.cbb_blended_rating.data import split
 from tools.models.cbb_rating_remodel import fit, model, rivals, run, score
 from tools.models.cbb_rating_remodel.inputs import THREE_PAD, cutoff, three_point_chances
-from tools.models.cbb_rating_remodel.walk import walk
+from tools.models.cbb_rating_remodel.walk import _rate, walk
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 TOOL = Path(run.__file__).parent
@@ -188,6 +188,27 @@ def test_nothing_after_february_first_moves_a_rating_as_of_then(data, settings, 
     np.testing.assert_allclose(other[2020].feb.o, same[2020].feb.o, atol=1e-6)
     np.testing.assert_allclose(other[2020].feb.d, same[2020].feb.d, atol=1e-6)
     assert np.abs(other[2020].end.o - same[2020].end.o).max() > 0.1
+
+
+def test_who_plays_after_february_first_moves_no_rating_as_of_then(data, settings):
+    """Build 2020 again from the games through February 1 alone: everyone in them must get the same rating."""
+
+    def through_february_first(dataset: str, season: int) -> pl.DataFrame:
+        frame = _read(dataset, season)
+        if season != 2020 or dataset in ("team_rosters", "schedule"):
+            return frame
+        played = _read("possessions", 2020).filter(pl.col("game_date").str.to_date("%m/%d/%Y") <= cutoff(2020))
+        return frame.join(played.select("contest_id").unique(), on="contest_id", how="semi", maintain_order="left")
+
+    cut = run.shape(YEARS, through_february_first, data.careers, data.neutral, run.name_changes("mens"))
+    assert (~cut.arrays[2020].early).sum() == 0
+    assert set(cut.arrays[2020].people) < set(data.arrays[2020].people)
+    before, parts = walk({y: data.arrays[y] for y in (2018, 2019)}, settings, fitted=(2019,), first=(2019,), start=2018)
+    past, b = [before[2019].end, before[2018].end], model.slopes([parts[2019]], settings.alpha)
+    full, short = (_rate(s[2020], settings, past, b, early=True) for s in (data.arrays, cut.arrays))
+    at = np.array([full.at[p] for p in short.stints.people])
+    for name in ("start_o", "start_d", "o", "d"):
+        np.testing.assert_allclose(getattr(full, name)[at], getattr(short, name), atol=1e-5, err_msg=name)
 
 
 def test_a_returning_player_brings_last_seasons_rating(walked, data, settings):

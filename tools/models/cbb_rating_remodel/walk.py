@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -40,13 +40,17 @@ def _look(s: Stints, k: Settings, past: list[Fit], *, early: bool) -> tuple[Flag
     rows = s.early if early else np.ones(len(s.n), dtype=bool)
     pts = responses(s, k.luck_share if early else 0.0, early=early)
     team = team_fit(s, rows, pts, k, past[0] if past else None)
-    f, minutes = features(s, k, team, past, early=early)
+    #: Who first plays after February 1 isn't known on February 1, so heights are measured without them.
+    known = replace(s, height=s.height_feb) if early else s
+    f, minutes = features(known, k, team, past, early=early)
     return rows, pts, team, centered(s, f, minutes, k.use), minutes
 
 
 def _rate(s: Stints, k: Settings, past: list[Fit], b: Array, *, early: bool, errors: bool = False) -> Fit:
     rows, pts, team, x, minutes = _look(s, k, past, early=early)
-    return player_fit(s, rows, pts, starting_values(s, team, x, b), k, past, team, minutes, errors=errors)
+    #: Nor does a later return change how last season's lineups are read: until they play they keep their start.
+    here = s.seen if early else None
+    return player_fit(s, rows, pts, starting_values(s, team, x, b), k, past, team, minutes, errors=errors, here=here)
 
 
 def _later(s: Stints, k: Settings, past: list[Fit]) -> tuple[Array, Array]:
