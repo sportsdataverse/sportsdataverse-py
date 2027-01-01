@@ -82,7 +82,7 @@ def season_edge(eff: pl.DataFrame) -> dict[str, float]:
 
 def constant(by_season: dict[str, dict[str, float]], seasons: tuple[int, ...]) -> float:
     """The seasons' edges averaged by their games."""
-    w = np.array([by_season[str(s)]["home_games"] for s in seasons], dtype=float)
+    w = np.array([by_season[str(s)]["games"] for s in seasons], dtype=float)
     return float((w * np.array([by_season[str(s)]["edge"] for s in seasons])).sum() / w.sum())
 
 
@@ -174,10 +174,10 @@ def score(cache: Path) -> dict[str, object]:
             before = tuple(x for x in FIT if x < s)
             edge = constant(measured[lg]["by_season"], before)
             past = ri.Games(pl.concat([at_edge(frames[x], base, edge) for x in before]), league)
-            ratio = past.slope("fixed") / past.slope("today")
+            scales = {c: past.slope(c) for c in ("today", "fixed")}
             g = ri.Games(at_edge(frames[s], base, edge), league)
-            used[str(s)] = {"edge": round(edge, 4), "scale_ratio": round(ratio, 5)}
-            a, b = g.expected("today"), g.expected("fixed", ratio)
+            used[str(s)] = {"edge": round(edge, 4), **{f"scale_{c}": round(v, 5) for c, v in scales.items()}}
+            a, b = (g.expected(c, v / g.scale) for c, v in scales.items())
             balance = (g.frame["home_balance"] - g.frame["away_balance"]).to_numpy()
             gaps = (g.gap("today"), g.gap("fixed"))
             parts.append((g.margin, a, b, *gaps, balance, g.date, g.season, g.loss(b) - g.loss(a)))

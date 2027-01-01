@@ -13,7 +13,7 @@
  ],
  "mbb": {
   "today": 2.9281,
-  "constant": 4.6957,
+  "constant": 4.694,
   "by_season": {
    "2012": {
     "games": 5763,
@@ -139,7 +139,7 @@
  },
  "wbb": {
   "today": 2.6432,
-  "constant": 4.1572,
+  "constant": 4.1599,
   "by_season": {
    "2012": {
     "games": 5245,

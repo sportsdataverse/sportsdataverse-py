@@ -23,13 +23,20 @@ too small. Every one of the 15 seasons measured, 2021 included, has an edge abov
 
 | Part | Men (43,958 games) | Women (42,569 games) |
 |---|---|---|
-| 1. Home-heavy teams fall short of their rating today (slope below 0) | no: +0.73 (0.47 to 0.98) | no: +0.26 (-0.05 to 0.57) |
-| 2. The slope goes to 0 with the fix | no: +1.35 (1.10 to 1.60) | no: +0.91 (0.59 to 1.22) |
-| 3. No harm: log loss change, upper bound at most +0.0005 | no: +0.00034 (0.00015 to 0.00053) | no: +0.00040 (0.00023 to 0.00057) |
+| 1. Home-heavy teams fall short of their rating today (slope below 0) | no: +0.73 (0.47 to 0.98) | no: +0.26 (-0.05 to 0.58) |
+| 2. The slope goes to 0 with the fix | no: +1.35 (1.10 to 1.60) | no: +0.91 (0.60 to 1.22) |
+| 3. No harm: log loss change, upper bound at most +0.0005 | no: +0.00041 (0.00021 to 0.00061) | no: +0.00045 (0.00025 to 0.00065) |
 | 4. Every existing gate passes | no: 1 of the gates fails | yes |
 
 The slope is points of margin beyond the prediction per unit of (home games - road games) / games. The change is small: a game is predicted
-about 0.01 points worse. Part 4 for men: last season's ratings carried forward correlate 0.838 with the season that followed, under the
+about 0.01 points worse.
+
+These are the second numbers. The first run strayed from the plan in two places, found in review: it weighted seasons by home games instead
+of all games, and it took the rating's overall scale from the shipped constant, fitted on 2024, instead of from the seasons before. It gave
++0.00034 (0.00015 to 0.00053) for men and +0.00040 (0.00023 to 0.00057) for women, with the same slopes and the same verdict on every part. Both runs
+take the home edge in a game's expected margin, its spread and its temperature from the shipped constants, the same for both versions.
+
+Part 4 for men: last season's ratings carried forward correlate 0.838 with the season that followed, under the
 floor of 0.84 (`test_mbb_preseason.py`). One other test fails because it pins exact ranks, not a floor. 234 of the 236 rating, projection
 and bracket tests pass.
 
@@ -52,12 +59,12 @@ So the edge should not be corrected alone. A version that also handles lopsided 
 | Women, 2009 to 2026 | 0.34 | 1.5 | 15 | 0 to 1 |
 
 - The biggest drops, 1.2 to 1.4 in most men's seasons, are big-conference teams; small-conference teams that play on the road in the fall go up by about 1. Men's 2026: St. John's
-  -1.36 (stays 15th), Oklahoma State -1.31 (72nd to 79th), Tennessee State +0.96 (218th to 210th). Men's 2027 through December 31 moves most, since
-  few road games are played yet: North Carolina -1.83 (55th to 58th), Utah -1.75 (200th to 216th).
+  -1.36 (stays 15th), Oklahoma State -1.31 (72nd to 79th), Tennessee State +0.95 (218th to 210th). Men's 2027 through December 31 moves most, since
+  few road games are played yet: North Carolina -1.83 (55th to 58th), Utah -1.74 (200th to 216th).
 - In favor of the fix: our NET estimate agrees slightly better with the real NET, 2025 men 0.9962 to 0.9969, women 0.99352 to 0.99357.
 - Ratings are linear in the edge, so using each season's own edge (3.8 to 5.5 for men) would move a team by at most half as much again.
 - The prediction constants would need a refit with it. On 2024, men: `em_scale` 0.5763 to 0.5846, `hfa` 2.929 to 2.923, `margin_sd` 11.220 to 11.236, `bubble_adj_em`
-  20.39 to 19.47. Women: 0.6231 to 0.6277, 2.643 to 2.611, 12.172 to 12.176, 27.47 to 26.88.
+  20.39 to 19.47. Women: 0.6231 to 0.6277, 2.643 to 2.610, 12.172 to 12.176, 27.47 to 26.88.
 
 ## If it is ever switched on
 

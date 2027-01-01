@@ -18,8 +18,12 @@ from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_eff
 from tools.models.college_home_edge import edge as he
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
-# one men's 2024 box has no turnovers and is left out of the ratings, with a warning
-pytestmark = pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped 2 team-game row:UserWarning")
+# one men's 2024 box has no turnovers and is left out of the ratings; the warning itself is asserted by
+# tests/mbb/test_mbb_team_ratings.py::test_zero_turnover_game_is_dropped_with_a_warning
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:raw_game_efficiency\x3a dropped 2 team-game row\(s\) from 1 game\(s\) whose box score has 0 turnovers "
+    r"under every turnover key\x3a \['401600077'\]:UserWarning"
+)
 
 
 @pytest.fixture(scope="module", params=["mbb", "wbb"])
@@ -78,9 +82,13 @@ def test_the_switch_moves_the_ratings_and_the_ledger_together_but_not_hfa(season
 
 def test_the_committed_result_follows_from_the_committed_rule():
     """Recomputes each part's verdict from the numbers beside it; both leagues fail, so ``home_edge`` stays unset."""
+    plain = {"mbb": 4.6940, "wbb": 4.1599}
     measured, scored = (json.loads(p.read_text()) for p in (he.MEASURED, he.SCORED))
     for lg in he.LEAGUES:
-        assert measured[lg]["constant"] == round(he.constant(measured[lg]["by_season"], he.FIT), 4)
+        by_season = measured[lg]["by_season"]
+        fit = [by_season[str(s)] for s in (*range(2012, 2021), 2022)]
+        by_hand = sum(v["edge"] * v["games"] for v in fit) / sum(v["games"] for v in fit)
+        assert measured[lg]["constant"] == plain[lg] == round(by_hand, 4) == round(he.constant(by_season, he.FIT), 4)
         assert all(v["edge"] > measured[lg]["today"] for v in measured[lg]["by_season"].values())
         r = scored[lg]
         today, fixed = r["bias_today"], r["bias_fixed"]
