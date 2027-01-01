@@ -21,7 +21,11 @@ does today.
 
 Per season and league, one row per game (home net efficiency on the two teams and a home indicator, 0 at neutral sites), ordinary least
 squares. At a given edge its team effects are the engine's own fixed point, so this asks which edge leaves no home bias in the
-engine's own misses. The constant is the mean of the seasons 2012 to 2022 without 2021 (no crowds), each weighted by its games.
+engine's own misses. 
+Ratings are linear in the edge at the fixed point, so a season is walked at two edges and read at any other by the straight line between
+them; one season is walked at its own edge to check that.
+
+The constant is the mean of the seasons 2012 to 2022 without 2021 (no crowds), each weighted by its games.
 Every other season is described only.
 
 ## What is scored, on which seasons
@@ -34,6 +38,8 @@ The fix is a correction of units, so it has to show that the fault is real, that
 
 1. **The fault is there today.** The home team's miss (actual less expected margin), on the two teams' difference in
    (home games - road games) / games so far, has a slope below 0 with its 95% range (clustered by date).
+   The regression has an intercept and the rating gap in it: strong teams play more at home in the fall, and the gap's own scale is not
+   what is being tested.
 2. **It goes away.** With the fix the same slope is closer to 0, and its 95% range includes 0.
 3. **No harm.** The log loss change has a 95% upper bound of at most +0.0005; no season is worse by more than 0.001; the average
    miss on a margin is at most 0.02 points worse.
