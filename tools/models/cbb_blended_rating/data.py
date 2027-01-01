@@ -59,7 +59,10 @@ def _read(root: Path, league: str, dataset: str, season: int) -> pl.DataFrame:
         lg = "wbb" if league == "womens" else "mbb"
         loaders = importlib.import_module(f"sportsdataverse.{lg}.{lg}_loaders")
         root.mkdir(parents=True, exist_ok=True)
-        getattr(loaders, f"load_ncaa_{lg}_{dataset}")([season]).write_parquet(path)
+        frame = getattr(loaders, f"load_ncaa_{lg}_{dataset}")([season])
+        if frame.is_empty():  # not published yet: ask again next time
+            return frame
+        frame.write_parquet(path)
     return pl.read_parquet(path)
 
 
