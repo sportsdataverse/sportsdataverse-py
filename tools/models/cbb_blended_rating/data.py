@@ -108,11 +108,13 @@ def build_season(
     name_changes: pl.DataFrame | None,
     *,
     keep_possessions: bool = False,
+    box_columns: dict[str, str] = BOX,
 ) -> Season:
     """Turn one season's release frames into a :class:`Season` (pure: no download).
 
     ``keep_possessions`` adds ``poss_nums`` to the stints, the release's possession numbers behind each row, so that
-    anything known per possession (shots, free throws, the score) can be added up per stint.
+    anything known per possession (shots, free throws, the score) can be added up per stint. ``box_columns`` is for a
+    rating that reads more of the box score than :data:`BOX`.
     """
     rosters, possessions = frames["team_rosters"], frames["possessions"]
     changes = None if name_changes is None else name_changes.filter(pl.col("season").cast(pl.Utf8) == str(season))
@@ -194,7 +196,7 @@ def build_season(
         )
     )
     box = person(
-        di_only(frames["player_box"].select("contest_id", "game_date", "home", "away", "team", "player", *BOX)),
+        di_only(frames["player_box"].select("contest_id", "game_date", "home", "away", "team", "player", *box_columns)),
         "team",
         "player",
         "person_id",
@@ -202,7 +204,7 @@ def build_season(
     box = (
         box.filter(pl.col("person_id").is_not_null() & (pl.col("mins") > 0))
         .with_columns(pl.col("game_date").str.to_date("%m/%d/%Y"))
-        .select("contest_id", "game_date", "team", "person_id", *[pl.col(a).alias(b) for a, b in BOX.items()])
+        .select("contest_id", "game_date", "team", "person_id", *[pl.col(a).alias(b) for a, b in box_columns.items()])
     )
     return Season(season, stints, box, _people(stints, box, rosters, persons), cover)
 
