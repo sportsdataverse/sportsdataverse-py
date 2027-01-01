@@ -17,14 +17,16 @@ The steps, and where each one lives:
 ===== ======================================================================= =========================================
 step  what it does                                                            code
 ===== ======================================================================= =========================================
-line  box stats from per-stat forecasts, not season averages                  ``nba_stat_role.RoleInputs``
+line  box stats from per-stat forecasts, not season averages, with home       ``nba_stat_role.RoleInputs``,
+      court, rest, travel and the opponent taken out of each game             ``schedule_adjusted_games``
 mix   where a player shoots from, how he scores and creates                   ``nba_stat_role.shot_mix_features``
 goal  the long-run target without shooting luck, without home court and       ``adjusted_points``, ``lineup_context``
       score, and with the playoffs (three amounts)
 track hustle and tracking stats in the defensive box prior                    ``tracking_box_prior``
 trees boosted trees on what the box prior misses                              ``boosted_box_misses``
-court luck, home court and score out of the lineups; recent games count       ``luck_share``, ``context_share``,
-      more; the playoffs count                                                ``recency_share``, ``playoff_share``
+court three-point and free-throw luck, home court and score out of the        ``luck_share``, ``free_throw_share``,
+      lineups; recent games count more; the playoffs count                    ``context_share``, ``recency_share``,
+                                                                              ``playoff_share``
 moves trust in the box prior by career length, the young move faster, so do   ``box_trust``, ``young_speed``,
       those who change teams                                                  ``move_speed``
 entry rookies start from draft slot, age and height                           ``entry_*``, ``joint_impact_forecast``

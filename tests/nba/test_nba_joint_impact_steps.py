@@ -103,7 +103,11 @@ def early() -> pl.DataFrame:
     """Twelve other games, taken as the season before: some players of ``rows`` are in them, some are new."""
     poss = _read("bb_box_prior_v2/nba_possessions_2024_slice")
     return poss.filter(pl.col("game_id").is_in(poss["game_id"].unique().sort()[-12:].to_list())).with_columns(
-        three_point_luck=pl.lit(0.0), free_throw_luck=pl.lit(0.0), context_points=pl.lit(0.0), recency=pl.lit(1.0), playoffs=pl.lit(False)
+        three_point_luck=pl.lit(0.0),
+        free_throw_luck=pl.lit(0.0),
+        context_points=pl.lit(0.0),
+        recency=pl.lit(1.0),
+        playoffs=pl.lit(False),
     )
 
 
@@ -354,10 +358,15 @@ def test_a_share_needs_its_column_and_does_nothing_at_zero(rows, box, ages, shar
         replace(P, **{share: 1.5})
 
 
-@pytest.mark.parametrize("column", ["three_point_luck", "context_points"])
+@pytest.mark.parametrize("column", ["three_point_luck", "free_throw_luck", "context_points"])
 def test_a_hole_in_a_column_that_is_not_used(rows, box, ages, column) -> None:
+    shares = {
+        "three_point_luck": "luck_share",
+        "free_throw_luck": "free_throw_share",
+        "context_points": "context_share",
+    }
     hole = rows.with_columns(pl.when(pl.int_range(pl.len()) == 7).then(float("nan")).otherwise(column).alias(column))
-    for p in (P, replace(P, **{s: 0.5 for s, c in (("luck_share", "three_point_luck"), ("context_share", "context_points")) if c != column})):  # fmt: skip
+    for p in (P, replace(P, **{share: 0.5 for c, share in shares.items() if c != column})):
         want = joint_impact_season(rows, box, ages, 2024, params=p)[0]
         assert joint_impact_season(hole, box, ages, 2024, params=p)[0].equals(want)
 
