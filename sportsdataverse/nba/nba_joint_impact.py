@@ -365,7 +365,8 @@ def joint_impact_season(
             )
             belief = None
             for season in (2025, 2026):
-                possessions = load_nba_stats_possessions([season]).filter(pl.col("game_id").str.starts_with("002"))
+                possessions = load_nba_stats_possessions([season - 1])  # this loader takes the starting year
+                possessions = possessions.filter(pl.col("game_id").str.starts_with("002"))
                 box_prior = load_nba_player_impact([season]).filter(pl.col("season_type") == "Regular Season")
                 ages = nba_player_ages(f"{season - 1}-{season % 100}").with_columns(season=pl.lit(season))
                 ratings, belief = joint_impact_season(possessions, box_prior, ages, season, state=belief)
@@ -544,7 +545,7 @@ def nba_joint_impact(
                 load_nba_player_impact, load_nba_stats_possessions, nba_joint_impact, nba_player_ages
             )
             years = (2025, 2026)
-            seasons = {y: load_nba_stats_possessions([y]) for y in years}
+            seasons = {y: load_nba_stats_possessions([y - 1]) for y in years}  # this loader takes the starting year
             seasons = {y: p.filter(pl.col("game_id").str.starts_with("002")) for y, p in seasons.items()}
             prior = load_nba_player_impact(list(years)).filter(pl.col("season_type") == "Regular Season")
             ages = pl.concat(nba_player_ages(f"{y - 1}-{y % 100}").with_columns(season=pl.lit(y)) for y in years)

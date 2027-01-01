@@ -819,7 +819,8 @@ from sportsdataverse.nba import (
 )
 belief = None
 for season in (2025, 2026):
-    possessions = load_nba_stats_possessions([season]).filter(pl.col("game_id").str.starts_with("002"))
+    possessions = load_nba_stats_possessions([season - 1])  # this loader takes the starting year
+    possessions = possessions.filter(pl.col("game_id").str.starts_with("002"))
     box_prior = load_nba_player_impact([season]).filter(pl.col("season_type") == "Regular Season")
     ages = nba_player_ages(f"{season - 1}-{season % 100}").with_columns(season=pl.lit(season))
     ratings, belief = joint_impact_season(possessions, box_prior, ages, season, state=belief)
