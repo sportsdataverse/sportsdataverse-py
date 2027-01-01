@@ -1,10 +1,82 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_darko–nba_player"
-sidebar_label: "Models and calculators: nba_darko–nba_player"
+title: "NBA — additional Python functions — Models and calculators: nba_current–nba_player"
+sidebar_label: "Models and calculators: nba_current–nba_player"
 sidebar_position: 17
-description: "NBA — additional Python functions — Models and calculators: nba_darko–nba_player — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_current–nba_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_darko–nba_player
+# NBA — additional Python functions — Models and calculators: nba_current–nba_player
+
+### nba_current_impact_context {#nba_current_impact_context}
+
+`nba_current_impact_context(current: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Append `<m>_n`, `<m>_rank` and `<m>_pct` to a `current_impact` table, within each `as_of` date.
+
+`nba_current_impact`'s three ratings (`CURRENT_IMPACT_RANKED`) are ranked among the
+players of the date who have played this season: `<m>_n` (the season-to-date `off_poss`,
+`def_poss` or both) at least 1. There is no larger sample gate, unlike `player_impact`'s:
+a current rating is the box prior moved by the games, so a player with few possessions sits near
+his prior, never at a raw on-court extreme, and the date's ranks exist from the season's first
+week, where the season gates would leave it unranked. 1 is best; `d_current_impact` is positive for a good defense, so it ranks
+descending too. A rank and percentile are null when the rating is null or non-finite, when
+`as_of` is null, when fewer than
+`~sportsdataverse._common.league_context.MIN_COHORT_PLAYERS` players have played (opening
+night), or when every value is equal. Nothing is dropped, and running it on its own output gives
+the same frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `current` | `DataFrame` |  | A `current_impact` table (`~sportsdataverse.nba.nba_current_impact.nba_current_impact`, or the `nba_current_impact` release): `as_of`, `off_poss`, `def_poss` and the three ratings. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`current` with `<m>_n` (Int64), then `<m>_rank` and `<m>_pct` (Float64) appended for `o_current_impact`, `d_current_impact` and `current_impact`, in that order.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `as_of` | Date | The rating date: only games dated strictly before it are used. |
+| `season` | Int64 | Season (end year) of the last game before as_of. |
+| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of: o_prior plus the Kalman-filtered offensive deviation from it. |
+| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense): d_prior plus the filtered defensive deviation. |
+| `current_impact` | Float64 | o_current_impact + d_current_impact. |
+| `o_prior` | Float64 | The offensive box prior in force on as_of (the latest prior_date on or before it), per 100. |
+| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense). |
+| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
+| `def_poss` | Int64 | Defensive possessions this season before as_of. |
+| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between their games, and sits above it with shocks. 1 before their first game; falls as their games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
+| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as their games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
+| `o_current_impact_n` | Int64 | Possessions o_current_impact is ranked on: this season's off_poss before as_of. A rank needs at least 1 (they have played this season). |
+| `d_current_impact_n` | Int64 | Possessions d_current_impact is ranked on: this season's def_poss before as_of. A rank needs at least 1 (they have played this season). |
+| `current_impact_n` | Int64 | Possessions current_impact is ranked on: this season's off_poss + def_poss before as_of. A rank needs at least 1 (they have played this season). |
+| `o_current_impact_rank` | Float64 | Rank of o_current_impact among the as_of date's players with o_current_impact_n >= 1 (1 = best, ties averaged); null on a date with fewer than 10 such players, or when the value is null. |
+| `d_current_impact_rank` | Float64 | Rank of d_current_impact among the as_of date's players with d_current_impact_n >= 1 (1 = best, ties averaged); null on a date with fewer than 10 such players, or when the value is null. |
+| `current_impact_rank` | Float64 | Rank of current_impact among the as_of date's players with current_impact_n >= 1 (1 = best, ties averaged); null on a date with fewer than 10 such players, or when the value is null. |
+| `o_current_impact_pct` | Float64 | Percentile of o_current_impact in the same cohort: 100 * (n + 1 - rank) / (n + 1), n the ranked players of the date; null where the rank is. |
+| `d_current_impact_pct` | Float64 | Percentile of d_current_impact in the same cohort: 100 * (n + 1 - rank) / (n + 1), n the ranked players of the date; null where the rank is. |
+| `current_impact_pct` | Float64 | Percentile of current_impact in the same cohort: 100 * (n + 1 - rank) / (n + 1), n the ranked players of the date; null where the rank is. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If a rating, `as_of`, `off_poss` or `def_poss` is missing. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_current_impact, nba_current_impact_context
+cur = nba_current_impact_context(nba_current_impact(possessions, priors, ["2025-01-15", "2025-03-01"]))
+cur.sort("as_of", "current_impact_rank").select("as_of", "player_id", "current_impact", "current_impact_rank")
+```
 
 ### nba_darko {#nba_darko}
 
@@ -337,6 +409,60 @@ pbp = load_nba_pbp([2024]).filter(pl.col("game_id") == 401585828)
 wp = nba_in_game_win_prob(pbp, 0.62)
 ```
 
+### nba_joint_impact {#nba_joint_impact}
+
+`nba_joint_impact(possessions: 'Mapping[int, pl.DataFrame]', box_prior: 'pl.DataFrame', ages: 'pl.DataFrame', *, league_id: 'str | None' = None, params: 'JointImpactParams | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Season impact ratings for a whole history, each season read from the ones before it.
+
+Runs `joint_impact_season` over the seasons in order. A season's rating never uses a later season's games, so
+adding a season leaves the earlier ones as they were. Works for the WNBA too: the league comes from `game_id`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `Mapping[int, DataFrame]` |  | Regular-season possession rows by ending year, as `joint_impact_season` takes them. |
+| `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior` for those seasons. |
+| `ages` | `DataFrame` |  | `player_id`, `season`, `age`. |
+| `league_id` | `str \| None` | `None` | `"00"`, `"10"` or `"20"`; read from `game_id` when None. The G League ("20") has no fitted settings and needs `params`. |
+| `params` | `JointImpactParams \| None` | `None` | Settings to use instead of the league's `JOINT_IMPACT_PARAMS`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of a polars one. |
+
+**Returns**
+
+One row per player and season, seasons in order and the best first in each: |col_name |types |description | |:---|:---|:---| |`player_id` |`int` |NBA or WNBA stats person id. | |`season` |`int` |Ending year of the season. | |`o_joint_impact` |`float` |Offense, points per 100 possessions above average. | |`d_joint_impact` |`float` |Defense, points saved per 100 possessions above average. | |`joint_impact` |`float` |Offense plus defense. | |`joint_impact_sd` |`float` |Standard deviation of `joint_impact`, given the settings. | |`projected_rating` |`float` |The rating after a year of aging, 0 being the average of these players. | |`projected_sd` |`float` |Standard deviation of `projected_rating`. | |`off_poss` |`int` |Offensive possessions. | |`def_poss` |`int` |Defensive possessions. | Empty, with these columns, when no season has usable possessions.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA or WNBA stats person id. |
+| `season` | Int64 | Ending year of the season. |
+| `o_joint_impact` | Float64 | Offense, in points per 100 possessions above the season's average: one fit over the box prior, every lineup and the player's earlier seasons. |
+| `d_joint_impact` | Float64 | Defense, in points saved per 100 possessions above the season's average (positive = good defense), from the same fit. |
+| `joint_impact` | Float64 | o_joint_impact + d_joint_impact. |
+| `joint_impact_sd` | Float64 | Standard deviation of joint_impact, given the filter's settings and with the offense-defense covariance. |
+| `projected_rating` | Float64 | joint_impact after one more year of aging, centered on the same players (next season's newcomers are not in it). |
+| `projected_sd` | Float64 | Standard deviation of projected_rating: that of joint_impact plus a season of change on each side. |
+| `off_poss` | Int64 | Offensive possessions in the season's fit. |
+| `def_poss` | Int64 | Defensive possessions in the season's fit. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the seasons come from more than one league, `box_prior` lists a player twice in a season, or the possessions name another league than `league_id`. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import load_nba_player_impact, load_nba_stats_possessions, nba_joint_impact
+seasons = {y: load_nba_stats_possessions([y]) for y in (2025, 2026)}
+seasons = {y: p.filter(pl.col("game_id").str.starts_with("002")) for y, p in seasons.items()}
+prior = load_nba_player_impact([2025, 2026]).filter(pl.col("season_type") == "Regular Season")
+ratings = nba_joint_impact(seasons, prior, ages)
+```
+
 ### nba_la_rapm {#nba_la_rapm}
 
 `nba_la_rapm(possessions: 'pl.DataFrame', shooting: 'pl.DataFrame', player_rates: 'dict[int, tuple[float, float]] | None' = None, *, alphas: 'np.ndarray | None' = None, fg3_k: 'float' = 100.0, ft_k: 'float' = 50.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -625,57 +751,4 @@ it on its own output gives the same frame.
 from sportsdataverse.nba import load_nba_player_impact, nba_player_impact_context
 ranked = nba_player_impact_context(load_nba_player_impact(2026))
 ranked.sort("adj_rapm_rank").select("player_name", "adj_rapm", "adj_rapm_rank", "adj_rapm_pct").head()
-```
-
-### nba_player_impact_league_averages {#nba_player_impact_league_averages}
-
-`nba_player_impact_league_averages(impact: 'pl.DataFrame', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-The league-average rows of a `player_impact` table, one block per season type.
-
-The football F1 rows of `~sportsdataverse._common.league_context.league_averages` over
-the players who pass each metric's sample gate, so `n` is that metric's qualified cohort:
-the players with a finite value and enough possessions. It is reported even where
-`nba_player_impact_context` leaves the ranks null (fewer than 10 qualifiers, or all
-equal). `category` is `player_impact_` plus the `season_type` lowercased with spaces as
-underscores: `player_impact_regular_season` and `player_impact_playoffs` for the releases'
-two season types. `qualifier_min` is null (the gates differ by metric).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `impact` | `DataFrame` |  | A `player_impact` table, as `nba_player_impact_context` takes. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA: the `level` label and the sample gates. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-One row per `(season, season type, metric)` in `~sportsdataverse._common.league_context.LEAGUE_AVERAGES_SCHEMA`; an empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the league-average row, as the END year the player_impact table stamps (2026 = 2025-26). |
-| `level` | String | Population the row describes: nba or wnba (the league_id passed). |
-| `entity` | String | Kind of row summarized: always player for the impact table. |
-| `category` | String | Table and season type the row summarizes: player_impact_regular_season or player_impact_playoffs. |
-| `metric` | String | Impact metric the row summarizes, one of the 13 ranked columns (o_rapm through war). |
-| `mean` | Float64 | Unweighted mean of the metric over the season type's ranked players, those whose <metric>_n reaches its sample gate. |
-| `median` | Float64 | Median of the metric over the same ranked players as mean. |
-| `sd` | Float64 | Sample standard deviation (ddof 1) of the metric over the same ranked players; null with one player. |
-| `n` | Int64 | Number of ranked players with a finite value: the n of the <metric>_pct formula, not the possession count <metric>_n. |
-| `qualifier_min` | Float64 | Always null here: each metric has its own possession gate rather than one table-wide threshold. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-| `KeyError` | If a metric, `season`, `off_poss` or `def_poss` is missing. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import load_nba_player_impact, nba_player_impact_league_averages
-nba_player_impact_league_averages(load_nba_player_impact(2026))
 ```

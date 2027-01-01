@@ -1,0 +1,34 @@
+schema: nba_joint_impact
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: o_joint_impact
+  type: double
+  description: ''
+- name: d_joint_impact
+  type: double
+  description: ''
+- name: joint_impact
+  type: double
+  description: ''
+- name: joint_impact_sd
+  type: double
+  description: ''
+- name: projected_rating
+  type: double
+  description: ''
+- name: projected_sd
+  type: double
+  description: ''
+- name: off_poss
+  type: integer
+  description: ''
+- name: def_poss
+  type: integer
+  description: ''

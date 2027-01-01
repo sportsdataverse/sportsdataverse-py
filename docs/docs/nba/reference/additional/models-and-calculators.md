@@ -330,6 +330,30 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 | `baseline_rmse` | `float` |  |  |
 | `n_forecasts` | `int` |  |  |
 
+### JointImpactParams {#JointImpactParams}
+
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float') -> None`
+
+Settings of the filter, each for one side of the ball, in points per 100 possessions.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season_var` | `float` |  | Variance a player's skill gains from one season to the next. |
+| `noise_scale` | `float` |  | Multiplier on the season's variance of points per possession (times 100), the lineup noise. |
+| `miss_var` | `float` |  | Long-run variance of the box score's lasting miss. |
+| `box_var` | `float` |  | Variance of the box prior around skill plus miss that no number of possessions removes. |
+| `box_poss_var` | `float` |  | Variance of the box prior times possessions. |
+| `entry_var` | `float` |  | Variance of a newcomer's skill. |
+| `miss_carry` | `float` |  | Share of the miss kept from one season to the next. |
+| `entry_level` | `float` |  | Mean skill of a newcomer who plays a lot. |
+| `entry_low` | `float` |  | What is added to `entry_level` as possessions go to 0. |
+| `box_low` | `float` |  | What the box prior reads too high as possessions go to 0. |
+| `drift` | `float` |  | Yearly change at every age. |
+| `growth` | `float` |  | Yearly gain per year under 27. |
+| `decline` | `float` |  | Yearly loss per year over 29. |
+
 ### LeagueConstants {#LeagueConstants}
 
 `LeagueConstants(hfa: 'float', margin_sd: 'float', avg_pace: 'float', margin_pace: 'float', game_length: 'float', avg_off_rtg: 'float', game_minutes: 'int', pts_sd_a: 'float', pts_sd_b: 'float', count_dispersion: 'float', in_game_wp_artifact: 'str' = 'nba_in_game_wp.json', stat_dispersion: 'Mapping[str, float]' = <factory>, rate_prior_minutes: 'Mapping[str, float]' = <factory>, recent_mixture: 'Mapping[str, float]' = <factory>) -> None`

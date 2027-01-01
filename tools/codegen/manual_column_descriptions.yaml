@@ -95734,6 +95734,17 @@ nba_reml_rapm:
   def_poss: 'Defensive possessions in the fit.'
   lambda_o: 'Offense penalty the fit used (points-per-possession scale; ADJ_RAPM_PENALTY by default, REML with penalty="reml", or the lambdas= given; the same on every row).'
   lambda_d: 'Defense penalty the fit used (ADJ_RAPM_PENALTY by default, REML with penalty="reml", or the lambdas= given; the same on every row).'
+nba_joint_impact:
+  player_id: 'NBA or WNBA stats person id.'
+  season: 'Ending year of the season.'
+  o_joint_impact: 'Offense, in points per 100 possessions above the season''s average: one fit over the box prior, every lineup and the player''s earlier seasons.'
+  d_joint_impact: 'Defense, in points saved per 100 possessions above the season''s average (positive = good defense), from the same fit.'
+  joint_impact: 'o_joint_impact + d_joint_impact.'
+  joint_impact_sd: 'Standard deviation of joint_impact, given the filter''s settings and with the offense-defense covariance.'
+  projected_rating: 'joint_impact after one more year of aging, centered on the same players (next season''s newcomers are not in it).'
+  projected_sd: 'Standard deviation of projected_rating: that of joint_impact plus a season of change on each side.'
+  off_poss: 'Offensive possessions in the season''s fit.'
+  def_poss: 'Defensive possessions in the season''s fit.'
 nba_multiseason_rapm:
   player_id: 'NBA stats person id.'
   o_multiseason_rapm: 'Offensive RAPM per 100 possessions from one ridge fit over every possession of the pooled seasons, all weighted equally, at the league fixed penalty (RAPM_PENALTY) unless alpha= is given.'

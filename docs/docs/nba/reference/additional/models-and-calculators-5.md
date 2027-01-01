@@ -1,10 +1,91 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: predict_margin–wp_variants"
-sidebar_label: "Models and calculators: predict_margin–wp_variants"
+title: "NBA — additional Python functions — Models and calculators: player_stat–wp_variants"
+sidebar_label: "Models and calculators: player_stat–wp_variants"
 sidebar_position: 19
-description: "NBA — additional Python functions — Models and calculators: predict_margin–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: player_stat–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: predict_margin–wp_variants
+# NBA — additional Python functions — Models and calculators: player_stat–wp_variants
+
+### player_stat_games {#player_stat_games}
+
+`player_stat_games(player_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+One row per player-game: league-relative stat totals and exposures, sorted by player and date.
+
+The league rate a game is centered on is the season's rate through that day, so a row never changes when
+later games are added. A player-game with no full-lineup possession is dropped.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_logs` | `DataFrame` |  | `leaguegamelog` `P` rows (`game_id`, `game_date`, `player_id`, `team_id` and the box counts), any number of seasons. |
+| `possessions` | `DataFrame` |  | Possession+lineup rows of the same games, with `game_id` and `season`. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`player_id` (Int64), `game_id` (Utf8), `game_date` (Date), `season` / `team_id` (Int64) and, per stat of `STAT_EXPOSURE`, `{stat}_x` (total minus league rate times exposure), `{stat}_n` (exposure) and `{stat}_lg` (the league rate), Float64.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `game_id` | String | NBA stats game id (10 characters, leading zeros kept). |
+| `game_date` | Date | Date of the game. |
+| `season` | Int64 | Season (end year) of the game. |
+| `team_id` | Int64 | NBA stats id of the team the player played for in the game. |
+| `pts_x` | Float64 | Points in the game minus the league rate times the player's offensive on-court possessions. |
+| `fga_x` | Float64 | Field goal attempts in the game minus the league rate times the player's offensive on-court possessions. |
+| `fg3a_x` | Float64 | Three-point attempts in the game minus the league rate times the player's offensive on-court possessions. |
+| `fta_x` | Float64 | Free throw attempts in the game minus the league rate times the player's offensive on-court possessions. |
+| `ast_x` | Float64 | Assists in the game minus the league rate times the player's offensive on-court possessions. |
+| `oreb_x` | Float64 | Offensive rebounds in the game minus the league rate times the player's offensive on-court possessions. |
+| `tov_x` | Float64 | Turnovers in the game minus the league rate times the player's offensive on-court possessions. |
+| `dreb_x` | Float64 | Defensive rebounds in the game minus the league rate times the player's defensive on-court possessions. |
+| `stl_x` | Float64 | Steals in the game minus the league rate times the player's defensive on-court possessions. |
+| `blk_x` | Float64 | Blocks in the game minus the league rate times the player's defensive on-court possessions. |
+| `pf_x` | Float64 | Personal fouls in the game minus the league rate times the player's defensive on-court possessions. |
+| `fg3_pct_x` | Float64 | Three-pointers made minus the league three-point percentage times the player's attempts in the game. |
+| `mpg_x` | Float64 | Minutes in the game minus the league's minutes per player-game. |
+| `pts_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `fga_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `fg3a_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `fta_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `ast_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `oreb_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `tov_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `dreb_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `stl_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `blk_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `pf_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `fg3_pct_n` | Float64 | Three-point attempts in the game. |
+| `mpg_n` | Float64 | 1 for every row: one game. |
+| `pts_lg` | Float64 | League points per on-court possession in the season's games through that day. |
+| `fga_lg` | Float64 | League field goal attempts per on-court possession in the season's games through that day. |
+| `fg3a_lg` | Float64 | League three-point attempts per on-court possession in the season's games through that day. |
+| `fta_lg` | Float64 | League free throw attempts per on-court possession in the season's games through that day. |
+| `ast_lg` | Float64 | League assists per on-court possession in the season's games through that day. |
+| `oreb_lg` | Float64 | League offensive rebounds per on-court possession in the season's games through that day. |
+| `tov_lg` | Float64 | League turnovers per on-court possession in the season's games through that day. |
+| `dreb_lg` | Float64 | League defensive rebounds per on-court possession in the season's games through that day. |
+| `stl_lg` | Float64 | League steals per on-court possession in the season's games through that day. |
+| `blk_lg` | Float64 | League blocks per on-court possession in the season's games through that day. |
+| `pf_lg` | Float64 | League personal fouls per on-court possession in the season's games through that day. |
+| `fg3_pct_lg` | Float64 | League three-point percentage (0 to 1) of the season's games through that day. |
+| `mpg_lg` | Float64 | League minutes per player-game of the season's games through that day. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the logs and possessions share no game. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_stat_memory import player_stat_games
+games = player_stat_games(logs["player"], possessions)
+```
 
 ### predict_margin {#predict_margin}
 

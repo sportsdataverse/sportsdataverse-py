@@ -161,6 +161,7 @@ from sportsdataverse.nba import CurrentImpactFilter as CurrentImpactFilter  # no
 from sportsdataverse.nba import CurrentImpactParams as CurrentImpactParams  # noqa: F401
 from sportsdataverse.nba import ExternalValidityResult as ExternalValidityResult  # noqa: F401
 from sportsdataverse.nba import ForecastResult as ForecastResult  # noqa: F401
+from sportsdataverse.nba import JointImpactParams as JointImpactParams  # noqa: F401
 from sportsdataverse.nba import LeagueConstants as LeagueConstants  # noqa: F401
 from sportsdataverse.nba import MeasureSpec as MeasureSpec  # noqa: F401
 from sportsdataverse.nba import NbaBpmModel as NbaBpmModel  # noqa: F401
@@ -279,6 +280,7 @@ from sportsdataverse.nba import helper_nba_team_season_stats as helper_nba_team_
 from sportsdataverse.nba import home_prior as home_prior  # noqa: F401
 from sportsdataverse.nba import hoopshype_salaries as hoopshype_salaries  # noqa: F401
 from sportsdataverse.nba import in_game_features as in_game_features  # noqa: F401
+from sportsdataverse.nba import joint_impact_season as joint_impact_season  # noqa: F401
 from sportsdataverse.nba import league_pbp_functions as league_pbp_functions  # noqa: F401
 from sportsdataverse.nba import lineup_play_context as lineup_play_context  # noqa: F401
 from sportsdataverse.nba import load_darko_dpm as load_darko_dpm  # noqa: F401
@@ -440,6 +442,7 @@ from sportsdataverse.nba import nba_in_game_win_prob as nba_in_game_win_prob  # 
 from sportsdataverse.nba import nba_injury_report as nba_injury_report  # noqa: F401
 from sportsdataverse.nba import nba_injury_report_slots as nba_injury_report_slots  # noqa: F401
 from sportsdataverse.nba import nba_injury_report_url as nba_injury_report_url  # noqa: F401
+from sportsdataverse.nba import nba_joint_impact as nba_joint_impact  # noqa: F401
 from sportsdataverse.nba import nba_l2m as nba_l2m  # noqa: F401
 from sportsdataverse.nba import nba_l2m_games as nba_l2m_games  # noqa: F401
 from sportsdataverse.nba import nba_la_rapm as nba_la_rapm  # noqa: F401
@@ -619,6 +622,7 @@ __all__ = [
     "CurrentImpactParams",
     "ExternalValidityResult",
     "ForecastResult",
+    "JointImpactParams",
     "LeagueConstants",
     "MeasureSpec",
     "NbaBpmModel",
@@ -865,6 +869,7 @@ __all__ = [
     "home_prior",
     "hoopshype_salaries",
     "in_game_features",
+    "joint_impact_season",
     "league_pbp_functions",
     "lineup_play_context",
     "load_darko_dpm",
@@ -1024,6 +1029,7 @@ __all__ = [
     "nba_injury_report",
     "nba_injury_report_slots",
     "nba_injury_report_url",
+    "nba_joint_impact",
     "nba_l2m",
     "nba_l2m_games",
     "nba_la_rapm",
