@@ -1,10 +1,101 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: shot_mix–wp_variants"
-sidebar_label: "Models and calculators: shot_mix–wp_variants"
+title: "NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants"
+sidebar_label: "Models and calculators: shot_coordinates–wp_variants"
 sidebar_position: 20
-description: "NBA — additional Python functions — Models and calculators: shot_mix–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: shot_mix–wp_variants
+# NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants
+
+### shot_coordinates {#shot_coordinates}
+
+`shot_coordinates(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Shot locations in the court frame the Game on Paper hex chart uses.
+
+ESPN's play coordinates are feet across the court with the hoop at `(25, 0)` and `y`
+growing toward half court (measured on 401766458: dunks at `y` about 2, a 22-foot corner
+three at `(3, 0)`). The chart wants tenths of a foot with the hoop at the origin, so
+`x_legacy = (x - 25) * 10` and `y_legacy = y * 10`. Free throws carry no real location
+(the NBA frame pins them to `(25, 13.75)`, the college frames to the rim, `(25, 0)`;
+`(?i)free ?throw` matches `Free Throw - 1 of 2` and college `MadeFreeThrow`) and ESPN's
+missing-coordinate sentinel is a large negative number; both become `null`, as does every
+non-shooting play.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays in the `load_nba_pbp` schema (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
+
+**Returns**
+
+The input plus `x_legacy` and `y_legacy` (Float64).
+
+| col_name | type | description |
+|---|---|---|
+| `x_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, x across the court; null for free throws, unlocated shots and non-shooting plays. |
+| `y_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, y toward half court; null for free throws, unlocated shots and non-shooting plays. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If a required column is missing (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_game_page import shot_coordinates
+from sportsdataverse.nba.nba_loaders import load_nba_pbp
+pbp = load_nba_pbp([2025]).filter(pl.col("game_id") == 401766458)
+shots = shot_coordinates(pbp).filter(pl.col("x_legacy").is_not_null())
+shots.select("text", "x_legacy", "y_legacy").head()
+```
+
+### shot_mix_features {#shot_mix_features}
+
+`shot_mix_features(games: 'pl.DataFrame', mix: 'pl.DataFrame', bio: 'pl.DataFrame', *, as_of: 'dt.date | None' = None, days: 'int' = 365) -> 'pl.DataFrame'`
+
+Where each player's shots came from over a window, for the box prior.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | `~sportsdataverse.nba.nba_stat_memory.player_stat_games` output. |
+| `mix` | `DataFrame` |  | `shot_mix_games` of the same games. |
+| `bio` | `DataFrame` |  | `player_id` and `position_num`, one row per player. |
+| `as_of` | `date \| None` | `None` | Only games in the `days` before this date count. Default every game of `games`, so give one season. |
+| `days` | `int` | `365` | Length of that window. |
+
+**Returns**
+
+`player_id` and `SHOT_MIX_FEATURES`, each padded with the listed position's share and centered on the league.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `share_rim` | Float64 | Share of field goal tries from 4 feet or closer, padded toward his listed position and less the league's. |
+| `share_short_mid` | Float64 | Share of field goal tries that are twos from beyond 4 feet to 14 feet, padded toward his listed position and less the league's. |
+| `share_long_mid` | Float64 | Share of field goal tries that are twos from beyond 14 feet, padded toward his listed position and less the league's. |
+| `share_putbacks` | Float64 | Share of field goal tries that are putbacks or tips, padded toward his listed position and less the league's. |
+| `share_hooks` | Float64 | Share of field goal tries that are hook shots, padded toward his listed position and less the league's. |
+| `share_corner_threes` | Float64 | Share of three-point tries from the corners, padded toward his listed position and less the league's. |
+| `share_assisted_twos` | Float64 | Share of two-pointers made that were assisted, padded toward his listed position and less the league's. |
+| `share_assisted_threes` | Float64 | Share of three-pointers made that were assisted, padded toward his listed position and less the league's. |
+| `free_throw_rate` | Float64 | Free throw attempts per field goal attempt, padded toward his listed position and less the league's. |
+| `pass_share` | Float64 | Assists out of assists and field goal attempts, padded toward his listed position and less the league's. |
+| `offensive_rebound_share` | Float64 | Offensive rebounds out of all his rebounds, padded toward his listed position and less the league's. |
+| `usage` | Float64 | Shots, trips to the line and turnovers per offensive possession, padded toward his listed position and less the league's. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, train_box_prior
+features = features.join(shot_mix_features(games, mix, bio), on="player_id", how="left")
+model = train_box_prior(panel, season=2026, features=[*BOX_PRIOR_FEATURES, *SHOT_MIX_FEATURES])
+```
 
 ### shot_mix_games {#shot_mix_games}
 

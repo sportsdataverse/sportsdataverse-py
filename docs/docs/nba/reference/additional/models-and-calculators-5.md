@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_team–shot_mix"
-sidebar_label: "Models and calculators: nba_team–shot_mix"
+title: "NBA — additional Python functions — Models and calculators: nba_team–second_chance"
+sidebar_label: "Models and calculators: nba_team–second_chance"
 sidebar_position: 19
-description: "NBA — additional Python functions — Models and calculators: nba_team–shot_mix — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_team–second_chance — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_team–shot_mix
+# NBA — additional Python functions — Models and calculators: nba_team–second_chance
 
 ### nba_team_ratings {#nba_team_ratings}
 
@@ -709,6 +709,53 @@ the season. Both are taken out, and once more with the cleaned totals as the his
 
 `games` with new `{stat}_x`.
 
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `game_id` | String | NBA stats game id (10 characters, leading zeros kept). |
+| `game_date` | Date | Date of the game. |
+| `season` | Int64 | Season (end year) of the game. |
+| `team_id` | Int64 | NBA stats id of the team the player played for in the game. |
+| `pts_x` | Float64 | Points in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `fga_x` | Float64 | Field goal attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `fg3a_x` | Float64 | Three-point attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `fta_x` | Float64 | Free throw attempts in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `ast_x` | Float64 | Assists in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `oreb_x` | Float64 | Offensive rebounds in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `tov_x` | Float64 | Turnovers in the game minus the league rate times the player's offensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `dreb_x` | Float64 | Defensive rebounds in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `stl_x` | Float64 | Steals in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `blk_x` | Float64 | Blocks in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `pf_x` | Float64 | Personal fouls in the game minus the league rate times the player's defensive on-court possessions, with home court, both teams' rest and the opponent taken out. |
+| `fg3_pct_x` | Float64 | Three-pointers made minus the league three-point percentage times the player's attempts in the game, with home court, both teams' rest and the opponent taken out. |
+| `mpg_x` | Float64 | Minutes in the game minus the league's minutes per player-game, with home court, both teams' rest and the opponent taken out. |
+| `pts_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `fga_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `fg3a_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `fta_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `ast_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `oreb_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `tov_n` | Float64 | Offensive on-court possessions of the player in the game. |
+| `dreb_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `stl_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `blk_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `pf_n` | Float64 | Defensive on-court possessions of the player in the game. |
+| `fg3_pct_n` | Float64 | Three-point attempts in the game. |
+| `mpg_n` | Float64 | 1 for every row: one game. |
+| `pts_lg` | Float64 | League points per on-court possession in the season's games through that day. |
+| `fga_lg` | Float64 | League field goal attempts per on-court possession in the season's games through that day. |
+| `fg3a_lg` | Float64 | League three-point attempts per on-court possession in the season's games through that day. |
+| `fta_lg` | Float64 | League free throw attempts per on-court possession in the season's games through that day. |
+| `ast_lg` | Float64 | League assists per on-court possession in the season's games through that day. |
+| `oreb_lg` | Float64 | League offensive rebounds per on-court possession in the season's games through that day. |
+| `tov_lg` | Float64 | League turnovers per on-court possession in the season's games through that day. |
+| `dreb_lg` | Float64 | League defensive rebounds per on-court possession in the season's games through that day. |
+| `stl_lg` | Float64 | League steals per on-court possession in the season's games through that day. |
+| `blk_lg` | Float64 | League blocks per on-court possession in the season's games through that day. |
+| `pf_lg` | Float64 | League personal fouls per on-court possession in the season's games through that day. |
+| `fg3_pct_lg` | Float64 | League three-point percentage (0 to 1) of the season's games through that day. |
+| `mpg_lg` | Float64 | League minutes per player-game of the season's games through that day. |
+
 **Example**
 
 ```python
@@ -907,95 +954,4 @@ from sportsdataverse.nba.nba_game_page import game_page_frames
 from sportsdataverse.wnba.wnba_pbp import espn_wnba_pbp
 fr = game_page_frames(espn_wnba_pbp(401726992, return_parsed=False), league="wnba")
 second_chance_plays(fr["pbp"], league="wnba")
-```
-
-### shot_coordinates {#shot_coordinates}
-
-`shot_coordinates(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Shot locations in the court frame the Game on Paper hex chart uses.
-
-ESPN's play coordinates are feet across the court with the hoop at `(25, 0)` and `y`
-growing toward half court (measured on 401766458: dunks at `y` about 2, a 22-foot corner
-three at `(3, 0)`). The chart wants tenths of a foot with the hoop at the origin, so
-`x_legacy = (x - 25) * 10` and `y_legacy = y * 10`. Free throws carry no real location
-(the NBA frame pins them to `(25, 13.75)`, the college frames to the rim, `(25, 0)`;
-`(?i)free ?throw` matches `Free Throw - 1 of 2` and college `MadeFreeThrow`) and ESPN's
-missing-coordinate sentinel is a large negative number; both become `null`, as does every
-non-shooting play.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the `load_nba_pbp` schema (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
-
-**Returns**
-
-The input plus `x_legacy` and `y_legacy` (Float64).
-
-| col_name | type | description |
-|---|---|---|
-| `x_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, x across the court; null for free throws, unlocated shots and non-shooting plays. |
-| `y_legacy` | Float64 | Shot location in tenths of a foot with the hoop at the origin, y toward half court; null for free throws, unlocated shots and non-shooting plays. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If a required column is missing (`shooting_play`, `type_text`, `coordinate_x_raw`, `coordinate_y_raw`). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_game_page import shot_coordinates
-from sportsdataverse.nba.nba_loaders import load_nba_pbp
-pbp = load_nba_pbp([2025]).filter(pl.col("game_id") == 401766458)
-shots = shot_coordinates(pbp).filter(pl.col("x_legacy").is_not_null())
-shots.select("text", "x_legacy", "y_legacy").head()
-```
-
-### shot_mix_features {#shot_mix_features}
-
-`shot_mix_features(games: 'pl.DataFrame', mix: 'pl.DataFrame', bio: 'pl.DataFrame', *, as_of: 'dt.date | None' = None, days: 'int' = 365) -> 'pl.DataFrame'`
-
-Where each player's shots came from over a window, for the box prior.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games` | `DataFrame` |  | `~sportsdataverse.nba.nba_stat_memory.player_stat_games` output. |
-| `mix` | `DataFrame` |  | `shot_mix_games` of the same games. |
-| `bio` | `DataFrame` |  | `player_id` and `position_num`, one row per player. |
-| `as_of` | `date \| None` | `None` | Only games in the `days` before this date count. Default every game of `games`, so give one season. |
-| `days` | `int` | `365` | Length of that window. |
-
-**Returns**
-
-`player_id` and `SHOT_MIX_FEATURES`, each padded with the listed position's share and centered on the league.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `share_rim` | Float64 | Share of field goal tries from 4 feet or closer, padded toward his listed position and less the league's. |
-| `share_short_mid` | Float64 | Share of field goal tries that are twos from beyond 4 feet to 14 feet, padded toward his listed position and less the league's. |
-| `share_long_mid` | Float64 | Share of field goal tries that are twos from beyond 14 feet, padded toward his listed position and less the league's. |
-| `share_putbacks` | Float64 | Share of field goal tries that are putbacks or tips, padded toward his listed position and less the league's. |
-| `share_hooks` | Float64 | Share of field goal tries that are hook shots, padded toward his listed position and less the league's. |
-| `share_corner_threes` | Float64 | Share of three-point tries from the corners, padded toward his listed position and less the league's. |
-| `share_assisted_twos` | Float64 | Share of two-pointers made that were assisted, padded toward his listed position and less the league's. |
-| `share_assisted_threes` | Float64 | Share of three-pointers made that were assisted, padded toward his listed position and less the league's. |
-| `free_throw_rate` | Float64 | Free throw attempts per field goal attempt, padded toward his listed position and less the league's. |
-| `pass_share` | Float64 | Assists out of assists and field goal attempts, padded toward his listed position and less the league's. |
-| `offensive_rebound_share` | Float64 | Offensive rebounds out of all his rebounds, padded toward his listed position and less the league's. |
-| `usage` | Float64 | Shots, trips to the line and turnovers per offensive possession, padded toward his listed position and less the league's. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES, train_box_prior
-features = features.join(shot_mix_features(games, mix, bio), on="player_id", how="left")
-model = train_box_prior(panel, season=2026, features=[*BOX_PRIOR_FEATURES, *SHOT_MIX_FEATURES])
 ```
