@@ -501,7 +501,7 @@ def _rate(
             "def_poss": counts[n:].astype(np.int64),
         },
         schema=JOINT_IMPACT_SCHEMA,
-    ).sort(["joint_impact", "player_id"], descending=[True, False])
+    ).sort(pl.col("joint_impact").round(9), "player_id", descending=[True, False])  # ties to rounding: by id
     return ratings, belief
 
 
