@@ -59,15 +59,22 @@ each number and say that the list is mostly the same for everyone. Either way th
 
 ## Part 3. Results as if on a neutral court
 
-Take the home edge out of each result. Margins per 100 possessions, from `mbb_team_adjustment_ledger`; each team's rating leaves the game itself out (`adj_em - loo_influence`).
+Take the home edge out of each result. Margins per 100 possessions, from `mbb_team_adjustment_ledger`; possessions and sites as published there.
 
-1. **Is the edge in use (2.93 per 100 possessions) right?** Least squares of margin on the rating gap and home court, per season. The constant from the choosing seasons replaces
-   it on this page if its range leaves out 2.93. Check: the average miss of home teams with the chosen constant on 2023 to 2026 is under 0.5 per 100 possessions, and no worse than with 2.93.
-2. **Does the crowd matter?** Three versions of the edge: constant; constant + log(attendance / 1,000); constant + attendance as a share of the host's largest that season.
-   Each is fitted with the rating gap and the host's own rating as controls (good teams draw crowds), which are dropped. Games with attendance above zero.
-   A crowd version is used only if it beats the constant on the check, range below zero, in at least three of four seasons. Otherwise every home game gets the same edge. 2021, mostly without crowds, is
+1. **Is the edge in use (2.93 per 100 possessions) right?** One least-squares solve per season for every team's strength and the home edge together. The edge pooled over the choosing
+   seasons replaces 2.93 on this page if its range leaves out 2.93. Check: the same solve on 2023 to 2026 gives an edge within 0.5 of the chosen one, and nearer to it than to 2.93.
+2. **Does the crowd matter?** Three versions of the edge: constant; constant + log(attendance / 1,000); constant + attendance as a share of the host's largest that season. The crowd terms are fitted in the
+   same solve, so a host's strength cannot pass for its crowd. Check: take each version's edge out of every game, solve for the teams without the game, and compare the squared error on home games with attendance above zero.
+   A crowd version is used only if it beats the constant, range below zero, in at least three of four seasons. Otherwise every home game gets the same edge. 2021, mostly without crowds, is
    described, never chosen on.
 3. **Is the neutral margin the better record of a game?** Teams that met twice in a season at each other's gym: the neutral margin of the first game must be closer to that of the second than the raw margins
    are to each other (squared error, range below zero).
 
 If 1 and 3 hold, the page shows the record and margin as if on a neutral court, and the games the edge decided.
+
+## Changed before the check
+
+January 1, 2027, 12:20 AM ET, after seeing the choosing seasons only. Part 3 first took the home edge from a regression on the gap between two published
+ratings. That gave 4.89 per 100 possessions, and it is too high: ratings carry noise, so the gap counts for 0.89 of itself, hosts are on average 5.2 better than their guests, and the lost tenth of that ends
+up in the home edge. Two ways without the fault give 3.8 to 4.9 by season (solving for teams and home court together) and 4.40 +- 0.12 (half the difference between the two games of a home-and-home). So points
+1 and 2 now solve for the teams and the edge together. The same fault would have let a crowd stand in for a strong host. The pass marks are as strict as before.
