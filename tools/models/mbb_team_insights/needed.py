@@ -107,7 +107,11 @@ def main() -> None:
         table = (
             need_table(season, rating, multiplier, team_pace(args.dir, season.season))
             .join(
-                roster_rows(rosters[season.season], bridge, season.season), on="person_id", how="left", validate="1:1"
+                roster_rows(rosters[season.season], bridge, season.season),
+                on="person_id",
+                how="left",
+                validate="1:1",
+                maintain_order="left",
             )
             .with_columns(pl.coalesce("player", FLOOR_NAME).alias("player"))
         )

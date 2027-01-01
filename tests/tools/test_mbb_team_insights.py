@@ -56,6 +56,8 @@ def test_the_check_cannot_be_scored_twice():
     assert study.RESULT.exists()
     with pytest.raises(SystemExit):
         study.check(Path("nowhere"))
+    with pytest.raises(SystemExit):
+        study.tune(Path("nowhere"))
 
 
 def test_what_the_page_uses_is_what_passed():
@@ -63,3 +65,17 @@ def test_what_the_page_uses_is_what_passed():
     assert frozen["player"]["chosen"] == result["player"]["chosen"] == "room"
     assert [result[k]["pass"] for k in ("player", "keys", "court")] == [True, False, True]
     assert result["court"]["crowd"]["log"]["pass"] and not result["court"]["crowd"]["fill"]["pass"]
+
+
+def test_a_team_without_room_still_has_a_forecast(rated):
+    """Seven regulars at 36 minutes or more leave no teammate with room: their minutes weigh them instead."""
+    season, rating = rated
+    known = study.known_players(season).join(
+        rating.players.select("person_id", "team", "rapm_net"), on=["person_id", "team"]
+    )
+    one = known.filter(pl.col("team") == known["team"].sort()[0]).with_columns(
+        mpg=pl.lit(36.5), season=pl.lit(2019), cutoff=pl.lit(None, dtype=pl.Date)
+    )
+    out = study.losses(one)
+    assert out["room_"].is_finite().all()
+    assert out["room_"].to_list() == pytest.approx(out["team_"].to_list())

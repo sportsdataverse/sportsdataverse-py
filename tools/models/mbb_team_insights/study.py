@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import pickle
 from collections.abc import Callable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -33,6 +32,7 @@ import numpy as np
 import numpy.typing as npt
 import polars as pl
 
+from sportsdataverse._common.possessions import ft_possession_weight
 from tools.models.cbb_blended_rating.data import Season, load_seasons, split
 from tools.models.cbb_blended_rating.fit import look_at
 from tools.models.cbb_blended_rating.model import Constants, Rating, blend
@@ -85,9 +85,8 @@ def spread(change: Floats, groups: npt.NDArray[Any]) -> dict[str, float]:
 # ------------------------------------------------------------------------------------------- part 1: most needed player
 
 
-def _asof_season(path: Path) -> Path:
-    """Players and teams as known at each cutoff of one season, one row per player (parquet beside the pickle)."""
-    season, last_team, past = pickle.loads(path.read_bytes())  # written by seasons_on_disk() below
+def _asof_season(folder: Path, season: Season, last_team: pl.DataFrame | None, past: list[Rating]) -> Path:
+    """Write ``asof_<season>.parquet``: players and teams as known at each cutoff of one season, one row per player."""
     k = constants()
     parts = []
     for cut in dates(season.season):
@@ -97,7 +96,7 @@ def _asof_season(path: Path) -> Path:
             rated.players.select("person_id", "team", "rapm_net", "team_net"), on=["person_id", "team"], how="inner"
         )
         parts.append(rows.with_columns(pl.lit(season.season).alias("season"), pl.lit(cut).alias("cutoff")))
-    out = path.with_name(f"asof_{season.season}.parquet")
+    out = folder / f"asof_{season.season}.parquet"
     pl.concat(parts).write_parquet(out)
     return out
 
@@ -174,27 +173,19 @@ def rated_seasons(root: Path, last: int) -> Iterator[tuple[Season, pl.DataFrame 
         last_team = whole.team
 
 
-def seasons_on_disk(folder: Path) -> list[Path]:
-    """Every scored season with what was known before it, one pickle each, so the ratings by date can run side by side."""
-    paths = {year: folder / f"season_{year}.pkl" for year in (*CHOOSE, *CHECK)}
-    if all(p.exists() for p in paths.values()):
-        return list(paths.values())
-    for season, last_team, past, _ in rated_seasons(folder / "root", CHECK[-1]):
-        season.box.select("contest_id", "game_date", "team", "person_id", "minutes").write_parquet(
-            folder / f"played_{season.season}.parquet"
-        )
-        if season.season in paths:
-            paths[season.season].write_bytes(pickle.dumps((season, last_team, past)))
-        print(season.season, "final rating", flush=True)
-    return list(paths.values())
-
-
 def asof(folder: Path) -> None:
     """Write ``asof_<season>.parquet`` and the box rows needed to see who played, for every season."""
     # spawn: polars' threads do not survive a fork, and the workers would wait for them forever
     with ProcessPoolExecutor(3, mp_context=get_context("spawn")) as pool:
-        for out in pool.map(_asof_season, seasons_on_disk(folder)):
-            print(out.name, flush=True)
+        running = []
+        for season, last_team, past, _ in rated_seasons(folder / "root", CHECK[-1]):
+            season.box.select("contest_id", "game_date", "team", "person_id", "minutes").write_parquet(
+                folder / f"played_{season.season}.parquet"
+            )
+            if season.season in (*CHOOSE, *CHECK):
+                running.append(pool.submit(_asof_season, folder, season, last_team, past))
+        for done in running:
+            print(done.result().name, flush=True)
 
 
 def losses(players: pl.DataFrame) -> pl.DataFrame:
@@ -205,14 +196,16 @@ def losses(players: pl.DataFrame) -> pl.DataFrame:
     rating = pl.col("rapm_net")
 
     def others(w: pl.Expr) -> pl.Expr:
-        return ((w * rating).sum().over(key) - w * rating) / (w.sum().over(key) - w)
+        left = w.sum().over(key) - w
+        return pl.when(left > 0).then(((w * rating).sum().over(key) - w * rating) / left)
 
     return players.with_columns(
         share.alias("minutes_"),
         pl.col("ppg").alias("points_"),
         (share * pl.col("on_off")).alias("on-off_"),
         (share * (rating - others(weight))).alias("team_"),
-        (share * (rating - others(room))).alias("room_"),
+        # nobody with room left: the teammates by the minutes they play (no team of 2015 to 2026 needed it)
+        (share * (rating - pl.coalesce(others(room), others(weight)))).alias("room_"),
         (share * rating).alias("rated_"),
         (
             (pl.col("games") >= ABSENT_SHARE * pl.col("team_games"))
@@ -391,7 +384,7 @@ def check_absence(folder: Path, frozen: dict[str, Any]) -> dict[str, Any]:
 # ------------------------------------------------------------------------------------------- part 2: keys to victory
 
 
-def factor_games(folder: Path, season: int) -> pl.DataFrame:
+def factor_games(folder: Path, season: int, free_throw: float = 0.44) -> pl.DataFrame:
     """One row per team and game between rated teams: won, and the eight four-factor numbers of the team page."""
     box = pl.read_parquet(folder / "espn" / f"team_box_{season}.parquet").select(
         pl.col("game_id").cast(pl.Utf8),
@@ -415,7 +408,7 @@ def factor_games(folder: Path, season: int) -> pl.DataFrame:
         .filter((pl.col("fga") > 0) & (pl.col("orb") + pl.col("opp_drb") > 0))
         .with_columns(
             ((pl.col("fgm") + 0.5 * pl.col("fg3m")) / pl.col("fga")).alias("efg_pct"),
-            (pl.col("tov") / (pl.col("fga") + 0.44 * pl.col("fta") + pl.col("tov"))).alias("tov_pct"),
+            (pl.col("tov") / (pl.col("fga") + free_throw * pl.col("fta") + pl.col("tov"))).alias("tov_pct"),
             (pl.col("orb") / (pl.col("orb") + pl.col("opp_drb"))).alias("orb_pct"),
             (pl.col("fta") / pl.col("fga")).alias("ft_rate"),
         )
@@ -725,10 +718,14 @@ def save(path: Path, value: dict[str, Any]) -> None:
             return [short(x) for x in v]
         return round(v, 6) if isinstance(v, float) else v
 
-    path.write_text(json.dumps(short(value), indent=1) + "\n", encoding="utf-8")
+    half = path.with_suffix(".tmp")
+    half.write_text(json.dumps(short(value), indent=1) + "\n", encoding="utf-8")
+    half.replace(path)
 
 
 def tune(folder: Path) -> None:
+    if RESULT.exists():
+        raise SystemExit("result.json exists: these are the settings it was scored with")
     parts: dict[str, Callable[[Path], dict[str, Any]]] = {
         "player": tune_absence, "keys": tune_keys, "court": tune_court,
     }  # fmt: skip
@@ -750,7 +747,9 @@ def usual_gaps(folder: Path) -> dict[str, Any]:
     by_season = {}
     for season in (*CHOOSE, *CHECK):
         own = []
-        for _, g in factor_games(folder, season).group_by(["team_id"], maintain_order=True):
+        # the page's turnover rate counts a college free throw as 0.475 of a possession; the scored study used 0.44
+        games = factor_games(folder, season, ft_possession_weight("mbb"))
+        for _, g in games.group_by(["team_id"], maintain_order=True):
             won = g["won"].to_numpy()
             if min(won.sum(), (~won).sum()) >= MIN_EACH:
                 _, a, b = gaps(won, g.select(NUMBERS).to_numpy())

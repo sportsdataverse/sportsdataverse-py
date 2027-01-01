@@ -1,6 +1,6 @@
 # Most needed player, keys to victory and neutral-court results, men's college basketball: the plan
 
-Register row ACC-2026-0724. Written December 31, 2026, 11:30 PM ET, before any score was seen. Nothing here ships by itself.
+Register row ACC-2026-0724. Written December 31, 2026, committed 11:15 PM ET, before any score was seen. Nothing here ships by itself.
 
 **Seasons.** Choices are made on 2015 to 2022 without 2021 (no crowds, few games). The check is 2023 to 2026, scored once per part. Those four
 seasons chose between whole player ratings (ACC-2026-0497) and tested travel and a host's own home court (ACC-2026-0237). Nobody has scored
@@ -74,7 +74,7 @@ If 1 and 3 hold, the page shows the record and margin as if on a neutral court, 
 
 ## Changed before the check
 
-January 1, 2027, 12:20 AM ET, after seeing the choosing seasons only. Part 3 first took the home edge from a regression on the gap between two published
+December 31, 2026, committed 11:24 PM ET, after seeing the choosing seasons only. Part 3 first took the home edge from a regression on the gap between two published
 ratings. That gave 4.89 per 100 possessions, and it is too high: ratings carry noise, so the gap counts for 0.89 of itself, hosts are on average 5.2 better than their guests, and the lost tenth of that ends
 up in the home edge. Two ways without the fault give 3.8 to 4.9 by season (solving for teams and home court together) and 4.40 +- 0.12 (half the difference between the two games of a home-and-home). So points
 1 and 2 now solve for the teams and the edge together. The same fault would have let a crowd stand in for a strong host. The pass marks are as strict as before.

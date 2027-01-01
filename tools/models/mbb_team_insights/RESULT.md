@@ -5,13 +5,13 @@ Register row ACC-2026-0724, scored December 31, 2026. Rules in [PLAN.md](PLAN.md
 
 | Part | Verdict | On the page |
 | --- | --- | --- |
-| Most needed player | Passes all four marks | Points a game the team is worse without him |
+| Most needed player | Passes all four marks | Points a game the team is worse without the player |
 | Keys to victory | Fails as the team's own | The list, with the usual Division I gap beside each number and the sample |
 | Neutral-court results | Passes, and the crowd term passes | Record and margins with the home court taken out |
 
 ## 1. Most needed player
 
-Loss per 100 possessions = **0.752 x minutes a game / 40 x (his rating - his teammates')**, the teammates weighted by their room left under 36 minutes. The
+Loss per 100 possessions = **0.752 x minutes a game / 40 x (the player's rating - the teammates')**, the teammates weighted by their room left under 36 minutes. The
 rating is the blended one as of the last cutoff before the game. Fitted on 10,263 absences in 8,335 games.
 
 Scored on 7,254 absences in 5,782 games (15,865 games in all). Squared error of the margin, less that of:
@@ -37,10 +37,16 @@ the usual one does not repeat either (correlations -0.04 to 0.08). On average 3.
 throw rate, free throw rate, opponents' turnover rate. So the page says that the lists look alike and shows the usual gap (`described.json`, 3,817 team
 seasons, which decides nothing).
 
+The study counts a free throw attempt as 0.44 of a possession in the turnover rate; the page counts 0.475, and so do the usual gaps. On the choosing
+seasons both weights pick the same five numbers.
+
 ## 3. Neutral-court results
 
 Home court is worth **4.51 points per 100 possessions** (4.34 to 4.68), about 3.1 points a game, teams and home edge solved together. Solved again on the
 check seasons: 4.42 (4.19 to 4.64); by season 4.96, 4.25, 4.47 and 3.97. In 2021, mostly without crowds: 3.15 (2.62 to 3.69).
+
+The ranges of the home edge come from heteroskedasticity-robust (HC0) standard errors, where the plan says a bootstrap over games. Sixty resamples of the
+choosing seasons give 4.31 to 4.67, a little wider, and decide the same: 2.93 is outside. The marks on the check seasons use the edge itself, not its range.
 
 - Against the 2.93 of the published adjustment: squared error -2.09 (-2.76 to -1.44) on 21,723 games, each left out in turn.
 - Rematches with one game on each court, 5,162 pairs: the two margins differ by 587.6 squared as played and 518.5 on a neutral court (-69.1, -80.2 to -57.9).
