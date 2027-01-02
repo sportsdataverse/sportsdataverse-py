@@ -194,6 +194,8 @@ def test_a_running_season_is_captured_up_to_two_weeks_ago_and_picked_up_later(tm
     assert "season=2025 games=3 boards_left=0 through=2025-02-08 remaining=0" in capsys.readouterr().out
     assert sorted(site.asked) == sorted([*site.pages, _INDEX])  # the season's own page again, every other page once
     assert not (tmp_path / "softball" / "raw").exists()  # the finished season will start from nothing
+    bundle = read_bundle(G.in_season_dir(tmp_path / "softball", 2025) / "raw" / "2025" / "1.json.gz")
+    assert (bundle["league"], bundle["season"]) == ("softball", "2025")
 
 
 def test_a_postseason_added_later_is_still_captured(tmp_path, monkeypatch, capsys, running):
@@ -210,6 +212,21 @@ def test_a_postseason_added_later_is_still_captured(tmp_path, monkeypatch, capsy
     running(date(2025, 3, 2))
     _run(monkeypatch, site, tmp_path, "--in-season")
     assert "games=3 boards_left=0" in capsys.readouterr().out
+
+
+def test_a_first_page_that_cannot_be_renewed_is_kept(tmp_path, monkeypatch, capsys, running):
+    """Without it no day is known: the new day would wait, and the run would count no games at all."""
+    site = _season_site()
+    running(date(2025, 2, 21))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    index, site.pages[_INDEX] = site.pages[_INDEX], AssetFetchError("denied")
+    running(date(2025, 2, 22))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "games=3 boards_left=0 through=2025-02-08 remaining=0" in capsys.readouterr().out
+    site.pages[_INDEX], asked = index, site.asked.count(_INDEX)
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert site.asked.count(_INDEX) == asked + 1  # kept with its age, so the next run tries again
+    assert not list(tmp_path.rglob("*.old"))
 
 
 def test_a_running_season_without_a_settled_day_lists_no_games(tmp_path, monkeypatch, capsys, running):

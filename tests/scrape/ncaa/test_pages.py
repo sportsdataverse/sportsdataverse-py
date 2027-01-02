@@ -591,7 +591,7 @@ def cli(tmp_path, monkeypatch):
     (html / "609469.html").write_text('<a href="/teams/history/MBB/657">h</a><a href="/teams/history/WBB/9">w</a>')
     site = _Site(_season())
     monkeypatch.setattr(P, "_vendor_fetcher", lambda *a, **k: site.opened.append(k) or site)
-    monkeypatch.setattr(P, "_in_progress", lambda year: year >= 2027)
+    monkeypatch.setattr(P, "ncaa_academic_year", lambda sport: 2027)
     args = ["--sport", "MBB", "--out", str(tmp_path / "mbb"), "--schedule-html", str(tmp_path / "html")]
     return site, [*args, "--years", "2026", "--vendor", "v", "--vendor-root", str(tmp_path)]
 
@@ -627,16 +627,19 @@ def test_the_cli_captures_a_division_from_the_sites_own_team_list(cli, capsys, t
 
 def test_the_cli_takes_a_running_season_only_when_told_to(cli, monkeypatch, tmp_path):
     site, args = cli
-    monkeypatch.setattr(P, "_in_progress", lambda year: year >= 2026)
+    monkeypatch.setattr(P, "ncaa_academic_year", lambda sport: 2026)
     with pytest.raises(SystemExit):
         P._main(args)
     assert not site.asked
     P._main([*args, "--in-season"])
     assert sorted(site.asked) == sorted(site.pages)
     assert not (tmp_path / "mbb" / "pages").exists()  # the finished season will start from nothing
-    assert (tmp_path / "mbb" / "in_season" / "2026" / "pages").is_dir()
+    assert (tmp_path / "mbb" / "in_season" / "2026" / "mbb" / "pages").is_dir()
     with pytest.raises(SystemExit):
         P._main([*args, "--in-season", "--years", "2025-2026"])
+    monkeypatch.setattr(P, "ncaa_academic_year", lambda sport: 2027)
+    P._main([*args, "--in-season"])
+    assert (tmp_path / "mbb" / "pages").is_dir()  # once finished the flag changes nothing
 
 
 def _roster(team: str, *rows: tuple[str, int]) -> str:

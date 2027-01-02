@@ -15,17 +15,19 @@ A bundle on disk is a finished contest: every tab is in it, blank if the site sa
 that failed is not written.
 
 A scoreboard and a game are stored for good, so a running season (``--in-season``) is captured up to two weeks ago
-only, when nearly every score and crew is in, and under ``{out}/in_season/{season}``: the capture of the finished
+only, when nearly every score and crew is in, and apart (:func:`.pages.in_season_dir`): the capture of the finished
 season starts from nothing and gets what was late. Run it again on a later day for the days since.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import random
 import re
 import zlib
 from collections.abc import Callable, Iterable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
@@ -361,7 +363,7 @@ def _main(argv: list[str] | None = None) -> None:
         "--in-season",
         action="store_true",
         help=f"Allow the running season: its games up to {_OFFICIALS_REFRESH_DAYS} days ago, stored under "
-        "<out>/in_season/<season>. No effect on a finished season.",
+        "<out>/in_season/<season>/<name of out>. No effect on a finished season.",
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -378,9 +380,9 @@ def _main(argv: list[str] | None = None) -> None:
         return _vendor_fetcher(args.vendor, args.vendor_root, shard_i=i, shard_n=n)
 
     if through is not None:
-        _forget_first_scoreboard(args.out, season_id)
+        _renew_first_scoreboard(args.out, season_id, factory)
     for _ in range(2):  # the season's own page, then the days it names
-        _capture_scoreboards(args.out, season_id, factory, through)
+        _capture_scoreboards(scoreboard_paths(args.out, season_id, through), args.out, factory)
     ids = season_contest_ids(args.out, season_id, through)
     try:
         counts = capture_games(ids, args.season, out=args.out, fetcher_factory=factory, max_games=args.max_games)
@@ -397,19 +399,27 @@ def _main(argv: list[str] | None = None) -> None:
         print(f"season={args.season} games={len(ids)} boards_left={boards_left} {until}remaining={left}", flush=True)
 
 
-def _forget_first_scoreboard(out: str, season_division_id: int) -> None:
-    """Delete the season's own page if it is from an earlier day: its last day moves when the postseason is added."""
-    file = page_file(out, scoreboard_paths(out, season_division_id)[0])
-    if file.exists() and date.fromtimestamp(file.stat().st_mtime) < date.today():
-        file.unlink(missing_ok=True)
+def _renew_first_scoreboard(out: str, season_division_id: int, fetcher_factory: Callable[[], Any]) -> None:
+    """Fetch the season's own page again if it is from an earlier day: its last day moves when the postseason is added.
+
+    The old one is kept unless a new one was stored, as no day and no game is known without it.
+    """
+    page = scoreboard_paths(out, season_division_id)[0]
+    file = page_file(out, page)
+    old = file.with_suffix(".old")
+    with suppress(FileNotFoundError):  # not captured yet, or another process is at it
+        if date.fromtimestamp(file.stat().st_mtime) < date.today():
+            os.replace(file, old)
+    _capture_scoreboards([page], out, fetcher_factory)
+    with suppress(FileNotFoundError, FileExistsError):  # a link never replaces a file, so never the new page
+        os.link(old, file)
+    old.unlink(missing_ok=True)
 
 
-def _capture_scoreboards(
-    out: str, season_division_id: int, fetcher_factory: Callable[[], Any], through: date | None = None
-) -> None:
+def _capture_scoreboards(paths: list[str], out: str, fetcher_factory: Callable[[], Any]) -> None:
     """Two days that never load halt a page capture; that must not keep the other days' games back."""
     try:
-        capture_pages(scoreboard_paths(out, season_division_id, through), out=out, fetcher_factory=fetcher_factory)
+        capture_pages(paths, out=out, fetcher_factory=fetcher_factory)
     except SystemExit as halt:
         logger.warning("%s", halt)
 

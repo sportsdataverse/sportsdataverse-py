@@ -34,12 +34,11 @@ from .capture import (
     _MIN_BYTES,
     _ask_page,
     _env_int,
-    _in_progress,
     _opened,
     _parse_shard,
     _vendor_fetcher,
 )
-from .seasons import ncaa_season_divisions
+from .seasons import ncaa_academic_year, ncaa_season_divisions
 
 logger = logging.getLogger(__name__)
 
@@ -161,8 +160,11 @@ def page_file(out: str | Path, path: str) -> Path:
 
 
 def in_season_dir(out: str | Path, season: int) -> Path:
-    """Where a running season is stored: apart, as its pages are stored once and would hide the finished season's."""
-    return Path(out) / "in_season" / str(season)
+    """Where a running season is stored: apart, as its pages are stored once and would hide the finished season's.
+
+    The sport's directory stays last: game bundles take their ``league`` from its name.
+    """
+    return Path(out) / "in_season" / str(season) / Path(out).resolve().name
 
 
 def stored_page(out: str | Path, path: str) -> str | None:
@@ -682,14 +684,14 @@ def _main(argv: list[str] | None = None) -> None:
         "--in-season",
         action="store_true",
         help="Allow the running season, alone. Its pages still change, so they are stored under "
-        "<out>/in_season/<year>. No effect on finished seasons.",
+        "<out>/in_season/<year>/<name of out>, once: delete them to fetch newer ones. No effect on finished seasons.",
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     i, n = _parse_shard(args.shard)
     first, _, last = args.years.partition("-")
     years = range(int(first), int(last or first) + 1)
-    if _in_progress(years[-1]):
+    if years[-1] >= ncaa_academic_year(args.sport):  # as in .games, so that both end a season on the same day
         if not args.in_season:
             parser.error(f"--years: {years[-1]} is not finished")
         if len(years) > 1:
