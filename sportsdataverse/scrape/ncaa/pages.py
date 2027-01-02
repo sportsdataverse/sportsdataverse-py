@@ -316,8 +316,6 @@ def division_page_paths(out: str | Path, sport: str, academic_years: Iterable[in
     orgs = list(dict.fromkeys(_linked(out, teams, re.compile(rf"/teams/history/{sport}/(\d+)"))))
     stats = {f"{team}{_STATS_PAGE}": year for year, season in seasons.items() for team in season}
     linked = team_page_paths(out, sport, years, orgs, stats, divisions=(division,))
-    # a team that only a national list names has its page and roster taken too
-    teams += [path.removesuffix(_STATS_PAGE) for path in linked if path.endswith(_STATS_PAGE)]
     pages = [page for team in teams for page in (team, f"{team}/roster")]
     reports = season_page_paths(out, sport, years, orgs, divisions=(division,))
     return list(dict.fromkeys([*lists, *pages, *reports, *linked]))
@@ -326,7 +324,7 @@ def division_page_paths(out: str | Path, sport: str, academic_years: Iterable[in
 def _division_teams(
     out: str | Path, sport: str, years: Iterable[int], division: int
 ) -> tuple[list[str], dict[int, list[str]]]:
-    """The team lists of *years*, the division's and each conference's, and the team pages the stored ones name."""
+    """The team lists of *years*, the division's and each conference's, and every team they or a national list name."""
     lists: list[str] = []
     seasons: dict[int, list[str]] = {}
     for year in years:
@@ -334,7 +332,12 @@ def _division_teams(
         whole = query.format(-1)
         conferences = dict.fromkeys(_linked(out, [whole], _CONFERENCE_RE))
         lists += [whole, *(query.format(conference) for conference in conferences)]
-        seasons[year] = [f"teams/{team}" for team in _linked(out, [whole], _TEAM_RE)]
+        ranked = [
+            path
+            for page in _rankings_pages(sport, [year], (division,))
+            for path in _list_pages(stored_page(out, page) or "")
+        ]
+        seasons[year] = list(dict.fromkeys(f"teams/{team}" for team in _linked(out, [whole, *ranked], _TEAM_RE)))
     return lists, seasons
 
 
@@ -655,7 +658,10 @@ def _main(argv: list[str] | None = None) -> None:
         "division: everything but players for --division, from the site's own team list.",
     )
     parser.add_argument(
-        "--division", type=int, help="With --set division or players: 1, 2 or 3 (football: 11 FBS, 12 FCS)."
+        "--division",
+        type=int,
+        choices=(1, 2, 3, 11, 12),
+        help="With --set division or players: 1, 2 or 3 (football: 11 FBS, 12 FCS).",
     )
     parser.add_argument("--rosters", help="With --set players: directory of the stored rosters, {year}.parquet.")
     parser.add_argument("--out", required=True, help="Directory to store under, e.g. <repo>/mbb.")
@@ -681,7 +687,7 @@ def _main(argv: list[str] | None = None) -> None:
         "teams": lambda: team_page_paths(args.out, args.sport, years, orgs, stats),
         "players": lambda: (
             division_player_paths(args.out, args.sport, years, args.division)
-            if args.division
+            if args.division is not None
             else player_page_paths(args.out, players)
         ),
         "division": lambda: division_page_paths(args.out, args.sport, years, args.division),
