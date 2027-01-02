@@ -586,6 +586,11 @@ def test_unsolvable_proxy_is_rotated_away_from_not_returned(tmp_path: Path) -> N
         ("Page.goto: Page crashed", True),
         ("Page.evaluate: Target crashed", True),
         ("Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://stats.ncaa.org/", True),
+        (
+            "Response.text: Protocol error (Network.getResponseBody): No resource with given identifier found\n"
+            "Response body is not available for a response that was navigated away from.",
+            True,
+        ),
         ("Page.evaluate: SyntaxError: Unexpected token", False),
         ("no transport configured", False),
     ],

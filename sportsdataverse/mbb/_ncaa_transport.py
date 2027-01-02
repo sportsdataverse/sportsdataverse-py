@@ -47,6 +47,7 @@ _RETRYABLE_BROWSER_TEXTS = (
     "net::ERR_",
     "Target page, context or browser has been closed",
     "Execution context was destroyed",  # the challenge page reloads itself while a fetch is running
+    "No resource with given identifier found",  # the page moved on before the body behind the Terms form was read
     "Page crashed",
     "Target crashed",
     "bm-verify not passed after ",
