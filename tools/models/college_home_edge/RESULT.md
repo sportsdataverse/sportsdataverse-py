@@ -61,7 +61,7 @@ So the edge should not be corrected alone. A version that also handles lopsided 
 - The biggest drops, 1.2 to 1.4 in most men's seasons, are big-conference teams; small-conference teams that play on the road in the fall go up by about 1. Men's 2026: St. John's
   -1.36 (stays 15th), Oklahoma State -1.31 (72nd to 79th), Tennessee State +0.95 (218th to 210th). Men's 2027 through December 31 moves most, since
   few road games are played yet: North Carolina -1.83 (55th to 58th), Utah -1.74 (200th to 216th).
-- In favor of the fix: our NET estimate agrees slightly better with the real NET, 2025 men 0.9962 to 0.9969, women 0.99352 to 0.99357.
+- In favor of the fix: our NET estimate agrees slightly better with the real NET, 2025 men 0.9962 to 0.9969, women 0.99703 to 0.99708 (0.99352 to 0.99357 before 2027-01-02, when five team ids in the women's 2025 oracle file were corrected; the gain from the fix is the same).
 - Ratings are linear in the edge, so using each season's own edge (3.8 to 5.5 for men) would move a team by at most half as much again.
 - The prediction constants would need a refit with it. On 2024, men: `em_scale` 0.5763 to 0.5846, `hfa` 2.929 to 2.923, `margin_sd` 11.220 to 11.236, `bubble_adj_em`
   20.39 to 19.47. Women: 0.6231 to 0.6277, 2.643 to 2.610, 12.172 to 12.176, 27.47 to 26.88.
