@@ -382,3 +382,32 @@ def test_one_team_cannot_supply_both_sides_of_a_game() -> None:
     yahoo["games"] = yahoo["games"].with_columns(pl.col("home_team_id").alias("away_team_id"))
     bad = games.with_columns(pl.col("home_espn_team_id").alias("away_espn_team_id"))
     assert match_season(bad, rosters, yahoo)["games"].is_empty()
+
+
+@pytest.mark.parametrize("newest_first", [False, True])
+@pytest.mark.parametrize("old_timestamp", ["", "2027-01-01T10:00:00+00:00"])
+def test_parse_cbs_prefers_the_newest_card_without_losing_legacy_games(
+    tmp_path: Path, newest_first: bool, old_timestamp: str
+) -> None:
+    from sportsdataverse._crosswalk_alt import _cbs_games
+
+    stored = json.loads((RAW / "cbs/nfl/scoreboard/2024/regular_17.json").read_text())
+    card = next(c for c in stored["cards"] if c["cbs_game_id"] == "29376790")
+    current = {**card, "fetched_at": "2027-01-02T10:00:00+00:00"}
+    stale = {**card, "date": "20241224", "home_cbs_team_id": None}
+    if old_timestamp:
+        stale["fetched_at"] = old_timestamp
+    legacy = [c for c in stored["cards"] if c["cbs_game_id"] != card["cbs_game_id"]]
+    assert legacy
+    pages = [[current], [stale, *legacy]]
+    if not newest_first:
+        pages.reverse()
+    folder = tmp_path / "cbs/nfl/scoreboard/2024"
+    folder.mkdir(parents=True)
+    for name, cards in zip(("a.json", "z.json"), pages):
+        (folder / name).write_text(json.dumps({"cards": cards}))
+    games = {g["game_id"]: g for g in _cbs_games(tmp_path, "nfl", 2024)}
+    assert set(games) == {c["cbs_game_id"] for c in stored["cards"]}
+    assert games["29376790"]["game_date"] == date(2024, 12, 25)
+    assert games["29376790"]["home_team_id"] == "426"
+    assert len(list(folder.glob("*.json"))) == 2

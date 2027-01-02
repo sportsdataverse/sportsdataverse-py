@@ -54,10 +54,15 @@ _CARD_RE = re.compile(
 )
 
 
+#: Fall CBS regular-season weeks; spring-2021 FCS (season 2020, weeks 20-32) is excluded.
+_REGULAR_WEEKS = tuple(range(1, 17))
+
 #: CBS postseason week numbers continue its own regular-season count (FBS 2015: 17-20, 2017:
-#: 16-19), and ESPN numbers every bowl week 1, so a postseason game tries this whole window.
-# ponytail: a fixed window, not the season's own week list; the upgrade path is reading week 1's
-# navigation links like the history harvest does, if CBS ever runs a week past 21.
+#: 16-19; FCS starts on 14 in 2021; the 2024 FBS final is on 21), and ESPN numbers every bowl
+#: week 1, so a postseason game tries this whole window. The history harvest reads it too,
+#: and its season-window filter drops spring-2021 FCS games (season 2020, weeks 20-32).
+# shortcut: fixed fall-season weeks omit spring FCS; widen the season window and weeks together
+# if spring-season coverage is added.
 _POSTSEASON_WEEKS = tuple(range(14, 22))
 
 

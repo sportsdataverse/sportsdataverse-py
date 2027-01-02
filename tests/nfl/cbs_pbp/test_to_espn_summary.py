@@ -20,8 +20,9 @@ from sportsdataverse.football.sources.contract import _validate_summary
 from sportsdataverse.football.sources.dispatch import SourceUnavailable, _adapter_for, _process_game
 from sportsdataverse.football.sources.parity import _compare_plays
 from sportsdataverse.football.cbs_common import _parse_scoreboard
-from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE, _resolve_cbs_game_id
+from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE, CBS_SCOREBOARD_ABBRS, _resolve_cbs_game_id
 from sportsdataverse.nfl.cbs_pbp.to_espn_summary import (
+    CBS_TEAMS,
     _TEXT_ABBR_FIXES,
     _cbs_nfl_to_espn_summary,
     _norm_text,
@@ -455,6 +456,12 @@ def test_the_cbs_game_id_comes_from_the_week_scoreboard():
     assert transport.urls == ["https://www.cbssports.com/nfl/scoreboard/2026/regular/16/"]
 
 
+def test_preseason_uses_the_pre_segment_without_offsetting_the_week():
+    transport = _stub_transport("")
+    assert _resolve_cbs_game_id(2026, 1, 2, "21", "34", transport=transport)[0] is None
+    assert transport.urls == ["https://www.cbssports.com/nfl/scoreboard/2026/pre/2/"]
+
+
 def test_an_unresolvable_game_returns_none_rather_than_inventing_an_id():
     transport = _stub_transport("<html></html>")
     cbs_id, provenance = _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)
@@ -500,17 +507,42 @@ def test_a_green_but_empty_napi_body_hands_over():
         adapter("nfl", CLE_JAX_ESPN_ID, _Ctx())
 
 
-def test_the_new_markup_cards_carry_no_logos_and_enhanced_is_unknown():
-    """The NFL scoreboard's Next.js shell has no per-card ``team-logos/alt/<id>.svg`` logos and
-    no ``data-enhanced`` flag, so a card's CBS team ids come back None and ``enhanced`` is None.
-    (The away-first logo order ``_parse_scoreboard`` still applies to CFB's old markup is covered
-    by ``tests/cfb/cbs_pbp/test_to_espn_summary.py``.)"""
+def test_the_new_markup_cards_carry_their_team_ids_and_enhanced_is_unknown():
+    """The Next.js card names each side's CBS team id in its ``away`` / ``home`` object. The alternate-data
+    crosswalk pairs teams on these ids, so losing them unmatches every game of the season."""
     html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
     cards = _parse_scoreboard(html, _CARD_RE)
     assert len(cards) == 6
     assert all(c["enhanced"] is None for c in cards)
+    for card in cards:
+        for side in ("away", "home"):
+            assert CBS_TEAMS[card[f"{side}_cbs_team_id"]][0] in _espn_ids(card[side])
+    assert (cards[0]["away"], cards[0]["away_cbs_team_id"]) == ("HOU", "247415")
+    assert (cards[0]["home"], cards[0]["home_cbs_team_id"]) == ("PHI", "425")
+
+
+def test_a_card_without_its_team_objects_gets_no_id_from_the_rest_of_the_page():
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
+    html = html.replace('\\"away\\":{', '\\"visitor\\":{').replace('\\"home\\":{', '\\"host\\":{')
+    html += '<img src="team-logos/alt/429.svg"><img src="team-logos/alt/413.svg">'
+    cards = _parse_scoreboard(html, _CARD_RE)
+    assert len(cards) == 6
     assert all(c["away_cbs_team_id"] is None and c["home_cbs_team_id"] is None for c in cards)
-    assert cards[0]["away"] == "HOU" and cards[0]["home"] == "PHI"
+
+
+def test_a_card_missing_one_team_object_does_not_borrow_the_next_cards_id():
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
+    original = _parse_scoreboard(html, _CARD_RE)
+    html = html.replace('\\"away\\":{', '\\"visitor\\":{', 1)
+    cards = _parse_scoreboard(html, _CARD_RE)
+    assert len(cards) == len(original) == 6
+    assert cards[0]["away_cbs_team_id"] is None
+    assert cards[0]["home_cbs_team_id"] == "425"
+    assert cards[1:] == original[1:]
+
+
+def _espn_ids(club: str) -> list:
+    return [espn_id for espn_id, codes in CBS_SCOREBOARD_ABBRS.items() if club in codes]
 
 
 def _flight_card(cbs_id: str, away: str, home: str, date: str = "20260913") -> str:
@@ -590,8 +622,9 @@ def test_a_failed_scoreboard_page_is_retried_after_a_while_not_remembered_as_no_
     assert resolve() == "50029387" and len(urls) == 3
 
 
-def test_a_404_scoreboard_page_is_remembered_for_the_process(monkeypatch):
-    """A 404 is an ANSWER (CBS has no such page), so unlike a failed read it never expires."""
+@pytest.mark.parametrize("missing", ["404", "empty"])
+def test_an_unpublished_scoreboard_page_is_retried_after_the_timeout(monkeypatch, missing):
+    """A playoff page can appear after a worker's first lookup; a miss must expire."""
     import types
 
     from sportsdataverse.errors import NoDataError
@@ -599,16 +632,25 @@ def test_a_404_scoreboard_page_is_remembered_for_the_process(monkeypatch):
 
     clock = [1000.0]
     monkeypatch.setattr(cbs_common, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
     urls = []
 
     def transport(url, **kwargs):
         urls.append(url)
-        raise NoDataError("404")
+        if len(urls) == 1:
+            if missing == "404":
+                raise NoDataError("404")
+            return types.SimpleNamespace(text="")
+        return types.SimpleNamespace(text=html)
 
-    for _ in range(3):
-        assert _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)[0] is None
-        clock[0] += 10 * cbs_common._FAILURE_TTL_SECONDS
-    assert len(urls) == 1
+    def resolve():
+        return _resolve_cbs_game_id(2026, 2, 16, "21", "34", transport=transport)[0]
+
+    assert resolve() is None
+    assert resolve() is None and len(urls) == 1
+    clock[0] += cbs_common._FAILURE_TTL_SECONDS
+    assert resolve() == "50029387" and len(urls) == 2
+    assert resolve() == "50029387" and len(urls) == 2
 
 
 def test_a_failed_optional_resource_raises_instead_of_reading_as_absent(monkeypatch):
@@ -629,21 +671,6 @@ def test_a_failed_optional_resource_raises_instead_of_reading_as_absent(monkeypa
     monkeypatch.setattr(napi, "cbs_game_scoring_drives", raiser(AssetFetchError("429")))
     with pytest.raises(AssetFetchError):
         _fetch_cbs_game("1", optional=("drives",))
-
-
-def test_a_200_page_with_no_cards_is_remembered_for_the_process(monkeypatch):
-    """A 200 without a card is an ANSWER too: it never expires like a failed read."""
-    import types
-
-    from sportsdataverse.football import cbs_common
-
-    clock = [1000.0]
-    monkeypatch.setattr(cbs_common, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
-    transport = _stub_transport("<html>no games this week</html>")
-    for _ in range(3):
-        assert _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)[0] is None
-        clock[0] += 10 * cbs_common._FAILURE_TTL_SECONDS
-    assert len(transport.urls) == 1
 
 
 @pytest.mark.parametrize(
