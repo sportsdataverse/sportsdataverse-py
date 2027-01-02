@@ -14,6 +14,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.nba._joint_impact_build import stat_line_on
 from sportsdataverse.nba.nba_stat_combine import (
     NBA_STAT_DECAY,
     NBA_STAT_KALMAN,
@@ -69,6 +70,19 @@ def test_features_read_nothing_from_the_day_on(games, bio, inputs) -> None:
     for s in STAT_EXPOSURE:
         assert whole[s].shape[0] == before["player_id"].n_unique()
         np.testing.assert_allclose(whole[s], past[s], rtol=0, atol=1e-9, err_msg=s)
+
+
+def test_a_forecast_for_a_later_day_reads_the_games_known_by_then(games, bio, inputs, combiner) -> None:
+    """Opening night's forecast made in December is the same with the rest of the season in the table or not."""
+    before, opening = games.filter(pl.col("game_date") < _MID), dt.date(2013, 10, 29)
+    got = stat_line_on(games, inputs, combiner, opening, 2013, known=_MID)
+    want = stat_line_on(before, CombineInputs(before, bio), combiner, opening, 2013)
+    assert got["player_id"].to_list() == want["player_id"].to_list()
+    for c in STAT_LINE_COLUMNS:
+        np.testing.assert_allclose(got[c], want[c], atol=1e-9, err_msg=c)
+    later = stat_line_on(games, inputs, combiner, opening, 2013)
+    both = later.join(got, on="player_id", suffix="_got")
+    assert (both["pts_rel"] - both["pts_rel_got"]).abs().max() > 0.1
 
 
 def test_the_last_ten_games(games, inputs) -> None:

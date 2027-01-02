@@ -221,10 +221,16 @@ def game_tables(
 
 
 def stat_line_on(
-    games: pl.DataFrame, inputs: RoleInputs, combiner: StatCombiner, day: dt.date, season: int
+    games: pl.DataFrame,
+    inputs: RoleInputs,
+    combiner: StatCombiner,
+    day: dt.date,
+    season: int,
+    *,
+    known: dt.date | None = None,
 ) -> pl.DataFrame:
-    """Every player's forecast box line on a day, from his games before it."""
-    rows = inputs.seq.last_before(day)
+    """Every player's forecast box line on a day, from his games before it, or before the earlier day ``known``."""
+    rows = inputs.seq.last_before(known or day)
     rate = combiner.predict(inputs.features(rows, (day - dt.date(1970, 1, 1)).days, season))
     return _line_frame(games, inputs.seq, rows, rate)
 
@@ -710,14 +716,15 @@ class SeasonBuild:
         if not pack.combiners:
             return {"base": sides(apply_box_prior(features["window"], pack.models["base"]), s)}
         older = bio.with_columns(pl.col("age") + 1)
-        extras = extra_features(self.games, self.mix, f.static, plays, s, last + dt.timedelta(days=1))
+        known = last + dt.timedelta(days=1)
+        extras = extra_features(self.games, self.mix, f.static, plays, s, known)
         for kind in ("line", "more"):
             inputs = self.inputs(kind)
             for suffix, day, year, who in (
-                ("", last + dt.timedelta(days=1), s, bio),
+                ("", known, s, bio),
                 ("_next", dt.date.fromisoformat(pack.next_opening), s + 1, older),
             ):
-                line = stat_line_on(self.adjusted, inputs, pack.combiners[kind], day, year)
+                line = stat_line_on(self.adjusted, inputs, pack.combiners[kind], day, year, known=known)
                 made = box_prior_features(logs, teams, rows, who, pad_poss=pack.pad_poss, line=line)
                 features[f"{kind}{suffix}"] = with_extras(made, extras, s)
             if not keep:
