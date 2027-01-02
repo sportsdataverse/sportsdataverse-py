@@ -7,6 +7,7 @@ version has no per-stat forecasts, so the steps of the box prior are checked on 
 from __future__ import annotations
 
 import datetime as dt
+import importlib
 import json
 import pickle
 import shutil
@@ -26,6 +27,8 @@ from sportsdataverse.nba.nba_joint_impact_steps import BLEND_POSS, FADING_PENALT
 from sportsdataverse.nba.nba_rapm import RAPM_PENALTY
 from sportsdataverse.nba.nba_stat_memory import player_stat_games
 
+#: The module: the package's own name ``nba_joint_impact`` is the function.
+_joint = importlib.import_module("sportsdataverse.nba.nba_joint_impact")
 _FX = Path(__file__).resolve().parents[1] / "fixtures" / "nba_joint_impact_build"
 _LINEUP = [f"{s}_player_{i}" for s in ("off", "def") for i in range(1, 6)]
 _NO_COACHES = pl.DataFrame(
@@ -125,6 +128,52 @@ def test_a_day_reads_nothing_after_it(pack, season) -> None:
     )
     for a, b in zip(season.on(MIDWAY), SeasonBuild(pack, cut).on(), strict=True):
         _same(a, b)
+
+
+def test_newcomers_are_read_at_the_pace_of_the_season(pack, season, monkeypatch) -> None:
+    """With the season's game count in the pack, a newcomer's possessions are read at the season's pace.
+
+    Ten of the fixture's 20 regular-season games are played by ``MIDWAY``; the WNBA's 1999 season had 192.
+    """
+    asked: list[float] = []
+    real = build._rate
+
+    def spy(*args, **kwargs):
+        asked.append(args[7])
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(build, "_rate", spy)
+    done = season.days.filter((pl.col("day") <= MIDWAY) & pl.col("game_id").str.starts_with("102")).height
+    plain, _ = season.on(MIDWAY)
+    paced, _ = SeasonBuild(replace(pack, season_games=192), season.files).on(MIDWAY)
+    whole, _ = SeasonBuild(replace(pack, season_games=done), season.files).on(MIDWAY)
+    assert asked == [1.0, done / 192, 1.0]
+    _same(whole, plain)
+    both = plain.join(paced, on="player_id", suffix="_paced")
+    assert (both["joint_impact"] - both["joint_impact_paced"]).abs().max() > 0.01
+
+    # a newcomer with w possessions starts where one with w * 192 / done starts without the count; nobody else moves
+    p = JointImpactParams(**pack.settings)
+    assert p.entry_low != 0
+    j = plain.sort("player_id")
+    pids, w = j["player_id"].to_numpy(), (j["off_poss"] + j["def_poss"]).to_numpy().astype(np.float64)
+    state = build._roll(pack.belief, 1999, p, build._moved(season.players, 1999, p))
+    enter, share = _joint._enter, done / 192
+    at_pace = enter(state, pids, w, 1999, season.ages, p, season.players, share)
+    _same(at_pace, enter(state, pids, w / share, 1999, season.ages, p, season.players))
+    as_is = enter(state, pids, w, 1999, season.ages, p, season.players)
+    gap = at_pace.join(as_is, on="player_id", suffix="_as_is").select(
+        "player_id", gap=pl.col("o_skill") - pl.col("o_skill_as_is")
+    )
+    new = set(pids.tolist()) - set(pack.belief["player_id"].to_list())
+    assert len(new) >= 10
+    assert set(gap.filter(pl.col("gap").abs() > 1e-12)["player_id"].to_list()) == new
+    poss = dict(zip(pids.tolist(), w.tolist(), strict=True))
+    for i, got in gap.filter(pl.col("player_id").is_in(sorted(new))).iter_rows():
+        lows = [1.0 / (1.0 + x / _joint.LOW_POSS) for x in (poss[i] / share, poss[i])]
+        assert got == pytest.approx(p.entry_low * (lows[0] - lows[1]), abs=1e-12)
+    with pytest.raises(ValueError, match="played must be above 0"):
+        enter(state, pids, w, 1999, season.ages, p, season.players, 0.0)
 
 
 def test_a_season_without_a_box_prior_makes_its_own(pack, season) -> None:

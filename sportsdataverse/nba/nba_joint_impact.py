@@ -527,9 +527,17 @@ def _enter(
     ages: pl.DataFrame,
     p: JointImpactParams,
     players: pl.DataFrame | None = None,
+    played: float = 1.0,
 ) -> pl.DataFrame:
-    """The belief before ``season`` with this season's newcomers added, sorted by player."""
-    new = pl.DataFrame({"player_id": pids, "low": _low(weight)})
+    """The belief before ``season`` with this season's newcomers added, sorted by player.
+
+    ``played`` is the share of the season's games behind the possessions. A newcomer's few-minutes term reads the
+    possessions at the season's pace, ``weight / played``: early in a season every newcomer has few, and that alone
+    says nothing about a player.
+    """
+    if not 0.0 < played <= 1.0:
+        raise ValueError(f"played must be above 0 and at most 1, got {played}")
+    new = pl.DataFrame({"player_id": pids, "low": _low(weight / played)})
     if state is not None:
         new = new.join(state, on="player_id", how="anti")
     level = p.entry_level + p.entry_low * pl.col("low")
@@ -849,11 +857,15 @@ def _rate(
     state: pl.DataFrame | None,
     p: JointImpactParams,
     players: pl.DataFrame | None = None,
+    played: float = 1.0,
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """:func:`joint_impact_season` from the season's equations and a belief already rolled to ``season``."""
+    """:func:`joint_impact_season` from the season's equations and a belief already rolled to ``season``.
+
+    ``played`` is the share of the season's games the equations hold, for :func:`_enter`.
+    """
     pids, counts, n = eq.pids, eq.counts, len(eq.pids)
     weight = counts[:n] + counts[n:]
-    belief = _enter(state, pids, weight, season, ages, p, players)
+    belief = _enter(state, pids, weight, season, ages, p, players, played)
     at: np.ndarray = np.asarray(np.searchsorted(belief["player_id"].to_numpy(), np.asarray(pids)))
     sides = [belief.select([pair[e] for pair in _STATE_PAIRS]).to_numpy()[at].T.copy() for e in (0, 1)]
     career = belief["career_poss"].to_numpy()[at] + weight

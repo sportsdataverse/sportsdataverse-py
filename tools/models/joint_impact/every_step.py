@@ -1134,13 +1134,15 @@ def _box_models(at: Paths, season: int, amounts: dict[str, float]) -> dict[str, 
     return models
 
 
-def pack(at: Paths, season: int, learned: int) -> None:
+def pack(at: Paths, season: int, learned: int, season_games: int = 0) -> None:
     """Write ``pack_{season}.zip``, what :class:`SeasonBuild` rates the season from, and the ratings before it.
 
     Args:
         at: Where the other stages left their files.
         season: The season to rate; every season before it has to be in ``SEASONS``.
         learned: The season the per-stat forecasts are fitted for, ``season`` unless an older fit is asked for.
+        season_games: The regular-season games the season is scheduled to have, for newcomers on a day in the middle
+            of it; 0 reads their possessions as they are.
     """
     p, amounts, blend, lean = _settled(at.league)
     if "trees" in amounts:
@@ -1187,6 +1189,7 @@ def pack(at: Paths, season: int, learned: int) -> None:
         grams={t: g for t, g in grams.items() if t > season - BLEND_SEASONS},
         goal=goal,
         per_inch=lean,
+        season_games=season_games,
     ).save(at.out / f"pack_{season}.zip")
 
 
@@ -1201,6 +1204,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--season", type=int, default=SEASONS[-1] + 1, help="the season a pack is for")
     ap.add_argument("--learned", type=int, help="the season its per-stat forecasts are fitted for; default --season")
+    ap.add_argument("--season-games", type=int, default=0, help="a pack's scheduled regular-season games; 0 for none")
     args = ap.parse_args(argv)
     at = Paths(args.panel, args.data, args.out, args.raw or panel_tool.LEAGUES[args.league].raw, args.league)
     at.out.mkdir(parents=True, exist_ok=True)
@@ -1208,7 +1212,7 @@ def main(argv: list[str] | None = None) -> None:
         run_fit(at, args.workers, args.stage == "more")
         return
     if args.stage == "pack":
-        pack(at, args.season, args.learned or args.season)
+        pack(at, args.season, args.learned or args.season, args.season_games)
         return
     t0 = time.time()
     if args.stage == "lines":
