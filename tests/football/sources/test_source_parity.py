@@ -9,6 +9,7 @@ are not visible in a happy-path integration run.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 
@@ -108,6 +109,33 @@ def test_identity_parity_is_perfect(nfl_summary, no_network, monkeypatch):
     assert pairs is not None and pairs.height == row["n_paired"]
 
 
+def test_timeouts_numbered_differently_do_not_lower_an_id_join(nfl_summary, no_network, monkeypatch):
+    """Shield gives timeouts ids of its own; with every play paired that read as 85-89% joined, an alert each night."""
+    renumbered = copy.deepcopy(nfl_summary)
+    plays = [play for drive in renumbered["drives"]["previous"] for play in drive["plays"]]
+    # written out, not read from sp.ADMIN_TYPES, so adding a real play type to that list fails here
+    admin = {
+        "Timeout",
+        "Official Timeout",
+        "Two-minute warning",
+        "End Period",
+        "End of Half",
+        "End of Game",
+        "End of Regulation",
+    }
+    timeouts = [play for play in plays if play["type"]["text"] in admin]
+    assert timeouts
+    for play in timeouts:
+        play["id"] = f"{play['id']}9"
+    monkeypatch.setitem(
+        dispatch._ADAPTERS, ("nfl", "shield"), lambda *a: AdaptedGame(summary=renumbered, native_ids={"stub": "1"})
+    )
+    # idmap_row={} skips the id-map lookup, which reaches the Data API when SDV_DATA_API_URL is set
+    row, _ = sp.compare_game("nfl", NFL_GAME_ID, "shield", join="id", payloads={"espn": nfl_summary}, idmap_row={})
+    assert row["join_rate"] == 1.0
+    assert row["n_espn"] == len(plays) - len(timeouts) > 100  # every non-admin play kept, nothing else dropped
+
+
 def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_network, monkeypatch):
     """``fallthrough=False`` is load-bearing: a fallen-through game would score 1.0 vs itself."""
 
@@ -119,6 +147,71 @@ def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_
     assert row["unavailable"] is True
     assert pairs is None
     assert "r_EPA" not in row
+
+
+def test_an_adapter_crash_is_not_taken_for_a_closed_source(nfl_summary, no_network, monkeypatch):
+    """CBS may be unavailable on every game; a payload our adapter cannot read must still alert."""
+
+    def crash(league, espn_id, ctx):
+        raise KeyError("plays")
+
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nfl", "cbs"), crash)
+    row, _ = sp.compare_game("nfl", NFL_GAME_ID, "cbs", join="id", payloads={"espn": nfl_summary}, idmap_row={})
+    (summary,) = sp.summarise("2027-01-02", [row], {}, sp.load_floors())
+    assert [a["rule"] for a in summary["alerts"]] == ["source_errored"]
+
+
+def test_a_cached_date_is_reclassified_so_a_non_401_cbs_failure_still_alerts(tmp_path):
+    """A date cached under the old rule (a 503 filed as unavailable) must re-alert on rerun.
+
+    Without --force, ``run`` re-scores the stored summary. The stored counts predate the
+    ``unavailable_error`` signature, so reclassifying from the per-game parquet is what keeps
+    ``unavailable_share: 1.0`` from silently excusing a genuine non-401 CBS failure.
+    """
+    date = "2026-12-20"
+    pl.DataFrame(
+        [
+            {
+                "date": date,
+                "league": "nfl",
+                "source": "cbs",
+                "espn_game_id": "1",
+                "error": "SourceUnavailable: HTTP 503",
+                "unavailable": True,
+            }
+        ]
+    ).write_parquet(tmp_path / f"parity_{date}.parquet")
+    stored = {  # what the OLD classification wrote: the 503 counted as unavailable, nothing errored
+        "date": date,
+        "leagues": ["nfl"],
+        "rows": 1,
+        "sources": [
+            {
+                "date": date,
+                "league": "nfl",
+                "source": "cbs",
+                "games": 1,
+                "games_ok": 0,
+                "games_unavailable": 1,
+                "games_errored": 0,
+                "unavailable_share": 1.0,
+                "n_espn_plays": 0,
+                "n_paired_plays": 0,
+                "join_rate": 0.0,
+                "pooled": {},
+                "floors": {},
+                "accepted": {},
+                "divergence": {},
+                "alerts": [],
+            }
+        ],
+        "alerts": [],
+    }
+    (tmp_path / f"summary_{date}.json").write_text(json.dumps(stored))
+    result = sp.run(date, leagues=("nfl",), out_dir=tmp_path, post=False)
+    (cbs,) = result["sources"]
+    assert cbs["games_errored"] == 1 and cbs["games_unavailable"] == 0
+    assert [a["rule"] for a in cbs["alerts"]] == ["source_errored"]
 
 
 def test_an_unmodelled_final_is_a_row_error_not_a_crash(no_network, monkeypatch):
@@ -241,6 +334,16 @@ def test_join_rate_and_unavailable_alerts():
     assert "source_unavailable" in [a["rule"] for a in fired]
 
 
+@pytest.mark.parametrize("league", ["nfl", "cfb"])
+def test_cbs_being_closed_is_not_drift_but_a_bad_cbs_game_still_is(league):
+    """CBS answers HTTP 401 to everyone else since December 2026, which reddened every run and hid real alerts."""
+    cfg = sp.source_config(sp.load_floors(), league, "cbs")
+    closed = {"games": 4, "games_ok": 0, "games_unavailable": 4, "unavailable_share": 1.0, "join_rate": 0.0}
+    assert sp.alerts_for(_summary(league=league, source="cbs", **closed, pooled={}), cfg) == []
+    fired = sp.alerts_for(_summary(league=league, source="cbs", join_rate=0.5, n_paired_plays=500), cfg)
+    assert "join_rate" in [a["rule"] for a in fired]
+
+
 def test_a_day_on_which_every_game_errored_alerts():
     """A pairing failure is recorded as an error, not as unavailable, so a day on which every
     comparison failed must still alert rather than read as healthy (#564)."""
@@ -251,7 +354,8 @@ def test_a_day_on_which_every_game_errored_alerts():
     fired = sp.alerts_for(all_errored, cfg)
     assert [a["rule"] for a in fired] == ["source_errored"]
     assert fired[0]["observed"] == 3
-    # a partly errored day is left to the existing rules
+    # most of a day is as bad; a partly errored one is left to the existing rules
+    assert [a["rule"] for a in sp.alerts_for(_summary(games_ok=4, games_errored=6), cfg)] == ["source_errored"]
     assert sp.alerts_for(_summary(games_ok=8, games_errored=2), cfg) == []
 
 

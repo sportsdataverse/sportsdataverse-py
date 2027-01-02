@@ -35,6 +35,11 @@ the WNBA ``RAPM_PENALTY`` / ``ADJ_RAPM_*`` and padding
 ``adj`` / ``adj_reml`` and ``report`` measures every method against plain ``rapm``
 (``tests/fixtures/wnba_current_impact`` commits that run's ``gate`` and ``report``).
 
+``--height-free`` fits the prior without a player's listed height and position (:data:`BODY_FEATURES`); age and
+every box rate stay. It is off by default and no published file uses it. ``panel`` is the same either way, so
+link or copy its files into an ``OUT`` of their own: a folder that already holds the other kind of model stops
+the run. ``report`` says which kind it read.
+
 Usage::
 
     uv run --frozen python tools/fit_box_prior_v2.py panel OUT --poss-dir DIR --raw DIR
@@ -42,6 +47,7 @@ Usage::
     uv run --frozen python tools/fit_box_prior_v2.py gate OUT --poss-dir DIR --raw DIR --adj-prior DIR
     uv run --frozen python tools/fit_box_prior_v2.py report OUT --oracle CSV --impact-dir DIR
     uv run --frozen python tools/fit_box_prior_v2.py panel OUT --league wnba --poss-dir DIR --raw DIR  # etc.
+    uv run --frozen python tools/fit_box_prior_v2.py prior FREE --height-free  # FREE holds the panel's files
 """
 
 from __future__ import annotations
@@ -59,7 +65,9 @@ import polars as pl
 from sklearn.model_selection import GroupKFold
 
 from sportsdataverse.nba.nba_adj_rapm import ADJ_RAPM_PENALTY, ADJ_RAPM_PRIOR_SCALE, _fit_prior_ridge
+from sportsdataverse.nba._joint_impact_build import BODY_FEATURES
 from sportsdataverse.nba.nba_box_prior import (
+    BOX_PRIOR_FEATURES,
     BOX_PRIOR_PAD_POSS,
     BoxPriorModel,
     apply_box_prior,
@@ -94,6 +102,8 @@ LEAGUES = {
 #: The league this run fits, set once by ``--league`` (ponytail: a module global; pass a League through if two
 #: leagues ever run in one process). ``tools/fit_current_impact.py`` sets it the same way.
 LG = LEAGUES["nba"]
+#: ``--height-free``, set once like :data:`LG`: the prior reads nobody's listed height or position. Off by default.
+HEIGHT_FREE = False
 
 #: Complete regular seasons (fit 2026-11-10): the career target's span and the priors fit. 2026-27 is in
 #: progress and its player game logs are not in the raw store yet, so its prior is a publish-time follow-up.
@@ -233,6 +243,26 @@ def _load_model(f: Path) -> BoxPriorModel:
     )  # fmt: skip
 
 
+def _features() -> list[str] | None:
+    """The prior's inputs: every one by default, all but :data:`BODY_FEATURES` with ``--height-free``."""
+    return [f for f in BOX_PRIOR_FEATURES if f not in BODY_FEATURES] if HEIGHT_FREE else None
+
+
+def _same_kind(model: BoxPriorModel, f: Path) -> BoxPriorModel:
+    """``model`` (read from ``f``), or stop: a folder holds models with height or without it, never both."""
+    reads_body = any(n in BODY_FEATURES for n in model.feature_names)
+    if reads_body == HEIGHT_FREE:
+        has, want = ("reads", "without") if reads_body else ("does not read", "with")
+        raise SystemExit(f"{f} {has} height and position, and this run is {want} --height-free: use another OUT")
+    return model
+
+
+def _one_kind(out: Path) -> None:
+    """Stop before anything is written when OUT holds a model of the other kind, whatever else is there."""
+    for f in sorted(out.glob("model_*.npz")):
+        _same_kind(_load_model(f), f)
+
+
 def _prior_for(
     s: int, grams: dict[int, SeasonGram], ages: pl.DataFrame, feats: dict[int, pl.DataFrame]
 ) -> tuple[BoxPriorModel, list[int]]:
@@ -246,10 +276,11 @@ def _prior_for(
     pan = pl.concat([feats[t] for t in train]).join(
         target.select("player_id", "season", "o_target", "d_target"), on=["player_id", "season"], how="inner"
     )
-    return train_box_prior(pan, season=s), train
+    return train_box_prior(pan, season=s, features=_features()), train
 
 
 def prior(out: Path) -> None:
+    _one_kind(out)
     grams = {s: _gram(out, s) for s in COMPLETE}
     ages = pl.read_parquet(out / "ages.parquet")
     feats = {s: pl.read_parquet(out / f"feat_{s}.parquet") for s in SEASONS}
@@ -263,6 +294,8 @@ def prior(out: Path) -> None:
             continue
         t0 = time.time()
         model, train = _prior_for(s, grams, ages, feats)
+        for stale in (out / f"gate_{s}.parquet", out / f"rating_{s}.parquet"):
+            stale.unlink(missing_ok=True)  # scored with the model this one replaces
         _save_model(model, f_m)
         apply_box_prior(feats[s], model).join(
             feats[s].select("player_id", "poss", "def_poss"), on="player_id"
@@ -370,6 +403,7 @@ def _split_inputs(
 
 
 def gate(out: Path, poss_dir: str | None, raw: str, adj_dir: str | None) -> None:
+    _one_kind(out)
     static = pl.read_parquet(out / "static.parquet")
     ages = pl.read_parquet(out / "ages.parquet")
     for s in GATE_SEASONS:
@@ -454,10 +488,15 @@ def league_record() -> dict:
         "league_id": LG.league_id,
         "pad_poss": LG.pad_poss,
         "rapm_penalty": RAPM_PENALTY[LG.league_id],
+        **({"height_free": True} if HEIGHT_FREE else {}),
     }
 
 
 def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
+    _one_kind(out)  # the report names the kind of prior it read
+    missing = [s for s in GATE_SEASONS if not (out / f"model_{s}.npz").exists()]
+    if missing:
+        raise SystemExit(f"{out} has no model for {missing}: the report cannot say which prior its gate read")
     g = pl.concat([pl.read_parquet(out / f"gate_{s}.parquet") for s in GATE_SEASONS], how="diagonal_relaxed")
     g.write_parquet(out / "gate.parquet")
     res: dict = {"league": league_record()}
@@ -540,9 +579,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--adj-prior", default=None)
     ap.add_argument("--oracle", default=None)
     ap.add_argument("--impact-dir", default=None)
+    ap.add_argument("--height-free", action="store_true", help="fit the prior without listed height and position")
     a = ap.parse_args(argv)
-    global LG
+    global LG, HEIGHT_FREE
     LG = LEAGUES[a.league]
+    HEIGHT_FREE = a.height_free
     if a.oracle and LG.name != "nba":
         raise SystemExit("--oracle compares against NBA player_impact files: NBA only")
     a.raw = a.raw or LG.raw
