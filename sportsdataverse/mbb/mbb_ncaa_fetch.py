@@ -767,15 +767,16 @@ def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> tuple[int, str]:
         if isinstance(exc, _TermsAcceptError) or not _retryable_transport_error(exc):
             raise
         raise _TermsAcceptError(f"stats.ncaa.org terms acceptance failed: {url}: {exc}") from exc
-    body = None
     if landed is not None and landed.url == url:
         try:
-            body = landed.text()
+            status, text = _response(landed.status, landed.text(), url)
         except Exception as exc:
             if not _browser_error(exc) or _LOST_BODY not in str(exc):
                 raise
             logger.debug("the browser dropped the accepted page's body, asking again")  # one more of the 3 views
-    status, text = _fetch_in_page(page, url) if body is None else _response(landed.status, body, url)
+            status, text = _fetch_in_page(page, url)
+    else:
+        status, text = _fetch_in_page(page, url)
     if _is_terms_gate(text):
         raise _TermsRefusedError(f"stats.ncaa.org terms gate not accepted: {url}")
     return status, text
