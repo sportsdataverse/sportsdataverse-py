@@ -257,6 +257,12 @@ def _same_kind(model: BoxPriorModel, f: Path) -> BoxPriorModel:
     return model
 
 
+def _one_kind(out: Path) -> None:
+    """Stop before anything is written when OUT holds a model of the other kind, whatever else is there."""
+    for f in sorted(out.glob("model_*.npz")):
+        _same_kind(_load_model(f), f)
+
+
 def _prior_for(
     s: int, grams: dict[int, SeasonGram], ages: pl.DataFrame, feats: dict[int, pl.DataFrame]
 ) -> tuple[BoxPriorModel, list[int]]:
@@ -274,6 +280,7 @@ def _prior_for(
 
 
 def prior(out: Path) -> None:
+    _one_kind(out)
     grams = {s: _gram(out, s) for s in COMPLETE}
     ages = pl.read_parquet(out / "ages.parquet")
     feats = {s: pl.read_parquet(out / f"feat_{s}.parquet") for s in SEASONS}
@@ -284,10 +291,11 @@ def prior(out: Path) -> None:
     for s in SEASONS:
         f_m, f_p = out / f"model_{s}.npz", out / f"prior_{s}.parquet"
         if f_m.exists() and f_p.exists():
-            _same_kind(_load_model(f_m), f_m)
             continue
         t0 = time.time()
         model, train = _prior_for(s, grams, ages, feats)
+        for stale in (out / f"gate_{s}.parquet", out / f"rating_{s}.parquet"):
+            stale.unlink(missing_ok=True)  # scored with the model this one replaces
         _save_model(model, f_m)
         apply_box_prior(feats[s], model).join(
             feats[s].select("player_id", "poss", "def_poss"), on="player_id"
@@ -395,6 +403,7 @@ def _split_inputs(
 
 
 def gate(out: Path, poss_dir: str | None, raw: str, adj_dir: str | None) -> None:
+    _one_kind(out)
     static = pl.read_parquet(out / "static.parquet")
     ages = pl.read_parquet(out / "ages.parquet")
     for s in GATE_SEASONS:
@@ -405,7 +414,7 @@ def gate(out: Path, poss_dir: str | None, raw: str, adj_dir: str | None) -> None
         poss = _poss(s, poss_dir)
         pl_logs, tm_logs = _logs(s, raw)
         bio = ages.filter(pl.col("season") == s).join(static, on="player_id", how="left")
-        model = _same_kind(_load_model(out / f"model_{s}.npz"), out / f"model_{s}.npz")
+        model = _load_model(out / f"model_{s}.npz")
         adj_prior = _prior_dict(pl.read_parquet(f"{adj_dir}/{LG.name}_{s - 1}_prior_next.parquet")) if adj_dir else None
         full_prior = _prior_dict(pl.read_parquet(out / f"prior_{s}.parquet"))
         nba_reml_rapm(poss, full_prior, penalty="reml").with_columns(pl.lit(s, pl.Int64).alias("season")).write_parquet(
@@ -484,10 +493,12 @@ def league_record() -> dict:
 
 
 def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
+    _one_kind(out)  # the report names the kind of prior it read
+    missing = [s for s in GATE_SEASONS if not (out / f"model_{s}.npz").exists()]
+    if missing:
+        raise SystemExit(f"{out} has no model for {missing}: the report cannot say which prior its gate read")
     g = pl.concat([pl.read_parquet(out / f"gate_{s}.parquet") for s in GATE_SEASONS], how="diagonal_relaxed")
     g.write_parquet(out / "gate.parquet")
-    first = out / f"model_{GATE_SEASONS[0]}.npz"
-    _same_kind(_load_model(first), first)  # the report names the kind of prior it read
     res: dict = {"league": league_record()}
     for kind, filt in (("heldout", pl.col("split").str.starts_with("fold")), ("chrono", pl.col("split") == "chrono")):
         per = (

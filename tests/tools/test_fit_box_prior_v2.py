@@ -272,3 +272,14 @@ def test_a_folder_holds_one_kind_of_prior(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(fit, "HEIGHT_FREE", False)
     with pytest.raises(SystemExit, match="use another OUT"):
         fit._same_kind(fit._load_model(f), f)
+    # Every stage checks the whole folder before it reads or writes anything else: a model without its prior
+    # file, or with its gate files already written, is still found, and nothing is overwritten.
+    before = f.read_bytes()
+    for stage in (
+        lambda: fit.prior(tmp_path),
+        lambda: fit.gate(tmp_path, None, "unused", None),
+        lambda: fit.report(tmp_path, None, None),
+    ):
+        with pytest.raises(SystemExit, match="use another OUT"):
+            stage()
+    assert f.read_bytes() == before and sorted(p.name for p in tmp_path.iterdir()) == [f.name]
