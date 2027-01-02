@@ -20,6 +20,8 @@ _FBS = "rankings?academic_year=2026&division=11&sport_code=MFB"
 _LIST = "rankings/national_ranking?academic_year=2026.0&division=1.0&ranking_period=166.0&sport_code=MBB&stat_seq=168.0"
 _STATS = "teams/605989/season_to_date_stats"
 _PASSING = f"{_STATS}?year_stat_category_id=15769"
+_TEAM_LIST = "team/inst_team_list?academic_year=2026&conf_id=-1&division=2&sport_code=MBB"
+_DII_INDEX = "selection_rankings/season_divisions/18705/nitty_gritties"  # MBB D-II 2025-26
 _FILLER = "<!-- site chrome -->" * 600
 #: What tells the kinds apart, copied from a real page of each (2026-12-21/22); ``{0}`` is the path's first group. The
 #: team sheet's line is rebuilt from its id: four real sheets passed live that day, none was kept.
@@ -36,6 +38,16 @@ _REAL = {
         '<option value="{2}" selected ><input id="sport_year_div_stat_seq" type="hidden" name="stat_seq" value="{4}">'
         '<table id="rankings_table"><th width="5%" align="left">Rank</th>'
     ),
+    r"team/inst_team_list\?academic_year=(\d+)&conf_id=(-?\d+)&division=(\d+)&sport_code=(\w+)": (
+        '<input id="params_form_sport_code" type="hidden" name="sport_code" value="{3}">'
+        '<input id="params_form_academic_year" type="hidden" name="academic_year" value="{0}">'
+        '<input id="params_form_division" type="hidden" name="division" value="{2}">'
+        '<input id="params_form_conf_id" type="hidden" name="conf_id" value="{1}"><a href="/teams/610077">AUM</a>'
+    ),
+    r"teams/(\d+)": '<option selected="selected" value="{0}">2025-26</option>'
+    '<a class="nav-link active" href="/teams/{0}">Schedule/Results</a><a class="nav-link" href="/teams/{0}/roster">Roster</a>',
+    r"teams/(\d+)/roster": '<option selected="selected" value="{0}">2025-26</option>'
+    '<a class="nav-link" href="/teams/{0}">Schedule/Results</a><div id="team_{0}_rosters_form">',
     r"people/\d+\?sport_code=\w+": '<div class="card-header">Baseball Head Coaching Positions</div>'
     '<table id="coach_history_data_table" class="mytbl dataTable">',
     r"teams/(\d+)/season_to_date_stats": '<option selected="selected" value="{0}">2025-26</option>'
@@ -175,6 +187,30 @@ def test_the_team_set_follows_coaches_lists_and_stat_categories(tmp_path):
     assert site.closed == 2
 
 
+def _division() -> dict:
+    """One D-II season from its team list: one conference, one team with its roster, its school and that one's coach."""
+    conference, rankings = _TEAM_LIST.replace("=-1", "=828"), _RANKINGS.replace("division=1", "division=2")
+    menu = '<a href="javascript:changeConference(-1);">ALL</a><a href="javascript:changeConference(828);">CCAA</a>'
+    team, listed = "teams/610077", _LIST.replace("=1.0", "=2.0")
+    school = '<a href="/teams/history/MBB/9">h</a><a href="/teams/history/WBB/8">another sport</a>'
+    return {
+        _TEAM_LIST: _page(_TEAM_LIST, menu),
+        conference: _page(conference, menu),
+        team: _page(team, school),
+        f"{team}/roster": _page(f"{team}/roster", school),
+        f"{team}/season_to_date_stats": f"<html>{_FILLER}{_SCOREBOARD}</html>",  # the site has none
+        "teams/history/MBB/9": _page("teams/history/MBB/9", '<a href="/people/5">c</a>'),
+        "teams/coaches_summary/MBB/9": _page("teams/coaches_summary/MBB/9"),
+        "people/5?sport_code=MBB": _page("people/5?sport_code=MBB"),
+        rankings: _page(
+            rankings, f'<a href="/{listed.replace("&", "&amp;")}">A</a><a href="/reports/attendance?id=5">a</a>'
+        ),
+        listed: _page(listed),
+        "reports/attendance?id=5": _page("reports/attendance?id=5"),
+        _DII_INDEX: _page(_DII_INDEX),
+    }
+
+
 def test_a_school_only_a_national_list_names_is_captured_too(tmp_path):
     """As of the final statistics, which are not always the period a rankings page opens on (MBB 2018)."""
     rankings, final = (
@@ -299,6 +335,11 @@ _SAMPLES = [
     *(f"people/44632?sport_code={sport}" for sport in ("WBB", "MBA", "MFB")),
     *(path.replace("605989", "62686") for path in (_STATS, _PASSING)),
     *("players/9323683", "players/9040723"),
+    *("teams/609992", "teams/45147", "teams/609992/roster", "teams/45147/roster"),
+    *(
+        _TEAM_LIST,
+        *(_TEAM_LIST.replace(a, b) for a, b in (("2026", "2002"), ("=-1", "=828"), ("n=2", "n=3"), ("MBB", "WBB"))),
+    ),
 ]
 
 
@@ -573,6 +614,28 @@ def test_the_cli_captures_the_team_set(cli, capsys, tmp_path):
     P._main([*args, "--set", "teams"])
     assert sorted(site.asked) == sorted(site.pages)
     assert capsys.readouterr().out.rstrip().endswith("sport=MBB orgs=1 remaining=0")
+
+
+def test_the_cli_captures_a_division_from_the_sites_own_team_list(cli, capsys, tmp_path):
+    site, args = cli
+    site.pages = _division()
+    args = [a for a in args if a not in ("--schedule-html", str(tmp_path / "html"))]
+    P._main([*args, "--set", "division", "--division", "2"])
+    assert sorted(site.asked) == sorted(site.pages)
+    assert capsys.readouterr().out.rstrip().endswith("remaining=0")
+
+
+@pytest.mark.parametrize("extra", [["--set", "division"], ["--division", "2"], ["--set", "teams", "--division", "2"]])
+def test_the_cli_refuses_half_a_division_request(cli, extra):
+    with pytest.raises(SystemExit):  # the other sets would silently capture Division I
+        P._main([*cli[1], *extra])
+    assert not cli[0].asked
+
+
+def test_the_cli_needs_schedule_pages_for_the_other_sets(cli, capsys):
+    with pytest.raises(SystemExit):
+        P._main([a for a in cli[1] if a != "--schedule-html" and not a.endswith("/html")])
+    assert "--schedule-html" in capsys.readouterr().err
 
 
 def test_the_cli_captures_one_page_a_player(cli, capsys, tmp_path, monkeypatch):
