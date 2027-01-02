@@ -109,16 +109,18 @@ def side_forecasts(season: int, rated: dict[int, Any], box: pl.DataFrame, p: Joi
     return both.select("player_id", "forecast", o=(pl.col("forecast") + lean) / 2, d=(pl.col("forecast") - lean) / 2)
 
 
-def misses(job: tuple[int, tuple[float, float], int, int]) -> dict[int, dict[str, np.ndarray]]:
+def misses(
+    job: tuple[int, tuple[float, float], int, int], using: tuple[JointImpactParams, np.ndarray] | None = None
+) -> dict[int, dict[str, np.ndarray]]:
     """What the forecasts miss by, by predicted season: each side, and the margin with and without luck.
 
     The job is the anchor whose settings are used, the points per inch on offense and defense, and the first and last
-    season forecast from.
+    season forecast from. ``using`` has other settings and box amounts than the anchor's.
     """
     data = es._DATA
     assert data is not None
     anchor, (offense, defense), first, last = job
-    p, x = settings(data.league, anchor)
+    p, x = using or settings(data.league, anchor)
     box = lean_by_height(data.box(x), data.players, {"o": offense, "d": defense}, es.LEAGUES[data.league])
     rated, out = data.rate(x, last, box, p), {}
     for s in range(first, last + 1):

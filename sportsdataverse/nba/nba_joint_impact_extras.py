@@ -285,6 +285,23 @@ def preseason_forecast(
     eq = possessions if isinstance(possessions, _Equations) else _equations(possessions)
     if eq is None or not p.preseason_share or forecast.is_empty():
         return forecast
+    gain = _preseason_gain(forecast, state, eq, ages, p, players)
+    return (
+        forecast.join(gain, on="player_id", how="left", maintain_order="left")
+        .with_columns(forecast=pl.col("forecast") + (pl.col("_o_gain") + pl.col("_d_gain")).fill_null(0.0))
+        .drop("_o_gain", "_d_gain")
+    )
+
+
+def _preseason_gain(
+    forecast: pl.DataFrame,
+    state: pl.DataFrame,
+    eq: _Equations,
+    ages: pl.DataFrame,
+    p: JointImpactParams,
+    players: pl.DataFrame | None,
+) -> pl.DataFrame:
+    """``(player_id, _o_gain, _d_gain)``: how far the preseason's lineups move each player on either side."""
     season, n = int(forecast["season"][0]), len(eq.pids)
     ahead = _roll(state.drop("league_id", strict=False), season, p, _moved(players, season, p))
     belief = _enter(ahead, eq.pids, eq.counts[:n] + eq.counts[n:], season, ages, p, players)
@@ -300,9 +317,4 @@ def preseason_forecast(
     left = gram * var[None, :]
     left[np.diag_indices_from(left)] += variance * p.noise_scale
     moved = var * np.linalg.solve(left, rhs - gram @ mean)
-    gain = pl.DataFrame({"player_id": eq.pids, "_gain": moved[:n] + moved[n:]})
-    return (
-        forecast.join(gain, on="player_id", how="left", maintain_order="left")
-        .with_columns(forecast=pl.col("forecast") + pl.col("_gain").fill_null(0.0))
-        .drop("_gain")
-    )
+    return pl.DataFrame({"player_id": eq.pids, "_o_gain": moved[:n], "_d_gain": moved[n:]})

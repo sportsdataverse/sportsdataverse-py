@@ -86,6 +86,14 @@ With the further steps of :data:`MORE` in as well and the four of :data:`NO_USE`
   side's points are then predicted better, -0.13 (-0.22 to -0.06), 13 of 16 seasons, and the margin no worse. The WNBA's
   amount came out at nothing and is not used.
 
+Fitted to next season's lineups as well (``margin_lineup.py``), which is what ``pack`` rates the NBA with. Against the
+settings above, height in both:
+
+* The next season's lineups are predicted better: -1.04 (-1.25 to -0.83), 19 of 19 seasons, and -0.60 (-0.74 to -0.46),
+  19, over the possessions while the game was undecided. Both in squared points per 100 possessions.
+* Margins are level, so this is **no gain on margins**: -0.11 (-0.38 to 0.15), 12 as played; -0.03 (-0.25 to 0.19), 9
+  without the luck; 0.01 (-0.14 to 0.16), 8 by side.
+
 For the WNBA only the steps of :data:`WNBA_USES` are in. Against its ``JOINT_IMPACT_PARAMS``: -0.98 (-2.36 to 0.37),
 12 of 19; -0.43 (-1.50 to 0.62), 11. So it is better on average and **not shown** to be better, and the steps were picked
 on these same seasons.
@@ -583,6 +591,9 @@ def one_more_box(job: tuple[Paths, int]) -> int:
 class Steps(Data):
     """Every season's equations, box priors and next season's games."""
 
+    #: What :meth:`box` adds for every inch of height; ``margin_lineup.py`` sets it.
+    per_inch: dict[str, float] = {}
+
     def __init__(self, at: Paths) -> None:
         self.league = at.league
         self.ages = pl.read_parquet(at.panel / "ages.parquet").select("player_id", "season", "age")
@@ -662,7 +673,8 @@ class Steps(Data):
     def box(self, x: np.ndarray) -> pl.DataFrame:
         """The season's box priors and next season's, with the amounts of ``x``."""
         plain = self.impact.select("player_id", "season", *SIDES)
-        return box_with_steps(plain, self.boxes, {n: float(x[AT[n]]) for n in BOXES})
+        box = box_with_steps(plain, self.boxes, {n: float(x[AT[n]]) for n in BOXES})
+        return lean_by_height(box, self.players, self.per_inch, LEAGUES[self.league])
 
     def rate(
         self, x: np.ndarray, last: int, box: pl.DataFrame | None = None, p: JointImpactParams | None = None
@@ -1074,11 +1086,21 @@ def run_fit(at: Paths, workers: int, more: bool) -> None:
     print("done", round(time.time() - t0), flush=True)
 
 
-def _settled(league: str) -> tuple[JointImpactParams, dict[str, float], dict[str, float]]:
-    """The settings, the box amounts and the blend in the result file of the ``more`` stage."""
-    found = json.loads((HERE / f"result_{league}_more_steps.json").read_text(encoding="utf-8"))
+def _settled(league: str) -> tuple[JointImpactParams, dict[str, float], dict[str, float], dict[str, float]]:
+    """The settings, the box amounts, the blend and the points per inch a league is rated with.
+
+    They are those of ``margin_lineup.py`` where its rule let them in, else of the ``more`` stage and ``height.py``.
+    """
+
+    def saved(stage: str) -> dict[str, Any]:
+        path = HERE / f"result_{league}_{stage}.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+    found = saved("margin_lineup")
+    if not found.get("used"):
+        found = saved("more_steps") | {"per_inch": saved("height")["per_inch"]}
     amounts = {n: v for n, v in found["box_amounts"].items() if n in BOXES and v}
-    return JointImpactParams(**found["settings"]), amounts, found["blend"]
+    return JointImpactParams(**found["settings"]), amounts, found["blend"], found["per_inch"]
 
 
 def _combiner(at: Paths, kind: str, learned: int) -> Any:
@@ -1120,7 +1142,7 @@ def pack(at: Paths, season: int, learned: int) -> None:
         season: The season to rate; every season before it has to be in ``SEASONS``.
         learned: The season the per-stat forecasts are fitted for, ``season`` unless an older fit is asked for.
     """
-    p, amounts, blend = _settled(at.league)
+    p, amounts, blend, lean = _settled(at.league)
     if "trees" in amounts:
         raise ValueError("a pack has no trees: fit with them in NO_USE")
     _open(at)
@@ -1129,7 +1151,6 @@ def pack(at: Paths, season: int, learned: int) -> None:
     x = np.zeros(len(ALL))
     for n, v in amounts.items():
         x[AT[n]] = v
-    lean = json.loads((HERE / f"result_{at.league}_height.json").read_text(encoding="utf-8"))["per_inch"]
     box, past = lean_by_height(data.box(x), data.players, lean, LEAGUES[at.league]), [s for s in SEASONS if s < season]
     rated = data.rate(x, season - 1, box, p)
     grams = _without_luck(at, past)

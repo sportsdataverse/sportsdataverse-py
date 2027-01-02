@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -170,6 +171,34 @@ def test_height_is_used_only_by_its_rule(league: str) -> None:
         text = " ".join(every_step.__doc__.split())
         assert f"{saved['per_inch']['d']:.2f} points per inch" in text
         assert _said(scores["side"]) in text
+
+
+def test_the_margin_and_lineup_settings_are_used_only_by_their_rule() -> None:
+    """What the NBA is rated with is the saved fit, and the fit is in by the rule written in its script."""
+    saved = json.loads((Path(ft.__file__).parent / "result_nba_margin_lineup.json").read_text(encoding="utf-8"))
+    scores = saved["minus_every_step_with_height"]
+    level = max(scores[k]["delta_mse"] for k in ("margin", "luck_free", "side")) <= 0.05
+    better = all(scores[k]["interval"][1] < 0 for k in ("lineups", "lineups_undecided"))
+    assert saved["used"] is (level and better and scores["lineups"]["seasons_better"] >= 13) is True
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    unused = {*every_step.LEFT_OUT, *every_step.NO_USE["nba"]}
+    assert not any((saved["box_amounts"] | saved["settings"]).get(n) for n in unused)
+    p, amounts, blend, per_inch = every_step._settled("nba")
+    assert dataclasses.asdict(p) == saved["settings"]
+    assert amounts == {n: v for n, v in saved["box_amounts"].items() if v}
+    assert (blend, per_inch) == (saved["blend"], saved["per_inch"])
+    assert per_inch["o"] == 0.0 < per_inch["d"]
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split("Fitted to next season's lineups as well")[1].split())
+    for kind in ("margin", "luck_free", "side", "lineups"):
+        assert _said(scores[kind]) in text
+
+
+def test_the_wnba_is_rated_with_the_further_steps() -> None:
+    saved = json.loads((Path(ft.__file__).parent / "result_wnba_more_steps.json").read_text(encoding="utf-8"))
+    p, _, blend, per_inch = every_step._settled("wnba")
+    assert dataclasses.asdict(p) == saved["settings"]
+    assert blend == saved["blend"] and per_inch == {"o": 0.0, "d": 0.0}
 
 
 def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
