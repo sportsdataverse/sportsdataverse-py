@@ -1811,7 +1811,7 @@ def load_wbb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
     Dataset page: https://github.com/sportsdataverse/wehoop-wbb-data/blob/main/docs/datasets/schedule_crosswalk.md
 
     Args:
-        seasons: an int or iterable of seasons (>= 2021).
+        seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1836,7 +1836,7 @@ def load_wbb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
         |match_confidence  |Float64 |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2021.
+        SeasonNotFoundError: if a requested season is below 2015.
 
     Example:
         Quick start::
@@ -1845,8 +1845,8 @@ def load_wbb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2021:
-            raise SeasonNotFoundError("season cannot be less than 2021")
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_crosswalk/wbb_schedule_crosswalk_{season}.parquet"
         )
