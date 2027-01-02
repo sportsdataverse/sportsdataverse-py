@@ -2,9 +2,12 @@
 
 Model ④ of the MBB/WBB player-value spine. The transfer cohort is detected
 from roster discontinuity (same player, different team in consecutive
-seasons); each transfer's post-move ``box_bpm`` is projected from
-pre-transfer production only (the as-of boundary: nothing from the
-destination season enters the features).
+seasons). ``box_bpm`` is a team's level (its adjusted efficiency over five)
+plus the player's own part (how he compares with his teammates), so a move to
+a better team raises it by itself. The projection keeps the two apart: the
+player's own part and his new team's level, each from his own part, his old
+team's level and the new team's rating the season before the move. Nothing
+from the destination season enters the features (the as-of boundary).
 """
 
 from __future__ import annotations
@@ -20,8 +23,12 @@ from sportsdataverse.mbb.mbb_player_value_constants import (
     get_player_value_constants,
     load_artifact,
 )
+from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
 
 __all__ = ["mbb_transfer_projection", "transfer_cohort"]
+
+#: A rated team, as in the WAR table: the ratings also list every non-Division I opponent.
+_MIN_TEAM_GAMES = 10
 
 _SCHEMA = {
     "player_id": pl.Utf8,
@@ -32,6 +39,10 @@ _SCHEMA = {
     "pre_box_bpm": pl.Float64,
     "proj_box_bpm": pl.Float64,
     "proj_delta": pl.Float64,
+    "pre_own_bpm": pl.Float64,
+    "pre_team_bpm": pl.Float64,
+    "proj_own_bpm": pl.Float64,
+    "proj_team_bpm": pl.Float64,
 }
 
 
@@ -80,6 +91,30 @@ def transfer_cohort(rosters: pl.DataFrame, *, max_gap: int = 0) -> pl.DataFrame:
     )
 
 
+def _split_team_level(bpm: pl.DataFrame) -> pl.DataFrame:
+    """Add ``team_bpm`` (the team's minute-weighted mean ``box_bpm``) and ``own_bpm`` (the rest).
+
+    ``bpm`` holds the qualified players only, whose mean is the team's adjusted efficiency over five.
+    """
+    by = ["season", "team_id"]
+    level = (pl.col("box_bpm") * pl.col("min")).sum().over(by) / pl.col("min").sum().over(by)
+    return bpm.with_columns(level.alias("team_bpm")).with_columns(
+        (pl.col("box_bpm") - pl.col("team_bpm")).alias("own_bpm")
+    )
+
+
+def _team_net(ratings: pl.DataFrame) -> pl.DataFrame:
+    """``season, team_id, team_net``: net efficiency against the mean of the season's rated teams."""
+    rated = ratings.filter(pl.col("games") >= _MIN_TEAM_GAMES).with_columns(
+        pl.col("season").cast(pl.Int64),
+        pl.col("team_id").cast(pl.Utf8),
+        (pl.col("adj_o") - pl.col("adj_d")).alias("team_net"),
+    )
+    return rated.select(
+        "season", "team_id", (pl.col("team_net") - pl.col("team_net").mean().over("season")).alias("team_net")
+    )
+
+
 @overload
 def mbb_transfer_projection(
     seasons: int | list[int],
@@ -111,9 +146,15 @@ def mbb_transfer_projection(
     (the roster release under-reports moves ~70x, so production is the
     cohort source of record; bench-riders pre-move are excluded, which is
     fine because they carry no pre production to project from). Joins each
-    player's pre-transfer (from-season) ``box_bpm`` and scores the bundled
-    ridge. ``proj_delta = proj_box_bpm - pre_box_bpm`` (the expected
-    move-related change; typically shrinks stars toward the mean).
+    player's pre-transfer (from-season) ``box_bpm``, split into his own part and
+    his team's level, and the new team's rating in that same season, and scores
+    the bundled ridge for both parts.
+
+    Read ``proj_own_bpm`` for the player and ``proj_team_bpm`` for the team he
+    joins. Their sum, ``proj_box_bpm``, rises when a player moves to a better
+    team even if he plays the same, so ``proj_delta`` is not his improvement:
+    ``proj_own_bpm - pre_own_bpm`` is, and it usually shrinks toward his
+    teammates.
 
     Args:
         seasons: Destination season(s), e.g. ``2026`` = arrived for 2025-26.
@@ -123,8 +164,12 @@ def mbb_transfer_projection(
     Returns:
         One row per transfer: ``player_id:Utf8, player, from_team_id:Utf8,
         to_team_id:Utf8, to_season:Int64, pre_box_bpm, proj_box_bpm,
-        proj_delta``. Transfers without a qualifying pre-season sample are
-        dropped. Empty input returns the schema with zero rows.
+        proj_delta`` (the last two for player and team together), then
+        ``pre_own_bpm, pre_team_bpm`` (they add up to ``pre_box_bpm``) and
+        ``proj_own_bpm, proj_team_bpm`` (they add up to ``proj_box_bpm``).
+        Transfers without a qualifying pre-season sample are dropped. A new
+        team without a rating the season before (new to Division I) gets the
+        artifact's low value. Empty input returns the schema with zero rows.
 
     Example:
         Quick start::
@@ -134,7 +179,7 @@ def mbb_transfer_projection(
 
         Pipeline next step (one line)::
 
-            proj.sort("proj_box_bpm", descending=True).head(15)
+            proj.sort("proj_own_bpm", descending=True).head(15)
 
     See Also:
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
@@ -150,7 +195,8 @@ def mbb_transfer_projection(
     if bpm.is_empty():
         out = pl.DataFrame(schema=_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
-    bpm = bpm.filter(pl.col("min") >= float(art.get("min_minutes", 150.0)))
+    qualified = (pl.col("min") >= float(art["min_minutes"])) & pl.col("box_bpm").is_not_null()
+    bpm = _split_team_level(bpm.filter(qualified))
     cohort = transfer_cohort(bpm.select("player_id", "team_id", "season")).filter(
         pl.col("to_season").is_in(seasons_list)
     )
@@ -158,28 +204,42 @@ def mbb_transfer_projection(
         out = pl.DataFrame(schema=_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    pre = bpm
-    assert cohort.schema["player_id"] == pre.schema["player_id"] == pl.Utf8
+    net = _team_net(mbb_team_ratings(sorted({t - 1 for t in seasons_list}), league=league))
+    assert cohort.schema["player_id"] == bpm.schema["player_id"] == pl.Utf8
+    assert cohort.schema["to_team_id"] == net.schema["team_id"] == pl.Utf8
     j = cohort.join(
-        pre.select(
+        bpm.select(
             "player_id",
             "player",
             pl.col("season").alias("from_season"),
             pl.col("team_id").alias("from_team_id"),
             pl.col("box_bpm").alias("pre_box_bpm"),
+            pl.col("own_bpm").alias("pre_own_bpm"),
+            pl.col("team_bpm").alias("pre_team_bpm"),
         ),
         on=["player_id", "from_season", "from_team_id"],
         how="inner",
+    ).join(
+        net.select(
+            pl.col("season").alias("from_season"),
+            pl.col("team_id").alias("to_team_id"),
+            pl.col("team_net").alias("to_team_net"),
+        ),
+        on=["from_season", "to_team_id"],
+        how="left",
     )
     if j.is_empty():
         out = pl.DataFrame(schema=_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    X = j.select(art["feature_cols"]).to_numpy()
-    coef = np.asarray(art["coef"], dtype=float)
-    proj = np.hstack([np.ones((len(X), 1)), X]) @ coef
+    X = j.with_columns(pl.col("to_team_net").fill_null(float(art["to_team_net_fill"]))).select(art["feature_cols"])
+    design = np.hstack([np.ones((j.height, 1)), X.to_numpy()])
+    own, team = (design @ np.asarray(art[c], dtype=float) for c in ("coef_own", "coef_team"))
     out = (
-        j.with_columns(pl.Series("proj_box_bpm", proj, dtype=pl.Float64))
+        j.with_columns(
+            pl.Series("proj_own_bpm", own, dtype=pl.Float64), pl.Series("proj_team_bpm", team, dtype=pl.Float64)
+        )
+        .with_columns((pl.col("proj_own_bpm") + pl.col("proj_team_bpm")).alias("proj_box_bpm"))
         .with_columns((pl.col("proj_box_bpm") - pl.col("pre_box_bpm")).alias("proj_delta"))
         .select(list(_SCHEMA))
         .sort("to_season", "proj_box_bpm", descending=[False, True])
