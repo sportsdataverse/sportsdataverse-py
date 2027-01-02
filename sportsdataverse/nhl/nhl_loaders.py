@@ -77,6 +77,7 @@ __all__ = [
     "load_nhl_player_props",
     "load_nhl_goalie_gsax",
     "load_nhl_game_predictions",
+    "load_minor_hockey_transactions",
 ]
 
 
@@ -4102,4 +4103,71 @@ def load_nhl_game_predictions(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_nhl_game_predictions")
     )
     out = _type_untyped("loader_schemas:load_nhl_game_predictions", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_minor_hockey_transactions(seasons, return_as_pandas: bool = False):
+    """Load minor_hockey_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/minor_hockey_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name         |type   |
+        |:----------------|:------|
+        |season           |Int32  |
+        |league           |String |
+        |transaction_date |Date   |
+        |transaction_time |String |
+        |timezone         |String |
+        |action           |String |
+        |transaction_type |String |
+        |description      |String |
+        |player_id        |Int32  |
+        |player_name      |String |
+        |position         |String |
+        |team_id          |Int32  |
+        |team_name        |String |
+        |team_code        |String |
+        |other_team       |String |
+
+    Note:
+        AHL, ECHL and SPHL moves: recalls, loans, reassignments, signings, releases and injured reserve, one row per player, club and move, so a move between two clubs of a league is two rows. The leagues serve only their latest 50 rows, so the table starts on December 26, 2026 (SPHL), December 28 (ECHL) and December 29 (AHL) and grows from there. A row first seen outside the latest 20 has no transaction_type, transaction_time, timezone or other_team. A few dates are mistyped at the source, one of them a year ahead. Updated four times a day by fastRhockey-nhl-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_minor_hockey_transactions(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/minor_hockey_transactions/minor_hockey_transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_minor_hockey_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_minor_hockey_transactions")
+    )
+    out = _type_untyped("loader_schemas:load_minor_hockey_transactions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

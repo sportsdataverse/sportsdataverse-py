@@ -876,6 +876,9 @@
   "mbb_ratings_2006.parquet",
   "mbb_ratings_2027.parquet"
  ],
+ "minor_hockey_transactions": [
+  "minor_hockey_transactions_2027.parquet"
+ ],
  "mlb_fielding_models": [
   "mlb_catcher_framing_2015.parquet",
   "mlb_catcher_framing_2026.parquet",
@@ -1101,6 +1104,10 @@
  "mlb_statcast": [
   "mlb_statcast_2015.parquet",
   "mlb_statcast_2026.parquet"
+ ],
+ "mlb_transactions": [
+  "mlb_transactions_2001.parquet",
+  "mlb_transactions_2027.parquet"
  ],
  "nba_crosswalk": [
   "nba_player_crosswalk_2002.parquet",
@@ -1577,6 +1584,10 @@
   "team_strength_1997.parquet",
   "team_strength_2027.parquet"
  ],
+ "nba_stats_transactions": [
+  "nba_transactions_2016.parquet",
+  "nba_transactions_2027.parquet"
+ ],
  "nba_stats_zone_defense": [
   "zone_defense_2026.parquet",
   "zone_defense_2027.parquet"
@@ -1584,6 +1595,14 @@
  "nba_tracking_value": [
   "nba_tracking_value_2014.parquet",
   "nba_tracking_value_2027.parquet"
+ ],
+ "nbagl_stats_referee_assignments": [
+  "nbagl_referee_assignments_2018.parquet",
+  "nbagl_referee_assignments_2027.parquet"
+ ],
+ "nbagl_stats_transactions": [
+  "nbagl_transactions_2022.parquet",
+  "nbagl_transactions_2027.parquet"
  ],
  "ncaa_baseball_games": [
   "ncaa_baseball_games_2012.parquet",
@@ -1835,6 +1854,10 @@
   "nfl_team_group_seasons_1970.parquet",
   "nfl_team_group_seasons_2026.parquet"
  ],
+ "nfl_injuries": [
+  "injuries_2009.parquet",
+  "injuries_2026.parquet"
+ ],
  "nfl_league_averages": [
   "league_averages_1999.parquet",
   "league_averages_2026.parquet"
@@ -1912,6 +1935,10 @@
  "nfl_ngs_teams": [
   "ngs_teams_2013.parquet",
   "ngs_teams_2026.parquet"
+ ],
+ "nfl_officials": [
+  "officials_1999.parquet",
+  "officials_2026.parquet"
  ],
  "nfl_paper_index_games": [
   "paper_index_games_2002.parquet",
@@ -2130,6 +2157,10 @@
   "goalie_box_2024.parquet",
   "goalie_box_2027.parquet"
  ],
+ "pwhl_injured_reserve": [
+  "injured_reserve_2024.parquet",
+  "injured_reserve_2027.parquet"
+ ],
  "pwhl_officials": [
   "officials_2024.parquet",
   "officials_2027.parquet"
@@ -2184,6 +2215,10 @@
  "pwhl_three_stars": [
   "three_stars_2024.parquet",
   "three_stars_2027.parquet"
+ ],
+ "pwhl_transactions": [
+  "transactions_2024.parquet",
+  "transactions_2027.parquet"
  ],
  "pwhl_upcoming_predictions": [
   "pwhl_upcoming_predictions_2027.parquet"
@@ -2283,6 +2318,9 @@
  "wnba_stats_gravity": [
   "gravity_2025.parquet",
   "gravity_2026.parquet"
+ ],
+ "wnba_stats_injury_report": [
+  "injury_report_2026.parquet"
  ],
  "wnba_stats_leaguedash": [
   "lineups_advanced_1997.parquet",
@@ -2385,6 +2423,10 @@
   "wnba_possessions_1997.parquet",
   "wnba_possessions_2026.parquet"
  ],
+ "wnba_stats_referee_assignments": [
+  "referee_assignments_2018.parquet",
+  "referee_assignments_2026.parquet"
+ ],
  "wnba_stats_rolling_windows": [
   "rolling_windows_1997.parquet",
   "rolling_windows_2026.parquet"
@@ -2419,6 +2461,9 @@
  "wnba_stats_team_strength": [
   "team_strength_1997.parquet",
   "team_strength_2026.parquet"
+ ],
+ "wnba_stats_transactions": [
+  "wnba_transactions_2026.parquet"
  ],
  "yahoo_nba_odds": [
   "odds_2027.parquet"

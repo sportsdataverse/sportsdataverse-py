@@ -320,10 +320,12 @@ from sportsdataverse.nfl import load_nfl_ff_rankings as load_nfl_ff_rankings  # 
 from sportsdataverse.nfl import load_nfl_fp_curve as load_nfl_fp_curve  # noqa: F401
 from sportsdataverse.nfl import load_nfl_ftn_charting as load_nfl_ftn_charting  # noqa: F401
 from sportsdataverse.nfl import load_nfl_futures as load_nfl_futures  # noqa: F401
+from sportsdataverse.nfl import load_nfl_game_officials as load_nfl_game_officials  # noqa: F401
 from sportsdataverse.nfl import load_nfl_group_aliases as load_nfl_group_aliases  # noqa: F401
 from sportsdataverse.nfl import load_nfl_group_seasons as load_nfl_group_seasons  # noqa: F401
 from sportsdataverse.nfl import load_nfl_groups as load_nfl_groups  # noqa: F401
 from sportsdataverse.nfl import load_nfl_injuries as load_nfl_injuries  # noqa: F401
+from sportsdataverse.nfl import load_nfl_injury_report as load_nfl_injury_report  # noqa: F401
 from sportsdataverse.nfl import load_nfl_league_averages as load_nfl_league_averages  # noqa: F401
 from sportsdataverse.nfl import load_nfl_metric_curves as load_nfl_metric_curves  # noqa: F401
 from sportsdataverse.nfl import load_nfl_model_pbp as load_nfl_model_pbp  # noqa: F401
@@ -739,10 +741,12 @@ __all__ = [
     "load_nfl_fp_curve",
     "load_nfl_ftn_charting",
     "load_nfl_futures",
+    "load_nfl_game_officials",
     "load_nfl_group_aliases",
     "load_nfl_group_seasons",
     "load_nfl_groups",
     "load_nfl_injuries",
+    "load_nfl_injury_report",
     "load_nfl_league_averages",
     "load_nfl_metric_curves",
     "load_nfl_model_pbp",

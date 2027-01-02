@@ -1,11 +1,11 @@
 ---
-title: "NHL dataset loaders — Other: player_boxscore–coaches"
-sidebar_label: "Other: player_boxscore–coaches"
+title: "NHL dataset loaders — Other: nhl_player–nhl_coaches"
+sidebar_label: "Other: nhl_player–nhl_coaches"
 sidebar_position: 5
-description: "NHL dataset loaders — Other: player_boxscore–coaches — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL dataset loaders — Other: nhl_player–nhl_coaches — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL dataset loaders — Other: player_boxscore–coaches
+# NHL dataset loaders — Other: nhl_player–nhl_coaches
 
 ## load_nhl_player_boxscore
 

@@ -37,6 +37,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_pwhl_team_ratings` | [pwhl_team_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_team_ratings) | — |
 | `load_pwhl_game_predictions` | [pwhl_game_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_game_predictions) | — |
 | `load_pwhl_upcoming_predictions` | [pwhl_upcoming_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_upcoming_predictions) | — |
+| `load_pwhl_transactions` | [pwhl_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_transactions) | — |
+| `load_pwhl_injured_reserve` | [pwhl_injured_reserve](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_injured_reserve) | — |
 
 ## load_phf_pbp
 
@@ -993,4 +995,64 @@ One row per game of the season still to be played: expected goals, win and regul
 
 ```python
 load_pwhl_upcoming_predictions(seasons=2027)
+```
+
+## load_pwhl_transactions
+
+Release: [pwhl_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_transactions/transactions_{season}.parquet`
+
+:::caution[Coverage]
+Signings, trades and expansion picks as thepwhl.com lists them, one row per player or asset. The league removed the 2024-25 signings, so 2025 has one trade table only. Built by fastRhockey-pwhl-data.
+:::
+
+### Returns {#load_pwhl_transactions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season (Int32), keyed by its END year (2027 for 2026-27). |
+| `date` | Date | Day of the move (Date); null where the league gives none. |
+| `type` | String | Kind of move: signing, trade, expansion_signing or expansion_draft. |
+| `team_id` | Int64 | PWHL team id of the team that signed, picked or received (Int64). |
+| `team` | String | That team's full name. |
+| `team_abbr` | String | That team's code. |
+| `player_id` | Int64 | PWHL player id (Int64), matched by name; null where no player matched. |
+| `player` | String | Player's name; null where the cell is a draft pick, joins a player and a pick, or names a player the builder could not match (see asset). |
+| `position` | String | Position as the league lists it; null on most trades and on signings listed without one. |
+| `asset` | String | What a trade moved, as printed: a player, signing rights or a pick. Null outside trades. |
+| `previous_team` | String | Team the player came from, where the league says. |
+| `contract_type` | String | Contract as the league words it ("One-Year Standard Player Agreement", "10-Day Contract"). |
+| `trade_number` | Int32 | Number of the trade within the season; the rows of one trade share it. Null outside trades. |
+| `url` | String | Path on thepwhl.com of the announcement; null where there is none. |
+
+```python
+load_pwhl_transactions(seasons=2026)
+```
+
+## load_pwhl_injured_reserve
+
+Release: [pwhl_injured_reserve](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_injured_reserve) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_injured_reserve/injured_reserve_{season}.parquet`
+
+:::caution[Coverage]
+One row per stint on long-term injured reserve, read from the clubs' announcements. A null activated_date means that no announcement mentions her return, not that she is still out. The PWHL publishes no game-day injury report. Built by fastRhockey-pwhl-data.
+:::
+
+### Returns {#load_pwhl_injured_reserve-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season (Int32), keyed by its END year (2027 for 2026-27). |
+| `player_id` | Int64 | PWHL player id (Int64), matched by name; null where no player matched. |
+| `player` | String | Player's name as the club announced it. |
+| `team_id` | Int64 | PWHL team id of her team (Int64). |
+| `team` | String | Her team's full name. |
+| `team_abbr` | String | Her team's code. |
+| `placed_date` | Date | Day the club announced the move to injured reserve (Date). |
+| `retroactive_to` | Date | Day the move counts from, where the announcement gives one (Date). |
+| `activated_date` | Date | Day the club announced her return (Date); null where no announcement does. |
+| `injury` | String | The injury as announced ("upper-body injury"); null where the club does not say. |
+| `placed_url` | String | Address of the announcement of the move. |
+| `activated_url` | String | Address of the announcement of her return. |
+
+```python
+load_pwhl_injured_reserve(seasons=2026)
 ```

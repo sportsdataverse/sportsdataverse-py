@@ -44,6 +44,8 @@ __all__ = [
     "load_pwhl_team_ratings",
     "load_pwhl_game_predictions",
     "load_pwhl_upcoming_predictions",
+    "load_pwhl_transactions",
+    "load_pwhl_injured_reserve",
 ]
 
 
@@ -1861,4 +1863,134 @@ def load_pwhl_upcoming_predictions(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_pwhl_upcoming_predictions")
     )
     out = _type_untyped("loader_schemas:load_pwhl_upcoming_predictions", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_pwhl_transactions(seasons, return_as_pandas: bool = False):
+    """Load pwhl_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2024).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type   |
+        |:-------------|:------|
+        |season        |Int32  |
+        |date          |Date   |
+        |type          |String |
+        |team_id       |Int64  |
+        |team          |String |
+        |team_abbr     |String |
+        |player_id     |Int64  |
+        |player        |String |
+        |position      |String |
+        |asset         |String |
+        |previous_team |String |
+        |contract_type |String |
+        |trade_number  |Int32  |
+        |url           |String |
+
+    Note:
+        Signings, trades and expansion picks as thepwhl.com lists them, one row per player or asset. The league removed the 2024-25 signings, so 2025 has one trade table only. Built by fastRhockey-pwhl-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2024.
+
+    Example:
+        Quick start::
+
+            load_pwhl_transactions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2024:
+            raise SeasonNotFoundError("season cannot be less than 2024")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_transactions/transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_pwhl_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_pwhl_transactions")
+    )
+    out = _type_untyped("loader_schemas:load_pwhl_transactions", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_pwhl_injured_reserve(seasons, return_as_pandas: bool = False):
+    """Load pwhl_injured_reserve (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/pwhl_injured_reserve
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2024).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type   |
+        |:--------------|:------|
+        |season         |Int32  |
+        |player_id      |Int64  |
+        |player         |String |
+        |team_id        |Int64  |
+        |team           |String |
+        |team_abbr      |String |
+        |placed_date    |Date   |
+        |retroactive_to |Date   |
+        |activated_date |Date   |
+        |injury         |String |
+        |placed_url     |String |
+        |activated_url  |String |
+
+    Note:
+        One row per stint on long-term injured reserve, read from the clubs' announcements. A null activated_date means that no announcement mentions her return, not that she is still out. The PWHL publishes no game-day injury report. Built by fastRhockey-pwhl-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2024.
+
+    Example:
+        Quick start::
+
+            load_pwhl_injured_reserve(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2024:
+            raise SeasonNotFoundError("season cannot be less than 2024")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/pwhl_injured_reserve/injured_reserve_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_pwhl_injured_reserve: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_pwhl_injured_reserve")
+    )
+    out = _type_untyped("loader_schemas:load_pwhl_injured_reserve", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

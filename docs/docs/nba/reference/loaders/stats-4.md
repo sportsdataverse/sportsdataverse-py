@@ -1,11 +1,11 @@
 ---
-title: "NBA dataset loaders — Stats: team–referee"
-sidebar_label: "Stats: team–referee"
+title: "NBA dataset loaders — Stats: team–transactions"
+sidebar_label: "Stats: team–transactions"
 sidebar_position: 9
-description: "NBA dataset loaders — Stats: team–referee — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA dataset loaders — Stats: team–transactions — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA dataset loaders — Stats: team–referee
+# NBA dataset loaders — Stats: team–transactions
 
 ## load_nba_stats_team_strength
 
@@ -405,4 +405,31 @@ One row per official per game: the crew the NBA announced that morning, from Dec
 
 ```python
 load_nba_stats_referee_assignments(seasons=2025)
+```
+
+## load_nba_stats_transactions
+
+Release: [nba_stats_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_transactions/nba_transactions_{season + 1}.parquet`
+
+:::caution[Coverage]
+The NBA's own transaction log: signings, waivers, trades, waiver claims and contract conversions since July 1, 2015, one row per player or asset moved. A season runs from July 1 to June 30. It does not list G League assignments and recalls; load_nbagl_stats_transactions does. load_nba_transactions reads ESPN's feed, a different source. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built daily, all year, by hoopR-nba-stats-data.
+:::
+
+### Returns {#load_nba_stats_transactions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26); it starts on July 1. |
+| `transaction_date` | Date | Day the league dates the move (Date). |
+| `transaction_id` | String | The league's id of the move, its kind and a number ("Trade 2015001"). Not unique: a trade is one id with a row per player or asset. |
+| `transaction_type` | String | Kind of move, as the league writes it: Signing, Waive, Trade, ContractConverted or AwardOnWaivers. |
+| `transaction_description` | String | The league's text on the move. |
+| `team_id` | Int64 | NBA Stats team id of the team that made the move or received the player (Int64). |
+| `team_slug` | String | That team's short name in the league's site addresses. |
+| `other_team_id` | Int64 | Id of the other team, where the log names one (Int64). |
+| `player_id` | Int64 | NBA Stats player id (Int64); null for draft picks, cash and other assets. |
+| `player_slug` | String | The player's name in the league's site addresses. |
+
+```python
+load_nba_stats_transactions(seasons=2025)
 ```

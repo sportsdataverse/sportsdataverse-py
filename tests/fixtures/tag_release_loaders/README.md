@@ -84,10 +84,18 @@ were downloaded again later that day, once their seasons after 2005-06 were publ
 | `espn_nba_percentiles` | hoopR-nba-data |
 | `espn_wnba_percentiles` | wehoop-wnba-data |
 | `nba_stats_*`, `nba_game_*`, `nba_timeout_habits` | hoopR-nba-stats-data |
-| `wnba_stats_*`, `wnba_game_*` | wehoop-wnba-stats-data |
+| `wnba_stats_*` other than `wnba_stats_transactions`, `wnba_game_*` | wehoop-wnba-stats-data |
+| `nbagl_stats_*`, `wnba_stats_transactions` | hoopR-nba-stats-data |
+| `mlb_transactions` | baseballr-data |
+| `pwhl_transactions`, `pwhl_injured_reserve` | fastRhockey-pwhl-data |
+| `minor_hockey_transactions` | fastRhockey-nhl-data (`python/nhl_data_build/minor_transactions.py`) |
+| `nfl_injuries`, `nfl_officials` | nfl-data |
 | `nhl_edge_*` | fastRhockey-nhl-data (`python/nhl_data_build/analytics_publish.py --only edge`) |
 | `nhl_*` other than `nhl_edge_*` | fastRhockey-nhl-data (`python/nhl_data_build/analytics_publish.py`) |
 | `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk`, `ncaa_softball_groups`, `ncaa_baseball_crosswalk`, `ncaa_tournament_games` | sdv-reference-data |
+
+The transactions, injury and officials files in the table above, and `wnba_stats_{injury_report,referee_assignments}`,
+were downloaded on 2027-01-02, the day their tags were first published.
 
 Refresh after a producer changes a schema: download the new asset, take `head(3)` again, and update
 `tools/codegen/schemas/loader_schemas.yaml` in the same change.

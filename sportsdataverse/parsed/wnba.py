@@ -242,6 +242,7 @@ from sportsdataverse.wnba import load_wnba_stats_draft as load_wnba_stats_draft 
 from sportsdataverse.wnba import load_wnba_stats_game_lineups as load_wnba_stats_game_lineups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_game_rosters as load_wnba_stats_game_rosters  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_gravity as load_wnba_stats_gravity  # noqa: F401
+from sportsdataverse.wnba import load_wnba_stats_injury_report as load_wnba_stats_injury_report  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_leaguedash as load_wnba_stats_leaguedash  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_lineups as load_wnba_stats_lineups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_matchups as load_wnba_stats_matchups  # noqa: F401
@@ -252,6 +253,7 @@ from sportsdataverse.wnba import load_wnba_stats_player_boxscores as load_wnba_s
 from sportsdataverse.wnba import load_wnba_stats_player_game_logs as load_wnba_stats_player_game_logs  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_player_season_stats as load_wnba_stats_player_season_stats  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_possessions as load_wnba_stats_possessions  # noqa: F401
+from sportsdataverse.wnba import load_wnba_stats_referee_assignments as load_wnba_stats_referee_assignments  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_rolling_windows as load_wnba_stats_rolling_windows  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_rosters as load_wnba_stats_rosters  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_schedules as load_wnba_stats_schedules  # noqa: F401
@@ -261,6 +263,7 @@ from sportsdataverse.wnba import load_wnba_stats_standings as load_wnba_stats_st
 from sportsdataverse.wnba import load_wnba_stats_team_boxscores as load_wnba_stats_team_boxscores  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_team_season_stats as load_wnba_stats_team_season_stats  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_team_strength as load_wnba_stats_team_strength  # noqa: F401
+from sportsdataverse.wnba import load_wnba_stats_transactions as load_wnba_stats_transactions  # noqa: F401
 from sportsdataverse.wnba import load_wnba_team_aliases as load_wnba_team_aliases  # noqa: F401
 from sportsdataverse.wnba import load_wnba_team_boxscore as load_wnba_team_boxscore  # noqa: F401
 from sportsdataverse.wnba import load_wnba_team_crosswalk as load_wnba_team_crosswalk  # noqa: F401
@@ -588,6 +591,7 @@ __all__ = [
     "load_wnba_stats_game_lineups",
     "load_wnba_stats_game_rosters",
     "load_wnba_stats_gravity",
+    "load_wnba_stats_injury_report",
     "load_wnba_stats_leaguedash",
     "load_wnba_stats_lineups",
     "load_wnba_stats_matchups",
@@ -598,6 +602,7 @@ __all__ = [
     "load_wnba_stats_player_game_logs",
     "load_wnba_stats_player_season_stats",
     "load_wnba_stats_possessions",
+    "load_wnba_stats_referee_assignments",
     "load_wnba_stats_rolling_windows",
     "load_wnba_stats_rosters",
     "load_wnba_stats_schedules",
@@ -607,6 +612,7 @@ __all__ = [
     "load_wnba_stats_team_boxscores",
     "load_wnba_stats_team_season_stats",
     "load_wnba_stats_team_strength",
+    "load_wnba_stats_transactions",
     "load_wnba_team_aliases",
     "load_wnba_team_boxscore",
     "load_wnba_team_crosswalk",

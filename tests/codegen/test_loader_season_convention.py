@@ -170,6 +170,9 @@ def test_only_nba_stats_families_carry_the_end_year_offset():
         "load_nba_stats_game_rotations",
         "load_nba_stats_l2m",
         "load_nba_stats_referee_assignments",
+        "load_nba_stats_transactions",
+        "load_nbagl_stats_referee_assignments",
+        "load_nbagl_stats_transactions",
         # Yahoo's NBA lines are not an nba_stats family, but their assets are END-year named too (odds_2027 is 2026-27).
         "load_nba_odds",
     }

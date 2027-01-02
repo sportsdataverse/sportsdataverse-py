@@ -105,6 +105,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_game_stints` | [nba_game_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_stints) | — |
 | `load_nba_game_units` | [nba_game_units](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_units) | — |
 | `load_nba_game_on_off` | [nba_game_on_off](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_game_on_off) | — |
+| `load_nba_stats_transactions` | [nba_stats_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_transactions) | — |
 
 ## Game
 
@@ -197,6 +198,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_stats_game_hustle](loaders/stats-4.md#load_nba_stats_game_hustle) | Release: nba_stats_game_hustle · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_hustle/game_hustle_{season + …` |
 | [load_nba_stats_l2m](loaders/stats-4.md#load_nba_stats_l2m) | Release: nba_stats_l2m · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_l2m/l2m_{season + 1}.parquet` |
 | [load_nba_stats_referee_assignments](loaders/stats-4.md#load_nba_stats_referee_assignments) | Release: nba_stats_referee_assignments · asset … |
+| [load_nba_stats_transactions](loaders/stats-4.md#load_nba_stats_transactions) | Release: nba_stats_transactions · asset … |
 
 ## Team
 

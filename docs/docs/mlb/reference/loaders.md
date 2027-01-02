@@ -94,6 +94,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mlb_transactions` | [espn_mlb_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mlb_transactions) | — |
 | `load_ncaa_baseball_espn_team_crosswalk` | [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) | — |
 | `load_ncaa_baseball_espn_schools` | [ncaa_baseball_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_crosswalk) | — |
+| `load_mlb_statsapi_transactions` | [mlb_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_transactions) | — |
 
 ## Lahman
 
@@ -190,3 +191,4 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mlb_futures](loaders/other.md#load_mlb_futures) | Release: espn_mlb_futures · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_futures/futures_{season}.parquet` |
 | [load_mlb_injuries](loaders/other-2.md#load_mlb_injuries) | Release: espn_mlb_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mlb_injuries/injuries_{season}.parquet` |
 | [load_mlb_transactions](loaders/other-2.md#load_mlb_transactions) | Release: espn_mlb_transactions · asset … |
+| [load_mlb_statsapi_transactions](loaders/other-2.md#load_mlb_statsapi_transactions) | Release: mlb_transactions · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_transactions/mlb_transactions_{season}.parquet` |

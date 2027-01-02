@@ -1,11 +1,11 @@
 ---
-title: "WNBA dataset loaders — Stats: team–gravity"
-sidebar_label: "Stats: team–gravity"
+title: "WNBA dataset loaders — Stats: team–injury"
+sidebar_label: "Stats: team–injury"
 sidebar_position: 5
-description: "WNBA dataset loaders — Stats: team–gravity — function reference in sdv-py, the SportsDataverse Python package."
+description: "WNBA dataset loaders — Stats: team–injury — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# WNBA dataset loaders — Stats: team–gravity
+# WNBA dataset loaders — Stats: team–injury
 
 ## load_wnba_stats_team_strength
 
@@ -146,4 +146,94 @@ One row per qualified player per season type from stats.wnba.com's gravityleader
 
 ```python
 load_wnba_stats_gravity(seasons=2026)
+```
+
+## load_wnba_stats_transactions
+
+Release: [wnba_stats_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_transactions/wnba_transactions_{season}.parquet`
+
+:::caution[Coverage]
+The WNBA's own transaction log: signings, waivers, trades, drafts, releases and waiver claims, one row per player moved. The league serves the current season only, so the table starts on April 3, 2026 and grows from there. Qualifying offers, options, suspensions and activations are under Other, spelled out in transaction_description. load_wnba_transactions reads ESPN's feed, a different source. Built daily, all year, by hoopR-nba-stats-data.
+:::
+
+### Returns {#load_wnba_stats_transactions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), the calendar year. |
+| `transaction_date` | Date | Day the league dates the move (Date). |
+| `transaction_id` | String | The league's id of the move, its kind and a number ("Trade 20263000"). Not unique: a trade is one id with a row per player. |
+| `transaction_type` | String | Kind of move, as the league writes it: Signing, Waive, Trade, Drafted, Expansion Drafted, Released, ClaimedOffWaivers or Other. |
+| `transaction_description` | String | The league's text on the move. |
+| `team_id` | Int64 | WNBA Stats team id of the team that made the move or received the player (Int64). |
+| `team_slug` | String | That team's short name in the league's site addresses. |
+| `other_team_id` | Int64 | Id of the other team, where the log names one (Int64). |
+| `player_id` | Int64 | WNBA Stats player id (Int64). |
+| `player_slug` | String | The player's name in the league's site addresses. |
+
+```python
+load_wnba_stats_transactions(seasons=2026)
+```
+
+## load_wnba_stats_referee_assignments
+
+Release: [wnba_stats_referee_assignments](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_referee_assignments) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_referee_assignments/referee_assignments_{season}.parquet`
+
+:::caution[Coverage]
+One row per official per WNBA game, the crew the league announced that day, in the league's crew order, from May 22, 2018 on. A late change can differ from load_wnba_stats_officials, which has the officials of the box score. Built by wehoop-wnba-stats-data from official.nba.com.
+:::
+
+### Returns {#load_wnba_stats_referee_assignments-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), the calendar year. |
+| `season_type_id` | String | Season type code (String): "2" regular season, "4" playoffs. |
+| `game_id` | String | WNBA Stats game id (String, 10 characters, e.g. 1022600001). |
+| `game_date` | Date | Date the game was played (Date, US Eastern). |
+| `home_team_id` | Int64 | Home team's id at the league's stats site (Int64). |
+| `away_team_id` | Int64 | Away team's id at the league's stats site (Int64). |
+| `home_team_abbr` | String | Home team's three-letter code. |
+| `away_team_abbr` | String | Away team's three-letter code. |
+| `crew_position` | Int64 | Place in the league's crew list, 1 to 4. The first is the crew chief by custom and the fourth the alternate; the source does not name the roles. |
+| `official_id` | Int64 | WNBA Stats id of the official (Int64). |
+| `official_name` | String | The official's full name. |
+| `jersey_num` | String | The official's jersey number. |
+
+```python
+load_wnba_stats_referee_assignments(seasons=2026)
+```
+
+## load_wnba_stats_injury_report
+
+Release: [wnba_stats_injury_report](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_injury_report) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_injury_report/injury_report_{season}.parquet`
+
+:::caution[Coverage]
+The WNBA's official injury report since the first on May 7, 2026: one version per change, with a few unchanged ones at midnight. A player repeats once per version. For the final word keep the rows of the last report_datetime of each game_date and report_matchup, not of each team or player: a later version can drop a player, and a team missing from a game's last version listed nobody. load_wnba_injuries reads ESPN's feed, a different source. Built by wehoop-wnba-stats-data.
+:::
+
+### Returns {#load_wnba_stats_injury_report-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), the calendar year. |
+| `report_datetime` | Datetime(time_unit='us', time_zone=None) | Publish time of the report version the row comes from (US Eastern, naive). |
+| `game_date` | Date | Game date as the report prints it (Date, US Eastern). |
+| `game_time` | String | Tip time as the report prints it ("07:30 (ET)", no AM/PM). |
+| `report_matchup` | String | Game as the report prints it, away@home codes ("CON@NYL"). |
+| `away_team_abbr` | String | Away team's code as the report prints it. |
+| `home_team_abbr` | String | Home team's code as the report prints it. |
+| `team` | String | Team the listing belongs to, full name as printed ("Connecticut Sun"). |
+| `report_player_name` | String | Player as the report prints it, "Last, First"; null on a team's NOT YET SUBMITTED row. |
+| `current_status` | String | Listed status in that version: Available, Probable, Questionable, Doubtful or Out; null on a NOT YET SUBMITTED row. |
+| `reason` | String | Reason as printed; "NOT YET SUBMITTED" for a team that had not filed by that version. |
+| `category` | String | Kept for the same shape as load_nba_stats_injury_report; the WNBA's report has no such column, so it is null. |
+| `previous_status` | String | Kept for the same shape as load_nba_stats_injury_report; the WNBA's report has no such column, so it is null. |
+| `game_id` | String | WNBA Stats game id, joined on the game date and codes; null where no game matched. |
+| `team_id` | Int64 | WNBA Stats team id of the listing's team (Int64). |
+| `person_id` | Int64 | WNBA Stats player id matched from the printed name (Int64; see match_method); null when unmatched. |
+| `match_method` | String | How person_id was matched: exact (full name on the team's box scores that season), roster (name on the team's roster), or null. |
+
+```python
+load_wnba_stats_injury_report(seasons=2026)
 ```
