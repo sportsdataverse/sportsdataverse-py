@@ -43,6 +43,19 @@ _V1_EVENT_STARTS = frozenset(
 )
 
 
+#: all_functions.R:648-655 — Player_1 values excluded as team-event noise.
+_TEAM_PLAYER_SENTINELS = frozenset({"TEAM.TEAM", "TEAM.TEAM 30", " TEAM.TEAM", "TEAM", "TEAM.TEAM ", "TEAM.TEAM 20"})
+
+
+def _is_team_name(name: str | None) -> bool:
+    """Whether a ``player_1`` names the team, or nobody, instead of a player.
+
+    The 2009-10 pages write a team rebound with no name (``" Deadball Rebound"``), which the V1 split
+    reads as ``"."``. Counted as a player who never subs, it held a lineup spot for the whole game.
+    """
+    return name is not None and (name in _TEAM_PLAYER_SENTINELS or not any(c.isalpha() for c in name))
+
+
 def _normalize_v2_name(raw: str) -> str:
     """all_functions.R:228-232 — V2 name → ``FIRST.LAST`` uppercase."""
     name = _NON_ALNUM_SPACE_RE.sub("", raw)

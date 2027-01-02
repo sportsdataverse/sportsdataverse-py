@@ -12,6 +12,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_stats_agg import ncaa_mbb_player_stats
 
 FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
 
@@ -69,3 +70,44 @@ def test_an_assist_without_a_basket_stays_with_its_team() -> None:
     assert ("08:41", "VMI", "JOE.CARR", "Tip In") in _assisted(faithful, "SEAN.SMITH")
     assert {team for _, team, *_ in _assisted(fixed, "SEAN.SMITH")} == {"UNC Asheville"}
     assert len(_assisted(fixed, "SEAN.SMITH")) == len(_assisted(faithful, "SEAN.SMITH"))
+
+
+#: 1120072's official minutes (``individual_stats`` page of the same capture, ncaa-mbb-hoops-raw mbb/raw/2010).
+_MINUTES_1120072 = {
+    "DJ.CUNNIGHAM": 23,
+    "AUSTIN.ALECXIH": 5,
+    "CHRIS.STEPHENSON": 27,
+    "JARON.LANE": 24,
+    "JOHN.WILLIAMS": 34,
+    "JP.PRIMM": 31,
+    "MATT.DICKEY": 23,
+    "SEAN.SMITH": 33,
+    "ADAM.LONON": 22,
+    "HUNTER.HOUSTON": 8,
+    "CARL.JOSEY": 18,
+    "AUSTIN.KENON": 18,
+    "JOE.CARR": 13,
+    "KEITH.GABRIEL": 27,
+    "MICHAEL.SPARKS": 33,
+    "NICK.GORE": 12,
+    "STAN.OKOYE": 11,
+    "RON.BURKS": 33,
+    "STEPHEN.SARGENT": 5,
+}
+
+
+def test_a_nameless_team_rebound_is_not_a_player_on_the_floor() -> None:
+    # " Deadball Rebound" names nobody and reads as "."; it used to hold a spot on both teams all game
+    df = _parse("1120072")
+    assert df.filter(pl.col("player_1") == ".").height > 0
+    slots = [f"{side}_{i}" for side in ("home", "away") for i in range(1, 6)]
+    on_floor = pl.concat([df.select(pl.col(s).alias("player"), "event_length") for s in slots]).drop_nulls("player")
+    minutes = dict(on_floor.group_by("player").agg(pl.col("event_length").sum() / 60).iter_rows())
+    assert set(minutes) == set(_MINUTES_1120072)
+    off = [abs(minutes[p] - m) for p, m in _MINUTES_1120072.items()]
+    assert sum(off) / len(off) < 2  # observed: 1.64 (2.96 with "." on the floor)
+
+
+def test_a_nameless_team_rebound_is_not_a_player_box_row() -> None:
+    box = ncaa_mbb_player_stats(_parse("1120072"))
+    assert set(box["player"]) == set(_MINUTES_1120072)

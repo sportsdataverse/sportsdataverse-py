@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from .mbb_ncaa_pbp_names import _is_team_name
+
 __all__: list[str] = []  # private engine; parse_ncaa_bb_game_pbp is the public surface
 
 _SUB_TYPES = ("Enters Game", "Leaves Game")
@@ -57,9 +59,9 @@ class _TeamWalk:
 
     def actor(self, r: dict[str, Any]) -> str | None:
         """The team's player on a non-sub row; None for a sub, a team row or a placeholder (UNKNOWN.TEAM)."""
-        if r["event_team"] != self.team or r["event_type"] in _SUB_TYPES or r["player_1"] in (None, "TEAM"):
+        if r["event_team"] != self.team or r["event_type"] in _SUB_TYPES or r["player_1"] is None:
             return None
-        return None if self.skip_sub(r) else r["player_1"]
+        return None if self.skip_sub(r) or _is_team_name(r["player_1"]) else r["player_1"]
 
     def _same_second_order(self) -> list[int]:
         """Row indices in walk order: a player's own sub moves past his own acts in that clock reading."""
