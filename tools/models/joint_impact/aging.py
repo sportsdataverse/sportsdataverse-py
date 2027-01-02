@@ -140,7 +140,8 @@ def main(argv: list[str] | None = None) -> None:
         "minus_margin_lineup": json.loads(json.dumps(scores), parse_float=lambda v: round(float(v), 4)),
         "used": False,
     }
-    written["clears_the_bar"] = clears(written["minus_margin_lineup"])
+    # From the scores as computed: rounding a bound to four places could move it across zero.
+    written["clears_the_bar"] = clears(scores)
     path = es.HERE / f"result_{ml.LEAGUE}_{SETTING}.json"
     path.write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("done", round(time.time() - t0), json.dumps(written["minus_margin_lineup"]), flush=True)
