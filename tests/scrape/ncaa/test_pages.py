@@ -683,6 +683,7 @@ def test_every_year_and_a_team_only_a_national_list_names(tmp_path):
     assert {f"teams/{t}{page}" for t in (610077, 590001, 5) for page in ("", "/roster", "/season_to_date_stats")} <= {
         *paths
     }
+    assert "teams/5/roster" in P.division_player_paths(tmp_path, "MBB", [2025, 2026], 2)  # its players count too
 
 
 def test_a_conference_may_list_no_team_but_a_division_may_not(tmp_path):
@@ -695,7 +696,15 @@ def test_a_roster_that_cannot_be_fetched_keeps_the_careers_unfinished(tmp_path):
     assert P.division_player_paths(tmp_path, "MBB", [2026], 2) == ["teams/610077/roster"]
 
 
-@pytest.mark.parametrize("extra", [["--set", "division"], ["--division", "2"], ["--set", "teams", "--division", "2"]])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ["--set", "division"],
+        ["--set", "players", "--division", "0"],
+        ["--division", "2"],
+        ["--set", "teams", "--division", "2"],
+    ],
+)
 def test_the_cli_refuses_half_a_division_request(cli, extra):
     with pytest.raises(SystemExit):  # the other sets would silently capture Division I
         P._main([*cli[1], *extra])
