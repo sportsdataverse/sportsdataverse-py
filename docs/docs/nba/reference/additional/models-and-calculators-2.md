@@ -965,7 +965,7 @@ rows = free_throw_trip_points(free_throw_luck(possessions, plays, 2026), plays, 
 
 ### game_decided {#game_decided}
 
-`game_decided(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
+`game_decided(possessions: 'pl.DataFrame', *, periods: 'int' = 4, period_seconds: 'int' = 720) -> 'pl.DataFrame'`
 
 How nearly over the game is before each possession: 0 when tied, near 1 for a big lead late.
 
@@ -977,6 +977,8 @@ With `z` the lead over the standard deviation of what the rest of the game can s
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | Rows with `game_id`, `period`, `possession_number`, `start_seconds_remaining` (in the period), `points` and `offense_team_id`. Give whole games, or the lead is wrong. |
+| `periods` | `int` | `4` | Periods in a game without overtime. The WNBA played two halves through 2005. |
+| `period_seconds` | `int` | `720` | Seconds in one of them: 720 in the NBA, 600 in the WNBA, 1200 in its halves. |
 
 **Returns**
 

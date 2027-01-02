@@ -1,0 +1,80 @@
+{
+  "per_inch": {
+    "o": 0.0,
+    "d": 0.1745
+  },
+  "used": true,
+  "with_minus_without": {
+    "side": {
+      "delta_mse": -0.134,
+      "interval": [
+        -0.2176,
+        -0.0558
+      ],
+      "seasons_better": 13,
+      "seasons": 16
+    },
+    "margin": {
+      "delta_mse": -0.1746,
+      "interval": [
+        -0.4226,
+        0.0823
+      ],
+      "seasons_better": 12,
+      "seasons": 16
+    },
+    "luck_free": {
+      "delta_mse": -0.0886,
+      "interval": [
+        -0.2846,
+        0.096
+      ],
+      "seasons_better": 10,
+      "seasons": 16
+    }
+  },
+  "walk_forward": {
+    "2007": {
+      "defense": 0.0,
+      "error": 0.0
+    },
+    "2010": {
+      "defense": 0.0576,
+      "error": 0.0479
+    },
+    "2013": {
+      "defense": 0.143,
+      "error": 0.0378
+    },
+    "2016": {
+      "defense": 0.1365,
+      "error": 0.032
+    },
+    "2019": {
+      "defense": 0.1208,
+      "error": 0.0282
+    },
+    "2022": {
+      "defense": 0.1519,
+      "error": 0.0254
+    },
+    "2025": {
+      "defense": 0.1692,
+      "error": 0.0235
+    },
+    "2026": {
+      "defense": 0.1745,
+      "error": 0.0228
+    }
+  },
+  "both_sides": {
+    "amount": [
+      -0.0156,
+      0.1732
+    ],
+    "error": [
+      0.0229,
+      0.0229
+    ]
+  }
+}

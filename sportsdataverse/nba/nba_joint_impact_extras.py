@@ -46,7 +46,7 @@ def _game_id(column: str = "game_id") -> pl.Expr:
     return pl.col(column).cast(pl.Utf8).str.zfill(10)
 
 
-def game_decided(possessions: pl.DataFrame) -> pl.DataFrame:
+def game_decided(possessions: pl.DataFrame, *, periods: int = 4, period_seconds: int = 720) -> pl.DataFrame:
     """How nearly over the game is before each possession: 0 when tied, near 1 for a big lead late.
 
     With ``z`` the lead over the standard deviation of what the rest of the game can still add, it is
@@ -55,6 +55,8 @@ def game_decided(possessions: pl.DataFrame) -> pl.DataFrame:
     Args:
         possessions: Rows with ``game_id``, ``period``, ``possession_number``, ``start_seconds_remaining`` (in the
             period), ``points`` and ``offense_team_id``. Give whole games, or the lead is wrong.
+        periods: Periods in a game without overtime. The WNBA played two halves through 2005.
+        period_seconds: Seconds in one of them: 720 in the NBA, 600 in the WNBA, 1200 in its halves.
 
     Returns:
         ``possessions`` in its own order with ``decided``. ``blowout_share`` reads it.
@@ -68,8 +70,10 @@ def game_decided(possessions: pl.DataFrame) -> pl.DataFrame:
     """
     first = pl.col("offense_team_id") == pl.col("offense_team_id").first().over("game_id")
     signed = pl.when(first).then(pl.col("points")).otherwise(-pl.col("points")).cast(pl.Float64).fill_null(0.0)
-    left = (pl.col("start_seconds_remaining") + 720.0 * (4 - pl.col("period")).clip(lower_bound=0)).fill_null(0.0)
-    spread = MARGIN_SD * (left.clip(lower_bound=30.0) / 2880.0).sqrt()
+    left = (
+        pl.col("start_seconds_remaining") + period_seconds * (periods - pl.col("period")).clip(lower_bound=0)
+    ).fill_null(0.0)
+    spread = MARGIN_SD * (left.clip(lower_bound=30.0) / (periods * period_seconds)).sqrt()
     return (
         possessions.with_row_index("_row")
         .sort("game_id", "period", "possession_number", maintain_order=True)
