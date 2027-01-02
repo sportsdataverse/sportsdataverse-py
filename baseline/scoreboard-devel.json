@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1587,
+      "value": 1592,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -1867,6 +1867,11 @@
       "tools/models/cbb_daily_rating/memory_fit.py",
       "tools/models/cbb_daily_rating/rating.py",
       "tools/models/cbb_daily_rating/run.py",
+      "tools/models/cbb_joint_impact/capture_fixtures.py",
+      "tools/models/cbb_joint_impact/fit.py",
+      "tools/models/cbb_joint_impact/inputs.py",
+      "tools/models/cbb_joint_impact/model.py",
+      "tools/models/cbb_joint_impact/run.py",
       "tools/models/cbb_pro_recipes/beside.py",
       "tools/models/cbb_pro_recipes/box.py",
       "tools/models/cbb_pro_recipes/box_metrics.py",
@@ -1992,7 +1997,7 @@
       "tools/weekly_checks.py",
       "tools/worktree_audit.py"
     ],
-    "mypy_provenance": "Protect all 1,587 explicit mypy targets, including 1,349 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,592 explicit mypy targets, including 1,349 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
