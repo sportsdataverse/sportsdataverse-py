@@ -13199,6 +13199,16 @@
   expected: kill
   note: Decodo pins the exit IP to the session id, so a relaunch that keeps the id goes back to the denied IP.
 
+- id: ncaa-password-session-id-ignored
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: '|//[^:@/]*:[^@/]*_session-)'
+  mutant: ')'
+  test: tests/scrape/ncaa/test_canary_profile.py -k "in_the_password"
+  expected: kill
+  note: Evomi takes the session id in the password; seen only in the username, every relaunch kept the denied IP.
+
 - id: ncaa-tab-stored-without-its-table
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
@@ -13243,7 +13253,7 @@
   group: ncaa-denial-rotation
   finding: ncaa-denied-proxy-reuse
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: 'if "-session-" in username:'
+  snippet: 'if fresh != proxy:'
   mutant: 'if False:'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
   expected: kill
@@ -13253,8 +13263,8 @@
   group: ncaa-denial-rotation
   finding: ncaa-denied-proxy-reuse
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: '_fresh_session(username) or ""'
-  mutant: 'username'
+  snippet: 'pool[self._proxy_idx % len(pool)] = fresh'
+  mutant: 'pass'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
   expected: kill
   note: A one-entry pool never relaunches on an unchanged entry, so it kept asking on the banned IP.

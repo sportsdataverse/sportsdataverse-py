@@ -98,6 +98,23 @@ def test_every_launch_asks_for_a_new_exit_ip_when_the_vendor_pins_it_to_a_sessio
     assert len({*ids, "x0"}) == 3 and all(len(i) == 12 for i in ids)
 
 
+@pytest.mark.parametrize(
+    ("make", "ensure"), [(canary._PatchrightTransport, "_ensure"), (F.playwright_transport, "_ensure_page")]
+)
+def test_every_launch_asks_for_a_new_exit_ip_when_the_session_id_is_in_the_password(fake_browser, make, ensure):
+    """Evomi's form. ``_hardsession-`` is its "never change this IP", so that id stays."""
+    launches, _ = fake_browser
+    t = make()
+    for password in ("pw_country-US_session-x00000_lifetime-60",) * 2 + ("pw_hardsession-x00000",):
+        getattr(t, ensure)({"http": f"http://user:{password}@host:1000"})
+        t.close()
+    assert {kw["proxy"]["username"] for kw in launches} == {"user"}
+    *sticky, hard = [kw["proxy"]["password"] for kw in launches]
+    assert hard == "pw_hardsession-x00000"
+    ids = [p.removeprefix("pw_country-US_session-").removesuffix("_lifetime-60") for p in sticky]
+    assert len({*ids, "x00000"}) == 3 and all(i.isalnum() and 6 <= len(i) <= 15 for i in ids)  # the ids Evomi accepts
+
+
 def _entry(key: str, *headers: bytes, body: bytes = b"body") -> bytes:
     """A cache entry as Chromium's simple cache writes it: key, body, headers, each with its end record."""
 

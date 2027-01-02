@@ -23,7 +23,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from collections.abc import Callable, Iterator
-from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 
@@ -575,9 +574,12 @@ def _vendor_fetcher(
     (``proxy_patchright`` = Decodo US sticky residential + patchright is the
     2026-07-16 PASS) drives production capture with zero new transport code.
 
-    A proxy URL whose username carries ``-session-<id>`` gets a new id, so a new exit IP, at every
-    browser launch. One without it is tied to its port's IP, which a restart does not change.
+    A proxy URL that carries a session id (Decodo: ``-session-<id>`` in the username; Evomi: ``_session-<id>`` in
+    the password) gets a new id, so a new exit IP, at every browser launch. One without it is tied to its port's
+    IP, which a restart does not change.
     """
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _SESSION_ID_RE
+
     from .canary import _toml_loads, _vendor_ready, build_fetcher
 
     cfg_path = Path(root) / "canary_vendors.toml"
@@ -604,7 +606,7 @@ def _vendor_fetcher(
             vendor_name,
             len(vendor["proxies"]),
             "new exit IP per browser launch"
-            if "-session-" in (urlsplit(vendor["proxies"][0]).username or "")
+            if _SESSION_ID_RE.search(vendor["proxies"][0])
             else "exit IP fixed per port",
         )
 
