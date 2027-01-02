@@ -530,6 +530,17 @@ def test_a_card_without_its_team_objects_gets_no_id_from_the_rest_of_the_page():
     assert all(c["away_cbs_team_id"] is None and c["home_cbs_team_id"] is None for c in cards)
 
 
+def test_a_card_missing_one_team_object_does_not_borrow_the_next_cards_id():
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
+    original = _parse_scoreboard(html, _CARD_RE)
+    html = html.replace('\\"away\\":{', '\\"visitor\\":{', 1)
+    cards = _parse_scoreboard(html, _CARD_RE)
+    assert len(cards) == len(original) == 6
+    assert cards[0]["away_cbs_team_id"] is None
+    assert cards[0]["home_cbs_team_id"] == "425"
+    assert cards[1:] == original[1:]
+
+
 def _espn_ids(club: str) -> list:
     return [espn_id for espn_id, codes in CBS_SCOREBOARD_ABBRS.items() if club in codes]
 
