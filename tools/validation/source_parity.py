@@ -108,8 +108,10 @@ STATE_KEYS: dict[str, tuple[str, ...]] = dict.fromkeys(
 assert set(STATE_KEY) - {"clock.displayValue"} <= set(STATE_KEYS["nfl"])
 
 #: Clock-stoppage rows carry the PRECEDING snap's state on both feeds, so on a clock-free key
-#: they collide with that snap and pair a Timeout against a Pass Reception. Dropped from both
-#: sides of a state join (never from an id join, where they pair correctly).
+#: they collide with that snap and pair a Timeout against a Pass Reception. ESPN and Shield mostly
+#: give them different ids as well (25 of the 195 rows of NFL 401873156 did not pair, when all 170
+#: plays did), and the few that do pair can state opposite possession, which lowered ``EP_start``
+#: and ``wp_before``. Dropped from both sides of every join, so nothing here checks them.
 ADMIN_TYPES: tuple[str, ...] = (
     "Timeout",
     "End Period",
@@ -286,6 +288,11 @@ def espn_odds(summary: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
     return dict(DEFAULT_ODDS), "processor_default"
 
 
+def _without_admin_rows(frame: pl.DataFrame) -> pl.DataFrame:
+    """Drop timeouts, two-minute warnings and the like: no play, and each feed numbers its own."""
+    return frame.filter(~pl.col("type.text").is_in(ADMIN_TYPES)) if "type.text" in frame.columns else frame
+
+
 def _snaps(frame: pl.DataFrame, key: Sequence[str]) -> pl.DataFrame:
     """Scrimmage rows whose state key is unique in this game.
 
@@ -296,8 +303,7 @@ def _snaps(frame: pl.DataFrame, key: Sequence[str]) -> pl.DataFrame:
     keys = [k for k in key if k in frame.columns]
     if not keys:
         return frame
-    if "type.text" in frame.columns:
-        frame = frame.filter(~pl.col("type.text").is_in(ADMIN_TYPES))
+    frame = _without_admin_rows(frame)
     return frame.filter(pl.struct(keys).count().over(keys) == 1)
 
 
@@ -366,7 +372,8 @@ def compare_game(
         )
     except Exception as exc:  # noqa: BLE001 -- SourceUnavailable / AllSourcesFailed / adapter bug
         row["error"] = f"{type(exc).__name__}: {exc}"
-        row["unavailable"] = True
+        # a crash or a broken contract is ours to fix: an error, also for a source that may be unavailable
+        row["unavailable"] = "SourceUnavailable: " in row["error"]
         return row, None
     # A final the processor won't model (too few or too many plays) comes back with no plays_frame
     unmodelled = [side for side, game in (("espn", reference), (source, candidate)) if game.plays_frame is None]
@@ -375,7 +382,7 @@ def compare_game(
         return row, None
 
     key: Sequence[str] = ["id"] if join == "id" else list(STATE_KEYS[league])
-    ref_frame, cand_frame = reference.plays_frame, candidate.plays_frame
+    ref_frame, cand_frame = map(_without_admin_rows, (reference.plays_frame, candidate.plays_frame))
     if join != "id":
         ref_frame, cand_frame = _snaps(ref_frame, key), _snaps(cand_frame, key)
     try:
@@ -464,6 +471,33 @@ def pooled(frames: Iterable[pl.DataFrame]) -> dict[str, dict[str, float]]:
     return out
 
 
+def _availability_split(
+    rows: Sequence[Mapping[str, Any]], cfg: Mapping[str, Any]
+) -> tuple[list[Mapping[str, Any]], int, int]:
+    """Split a source's per-game rows into (ok, unavailable, errored) by its error signature.
+
+    Shared by ``summarise`` (fresh) and ``run``'s cached path, so a date captured before a
+    classification change is re-scored the same way a fresh run would score it. With
+    ``unavailable_error`` set, only an error carrying that substring counts as the source being
+    unavailable; every other failure is an error that must still alert. An ``espn:``-prefixed
+    error is the reference failing and is charged to neither bucket.
+    """
+    sig = cfg.get("unavailable_error")
+    ok: list[Mapping[str, Any]] = []
+    unavailable = errored = 0
+    for r in rows:
+        err = r.get("error")
+        if not err:
+            ok.append(r)
+        elif str(err).startswith("espn:"):
+            continue
+        elif r.get("unavailable") and (sig is None or sig in str(err)):
+            unavailable += 1
+        else:
+            errored += 1
+    return ok, unavailable, errored
+
+
 def summarise(
     date: str,
     rows: Sequence[Mapping[str, Any]],
@@ -475,9 +509,7 @@ def summarise(
     for league, source in sorted({(r["league"], r["source"]) for r in rows}):
         mine = [r for r in rows if r["league"] == league and r["source"] == source]
         cfg = source_config(floors, league, source)
-        unavailable = sum(1 for r in mine if r.get("unavailable"))
-        errored = sum(1 for r in mine if r.get("error") and not r.get("unavailable"))
-        ok = [r for r in mine if not r.get("error")]
+        ok, unavailable, errored = _availability_split(mine, cfg)
         n_espn = sum(int(r.get("n_espn") or 0) for r in ok)
         n_paired = sum(int(r.get("n_paired") or 0) for r in ok)
         stats = pooled(pools.get((league, source), []))
@@ -521,17 +553,18 @@ def alerts_for(summary: Mapping[str, Any], cfg: Mapping[str, Any]) -> list[dict[
                 "detail": f"{summary['games_unavailable']}/{summary['games']} games unavailable",
             }
         )
-    # an errored game is not unavailable and has no plays to score, so without this a day on
-    # which every comparison failed would raise nothing and exit 0
+    # an errored game is not unavailable and has no plays to score, so without this a day on which
+    # every comparison the source ran (or most of them) failed would raise nothing and exit 0
     errored = summary.get("games_errored", 0)
-    if errored and not summary["games_ok"]:
+    answered = summary.get("games_ok", 0) + errored
+    if errored and (not summary["games_ok"] or errored > answered / 2):
         out.append(
             {
                 "rule": "source_errored",
                 "source": key,
                 "observed": errored,
-                "threshold": 0,
-                "detail": f"{errored}/{summary['games']} games errored, none compared",
+                "threshold": answered // 2,
+                "detail": f"{errored}/{answered} games errored, {summary['games_ok']} compared",
             }
         )
     if summary["games_ok"] and summary["join_rate"] < float(cfg.get("join_rate", 0.9)):
@@ -696,8 +729,27 @@ def run(
         result = json.loads(summary_json.read_text())
         # Re-score the stored per-source summaries: a rule added after the run (such as
         # ``source_errored``, #564) or a changed floor must still alert on a cached date.
+        # Reclassify the stored counts from the per-game parquet too: a date captured before a
+        # classification change (e.g. the ``unavailable_error`` signature) holds ok/unavailable/
+        # errored counts from the old rule, and ``unavailable_share: 1.0`` would otherwise excuse
+        # a genuine non-signature failure that the old code had filed as unavailable.
+        by_src: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
+        try:
+            rows_cached = pl.read_parquet(parquet).to_dicts()
+        except Exception as exc:  # noqa: BLE001 -- a truncated/old parquet: re-score stored counts, do not crash
+            log.warning("%s: cannot read %s to reclassify (%s); re-scoring stored counts", date, parquet, exc)
+            rows_cached = []
+        for r in rows_cached:
+            if r.get("league") and r.get("source"):
+                by_src.setdefault((r["league"], r["source"]), []).append(r)
         for s in result.get("sources") or []:
-            s["alerts"] = alerts_for(s, source_config(floors, s["league"], s["source"]))
+            cfg = source_config(floors, s["league"], s["source"])
+            mine = by_src.get((s["league"], s["source"]))
+            if mine:
+                ok, unavailable, errored = _availability_split(mine, cfg)
+                s["games_ok"], s["games_unavailable"], s["games_errored"] = len(ok), unavailable, errored
+                s["unavailable_share"] = round(unavailable / len(mine), 4)
+            s["alerts"] = alerts_for(s, cfg)
         result["alerts"] = [a for s in result.get("sources") or [] for a in s["alerts"]]
         return result
 
