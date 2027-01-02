@@ -278,10 +278,13 @@ def _parse_scoreboard(html: str, card_re: "re.Pattern[str]") -> List[Dict[str, A
     for index, match in enumerate(hits):
         end = hits[index + 1].start() if index + 1 < len(hits) else len(html)
         teams = _LOGO_RE.findall(html[match.end() : end])[:2]
+        # The NFL's new Next.js card regex carries no ``enhanced`` group; absent means unknown (None),
+        # not False -- CFB's old-markup regex still sets it.
+        enhanced = match.groupdict().get("enhanced")
         out.append(
             {
                 "cbs_game_id": match.group("id"),
-                "enhanced": match.group("enhanced") == "true",
+                "enhanced": None if enhanced is None else enhanced == "true",
                 "date": match.group("date"),
                 "away": match.group("away"),
                 "home": match.group("home"),

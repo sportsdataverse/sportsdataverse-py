@@ -1328,9 +1328,9 @@
   file: sportsdataverse/football/cbs_common.py
   snippet: '"away_cbs_team_id": teams[0] if len(teams) > 0 else None,'
   mutant: '"away_cbs_team_id": teams[1] if len(teams) > 1 else None,'
-  test: tests/nfl/cbs_pbp/test_to_espn_summary.py::test_the_first_card_logo_is_the_away_team_on_a_real_page
+  test: tests/cfb/cbs_pbp/test_to_espn_summary.py::test_the_card_parser_reads_both_team_ids_in_page_order
   expected: kill
-  note: the away-first logo order on the real 2025 week-1 page
+  note: the away-first logo order on a college week page (the NFL page carries no logos since 2026-12)
 
 - id: pff-strict-env-only-one
   group: provider-gates

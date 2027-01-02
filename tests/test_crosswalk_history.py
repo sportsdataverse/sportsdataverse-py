@@ -177,6 +177,21 @@ def test_cbs_envelope_and_box_players() -> None:
     assert xh.box_players("cbs", box) >= 4
 
 
+def test_cbs_game_jobs_fetch_plays_unless_enhanced_is_explicitly_false() -> None:
+    """The NFL scoreboard's new markup carries no ``enhanced`` flag (None), so plays must still be
+    attempted; only a card that explicitly says ``enhanced=False`` (CFB old markup) is skipped.
+    This is what unstuck the 0-NFL-plays gap from 2026-12 (the lister returned 0 cards once the
+    old ``data-abbrev`` markup went away, and any listed game then had ``enhanced`` None)."""
+    games = [
+        {"id": "1", "enhanced": None, "final": True},  # new NFL markup: unknown -> attempt
+        {"id": "2", "enhanced": True, "final": True},  # CFB old markup, enhanced
+        {"id": "3", "enhanced": False, "final": True},  # CFB old markup, not enhanced -> skip plays
+    ]
+    jobs = xh._game_jobs("cbs", "nfl", 2026, games)
+    play_ids = [g["id"] for ep, g in jobs if ep == "game_scoring_plays"]
+    assert play_ids == ["1", "2"]
+
+
 def test_pacer_stops_on_403_and_keeps_going_on_404(monkeypatch: pytest.MonkeyPatch) -> None:
     from sportsdataverse.errors import NoDataError
 

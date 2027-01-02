@@ -10,6 +10,8 @@
 
 | file | source | notes |
 |---|---|---|
-| `scoreboard_2025_regular_1.html.gz` | `GET https://www.cbssports.com/nfl/scoreboard/2025/regular/1/` (HTTP 200, 1,678,222 bytes), captured 2026-10-11 | Trimmed to the slice the parser reads, from the first game card to 4,000 characters past the last card header (29,335 characters, 16 cards), then gzipped. Each card keeps its `/nfl/teams/<CLUB>/` links and `team-logos/alt/<id>.svg` logos, which `test_the_first_card_logo_is_the_away_team_on_a_real_page` uses to check the away-first logo order `_parse_scoreboard` assumes (B-L61). |
+| `scoreboard_2026_regular_16_cards.html` | `GET https://www.cbssports.com/nfl/scoreboard/2026/regular/16/` (HTTP 200, 2,174,346 bytes), captured 2027-01-02 | Around 2026-12 the NFL scoreboard moved to a Next.js shell with no `data-abbrev` card markup; each game now rides in the page's React-flight JSON as `\"id\":\"{id}\",\"abbrev\":\"NFL_{date}_{away}@{home}\"`. Trimmed to the six flight-JSON windows carrying those pairs (the only thing the card regex reads); the new shell has no `data-enhanced` flag, so `enhanced` parses as null. |
 
-`2026_01_CLE_JAX.json.gz` and `scoreboard_2019_regular_1_cards.html` came with #542 (`32b8586687`) and predate this README.
+`2026_01_CLE_JAX.json.gz` came with #542 (`32b8586687`) and predates this README. The old-markup fixtures
+`scoreboard_2019_regular_1_cards.html` / `scoreboard_2025_regular_1.html.gz` were removed when that markup
+was retired.
