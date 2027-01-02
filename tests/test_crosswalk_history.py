@@ -394,3 +394,23 @@ def test_yahoo_slot_cap_and_incomplete_responses_remain_retryable(
         games = xh.yahoo_listing(store, xh.Pacer("yahoo"), "nba", 2025, refresh=False)
         assert len(games) == len(entries) - 1
         assert not store.has("game_ids_by_date", 2025, f"{day:%Y%m%d}_{day:%Y%m%d}")
+
+
+@pytest.mark.parametrize("linked", [[20, 21], [], [16, 19]])
+def test_cbs_cfb_reads_every_postseason_week_whatever_the_menu_links(linked: List[int]) -> None:
+    def link(phase: str, week: int, div: str = "FCS", season: int = 2024) -> str:
+        return f'<a href="/college-football/scoreboard/{div}/{season}/{phase}/{week}/">'
+
+    html = "".join(link("regular", w) for w in range(1, 17)) + "".join(link("postseason", w) for w in linked)
+    html += link("postseason", 30, div="FBS") + link("postseason", 31, season=2023)
+    queue: List[Any] = []
+    xh._queue_cfb_weeks(html, "FCS_regular_1", 2024, {"FCS_regular_1"}, queue)
+    assert [k for k, _ in queue] == [f"FCS_regular_{w}" for w in range(2, 17)] + [
+        f"FCS_postseason_{w}" for w in range(14, 23)
+    ]
+
+
+def test_cbs_cfb_page_without_week_links_queues_nothing() -> None:
+    queue: List[Any] = []
+    xh._queue_cfb_weeks("<html></html>", "FBS_regular_1", 2024, {"FBS_regular_1"}, queue)
+    assert queue == []

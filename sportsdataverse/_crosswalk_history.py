@@ -528,9 +528,19 @@ def _cbs_page(pacer: Pacer, url: str) -> tuple[str, str]:
     return status, html or ""
 
 
+# CBS's own postseason week numbers, 2015 on: FCS starts on 14 (2021), the FBS final is on 21 (2024).
+_CFB_POSTSEASON_WEEKS = range(14, 23)
+
+
 def _queue_cfb_weeks(html: str, key: str, season: int, seen: set[str], queue: list[tuple[str, str]]) -> None:
-    """Follow the week links for this division once, regular season first."""
+    """Follow the week links for this division once, regular season first, then every postseason week.
+
+    The week menu is not trusted for the postseason: it leaves out weeks whose pages list games (the
+    2024 FCS semifinals on 17), and it can link none at all.
+    """
     links = {(d, p, int(w)) for d, s, p, w in _NAV_RE.findall(html) if int(s) == season and d == key[:3]}
+    if links:
+        links |= {(key[:3], "postseason", w) for w in _CFB_POSTSEASON_WEEKS}
     for d, p, w in sorted(links, key=lambda t: (t[1] != "regular", t[2])):
         k = f"{d}_{p}_{w}"
         if k not in seen:
@@ -542,8 +552,8 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
     """Every CBS game card of a season from the week scoreboard pages (cards stored as JSON).
 
     NFL reads the regular weeks and CBS's postseason weeks (numbered on from the regular
-    season). CFB reads FBS and FCS: week 1's page links every week of that season, so the
-    page decides which weeks exist (CBS's CFB week count is its own).
+    season). CFB reads FBS and FCS: week 1's page decides which regular weeks exist (CBS's
+    CFB week count is its own), and every postseason week is read whether or not it is linked.
     """
     from sportsdataverse.football.cbs_common import _parse_scoreboard
 
