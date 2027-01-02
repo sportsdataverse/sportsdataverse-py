@@ -66,6 +66,17 @@ second number of a pair is on margins without the shooters' three-point luck.
 * The blend on top of every step: -0.12 (-0.29 to 0.03), 12 of 19; -0.43 (-0.58 to -0.30), 18 of 19.
 * The box score alone (``estimated_impact``) in place of the rating: +5.00, 1 of 19. The lineups are needed.
 
+With the eight steps of :data:`MORE` in as well (``more``):
+
+* Against every step before them: -1.25 (-2.00 to -0.55), 12 of 19 seasons; -0.71 (-1.22 to -0.27), 14. Against
+  ``JOINT_IMPACT_PARAMS``: -2.41 (-3.42 to -1.42), 16; -1.76 (-2.68 to -0.83), 15.
+* The preseason is most of it: -0.80 (-1.25 to -0.39), 18 of 19; -0.45 (-0.78 to -0.18), 14. Stars counting extra in a
+  lineup: -0.45 (-0.91 to -0.09), 15; -0.39 (-0.74 to -0.10), 13.
+* Goaltending, -0.07 and -0.02, and the second pass of the target, -0.10 and -0.03, are small and clear on the first
+  number only; the second pass comes out below zero, so it moves the target away from the first box prior.
+* Nothing to see in the other four, all within 0.05 of zero: the trip's free throws, decided games, a new coach and the
+  longer per-stat forecasts.
+
 This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
 one at a time first. A test needs games from 2027 on.
 """

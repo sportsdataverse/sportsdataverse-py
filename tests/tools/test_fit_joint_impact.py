@@ -120,6 +120,34 @@ def test_the_saved_optional_result_matches_the_written_one() -> None:
     assert f"{m['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {m['seasons_better']} of {m['seasons']}" in ft.__doc__
 
 
+def test_the_saved_result_of_the_further_steps_matches_the_written_one() -> None:
+    saved = json.loads((Path(ft.__file__).parent / "result_nba_more_steps.json").read_text(encoding="utf-8"))
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    assert set(saved["worth"]) == set(every_step.WORTH)
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split("With the eight steps")[1].split())
+    clear = (
+        saved["minus"]["before"],
+        saved["minus"]["plain"],
+        saved["worth"]["preseason_share"],
+        saved["worth"]["star"],
+    )
+    for m in clear:
+        for part in (m["as_played"], m["without_luck"]):
+            low, high = part["interval"]
+            assert high < 0
+            assert f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {part['seasons_better']}" in text
+    for name in ("goaltends", "second_pass"):
+        first, second = (saved["worth"][name][k] for k in ("as_played", "without_luck"))
+        assert first["interval"][1] < 0 < second["interval"][1]
+        assert f"{first['delta_mse']:.2f} and {second['delta_mse']:.2f}" in text
+    for name in ("trip_share", "blowout_share", "coach_speed", "line_more"):
+        for part in saved["worth"][name].values():
+            assert abs(part["delta_mse"]) < 0.05
+            assert part["interval"][0] < 0 < part["interval"][1]
+    assert saved["box_amounts"]["second_pass"] < 0
+
+
 def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
     saved = json.loads((Path(ft.__file__).parent / "result_nba_every_step.json").read_text(encoding="utf-8"))
     assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
