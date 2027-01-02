@@ -332,7 +332,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### JointImpactParams {#JointImpactParams}
 
-`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, trip_share: 'float' = 0.0, blowout_share: 'float' = 0.0, preseason_share: 'float' = 0.0, coach_speed: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0) -> None`
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0, trip_share: 'float' = 0.0, blowout_share: 'float' = 0.0, preseason_share: 'float' = 0.0, coach_speed: 'float' = 0.0) -> None`
 
 Settings of the filter, each for one side of the ball, in points per 100 possessions.
 
@@ -366,13 +366,13 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `entry_height_off` | `float` | `0.0` | What 3.5 inches of height add to a newcomer's offense. |
 | `entry_height_def` | `float` | `0.0` | What they add to the defense. |
 | `projection_share` | `float` | `0.0` | Share of the change from `o_box_prior` to `o_box_next` (and `d_`) that the projection takes over. |
+| `belief_spread` | `float` | `1.0` | How many times larger the variance of a belief is, once the box prior is read, than the filter says. This and the next two change standard deviations only, never a rating; at 1, the default, they do nothing. |
+| `noise_spread` | `float` | `1.0` | The same for the lineup noise, which `noise_scale` sets for the best forecasts. |
+| `ahead_spread` | `float` | `1.0` | The same for `projected_sd`. |
 | `trip_share` | `float` | `0.0` | Share of a possession's `trip_points` taken out of its points, on top of the `free_throw_share` of the same effect that its free-throw luck already holds. |
 | `blowout_share` | `float` | `0.0` | How far a possession's weight falls with its `decided`, from 0 (all count the same) to 1 (none in a game that is over). |
 | `preseason_share` | `float` | `0.0` | Weight of a possession marked `preseason`. Such rows never count as the season's possessions. |
 | `coach_speed` | `float` | `0.0` | Log of how much faster a skill's variance grows into a season that starts under another coach of the same team. |
-| `belief_spread` | `float` | `1.0` | How many times larger the variance of a belief is, once the box prior is read, than the filter says. This and the next two change standard deviations only, never a rating; at 1, the default, they do nothing. |
-| `noise_spread` | `float` | `1.0` | The same for the lineup noise, which `noise_scale` sets for the best forecasts. |
-| `ahead_spread` | `float` | `1.0` | The same for `projected_sd`. |
 
 **Raises**
 

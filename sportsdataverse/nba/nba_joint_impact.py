@@ -45,6 +45,9 @@ from sportsdataverse.nba.nba_rapm import _DEF, _OFF, _possessions_league, build_
 #: Possessions at which the few-minutes term ``1 / (1 + w / LOW_POSS)`` is one half. A priori.
 LOW_POSS: float = 2000.0
 
+#: Least variance of points times 100 that a handful of possessions can show, so the prior still counts.
+_LEAST_VARIANCE: float = 1e-9
+
 #: Ridge, in possessions, on what draft slot, age and height say about a newcomer's first season. A priori.
 NEWCOMER_RIDGE: float = 20000.0
 
@@ -149,6 +152,11 @@ class JointImpactParams:
         entry_height_def: What they add to the defense.
         projection_share: Share of the change from ``o_box_prior`` to ``o_box_next`` (and ``d_``) that the projection
             takes over.
+        belief_spread: How many times larger the variance of a belief is, once the box prior is read, than the filter
+            says. This and the next two change standard deviations only, never a rating; at 1, the default, they do
+            nothing.
+        noise_spread: The same for the lineup noise, which ``noise_scale`` sets for the best forecasts.
+        ahead_spread: The same for ``projected_sd``.
         trip_share: Share of a possession's ``trip_points`` taken out of its points, on top of the
             ``free_throw_share`` of the same effect that its free-throw luck already holds.
         blowout_share: How far a possession's weight falls with its ``decided``, from 0 (all count the same) to 1 (none
@@ -156,11 +164,6 @@ class JointImpactParams:
         preseason_share: Weight of a possession marked ``preseason``. Such rows never count as the season's possessions.
         coach_speed: Log of how much faster a skill's variance grows into a season that starts under another coach of the
             same team.
-        belief_spread: How many times larger the variance of a belief is, once the box prior is read, than the filter
-            says. This and the next two change standard deviations only, never a rating; at 1, the default, they do
-            nothing.
-        noise_spread: The same for the lineup noise, which ``noise_scale`` sets for the best forecasts.
-        ahead_spread: The same for ``projected_sd``.
 
     Raises:
         ValueError: If a setting is not finite, a variance, ``noise_scale`` or a spread is not positive, ``miss_carry``
@@ -211,13 +214,13 @@ class JointImpactParams:
     entry_height_off: float = 0.0
     entry_height_def: float = 0.0
     projection_share: float = 0.0
+    belief_spread: float = 1.0
+    noise_spread: float = 1.0
+    ahead_spread: float = 1.0
     trip_share: float = 0.0
     blowout_share: float = 0.0
     preseason_share: float = 0.0
     coach_speed: float = 0.0
-    belief_spread: float = 1.0
-    noise_spread: float = 1.0
-    ahead_spread: float = 1.0
 
     def __post_init__(self) -> None:
         if not all(np.isfinite(v) for v in astuple(self)):
@@ -384,12 +387,18 @@ class _Equations:
         for share, sums in self.added.items():
             if getattr(p, share):
                 m = m.plus(sums, getattr(p, share))
+        if m.total <= 0:  # every possession was in a game that was over: nothing to learn
+            return np.zeros_like(m.gram), np.zeros(len(m.gram)), _LEAST_VARIANCE
         y = np.array([1.0, *(-getattr(p, share) for share, _ in _RESPONSES)])
         on = np.flatnonzero(y)  # a column that isn't used may hold anything
         y, sums = y[on], m.sums[on]
         mean = m.players / m.total
         variance = float(y @ m.squares[np.ix_(on, on)] @ y) / m.total - (float(sums @ y) / m.total) ** 2
-        return m.gram - m.total * np.outer(mean, mean), m.points[:, on] @ y - mean * float(sums @ y), variance
+        return (
+            m.gram - m.total * np.outer(mean, mean),
+            m.points[:, on] @ y - mean * float(sums @ y),
+            max(variance, _LEAST_VARIANCE),
+        )
 
 
 def _equations(possessions: pl.DataFrame) -> _Equations | None:
@@ -901,7 +910,7 @@ def _read_lineups(sides: list[np.ndarray], eq: _Equations, p: JointImpactParams)
     Returns each player's offense-defense covariance, and the variance of his total under the spreads of ``p``.
     """
     gram, rhs, variance = eq.system(p)
-    n, noise = len(eq.pids), max(variance, 1e-9) * p.noise_scale
+    n, noise = len(eq.pids), variance * p.noise_scale
     prior = np.concatenate([b[0] for b in sides])
     scale = np.sqrt(np.concatenate([b[2] for b in sides]))  # solve in prior standard deviations: well conditioned
     system = gram / noise * scale[:, None] * scale[None, :]

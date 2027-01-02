@@ -113,7 +113,8 @@ def free_throw_trip_points(possessions: pl.DataFrame, plays: Mapping[int, pl.Dat
         season: The season's ending year.
 
     Returns:
-        ``possessions`` in its own order with ``trip_points``, 0 without a free throw.
+        ``possessions`` in its own order with ``trip_points``, 0 without a free throw, and 0 throughout when ``plays`` has
+        no regular-season free throw at all.
 
     Raises:
         ValueError: If ``plays`` has no rows for ``season``.
@@ -126,9 +127,9 @@ def free_throw_trip_points(possessions: pl.DataFrame, plays: Mapping[int, pl.Dat
     if season not in plays:
         raise ValueError(f"plays has no season {season}")
     taken = {y: _trips(plays[y]) for y in range(season - LUCK_SEASONS, season + 1) if y in plays}
-    past = [y for y in taken if y < season] or [season]
+    past = [y for y in taken if y < season and taken[y].height] or [season]
     every = pl.concat([taken[y].with_columns(w=pl.lit(LUCK_DECAY ** (season - y))) for y in past])
-    league = float((every["made"] * every["w"]).sum() / every["w"].sum())
+    league = float((every["made"] * every["w"]).sum() / every["w"].sum()) if every.height else 0.0
     usual = every.group_by("person_id").agg(
         usual=((pl.col("made") * pl.col("w")).sum() + FREE_THROW_PAD * league) / (pl.col("w").sum() + FREE_THROW_PAD)
     )
@@ -278,7 +279,7 @@ def preseason_forecast(
     if isinstance(possessions, pl.DataFrame):  # here they are the possessions, not an addition to a season's
         possessions = possessions.drop("preseason", strict=False)
     eq = possessions if isinstance(possessions, _Equations) else _equations(possessions)
-    if eq is None or not p.preseason_share:
+    if eq is None or not p.preseason_share or forecast.is_empty():
         return forecast
     season, n = int(forecast["season"][0]), len(eq.pids)
     ahead = _roll(state.drop("league_id", strict=False), season, p, _moved(players, season, p))

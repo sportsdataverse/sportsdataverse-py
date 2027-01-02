@@ -60,9 +60,7 @@ EVERY = replace(
     entry_height_def=0.4,
     projection_share=0.5,
 )
-OPTIONAL = [f.name for f in fields(JointImpactParams)][
-    13:
-]  # the last four before the spreads: test_nba_joint_impact_extras
+OPTIONAL = [f.name for f in fields(JointImpactParams)][13:]  # the last four: test_nba_joint_impact_extras
 
 
 def _read(name: str) -> pl.DataFrame:
@@ -375,7 +373,7 @@ def test_a_hole_in_a_column_that_is_not_used(rows, box, ages, column) -> None:
 
 def test_settings_that_need_players_say_so(rows, two, box, ages, players) -> None:
     before = two[1]
-    assert len(OPTIONAL) == 20
+    assert len(OPTIONAL) == 20 and OPTIONAL[13:16] == ["belief_spread", "noise_spread", "ahead_spread"]  # new ones last
     for p, gone in ((replace(P, move_speed=0.5), "moved_seasons"), (replace(P, entry_draft=1.0), "draft_pick")):
         with pytest.raises(ValueError, match=gone):
             joint_impact_season(rows, box, ages, 2024, state=before, params=p)

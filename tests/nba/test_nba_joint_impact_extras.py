@@ -287,5 +287,41 @@ def test_a_forecast_that_has_read_the_preseason(every, belief, ages) -> None:
     np.testing.assert_allclose([gain[int(eq.pids[k])] for k in at], want[at], rtol=0, atol=1e-8)
 
 
+def test_seasons_without_a_free_throw(every, plays) -> None:
+    """An earlier season without one is as good as none; without any the effect is 0."""
+    none = {y: p.filter(~pl.col("action_type").str.to_lowercase().str.contains("free throw")) for y, p in plays.items()}
+    assert all(p.height for p in none.values())  # the slices' goaltending plays
+    got = free_throw_trip_points(every, {2023: none[2023], 2024: plays[2024]}, 2024)
+    assert got.equals(free_throw_trip_points(every, {2024: plays[2024]}, 2024)) and (got["trip_points"] != 0).any()
+    assert (free_throw_trip_points(every, none, 2024)["trip_points"] == 0.0).all()
+
+
+def test_games_that_were_over_say_nothing(rows, belief, box, ages) -> None:
+    """With only possessions of weight 0 a rating is its prior: what one possession of hardly any weight leaves too."""
+    over = rows.filter(~pl.col("playoffs")).with_columns(decided=pl.lit(1.0))
+    p = replace(P, blowout_share=1.0)
+    gram, rhs, _ = _equations(over).system(p)
+    assert not gram.any() and not rhs.any()
+    got, _ = joint_impact_season(over, box, ages, 2024, state=belief[1], params=p)
+    nearly, _ = joint_impact_season(
+        over.with_columns(decided=pl.lit(1.0 - 1e-9)), box, ages, 2024, state=belief[1], params=p
+    )
+    both = got.join(nearly, on="player_id", suffix="_nearly")
+    assert both.height == got.height > 100
+    for c in ("joint_impact", "joint_impact_sd"):
+        np.testing.assert_allclose(both[c], both[f"{c}_nearly"], rtol=0, atol=1e-5)
+
+
+def test_a_preseason_of_one_possession_and_a_forecast_of_nobody(every, belief, ages) -> None:
+    ratings, state = belief
+    early = every.filter(pl.col("preseason")).drop_nulls(_LINEUP)
+    p = replace(P, preseason_share=0.25)
+    forecast = joint_impact_forecast(ratings, state, ages, _everyone(every))
+    got = preseason_forecast(forecast, state, early.head(1), ages, params=p)
+    np.testing.assert_allclose(got["forecast"].drop_nulls(), forecast["forecast"].drop_nulls(), rtol=0, atol=1e-12)
+    nobody = joint_impact_forecast(ratings, state, ages, [])
+    assert nobody.is_empty() and preseason_forecast(nobody, state, early, ages, params=p).equals(nobody)
+
+
 def _everyone(every: pl.DataFrame) -> pl.Series:
     return pl.Series(sorted(set(every.drop_nulls(_LINEUP).select(_LINEUP).to_numpy().ravel().tolist())))

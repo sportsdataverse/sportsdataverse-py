@@ -1,10 +1,83 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_expected–nba_player"
-sidebar_label: "Models and calculators: nba_expected–nba_player"
+title: "NBA — additional Python functions — Models and calculators: nba_draft–nba_player"
+sidebar_label: "Models and calculators: nba_draft–nba_player"
 sidebar_position: 18
-description: "NBA — additional Python functions — Models and calculators: nba_expected–nba_player — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_draft–nba_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_expected–nba_player
+# NBA — additional Python functions — Models and calculators: nba_draft–nba_player
+
+### nba_draft_model {#nba_draft_model}
+
+`nba_draft_model(draft_year: 'int | list[int]', *, league: 'str' = 'nba', pre_draft_features: 'bool' = False, college_prior: 'pl.DataFrame | None' = None, gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Project each draft pick's NBA career value from where he was picked.
+
+Reads the class from the `nba_stats_draft` release (no stats.nba.com call) and applies the
+bundled pick curve `proj_career_value = intercept + b1*log(pick) + b2*(pick/60)`, fit on
+classes 2003-2015 against realized career box value (`tools/models/nba_draft/fit_pick_curve.py`).
+It ranks a class exactly as the pick does, so it ties the pick baseline by construction (2016-2019
+holdout, 240 picks: Spearman 0.571 for both) and only adds a value scale. No pre-draft measurement
+(combine drills, college BPM / RAPM / seasons, EuroLeague production) beat the pick.
+
+`proj_value_4y` is the same kind of curve on a fixed horizon (box value over the four seasons
+after the draft) with an 80% interval `proj_value_4y_p10` / `_p90`. **Read values as ranks:**
+in the pre-registered re-gate (`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) it ran 28%
+low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
+from era inflation of the value label. Coverage held (0.783) around that low center. The level
+gate FAILED, and the column ships with that known bias.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `draft_year` | `int \| list[int]` |  | A draft year (e.g. `2019`) or a list of years. |
+| `league` | `str` | `'nba'` | `"nba"` only. The WNBA has `sportsdataverse.wnba.wnba_draft_model.wnba_draft_model`; any other value raises `ValueError`. |
+| `pre_draft_features` | `bool` | `False` | When `True`, attach the pre-draft college and EuroLeague columns (`college_espn_id` ... `euro_top`, see Returns) from the college player-value spine, the ESPN college bios, college RAPM and the EuroLeague API. Information only: the curve never reads them. Before the draft, see `sportsdataverse.mbb.mbb_draft_projection.mbb_draft_projection`. |
+| `college_prior` | `DataFrame \| None` | `None` | Optional frame keyed on `player_id:Utf8`, left-joined as extra columns. It does not change `proj_career_value`. |
+| `gleague_bridge` | `bool` | `False` | When `True`, left-join G-League (`league_id="20"`) `gleague_pts` / `gleague_gp` / `gleague_min` for the draft year's season (live stats.nba.com, best-effort, never raises). It does not change `proj_career_value`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per pick (1-60) of each class. |col_name |type | |:-----------------|:-------| |player_id |String | |draft_year |Int64 | |overall_pick |Int64 | |player_name |String | |organization |String | |proj_career_value |Float64 | |proj_value_4y |Float64 | |proj_value_4y_p10 |Float64 | |proj_value_4y_p90 |Float64 | |projected_pick |Int64 | |pro_tier |String | With `pre_draft_features=True` it adds: `college_espn_id`, `college_match` (`"id"` / `"name"`), `col_bpm_last`, `col_obpm_last`, `col_dbpm_last`, `col_min_last`, `col_bpm_career`, `col_min_career`, `col_seasons`, `col_team_adj_em`, `col_rapm_last`, `euro_code`, `euro_min`, `euro_pir40`, `euro_pts40` and `euro_top`. Each is null where the pick has no link to that source. - `projected_pick` equals the pick order (the curve is monotone). - `proj_value_4y_p10 <= proj_value_4y <= proj_value_4y_p90`; the level runs low (see above). - `pro_tier` is `lottery` (1-14), `first_round` (15-30) or `second_round`. - A year with no published class, or an empty `draft_year` list, returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | stats.nba.com person id of the pick (string). |
+| `draft_year` | Int64 | Draft year (the June the class was picked; the 2019 draft is 2019). |
+| `overall_pick` | Int64 | Overall pick number, 1-60. |
+| `player_name` | String | Name of the pick as the draft history publishes it. |
+| `organization` | String | College, club or school the pick was drafted from. |
+| `proj_career_value` | Float64 | Projected career box value (summed post-draft season value above replacement) from the pick curve intercept + b1*log(pick) + b2*(pick/60), fit on draft classes 2003-2015. It ties the pick as a ranking. |
+| `proj_value_4y` | Float64 | Projected box value over the four seasons after the draft, from a pick curve fit on classes 2003-2015. Read it as a rank: it ran 28% low on 2016-2019 (bias -0.284, failing the 15% level gate) and 42% low on 2020-2022 (-0.424), likely from era inflation of the value label. |
+| `proj_value_4y_p10` | Float64 | Lower end of the 80% interval of proj_value_4y (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.783) but around a center that runs low. |
+| `proj_value_4y_p90` | Float64 | Upper end of the 80% interval of proj_value_4y (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.783) but around a center that runs low. |
+| `projected_pick` | Int64 | Rank of proj_career_value within the class; equal to the pick order because the curve is monotone. |
+| `pro_tier` | String | Pick band: lottery (1-14), first_round (15-30) or second_round (31-60). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `league` is not `"nba"`. |
+| `SeasonNotFoundError` | A draft year before 1996 (the draft release starts there). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import nba_draft_model
+board = nba_draft_model(2019)
+print(board.select("overall_pick", "player_name", "proj_career_value").head())
+
+# With the pre-draft college and EuroLeague columns
+
+board = nba_draft_model(2019, pre_draft_features=True)
+
+# Pipeline next step (one line)
+
+board.filter(pl.col("pro_tier") == "lottery")
+```
 
 ### nba_expected_turnovers {#nba_expected_turnovers}
 
