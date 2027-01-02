@@ -12,7 +12,8 @@
 # the harness must pick it up without an edit. Seed its floors from its gate report afterwards.
 #
 # `join`: how the candidate is paired with ESPN.
-#   id    -- the adapter emits ESPN play ids (`event_id || playId`): Shield, CBS NFL.
+#   id    -- the adapter emits ESPN play ids (`event_id || playId`): Shield, CBS NFL. Leaves out timeouts and the
+#            like since 2027-01-02: an earlier join rate is lower for the same plays (Shield ~.87, now ~1.0).
 #   state -- pair on game state (sources with no id mapping). The CFB state key drops the
 #            clock: ESPN's CFB vendor feed repeats a stale clock across consecutive plays
 #            while the alternates stamp every play (s2-yahoo-cfb/parity.py).
@@ -27,7 +28,7 @@ sources:
     join: id
     accepted: {EPA: 0.99}          # LEDGER: "Shield EPA ~= .99" (PR #540)
     floors: {EPA: 0.97, EP_start: 0.99, wp_before: 0.99}
-    join_rate: 0.90
+    join_rate: 0.97                # .993-1.0 over 14 finals of 2026
 
   nfl.cbs:
     join: id
@@ -35,11 +36,11 @@ sources:
     # .81 vs ESPN is NOT an adapter defect: the nflfastR oracle puts CBS closer to truth than
     # ESPN (MAE 0.191 vs 0.252) -- the gap is ESPN's own end.distance incoherence.
     floors: {EPA: 0.78, EP_start: 0.97, wp_before: 0.99}
-    # CBS drops rows ESPN keeps (admin/aborted), so an ESPN-id join pairs ~.85 of ESPN's
-    # plays: PR #542's G1 paired 4,117 over 26 finals against ~185 ESPN rows a game.
-    join_rate: 0.80
-    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10), with no public
-                             # key. Still measured: if it opens again, the floors above apply again.
+    # The .85 of PR #542's G1 counted ESPN's timeouts, which CBS does not send. Without them CBS pairs
+    # as many plays as Shield (27,108 against 27,144 over 173 games); its worst game had .949 of them.
+    join_rate: 0.90
+    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10). Still measured:
+                             # once it answers, the floors above apply and an adapter crash alerts.
 
   nfl.yahoo:
     join: state
@@ -60,8 +61,8 @@ sources:
     accepted: {EPA: 0.9522, EP_start: 0.9981, wp_before: 0.9992}  # PR #545 G1, 4,812 paired
     floors: {EPA: 0.92, EP_start: 0.99, wp_before: 0.99}
     join_rate: 0.75                # PR #545 paired 80.6% of ESPN rows on a clock-free key
-    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10), with no public
-                             # key. Still measured: if it opens again, the floors above apply again.
+    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10). Still measured:
+                             # once it answers, the floors above apply and an adapter crash alerts.
 
   cfb.ncaa:
     join: state

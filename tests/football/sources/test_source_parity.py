@@ -121,7 +121,8 @@ def test_timeouts_numbered_differently_do_not_lower_an_id_join(nfl_summary, no_n
         dispatch._ADAPTERS, ("nfl", "shield"), lambda *a: AdaptedGame(summary=renumbered, native_ids={"stub": "1"})
     )
     row, _ = sp.compare_game("nfl", NFL_GAME_ID, "shield", join="id", payloads={"espn": nfl_summary})
-    assert row["join_rate"] == 1.0 and row["n_paired"] > 100
+    assert row["join_rate"] == 1.0
+    assert row["n_espn"] == len(plays) - len(timeouts)  # and no play was left out with them
 
 
 def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_network, monkeypatch):
@@ -135,6 +136,18 @@ def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_
     assert row["unavailable"] is True
     assert pairs is None
     assert "r_EPA" not in row
+
+
+def test_an_adapter_crash_is_not_taken_for_a_closed_source(nfl_summary, no_network, monkeypatch):
+    """CBS may be unavailable on every game; a payload our adapter cannot read must still alert."""
+
+    def crash(league, espn_id, ctx):
+        raise KeyError("plays")
+
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nfl", "cbs"), crash)
+    row, _ = sp.compare_game("nfl", NFL_GAME_ID, "cbs", join="id", payloads={"espn": nfl_summary}, idmap_row={})
+    (summary,) = sp.summarise("2027-01-02", [row], {}, sp.load_floors())
+    assert [a["rule"] for a in summary["alerts"]] == ["source_errored"]
 
 
 def test_an_unmodelled_final_is_a_row_error_not_a_crash(no_network, monkeypatch):
@@ -277,7 +290,8 @@ def test_a_day_on_which_every_game_errored_alerts():
     fired = sp.alerts_for(all_errored, cfg)
     assert [a["rule"] for a in fired] == ["source_errored"]
     assert fired[0]["observed"] == 3
-    # a partly errored day is left to the existing rules
+    # most of a day is as bad; a partly errored one is left to the existing rules
+    assert [a["rule"] for a in sp.alerts_for(_summary(games_ok=4, games_errored=6), cfg)] == ["source_errored"]
     assert sp.alerts_for(_summary(games_ok=8, games_errored=2), cfg) == []
 
 
