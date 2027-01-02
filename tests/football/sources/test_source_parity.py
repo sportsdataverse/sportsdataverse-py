@@ -130,7 +130,8 @@ def test_timeouts_numbered_differently_do_not_lower_an_id_join(nfl_summary, no_n
     monkeypatch.setitem(
         dispatch._ADAPTERS, ("nfl", "shield"), lambda *a: AdaptedGame(summary=renumbered, native_ids={"stub": "1"})
     )
-    row, _ = sp.compare_game("nfl", NFL_GAME_ID, "shield", join="id", payloads={"espn": nfl_summary})
+    # idmap_row={} skips the id-map lookup, which reaches the Data API when SDV_DATA_API_URL is set
+    row, _ = sp.compare_game("nfl", NFL_GAME_ID, "shield", join="id", payloads={"espn": nfl_summary}, idmap_row={})
     assert row["join_rate"] == 1.0
     assert row["n_espn"] == len(plays) - len(timeouts) > 100  # every non-admin play kept, nothing else dropped
 
@@ -158,6 +159,59 @@ def test_an_adapter_crash_is_not_taken_for_a_closed_source(nfl_summary, no_netwo
     row, _ = sp.compare_game("nfl", NFL_GAME_ID, "cbs", join="id", payloads={"espn": nfl_summary}, idmap_row={})
     (summary,) = sp.summarise("2027-01-02", [row], {}, sp.load_floors())
     assert [a["rule"] for a in summary["alerts"]] == ["source_errored"]
+
+
+def test_a_cached_date_is_reclassified_so_a_non_401_cbs_failure_still_alerts(tmp_path):
+    """A date cached under the old rule (a 503 filed as unavailable) must re-alert on rerun.
+
+    Without --force, ``run`` re-scores the stored summary. The stored counts predate the
+    ``unavailable_error`` signature, so reclassifying from the per-game parquet is what keeps
+    ``unavailable_share: 1.0`` from silently excusing a genuine non-401 CBS failure.
+    """
+    date = "2026-12-20"
+    pl.DataFrame(
+        [
+            {
+                "date": date,
+                "league": "nfl",
+                "source": "cbs",
+                "espn_game_id": "1",
+                "error": "SourceUnavailable: HTTP 503",
+                "unavailable": True,
+            }
+        ]
+    ).write_parquet(tmp_path / f"parity_{date}.parquet")
+    stored = {  # what the OLD classification wrote: the 503 counted as unavailable, nothing errored
+        "date": date,
+        "leagues": ["nfl"],
+        "rows": 1,
+        "sources": [
+            {
+                "date": date,
+                "league": "nfl",
+                "source": "cbs",
+                "games": 1,
+                "games_ok": 0,
+                "games_unavailable": 1,
+                "games_errored": 0,
+                "unavailable_share": 1.0,
+                "n_espn_plays": 0,
+                "n_paired_plays": 0,
+                "join_rate": 0.0,
+                "pooled": {},
+                "floors": {},
+                "accepted": {},
+                "divergence": {},
+                "alerts": [],
+            }
+        ],
+        "alerts": [],
+    }
+    (tmp_path / f"summary_{date}.json").write_text(json.dumps(stored))
+    result = sp.run(date, leagues=("nfl",), out_dir=tmp_path, post=False)
+    (cbs,) = result["sources"]
+    assert cbs["games_errored"] == 1 and cbs["games_unavailable"] == 0
+    assert [a["rule"] for a in cbs["alerts"]] == ["source_errored"]
 
 
 def test_an_unmodelled_final_is_a_row_error_not_a_crash(no_network, monkeypatch):

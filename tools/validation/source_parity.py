@@ -471,6 +471,33 @@ def pooled(frames: Iterable[pl.DataFrame]) -> dict[str, dict[str, float]]:
     return out
 
 
+def _availability_split(
+    rows: Sequence[Mapping[str, Any]], cfg: Mapping[str, Any]
+) -> tuple[list[Mapping[str, Any]], int, int]:
+    """Split a source's per-game rows into (ok, unavailable, errored) by its error signature.
+
+    Shared by ``summarise`` (fresh) and ``run``'s cached path, so a date captured before a
+    classification change is re-scored the same way a fresh run would score it. With
+    ``unavailable_error`` set, only an error carrying that substring counts as the source being
+    unavailable; every other failure is an error that must still alert. An ``espn:``-prefixed
+    error is the reference failing and is charged to neither bucket.
+    """
+    sig = cfg.get("unavailable_error")
+    ok: list[Mapping[str, Any]] = []
+    unavailable = errored = 0
+    for r in rows:
+        err = r.get("error")
+        if not err:
+            ok.append(r)
+        elif str(err).startswith("espn:"):
+            continue
+        elif r.get("unavailable") and (sig is None or sig in str(err)):
+            unavailable += 1
+        else:
+            errored += 1
+    return ok, unavailable, errored
+
+
 def summarise(
     date: str,
     rows: Sequence[Mapping[str, Any]],
@@ -482,18 +509,7 @@ def summarise(
     for league, source in sorted({(r["league"], r["source"]) for r in rows}):
         mine = [r for r in rows if r["league"] == league and r["source"] == source]
         cfg = source_config(floors, league, source)
-        sig = cfg.get("unavailable_error")  # if set, only an error carrying it is the source being unavailable
-        ok, unavailable, errored = [], 0, 0
-        for r in mine:
-            err = r.get("error")
-            if not err:
-                ok.append(r)
-            elif err.startswith("espn:"):  # the reference failed; not this source's doing
-                continue
-            elif r.get("unavailable") and (sig is None or sig in err):
-                unavailable += 1
-            else:
-                errored += 1
+        ok, unavailable, errored = _availability_split(mine, cfg)
         n_espn = sum(int(r.get("n_espn") or 0) for r in ok)
         n_paired = sum(int(r.get("n_paired") or 0) for r in ok)
         stats = pooled(pools.get((league, source), []))
@@ -713,8 +729,27 @@ def run(
         result = json.loads(summary_json.read_text())
         # Re-score the stored per-source summaries: a rule added after the run (such as
         # ``source_errored``, #564) or a changed floor must still alert on a cached date.
+        # Reclassify the stored counts from the per-game parquet too: a date captured before a
+        # classification change (e.g. the ``unavailable_error`` signature) holds ok/unavailable/
+        # errored counts from the old rule, and ``unavailable_share: 1.0`` would otherwise excuse
+        # a genuine non-signature failure that the old code had filed as unavailable.
+        by_src: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
+        try:
+            rows_cached = pl.read_parquet(parquet).to_dicts()
+        except Exception as exc:  # noqa: BLE001 -- a truncated/old parquet: re-score stored counts, do not crash
+            log.warning("%s: cannot read %s to reclassify (%s); re-scoring stored counts", date, parquet, exc)
+            rows_cached = []
+        for r in rows_cached:
+            if r.get("league") and r.get("source"):
+                by_src.setdefault((r["league"], r["source"]), []).append(r)
         for s in result.get("sources") or []:
-            s["alerts"] = alerts_for(s, source_config(floors, s["league"], s["source"]))
+            cfg = source_config(floors, s["league"], s["source"])
+            mine = by_src.get((s["league"], s["source"]))
+            if mine:
+                ok, unavailable, errored = _availability_split(mine, cfg)
+                s["games_ok"], s["games_unavailable"], s["games_errored"] = len(ok), unavailable, errored
+                s["unavailable_share"] = round(unavailable / len(mine), 4)
+            s["alerts"] = alerts_for(s, cfg)
         result["alerts"] = [a for s in result.get("sources") or [] for a in s["alerts"]]
         return result
 
