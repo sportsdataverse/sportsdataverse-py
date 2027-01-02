@@ -1,4 +1,4 @@
-"""The joint college rating (register rows ACC-2026-0426 and ACC-2026-0728): fit, score, rate. Switched off: it publishes nothing.
+"""The joint college rating (register rows ACC-2026-0426 and ACC-2026-0728): fit, score, rate, final. Switched off: it publishes nothing.
 
 The rule was written before any result (2027-01-02): which seasons, which scores, what counts as better. Seasons are
 ending years.
@@ -8,6 +8,8 @@ ending years.
   ratings and the published blend. ``--without`` takes one step out and fits again. Those seasons chose the other
   ratings too, so this is development and no fair test. 2023 to 2026 are used up and 2027 is sealed: both are refused.
 * ``rate``  -- a season's table. Not a test.
+* ``final`` -- the one look at 2027, a separate one beside the remodeled ratings' fair test and on the same games: the
+  committed settings, unchanged since February 1, after the season, after the remodel's own ``final``, and once.
 
 ``--root`` is the folder of ``cbb_rating_remodel.run``; conferences are added to it from ESPN's schedules.
 
@@ -16,15 +18,19 @@ Usage::
     uv run python -m tools.models.cbb_joint_impact.run fit --root DIR --league mens --out settings.json
     uv run python -m tools.models.cbb_joint_impact.run score --root DIR --league mens --out scores.json
     uv run python -m tools.models.cbb_joint_impact.run rate --root DIR --settings settings.json --seasons 2022 --out D
+    uv run python -m tools.models.cbb_joint_impact.run final --root DIR --after remodel_final.json --out final.json
 """
 
 from __future__ import annotations
 
 import argparse
 import importlib
+import hashlib
 import json
+import subprocess
 import sys
 from dataclasses import asdict, dataclass, replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +43,7 @@ from tools.models.cbb_rating_remodel import rivals, score
 from tools.models.cbb_rating_remodel import run as remodel
 from tools.models.cbb_rating_remodel.inputs import Array, Ints
 from tools.models.cbb_rating_remodel.model import Fit, Settings, Team
-from tools.models.cbb_rating_remodel.walk import Walked, walk
+from tools.models.cbb_rating_remodel.walk import FIRST, FITTED, Walked, walk
 
 FIRST_SEASON = 2011  #: 2010's lineups hold a player who doesn't exist
 LAST_FITTED = 2022
@@ -47,6 +53,9 @@ ANCHORS = {2016: 2015, 2017: 2015, 2018: 2017, 2019: 2017, 2020: 2019, 2022: 201
 READING = "box"  #: both leagues: it had the lower fitting loss through 2015
 #: Steps switched off, by :data:`fit.WITHOUT`. Women's ratings were better without the transfer step, by the pass rule.
 OFF: dict[str, tuple[str, ...]] = {"mens": (), "womens": ("transfers",)}
+FINAL = remodel.FINAL  #: the season looked at once, with the settings committed beside this file
+#: What a rating comes from, beside the settings. None of it may change between February 1 and the look.
+FROZEN = ("model.py", "inputs.py", "fit.py")
 
 
 @dataclass
@@ -89,15 +98,15 @@ def class_years(data: remodel.Loaded) -> dict[int, Ints]:
     }
 
 
-def build(root: Path, league: str, seasons: list[int], k: Settings) -> Built:
-    """Load ``seasons`` and read their box scores, walk forward."""
+def build(root: Path, league: str, seasons: list[int], k: Settings, fitted: tuple[int, ...] = FITTED) -> Built:
+    """Load ``seasons`` and read their box scores, walk forward. ``fitted`` seasons get a February 1 reading."""
     data = remodel.load(root, league, seasons)
     columns = ["contest_id", "home", "away", "espn_game_id"]
     conference = {
         y: inputs.conferences(_read(root, league, "possessions", y).select(columns), conference_games(root, league, y))
         for y in seasons
     }
-    read = walk(data.arrays, box_settings(k), start=FIRST_SEASON)[0]
+    read = walk(data.arrays, box_settings(k), fitted=fitted, start=FIRST_SEASON)[0]
     years, people = inputs.years(data.arrays, read, class_years(data), conference, k.team_carry)
     return Built(data, years, people, read)
 
@@ -146,18 +155,90 @@ def misses(b: Built, walked: dict[int, Walked]) -> list[dict[int, score.Miss]]:
     return [later, following]
 
 
-def scores(b: Built, league: str, versions: dict[str, Settings], held: dict[str, float], workers: int) -> Any:
-    """The joint rating against each rival on the same possessions."""
-    arrays, scored = b.data.arrays, sorted(ANCHORS)
-    mine, chosen = walk_forward(b, held, workers)
-    old = {f"remodeled_{name}": walk(arrays, k)[0] for name, k in versions.items()}
+def against_rivals(
+    b: Built,
+    league: str,
+    versions: dict[str, Settings],
+    mine: dict[int, Walked],
+    fitted: tuple[int, ...] = FITTED,
+    first: tuple[int, ...] = FIRST,
+) -> dict[str, Any]:
+    """``mine`` (see :func:`rated_seasons`) against each rival on the same possessions."""
+    arrays, scored = b.data.arrays, sorted(mine)
+    old = {f"remodeled_{name}": walk(arrays, k, fitted=fitted, first=first)[0] for name, k in versions.items()}
     linked = {y: s for y, s in b.data.seasons.items() if y > FIRST_SEASON}
     old["published_blend"] = rivals.published_blend(linked, arrays, remodel.published_constants(league), scored)
     theirs = {name: misses(b, {y: Walked(w[y].feb, w[y - 1].end) for y in scored}) for name, w in old.items()}
-    return {
-        "against": {name: remodel.verdict(misses(b, mine), m) for name, m in theirs.items()},
-        "fitted_through": chosen,
-    }
+    own = misses(b, mine)
+    return {name: remodel.verdict(own, m) for name, m in theirs.items()}
+
+
+def scores(b: Built, league: str, versions: dict[str, Settings], held: dict[str, float], workers: int) -> Any:
+    """The joint rating against each rival, walk forward over the development seasons."""
+    mine, chosen = walk_forward(b, held, workers)
+    return {"against": against_rivals(b, league, versions, mine), "fitted_through": chosen}
+
+
+def final_scores(
+    b: Built,
+    league: str,
+    versions: dict[str, Settings],
+    p: model.Params,
+    season: int,
+    first: tuple[int, ...] = FIRST,
+) -> Any:
+    """Settings nobody fitted on ``season``, on its games after February 1 and on all of them from the season before.
+
+    The rivals are rated as the remodel's own final look rates them: ``season`` gets a February 1 rating.
+    """
+    fitted = tuple(sorted({*FITTED, season}))
+    mine = rated_seasons(b, p, [season])
+    s = b.data.arrays[season]
+    games = {"all": len(np.unique(s.game)), "after_february_1": len(np.unique(s.game[~s.early]))}
+    return {"season": season, "games": games, "against": against_rivals(b, league, versions, mine, fitted, first)}
+
+
+def refuse_final(league: str, out: Path, after: Path | None, today: date, folder: Path | None = None) -> Path:
+    """The committed settings of ``league``, or a refusal: the look is taken once, late, and on what was frozen."""
+    folder = folder or Path(__file__).resolve().parent
+    if out.exists():
+        raise SystemExit(f"{out} exists: the {FINAL} games are scored once")
+    if today < date(FINAL, 4, 7):
+        raise SystemExit(f"the {FINAL} season is not over")
+    first = json.loads(after.read_text(encoding="utf-8")) if after is not None and after.is_file() else {}
+    if first.get("step") != "final" or first.get("league") != league:
+        raise SystemExit("the remodeled ratings' final look comes first: pass its result for this league with --after")
+
+    def git(*args: str) -> str:
+        done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
+        return done.stdout.strip() if done.returncode == 0 else ""
+
+    for name in (f"settings_{league}.json", *FROZEN):
+        if not git("ls-files", name) or git("status", "--porcelain", "--", name):
+            raise SystemExit(f"{name} is not what is committed")
+        if git("log", "-1", "--format=%cs", "--", name) > f"{FINAL}-02-01":
+            raise SystemExit(f"{name} was changed after February 1, {FINAL}")
+    return folder / f"settings_{league}.json"
+
+
+def digests(league: str, folder: Path | None = None) -> dict[str, str]:
+    """sha256 of the settings and code the look's ratings come from, here and in the remodeled ratings' folder."""
+    folder = folder or Path(__file__).resolve().parent
+    files: list[Path] = []
+    for tool in (folder, folder.parent / "cbb_rating_remodel"):
+        files += [tool / f"settings_{league}.json", *sorted(tool.glob("*.py"))]
+    return {f"{f.parent.name}/{f.name}": hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+
+
+def final(root: Path, league: str, versions: dict[str, Settings], after: Path | None, out: Path) -> None:
+    """The one look at ``FINAL``: refuse, or rate and score it and write ``out``."""
+    frozen = refuse_final(league, out, after, date.today())
+    p = read_settings(frozen, league)
+    b = build(root, league, list(range(FIRST_SEASON, FINAL + 1)), versions["blend"], (*FITTED, FINAL))
+    payload = {"league": league, "step": "final", "sha256": digests(league)}
+    payload.update(final_scores(b, league, versions, p, FINAL))
+    out.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
 
 
 def table(b: Built, season: int, r: model.Rated) -> pl.DataFrame:
@@ -188,12 +269,13 @@ def table(b: Built, season: int, r: model.Rated) -> pl.DataFrame:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("fit", "score", "rate"))
+    ap.add_argument("step", choices=("fit", "score", "rate", "final"))
     ap.add_argument("--root", type=Path, required=True, help="folder of release files; missing ones are downloaded")
     ap.add_argument("--league", choices=("mens", "womens"), default="mens")
     ap.add_argument("--settings", type=Path, help="rate only")
     ap.add_argument("--seasons", type=int, nargs="+", default=[], help="rate only")
     ap.add_argument("--without", choices=sorted(fit.WITHOUT), help="score only: fit and score with a step taken out")
+    ap.add_argument("--after", type=Path, help="final only: the result of cbb_rating_remodel's final for this league")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
@@ -203,6 +285,9 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--without goes with score")
     saved = remodel.PUBLISHED.parent / "cbb_rating_remodel" / f"settings_{a.league}.json"
     versions = remodel.read_settings(saved, a.league)["versions"]
+    if a.step == "final":
+        final(a.root, a.league, versions, a.after, a.out)
+        return 0
     last = max(a.seasons) if a.step == "rate" else LAST_FITTED
     given = read_settings(a.settings, a.league) if a.step == "rate" else None  # before the slow part
     b = build(a.root, a.league, list(range(FIRST_SEASON, last + 1)), versions["blend"])

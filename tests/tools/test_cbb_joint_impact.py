@@ -5,8 +5,12 @@ Too little data to say anything about the ratings. Dense solves and plain loops 
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
+import subprocess
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +20,7 @@ import pytest
 from tools.models.cbb_joint_impact import fit, inputs, model, run
 from tools.models.cbb_rating_remodel import fit as remodel_fit
 from tools.models.cbb_rating_remodel import run as remodel
+from tools.models.cbb_rating_remodel import score
 from tools.models.cbb_rating_remodel.inputs import cutoff
 from tools.models.cbb_rating_remodel.walk import walk
 
@@ -308,3 +313,87 @@ def test_committed_settings_and_scores(league):
 def test_scored_seasons_come_after_the_ones_settings_were_fitted_on():
     assert all(last < season for season, last in run.ANCHORS.items())
     assert max(run.TARGETS) == max(run.ANCHORS) == run.LAST_FITTED == 2022  # 2023 to 2026 used up, 2027 sealed
+
+
+# ------------------------------------------------------------------ the one look at 2027
+
+
+def test_the_final_look_scores_one_season_both_ways(built):
+    """On 2020 here, a season these fixtures have: the 2027 games are never read by a test."""
+    k = remodel_fit.settings(
+        "mens", remodel.published_constants("mens"), {"on_o": (500.0, 0.25), "on_d": (1000.0, 0.5)}
+    )
+    versions = {"blend": replace(k["blend"], alpha=100.0), "rapm": replace(k["rapm"], alpha=100.0)}
+    report = run.final_scores(built, "mens", versions, SETTINGS, 2020, first=(2019,))
+    s = built.data.arrays[2020]
+    assert report["season"] == 2020
+    assert report["games"] == {"all": len(np.unique(s.game)), "after_february_1": len(np.unique(s.game[~s.early]))}
+    assert 0 < report["games"]["after_february_1"] < report["games"]["all"]
+    assert set(report["against"]) == {"remodeled_blend", "remodeled_rapm", "published_blend"}
+    mine = run.rated_seasons(built, SETTINGS, [2020])[2020]
+    for result in report["against"].values():
+        for part in ("later_games", "next_season"):
+            assert set(result[part]["seasons"]) == {2020}
+            assert result[part]["low"] < result[part]["difference"] < result[part]["high"]
+    assert mine.feb is not None
+    later = score.later_games(s, mine.feb)
+    assert len(later.n) == report["games"]["after_february_1"]
+    assert len(score.next_season(s, mine.end).n) == report["games"]["all"]
+    blend = walk(built.data.arrays, versions["blend"], fitted=(2019, 2020), first=(2019,))[0][2020].feb
+    assert blend is not None
+    expected = score.compare({2020: later}, {2020: score.later_games(s, blend)})
+    assert report["against"]["remodeled_blend"]["later_games"]["difference"] == pytest.approx(expected["difference"])
+
+
+def test_the_final_look_is_guarded(tmp_path):
+    folder, out, after = tmp_path / "tool", tmp_path / "out.json", tmp_path / "remodel.json"
+    folder.mkdir()
+    source = Path(run.__file__).parent
+    for name in ("settings_mens.json", *run.FROZEN):
+        shutil.copy(source / name, folder / name)
+    over = date(2027, 4, 20)
+
+    def git(*args: str, day: str = "2027-01-02") -> None:
+        who = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
+        env = {"GIT_COMMITTER_DATE": f"{day}T12:00:00", "GIT_AUTHOR_DATE": f"{day}T12:00:00", "PATH": "/usr/bin:/bin"}
+        subprocess.run(["git", "-C", str(folder), *who, *args], check=True, capture_output=True, env=env)
+
+    def refused(reason: str, today: date = over) -> None:
+        with pytest.raises(SystemExit, match=reason):
+            run.refuse_final("mens", out, after, today, folder)
+
+    refused("not over", date(2027, 4, 6))
+    refused("comes first")
+    after.write_text(json.dumps({"league": "womens", "step": "final"}))
+    refused("comes first")
+    after.write_text(json.dumps({"league": "mens", "step": "score"}))
+    refused("comes first")
+    after.write_text(json.dumps({"league": "mens", "step": "final"}))
+    refused("settings_mens.json is not what is committed")
+    git("init")
+    git("add", "settings_mens.json")
+    git("commit", "-m", "settings")
+    refused("model.py is not what is committed")
+    git("add", *run.FROZEN)
+    git("commit", "-m", "code")
+    assert run.refuse_final("mens", out, after, over, folder) == folder / "settings_mens.json"
+    (folder / "inputs.py").write_text((folder / "inputs.py").read_text() + "\n")
+    refused("inputs.py is not what is committed")
+    git("commit", "-am", "late", day="2027-03-01")
+    refused("inputs.py was changed after February 1")
+    out.write_text("{}")
+    refused("scored once")
+
+
+def test_the_result_names_every_file_a_rating_comes_from():
+    found = run.digests("womens")
+    mine = {f"cbb_joint_impact/{name}" for name in ("settings_womens.json", "run.py", *run.FROZEN)}
+    theirs = {f"cbb_rating_remodel/{name}" for name in ("settings_womens.json", "walk.py", "model.py", "rivals.py")}
+    assert mine | theirs <= set(found) and not any("mens.json" in k and "womens" not in k for k in found)
+    folder = Path(run.__file__).parent
+    for key, value in found.items():
+        assert value == hashlib.sha256((folder.parent / key).read_bytes()).hexdigest()
+
+
+def test_the_one_look_is_at_the_remodeled_ratings_own_season():
+    assert run.FINAL == remodel.FINAL == 2027 and run.FINAL not in run.TARGETS and run.FINAL not in run.ANCHORS
