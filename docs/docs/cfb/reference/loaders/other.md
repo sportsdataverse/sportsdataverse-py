@@ -102,6 +102,11 @@ load_cfb_injuries(seasons=2026)
 ## load_cfb_recruits
 
 Release: [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_recruits) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_recruits/cfb_recruits_{season}.parquet`
+
+:::caution[Coverage]
+Stars and grades are from when the player signed, not from a later transfer, except where rating_source is 247_moved or 247_shared. A player who signed twice (junior college or a prep year) has a row in each class, both with the later school. To count each player once, drop a row whose later_class is among the seasons you loaded.
+:::
+
 ### Returns {#load_cfb_recruits-returns}
 
 | col_name | type | description |
@@ -112,9 +117,11 @@ Release: [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/
 | `team` | String | Team name. |
 | `recruit_id` | String | 247Sports key of the recruit. |
 | `player_name` | String | Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr."). |
-| `stars` | Int64 | Recruit star rating on the 247Sports scale (2-5). |
-| `grade` | Float64 | 247Sports rating of the recruit, on a scale that tops out at 100; null when unrated. |
+| `stars` | Int64 | Stars of the recruit at signing, 2 to 5; null when unrated. See rating_source. |
+| `grade` | Float64 | 247Sports rating of the recruit at signing, on a scale of up to about 100; null when unrated. See rating_source. |
 | `position` | String | Position the recruit is listed at. |
+| `later_class` | Int64 | The next recruiting class that lists the same player, usually after junior college or a prep year; null when this is the last one. To count each player once, drop a row whose later_class is among the seasons you loaded. |
+| `rating_source` | String | Where stars and grade come from: "247" for the 247Sports class page, "cfbd" for CollegeFootballData's copy from signing (players who changed schools or are in two classes), "247_moved" and "247_shared" for the class page where CollegeFootballData has no copy, so the rating can be from a later transfer or from the player's other class; null when unrated. |
 
 ```python
 load_cfb_recruits(seasons=2024)

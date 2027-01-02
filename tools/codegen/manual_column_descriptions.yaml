@@ -15387,8 +15387,16 @@ load_cfb_recruits:
     team id.
   player_name: Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr.").
   recruit_id: "247Sports key of the recruit."
-  grade: "247Sports rating of the recruit, on a scale that tops out at 100; null when unrated."
+  grade: "247Sports rating of the recruit at signing, on a scale of up to about 100; null when unrated. See rating_source."
+  stars: "Stars of the recruit at signing, 2 to 5; null when unrated. See rating_source."
   position: Position the recruit is listed at.
+  later_class: The next recruiting class that lists the same player, usually after junior college or a prep year; null when this is the
+    last one. To count each player once, drop a
+    row whose later_class is among the seasons you loaded.
+  rating_source: 'Where stars and grade come from: "247" for the 247Sports class page, "cfbd" for CollegeFootballData''s copy
+    from signing (players who changed schools or are in two classes), "247_moved" and "247_shared" for the class page where
+    CollegeFootballData has no copy, so the rating can be from a later transfer or from the player''s other class; null when
+    unrated.'
 load_cfb_returning_production:
   def_basis: 'Defensive measure behind def_returning: "participants" when the production season is 2014+ (tackle volume -- tackles,
     assists, tackles for loss, shared sacks, passes defended -- from load_cfb_play_participants), "pbp_splash" for 2004-2013
@@ -15886,10 +15894,12 @@ load_cfb_team_portal:
   roster_n: Distinct ESPN athletes on the team's roster this season (the portal_share denominator).
   season: 'Destination season of the roster comparison: the prior season''s rosters are diffed against this one''s.'
   team_id: ESPN team id of the team whose roster is counted (FBS and FCS mixed; filter on team_info classification).
-  transfer_talent_in: Recruit-star talent points summed over incoming transfers, name-joined to cfb_recruits (unmatched players
-    count the 0-star default).
-  transfer_talent_out: Recruit-star talent points summed over outgoing transfers, name-joined to cfb_recruits (unmatched players
-    count the 0-star default).
+  transfer_talent_in: Star talent points summed over incoming transfers, at CollegeFootballData's stars for that move from
+    2021 on; a transfer it does not rate, and all before 2021, count at their signing stars in cfb_recruits (unmatched
+    players at the 0-star default).
+  transfer_talent_out: Star talent points summed over outgoing transfers, at CollegeFootballData's stars for that move from
+    2021 on; a transfer it does not rate, and all before 2021, count at their signing stars in cfb_recruits (unmatched
+    players at the 0-star default).
   transfers_in_n: Players on this season's roster whose ESPN athlete id sat on a different D-I team's roster the prior season.
   transfers_out_n: Players from the team's prior-season roster whose ESPN athlete id sits on a different D-I team's roster
     this season.

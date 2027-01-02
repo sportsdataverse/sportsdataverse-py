@@ -21,6 +21,7 @@ import polars as pl
 
 from sportsdataverse.cfb.cfb_loaders import load_cfb_team_info
 from sportsdataverse.cfb.cfb_projection_constants import get_constants
+from sportsdataverse.cfb.cfb_schedule import most_recent_cfb_season
 from sportsdataverse.cfb.sports247 import sports247_recruits
 
 __all__ = ["blue_chip_ratio", "cfb_roster_talent", "load_recruit_classes"]
@@ -466,6 +467,80 @@ def cfb_roster_talent(
     return out.to_pandas() if return_as_pandas else out
 
 
+#: 247's name of a school -> the name ``load_cfb_team_info`` has, both normalized. Without these no class of
+#: the school gets an id: Hawai'i was missing from every season of team talent.
+_RECRUIT_TEAM_ALIASES = {
+    "albany great danes": "ualbany great danes",
+    "hawaii rainbow warriors": "hawai i rainbow warriors",
+    "morgan state golden bears": "morgan state bears",
+    "saint francis pa red flash": "saint francis red flash",
+    "st thomas minnesota tommies": "st thomas mn tommies",
+    "utrgv vaqueros": "ut rio grande valley vaqueros",
+    "wayne state warriors": "wayne state mi warriors",
+}
+
+
+def _recruit_team_key(name: str | None) -> str:
+    """Key of a 247 team name, as :func:`_espn_team_keys` has it."""
+    from sportsdataverse.cfb.cfb_crosswalk import _norm_team
+
+    key: str = _norm_team(name)
+    return _RECRUIT_TEAM_ALIASES.get(key, key)
+
+
+def _espn_team_keys(info: pl.DataFrame) -> pl.DataFrame:
+    """``norm_key`` and ``_espn`` (the team id as text) of a season's ``load_cfb_team_info``."""
+    from sportsdataverse.cfb.cfb_crosswalk import _norm_team
+
+    espn = pl.col("team_id").cast(pl.Int64).cast(pl.Utf8).alias("_espn")
+    school = pl.col("school").cast(pl.Utf8)
+    keys = [info.select(school.alias("_raw"), espn)]
+    if "mascot" in info.columns:
+        full = school + pl.lit(" ") + pl.col("mascot").cast(pl.Utf8).fill_null("")
+        # full name first: 247 ships "Michigan Wolverines", and school alone
+        # ("Michigan") is ambiguous across a few schools that share a name
+        keys.insert(0, info.select(full.str.strip_chars().alias("_raw"), espn))
+    return (
+        pl.concat(keys)
+        .drop_nulls()
+        .with_columns(pl.col("_raw").map_elements(_norm_team, return_dtype=pl.Utf8).alias("norm_key"))
+        .select("norm_key", "_espn")
+        .unique(subset=["norm_key"], keep="first", maintain_order=True)
+    )
+
+
+#: ``load_cfb_team_info`` starts here; usable recruit classes start a year earlier.
+_TEAM_INFO_FLOOR = 2003
+#: How far to look for a school the season's own table does not have.
+_TEAM_INFO_SPAN = 4
+
+
+def _team_table(season: int) -> pl.DataFrame | None:
+    """A season's ``load_cfb_team_info``, or None when it has no schools."""
+    info = load_cfb_team_info(season)
+    if isinstance(info, pd.DataFrame):
+        info = pl.from_pandas(info)
+    return info if info is not None and info.height and "school" in info.columns else None
+
+
+def _with_near_seasons(lookup: pl.DataFrame, wanted: set[str], season: int, found: int) -> pl.DataFrame:
+    """``lookup`` of the season ``found`` plus the schools of ``wanted`` only a season near ``season`` has.
+
+    A school that sat the season out (23 of them in 2020, UAB in 2015 and 2016) or had not started to play
+    is missing from that season's table, and its whole class lost its id. The nearest season wins.
+    """
+    near = range(
+        max(season - _TEAM_INFO_SPAN, _TEAM_INFO_FLOOR), min(season + _TEAM_INFO_SPAN, most_recent_cfb_season()) + 1
+    )
+    for probe in sorted(set(near) - {found}, key=lambda s: (abs(s - season), s)):
+        if wanted <= set(lookup["norm_key"]):
+            break
+        info = _team_table(probe)
+        if info is not None:
+            lookup = pl.concat([lookup, _espn_team_keys(info)]).unique("norm_key", keep="first", maintain_order=True)
+    return lookup
+
+
 def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
     """Attach the ESPN ``team_id`` alongside 247's ``team_id_247``.
 
@@ -488,15 +563,12 @@ def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
             [pl.col(c).cast(t) for c, t in _RECRUIT_SCHEMA.items() if c in recruits.columns]
             + [pl.lit(None, dtype=t).alias(c) for c, t in _RECRUIT_SCHEMA.items() if c not in recruits.columns]
         ).select(list(_RECRUIT_SCHEMA))
-    from sportsdataverse.cfb.cfb_crosswalk import _norm_team
-
     # Resolve against team_info, NOT the teams crosswalk. The crosswalk floors
     # at 2014 while usable recruit classes start in 2002, so keying off it made
     # every class before 2014 fail outright (SeasonNotFoundError) -- caught
     # publishing, where 2002-2016 all refused to build. team_info floors at
     # 2003 and carries `school` + `mascot`, which rebuild the same
     # "school mascot" shape 247 ships as the full team name.
-    _TEAM_INFO_FLOOR = 2003
     #: A signing class exists a year or more before its team table does, so the
     #: CURRENT class -- the one people most want -- has no same-season
     #: team_info. Walk back to the newest available table rather than failing:
@@ -510,11 +582,8 @@ def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
         probe = season - back
         if probe < _TEAM_INFO_FLOOR:
             break
-        cand = load_cfb_team_info(probe)
-        if isinstance(cand, pd.DataFrame):
-            cand = pl.from_pandas(cand)
-        if cand is not None and cand.height and "school" in cand.columns:
-            info = cand
+        info = _team_table(probe)
+        if info is not None:
             break
     if info is None:
         warnings.warn(
@@ -525,23 +594,10 @@ def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
         )
         return recruits.select(list(_RECRUIT_SCHEMA))
 
-    espn = pl.col("team_id").cast(pl.Int64).cast(pl.Utf8).alias("_espn")
-    school = pl.col("school").cast(pl.Utf8)
-    keys = [info.select(school.alias("_raw"), espn)]
-    if "mascot" in info.columns:
-        full = school + pl.lit(" ") + pl.col("mascot").cast(pl.Utf8).fill_null("")
-        # full name first: 247 ships "Michigan Wolverines", and school alone
-        # ("Michigan") is ambiguous across a few schools that share a name
-        keys.insert(0, info.select(full.str.strip_chars().alias("_raw"), espn))
-    lookup = (
-        pl.concat(keys)
-        .drop_nulls()
-        .with_columns(pl.col("_raw").map_elements(_norm_team, return_dtype=pl.Utf8).alias("norm_key"))
-        .drop("_raw")
-        .unique(subset=["norm_key"], keep="first", maintain_order=True)
-    )
+    wanted = {_recruit_team_key(t) for t in recruits["team"].unique()} - {""}
+    lookup = _with_near_seasons(_espn_team_keys(info), wanted, season, probe)
     out = (
-        recruits.with_columns(pl.col("team").map_elements(_norm_team, return_dtype=pl.Utf8).alias("_k"))
+        recruits.with_columns(pl.col("team").map_elements(_recruit_team_key, return_dtype=pl.Utf8).alias("_k"))
         .join(lookup, left_on="_k", right_on="norm_key", how="left")
         .with_columns(pl.col("_espn").alias("team_id"))
         .drop("_k", "_espn")
