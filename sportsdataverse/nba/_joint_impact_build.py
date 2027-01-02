@@ -112,11 +112,17 @@ def whole_ids(frame: pl.DataFrame) -> pl.DataFrame:
     return frame.with_columns(pl.col("game_id").cast(pl.Utf8).str.zfill(10))
 
 
+#: The first season the WNBA played four quarters of 10 minutes, after two halves of 20.
+WNBA_FIRST_QUARTERS_SEASON = 2006
+
+
 def game_length(league_id: str, season: int) -> dict[str, int]:
     """How long a game is: the WNBA played two halves of 20 minutes through 2005, four quarters of 10 since."""
     if league_id == "00":
         return {"periods": 4, "period_seconds": 720}
-    return {"periods": 4, "period_seconds": 600} if season > 2005 else {"periods": 2, "period_seconds": 1200}
+    if season >= WNBA_FIRST_QUARTERS_SEASON:
+        return {"periods": 4, "period_seconds": 600}
+    return {"periods": 2, "period_seconds": 1200}
 
 
 def numbered_plays(plays: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFrame:
