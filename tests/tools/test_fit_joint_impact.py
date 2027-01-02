@@ -324,4 +324,5 @@ def test_the_cost_of_leaving_height_out_is_the_written_one() -> None:
     for league in ("nba", "wnba"):
         p, _, _, per_inch = every_step._settled(league)
         assert every_step.HEIGHT_FREE is False and (league == "wnba" or per_inch["d"] > 0)
+        assert every_step.OWN_PRIOR is False and every_step.RESULT == ""  # neither switch is set in a test run
         assert dataclasses.asdict(p) != _height_free(f"{league}_more_steps_height_free")["settings"]

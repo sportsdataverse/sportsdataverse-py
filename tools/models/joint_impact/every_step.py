@@ -21,6 +21,12 @@ With ``SDV_JOINT_IMPACT_HEIGHT_FREE=1`` in the environment, every stage from ``l
 position (:data:`HEIGHT_FREE`): run them into an ``OUT`` of their own, skip ``height.py``, and the result files end in
 ``_height_free``. ``seasons`` reads neither, so its files can be shared.
 
+With ``SDV_JOINT_IMPACT_OWN_BOX_PRIOR=1`` the steps are added to this tool's own ``base`` box priors, fitted on the panel,
+and not to the published ones (:data:`OWN_PRIOR`); height and position are read as before. The published box-prior
+models are fitted once a year, so a panel built after a correction to the possessions is newer than they are. Only the
+stages from ``fit`` on differ: link the files of ``seasons``, ``lines`` and ``boxes`` into an ``OUT`` of its own, run
+``more``, ``height.py``, ``margin_lineup.py`` and ``pack``, and the result files end in ``_own_box_prior``.
+
 The steps, and where each one lives:
 
 ===== ======================================================================= =========================================
@@ -240,8 +246,13 @@ from tools.models.player_impact_next_season.score import team_games  # noqa: E40
 #: them and start from this tool's own ``base`` version, and the rookies' height settings and the points per inch stay
 #: at 0. The result files then end in ``_height_free``. An environment variable, so that a pool's workers have it too.
 HEIGHT_FREE = os.environ.get("SDV_JOINT_IMPACT_HEIGHT_FREE") == "1"
+#: Set to 1 (``SDV_JOINT_IMPACT_OWN_BOX_PRIOR``), the box priors the steps are added to are this tool's own ``base``
+#: version, fitted on the panel, and not the published ones, whose models are fitted once a year and so can be older
+#: than the possessions. They still read height and position. A height-free run always starts from its own. The result
+#: files then end in ``_own_box_prior``.
+OWN_PRIOR = HEIGHT_FREE or os.environ.get("SDV_JOINT_IMPACT_OWN_BOX_PRIOR") == "1"
 #: The end of a result file's name.
-RESULT = "_height_free" if HEIGHT_FREE else ""
+RESULT = "_height_free" if HEIGHT_FREE else "_own_box_prior" if OWN_PRIOR else ""
 #: First season with enough earlier ones to fit the per-stat forecasts on.
 LINE_ANCHORS = (2004, *ANCHORS)
 #: Opening night of the season after the last one; the WNBA's is a guess until its schedule is out.
@@ -643,8 +654,8 @@ class Steps(Data):
         boxes = [_load(at.out / f"boxes_{s}.pkl") | _load(at.out / f"more_boxes_{s}.pkl") for s in SEASONS]
         self.preseason = {s: _load(at.out / f"preseason_{s}.pkl") for s in SEASONS}
         self.boxes = {name: pl.concat([b[name] for b in boxes]) for name in boxes[0]}
-        #: The box priors the steps are added to: the published ones, which read height and position, or our own.
-        self.plain = (self.boxes["base"] if HEIGHT_FREE else self.impact).select("player_id", "season", *SIDES)
+        #: The box priors the steps are added to: the published ones or, where :data:`OWN_PRIOR`, our own.
+        self.plain = (self.boxes["base"] if OWN_PRIOR else self.impact).select("player_id", "season", *SIDES)
         grams = {s: panel_tool._gram(at.panel, s) for s in SEASONS}
         if "tracking" not in NO_DATA[at.league]:
             self.boxes["tracking"] = self._tracked(at, grams)
@@ -676,7 +687,7 @@ class Steps(Data):
         for s in range(HUSTLE_FIRST_SEASON + TRACKING_MIN_SEASONS, SEASONS[-1] + 1):
             past = range(TRACKING_TARGET_FROM, s)
             goal = career_rapm_target({t: grams[t] for t in past}, self.ages, seasons=past, center=s)
-            known = self.plain if HEIGHT_FREE else self.impact
+            known = self.plain if OWN_PRIOR else self.impact
             out.append(tracking_box_prior(known, tracking, hustle, goal, s).select("player_id", "season", *SIDES))
         return pl.concat(out, how="vertical_relaxed")
 
@@ -1230,7 +1241,8 @@ def pack(at: Paths, season: int, learned: int, season_games: int = 0) -> None:
         per_inch=lean,
         season_games=season_games,
         height_free=HEIGHT_FREE,
-        priors=data.plain.filter(pl.col("season") < season) if HEIGHT_FREE else None,
+        own_box_prior=OWN_PRIOR and not HEIGHT_FREE,
+        priors=data.plain.filter(pl.col("season") < season) if OWN_PRIOR else None,
     ).save(at.out / f"pack_{season}.zip")
 
 

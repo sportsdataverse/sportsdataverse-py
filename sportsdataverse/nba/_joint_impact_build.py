@@ -427,8 +427,11 @@ class SeasonPack:
             prior starts from the pack's own ``base`` model and not from the published one, and the models have no
             :data:`BODY_FEATURES`. ``per_inch`` and :data:`HEIGHT_SETTINGS` have to be 0. A pack that has it can't be
             read by the code from before it.
-        priors: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior`` of the seasons before, from box priors
-            that read no height: what the tracking correction of a height-free pack learns from.
+        own_box_prior: The box prior starts from the pack's own ``base`` model and not from the published one, as in a
+            height-free pack, but it still reads height and position. The published models are fitted once a year, so
+            they can be older than the possessions. A pack that has it can't be read by the code from before it.
+        priors: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior`` of the seasons before, from the pack's own
+            box priors: what the tracking correction of a height-free or ``own_box_prior`` pack learns from.
     """
 
     season: int
@@ -450,15 +453,26 @@ class SeasonPack:
     per_inch: dict[str, float] = field(default_factory=dict)
     season_games: int = 0
     height_free: bool = False
+    own_box_prior: bool = False
     priors: pl.DataFrame | None = None
 
     _FRAMES = ("belief", "games", "mix", "ages", "goal", "priors")
     _WORDS = (
         *("season", "league_id", "learned", "settings", "amounts", "blend", "pad_poss", "next_opening", "per_inch"),
-        *("season_games", "height_free"),
+        *("season_games", "height_free", "own_box_prior"),
     )
+    _OPTIONAL = ("height_free", "own_box_prior")
+
+    @property
+    def own_prior(self) -> bool:
+        """The rating starts from the pack's own box prior, not from the published one."""
+        return self.height_free or self.own_box_prior
 
     def __post_init__(self) -> None:
+        if self.own_prior and self.amounts.get("tracking") and self.priors is None:
+            raise ValueError(
+                "a pack on its own box prior with the tracking correction needs the earlier seasons' priors"
+            )
         if not self.height_free:
             return
         reads = sorted({n for m in self.models.values() for n in m.feature_names if n in BODY_FEATURES})
@@ -466,13 +480,14 @@ class SeasonPack:
         reads += [f"per_inch {side}" for side, v in self.per_inch.items() if v]
         if reads:
             raise ValueError(f"a height-free pack reads height or position: {reads}")
-        if self.amounts.get("tracking") and self.priors is None:
-            raise ValueError("a height-free pack with the tracking correction needs the earlier seasons' priors")
 
     def save(self, path: Path) -> None:
-        """Write one zip file. ``height_free`` is written only when set, so earlier packages still read the others."""
+        """Write one zip file.
+
+        ``height_free`` and ``own_box_prior`` are written only when set, so earlier packages still read the others.
+        """
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-            words = {n: getattr(self, n) for n in self._WORDS if n != "height_free" or self.height_free}
+            words = {n: getattr(self, n) for n in self._WORDS if n not in self._OPTIONAL or getattr(self, n)}
             z.writestr("pack.json", json.dumps(words, indent=2))
             for name in self._FRAMES:
                 if getattr(self, name) is not None:
@@ -757,9 +772,9 @@ class SeasonBuild:
         s, f, pack = self.pack.season, self.files, self.pack
         ids = pl.col("player_id", "season").cast(pl.Int64)
         plain = f.box_prior.filter(pl.col("season") == s).select(ids, *SIDES)
-        # A build that leaves the season's box prior out gets ours; so does a height-free pack: the published one
-        # reads height and position.
-        ready = whole and not plain.is_empty() and not pack.height_free
+        # A build that leaves the season's box prior out gets ours; so does a pack on its own box prior (a height-free
+        # one always is: the published prior reads height and position).
+        ready = whole and not plain.is_empty() and not pack.own_prior
         if ready and not pack.amounts:
             return plain
         boxes = self._versions(regular, plays, keep=keep)
@@ -770,7 +785,7 @@ class SeasonBuild:
         if not amounts.get("tracking") or f.tracking is None or f.hustle is None or pack.goal is None or not whole:
             amounts.pop("tracking", None)  # the season's totals say nothing of a day in the middle of it
         else:
-            before = pack.priors if pack.height_free else f.box_prior.filter(pl.col("season") < s)
+            before = pack.priors if pack.own_prior else f.box_prior.filter(pl.col("season") < s)
             assert before is not None
             every = pl.concat([before.select(ids, *SIDES), plain], how="vertical_relaxed")
             tracked = tracking_box_prior(every, f.tracking, f.hustle, pack.goal, s)

@@ -196,6 +196,40 @@ def test_a_season_without_a_box_prior_makes_its_own(pack, season) -> None:
     assert (own.on()[0]["joint_impact"] - season.on()[0]["joint_impact"]).abs().max() > 0.01
 
 
+def test_a_pack_on_its_own_box_prior_leaves_the_published_one_unread(pack, season, tmp_path) -> None:
+    own = replace(pack, own_box_prior=True)
+    assert own.own_prior is True and pack.own_prior is False and _height_free(pack).own_prior is True
+    ratings, belief = SeasonBuild(own, _files()).on()
+    # the season's published box prior is in the files and is not read: the rating is the one of a build without it
+    none = SeasonBuild(pack, _files(box_prior=season.files.box_prior.clear())).on()
+    _same(ratings, none[0])
+    _same(belief, none[1])
+    assert (ratings["joint_impact"] - season.on()[0]["joint_impact"]).abs().max() > 0.01
+    # nor does a published prior with other numbers move it, while the pack without the word moves with them
+    other = season.files.box_prior.with_columns(pl.col(SIDES[0]) + 1.0)
+    _same(ratings, SeasonBuild(own, _files(box_prior=other)).on()[0])
+    assert (
+        SeasonBuild(pack, _files(box_prior=other)).on()[0]["joint_impact"] - ratings["joint_impact"]
+    ).abs().max() > 0.01
+    # unlike a height-free pack it still reads height and position
+    moved = SeasonBuild(own, _other_bodies(_files())).on()[0]
+    assert (moved["joint_impact"] - ratings["joint_impact"]).abs().max() > 0.01
+    with pytest.raises(ValueError, match="on its own box prior with the tracking correction needs"):
+        replace(own, amounts={"tracking": 1.0})
+    priors = season.files.box_prior.select(pl.col("player_id", "season").cast(pl.Int64), *SIDES)
+    tracked = replace(own, amounts={"tracking": 1.0}, priors=priors)
+    tracked.save(tmp_path / "own.zip")
+    again = SeasonPack.load(tmp_path / "own.zip")
+    assert again.own_box_prior is True and again.height_free is False
+    assert again.priors is not None and again.priors.equals(priors)
+    with zipfile.ZipFile(tmp_path / "own.zip") as z:
+        words = json.loads(z.read("pack.json"))
+        assert words["own_box_prior"] is True and "height_free" not in words
+    pack.save(tmp_path / "plain.zip")
+    with zipfile.ZipFile(tmp_path / "plain.zip") as z:
+        assert "own_box_prior" not in json.loads(z.read("pack.json"))  # so the packages before still read it
+
+
 def _height_free(pack: SeasonPack) -> SeasonPack:
     """The pack as a height-free one: its own model without its two body terms, its two height settings at 0."""
     base = pack.models["base"]

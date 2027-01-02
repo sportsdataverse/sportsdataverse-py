@@ -77,7 +77,7 @@ def start(anchor: int) -> np.ndarray:
     values = [*np.log(first[:6]), np.log(first[6] / (1.0 - first[6])), *first[7:], *(getattr(p, n) for n in es.STEPS)]
     if es.HEIGHT_FREE:
         return np.array([*values, *amounts[len(values) :], 0.0, 0.0])
-    lean = json.loads((es.HERE / f"result_{LEAGUE}_height.json").read_text(encoding="utf-8"))["walk_forward"]
+    lean = json.loads((es.HERE / f"result_{LEAGUE}_height{es.RESULT}.json").read_text(encoding="utf-8"))["walk_forward"]
     return np.array([*values, *amounts[len(values) :], 0.0, lean[str(anchor)]["defense"]])
 
 

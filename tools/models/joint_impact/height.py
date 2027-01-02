@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> None:
         "both_sides": {n: [round(float(v[i]), 4) for i in (0, 1)] for n, v in (("amount", both), ("error", error))},
     }
     text = json.dumps(json.loads(json.dumps(result), parse_float=lambda v: round(float(v), 4)), indent=2)
-    path = es.HERE / f"result_{args.league}_height.json"
+    path = es.HERE / f"result_{args.league}_height{es.RESULT}.json"
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
     print("done", round(time.time() - t0), text, flush=True)
 
