@@ -504,6 +504,8 @@ def test_the_public_access_token_is_sent_on_every_request(monkeypatch):
     from sportsdataverse.providers.cbs.cbs_napi_runtime import _ACCESS_TOKEN
     from tests.codegen.test_runtime_errors import _serve
 
+    # Assert the SHIPPED default, so a developer's exported override can't turn this red.
+    monkeypatch.delenv("SDV_PY_CBS_ACCESS_TOKEN", raising=False)
     calls = _serve(monkeypatch, 200, json.dumps({"plays": []}))
     cbs_game_scoring_plays(1, return_parsed=False)
     assert calls and f"access_token={_ACCESS_TOKEN}" in calls[0]
@@ -517,6 +519,8 @@ def test_a_rejected_token_401_says_how_to_recover(monkeypatch):
     from sportsdataverse.providers.cbs.cbs_napi_runtime import _ACCESS_TOKEN
     from tests.codegen.test_runtime_errors import _serve
 
+    # Assert the SHIPPED default, so a developer's exported override can't turn this red.
+    monkeypatch.delenv("SDV_PY_CBS_ACCESS_TOKEN", raising=False)
     body = (Path(__file__).resolve().parents[1] / "fixtures" / "cbs_napi" / "auth_401.json").read_text(encoding="utf-8")
     assert json.loads(body)["meta"]["authSettings"]["requireAuth"] is True
     calls = _serve(monkeypatch, 401, body)
