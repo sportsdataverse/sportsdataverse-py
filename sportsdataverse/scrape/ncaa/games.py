@@ -1,4 +1,4 @@
-"""Capture of every game page of a finished stats.ncaa.org season, for any of the site's sports.
+"""Capture of every game page of a stats.ncaa.org season, for any of the site's sports.
 
 Two steps, both resumed from the files on disk:
 
@@ -13,6 +13,10 @@ Two steps, both resumed from the files on disk:
 
 A bundle on disk is a finished contest: every tab is in it, blank if the site says it has none. A contest with a tab
 that failed is not written.
+
+A scoreboard and a game are stored for good, so a running season (``--in-season``) is captured up to two weeks ago
+only, when nearly every score and crew is in, and apart (:func:`.pages.in_season_dir`): the capture of the finished
+season starts from nothing and gets what was late. Run it again on a later day for the days since.
 """
 
 from __future__ import annotations
@@ -23,15 +27,25 @@ import re
 import zlib
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from ._storage import page_lock
 from .bundle import RAW_TREE, bundle_path, read_bundle, write_bundle
-from .capture import _FAILURES_IN_A_ROW, _MIN_BYTES, _ask_page, _opened, _page_urls, _parse_shard, _vendor_fetcher
-from .pages import _OUTAGE, capture_pages, stored_page
+from .capture import (
+    _FAILURES_IN_A_ROW,
+    _MIN_BYTES,
+    _OFFICIALS_REFRESH_DAYS,
+    _ask_page,
+    _opened,
+    _page_urls,
+    _parse_shard,
+    _vendor_fetcher,
+)
+from .pages import _OUTAGE, _store, capture_pages, in_season_dir, page_file, stored_page
 from .scoreboard import _CONTEST_RE, _as_date, _scoreboard_path
 from .seasons import ncaa_academic_year, ncaa_season_division_id
 
@@ -45,12 +59,13 @@ _SEASON_RE = re.compile(r"minDate: '(\d\d/\d\d/\d{4})'.*?maxDate: '(\d\d/\d\d/\d
 _FIRST_TABS = ("box_score", "play_by_play")
 
 
-def scoreboard_paths(out: str | Path, season_division_id: int) -> list[str]:
+def scoreboard_paths(out: str | Path, season_division_id: int, through: date | None = None) -> list[str]:
     """The season's scoreboard pages known so far; call it again once the first one is stored.
 
     Args:
         out: The directory pages are stored under.
         season_division_id: The site's id, see :func:`~sportsdataverse.scrape.ncaa.seasons.ncaa_season_division_id`.
+        through: The last day wanted of a running season; ``None`` is the whole season.
 
     Returns:
         Site paths: the season's own scoreboard page and, once that is stored, one page per day of the season.
@@ -66,16 +81,18 @@ def scoreboard_paths(out: str | Path, season_division_id: int) -> list[str]:
     if season is None:
         return [index]
     first, last = map(_as_date, season.groups())
+    last = min(last, through or last)
     days = (first + timedelta(days=n) for n in range((last - first).days + 1))
     return [index, *(_scoreboard_path(season_division_id, day) for day in days)]
 
 
-def season_contest_ids(out: str | Path, season_division_id: int) -> list[str]:
+def season_contest_ids(out: str | Path, season_division_id: int, through: date | None = None) -> list[str]:
     """Every contest the season's stored scoreboards link to, sorted.
 
     Args:
         out: The directory pages are stored under.
         season_division_id: The site's id for the sport, season and division.
+        through: The last day wanted of a running season; ``None`` is the whole season.
 
     Returns:
         Contest ids as strings. Short of some while a scoreboard is still missing.
@@ -86,7 +103,10 @@ def season_contest_ids(out: str | Path, season_division_id: int) -> list[str]:
             from sportsdataverse.scrape.ncaa.games import season_contest_ids
             len(season_contest_ids("softball", 18503))
     """
-    pages = (stored_page(out, path) or "" for path in scoreboard_paths(out, season_division_id))
+    boards = scoreboard_paths(out, season_division_id, through)
+    if through is not None:  # the season's own page shows a day of its own choice, which may be a later one
+        boards = boards[1:]
+    pages = (stored_page(out, path) or "" for path in boards)
     return sorted({contest_id for page in pages for contest_id in _CONTEST_RE.findall(page)})
 
 
@@ -172,7 +192,7 @@ def capture_games(
 ) -> dict[str, int]:
     """Fetch and store every contest that has no bundle yet, each with all the tabs the site has for it.
 
-    Bundles go to ``{out}/raw/{season}/{contest_id}.json.gz``. For finished seasons only: a page the site says it does
+    Bundles go to ``{out}/raw/{season}/{contest_id}.json.gz``. A page the site says it does
     not have is stored as ``""`` and never asked for again, so a contest with one waits until the site is shown to
     work and is then asked for it once more: in an outage the site may claim to have none. Contests are taken in
     random order and looked up on disk again just before their turn, so several processes can share one list.
@@ -327,7 +347,7 @@ def _store_game(bundles: _SeasonBundles, contest_id: str, pages: dict[str, str],
 def _main(argv: list[str] | None = None) -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Capture every game page of one finished stats.ncaa.org season.")
+    parser = argparse.ArgumentParser(description="Capture every game page of one stats.ncaa.org season.")
     parser.add_argument("--sport", required=True, help="Sport name, alias or code, e.g. softball or WSB.")
     parser.add_argument("--season", type=int, required=True, help="Ending year; the starting year for a fall sport.")
     parser.add_argument("--division", default=None, help="1, 2, 3, FBS or FCS. Default: the sport's top division.")
@@ -338,35 +358,78 @@ def _main(argv: list[str] | None = None) -> None:
         "--shard", default="0/1", help="Process i of N as 'i/N': its first proxy. All work on one list."
     )
     parser.add_argument("--max-games", type=int, default=None, help="Stop cleanly after this many games.")
+    parser.add_argument(
+        "--in-season",
+        action="store_true",
+        help=f"Allow the running season: its games up to {_OFFICIALS_REFRESH_DAYS} days ago, stored under "
+        "<out>/in_season/<academic year>/<name of out>. No effect on a finished season.",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     i, n = _parse_shard(args.shard)
+    through = None
+    today = date.today()  # one reading: a run that crosses midnight must not call its own fresh page old
     if ncaa_academic_year(args.sport, args.season) >= ncaa_academic_year(args.sport):
-        parser.error(f"--season: {args.season} is not finished")
+        if not args.in_season:
+            parser.error(f"--season: {args.season} is not finished")
+        through = today - timedelta(days=_OFFICIALS_REFRESH_DAYS)
+        args.out = str(in_season_dir(args.out, ncaa_academic_year(args.sport, args.season)))  # as .pages has it
     season_id = ncaa_season_division_id(args.sport, args.season, args.division, allow_fetch=False)
 
     def factory() -> Any:
         return _vendor_fetcher(args.vendor, args.vendor_root, shard_i=i, shard_n=n)
 
+    if through is not None:
+        _renew_first_scoreboard(args.out, season_id, factory, today)
     for _ in range(2):  # the season's own page, then the days it names
-        _capture_scoreboards(args.out, season_id, factory)
-    ids = season_contest_ids(args.out, season_id)
+        _capture_scoreboards(scoreboard_paths(args.out, season_id, through), args.out, factory)
+    ids = season_contest_ids(args.out, season_id, through)
     try:
         counts = capture_games(ids, args.season, out=args.out, fetcher_factory=factory, max_games=args.max_games)
         print(" ".join(f"{k}={v}" for k, v in counts.items()), flush=True)
     finally:  # also when the run halts: what is left is on disk
-        boards = scoreboard_paths(args.out, season_id)
-        boards_left = 1 if len(boards) == 1 else sum(stored_page(args.out, path) is None for path in boards)
-        ids = season_contest_ids(args.out, season_id)  # after the count: another process may have stored a day
+        boards = scoreboard_paths(args.out, season_id, through)
+        boards_left = sum(stored_page(args.out, path) is None for path in boards)
+        if len(boards) == 1 and through is None:  # no range on it; a running season may just not have begun
+            boards_left = 1
+        if through and _from_earlier_day(page_file(args.out, boards[0]), today):  # it could not be renewed
+            known = scoreboard_paths(args.out, season_id)  # only when it lists days that end before the day wanted
+            if len(known) > 1 and known == scoreboard_paths(args.out, season_id, through - timedelta(days=1)):
+                boards_left += 1
+        ids = season_contest_ids(args.out, season_id, through)  # after the count: another process may have stored a day
         bundles = _SeasonBundles(Path(args.out).resolve(), str(args.season))
         left = boards_left + sum(not bundles.file(contest_id).exists() for contest_id in ids)
-        print(f"season={args.season} games={len(ids)} boards_left={boards_left} remaining={left}", flush=True)
+        until = f"through={through} " if through else ""
+        print(f"season={args.season} games={len(ids)} boards_left={boards_left} {until}remaining={left}", flush=True)
 
 
-def _capture_scoreboards(out: str, season_division_id: int, fetcher_factory: Callable[[], Any]) -> None:
+def _from_earlier_day(file: Path, on: date) -> bool:
+    try:
+        return date.fromtimestamp(file.stat().st_mtime) < on
+    except FileNotFoundError:
+        return False
+
+
+def _renew_first_scoreboard(out: str, season_division_id: int, fetcher_factory: Callable[[], Any], on: date) -> None:
+    """Fetch the season's own page again if it is from an earlier day: its last day moves when the postseason is added.
+
+    The stored one stays in place until a new one is here, as no day and no game is known without it.
+    """
+    page = scoreboard_paths(out, season_division_id)[0]
+    file = page_file(out, page)
+    if not _from_earlier_day(file, on):
+        return
+    with TemporaryDirectory() as new:
+        _capture_scoreboards([page], new, fetcher_factory)
+        html = stored_page(new, page)
+    if html and _SEASON_RE.search(html):
+        _store(file, html)
+
+
+def _capture_scoreboards(paths: list[str], out: str, fetcher_factory: Callable[[], Any]) -> None:
     """Two days that never load halt a page capture; that must not keep the other days' games back."""
     try:
-        capture_pages(scoreboard_paths(out, season_division_id), out=out, fetcher_factory=fetcher_factory)
+        capture_pages(paths, out=out, fetcher_factory=fetcher_factory)
     except SystemExit as halt:
         logger.warning("%s", halt)
 
