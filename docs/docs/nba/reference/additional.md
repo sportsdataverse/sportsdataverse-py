@@ -358,7 +358,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_l2m](additional/analytics-3.md#nba_l2m) | Fetch and parse an NBA Last Two Minute report from official.nba.com. |
 | [nba_l2m_games](additional/analytics-4.md#nba_l2m_games) | Fetch the list of games with Last Two Minute reports for an NBA season. |
 | [nba_lineup_count_rows](additional/analytics-4.md#nba_lineup_count_rows) | Map `nba_stats_possessions` rows onto the lineup-seasons count frame. |
-| [nba_lineup_seasons](additional/analytics-4.md#nba_lineup_seasons) | Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings, four factors and shot zones. |
+| [nba_lineup_seasons](additional/analytics-4.md#nba_lineup_seasons) | Lineup seasons: 2-, 3-, 4- and 5-man units with possessions, minutes, ratings, four factors and shot zones. |
 | [nba_matchup_stints](additional/analytics-4.md#nba_matchup_stints) | Matchup stints: per game, each stretch with the same ten players on the floor. |
 | [nba_neutral_site_games](additional/analytics-4.md#nba_neutral_site_games) | The curated NBA / WNBA neutral-site games: played abroad, or NBA Cup knockout games in Las Vegas. |
 | [nba_official_seasons](additional/analytics-4.md#nba_official_seasons) | NBA official season profiles: games, fouls and FTA per game, pace and home splits. |

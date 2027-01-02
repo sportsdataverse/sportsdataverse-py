@@ -1,6 +1,6 @@
 """Lineup seasons (BB-D4): the shared core behind ``{lg}_lineup_seasons``.
 
-One row per ``(season, team_id, n_players, lineup_id)`` for the 2-, 3- and 5-man units of a team.
+One row per ``(season, team_id, n_players, lineup_id)`` for the 2-, 3-, 4- and 5-man units of a team.
 Everything rolls up the BB-D6 game impact box (:mod:`sportsdataverse._common.game_impact`):
 
 * **Possessions, minutes and points** are :func:`~sportsdataverse._common.game_impact.game_lineups_used`
@@ -8,8 +8,9 @@ Everything rolls up the BB-D6 game impact box (:mod:`sportsdataverse._common.gam
   the lineup on the floor at the scoring action, free throws to the lineup at the foul. So each
   possession belongs to exactly one five-man unit and the five-man rows of a team add up to the
   team's totals (stints with fewer than five known players aside).
-* A **2- or 3-man unit** is every five-man unit that contains it, summed: a team's 2-man rows add
-  up to ten times its five-man totals (each five has ten pairs), and so do its 3-man rows.
+* A **2-, 3- or 4-man unit** is every five-man unit that contains it, summed: a team's 2-man rows add
+  up to ten times its five-man totals (each five has ten pairs), so do its 3-man rows, and its 4-man
+  rows add up to five times them.
 * **Four factors** come from per-row event counts (:func:`lineup_count_schema`) that each league
   adapter builds: from the possessions release for the NBA and WNBA (each count on the lineup that
   started the possession), from the play-by-play events for college (each count on the lineup at the
@@ -76,7 +77,7 @@ __all__ = [
 ]
 
 #: The unit sizes a season table carries.
-SIZES: tuple[int, ...] = (2, 3, 5)
+SIZES: tuple[int, ...] = (2, 3, 4, 5)
 #: Four-factor event counts, one ``home_<c>`` and one ``away_<c>`` column each. ``dreb`` is a
 #: side's own defensive rebounds.
 COUNTS: tuple[str, ...] = ("fga", "fgm", "fg3a", "fg3m", "fta", "oreb", "dreb", "tov")
@@ -189,7 +190,7 @@ def _count_lineups(counts: pl.DataFrame, names: tuple[str, ...]) -> pl.DataFrame
 
 
 def _units(fives: pl.DataFrame, value_cols: list[str]) -> pl.DataFrame:
-    """Every 2-, 3- and 5-man subset of each five-man unit, summed over the fives that contain it."""
+    """Every 2-, 3-, 4- and 5-man subset of each five-man unit, summed over the fives that contain it."""
     parts = []
     for k in SIZES:
         for idx in combinations(range(5), k):  # the five are sorted, so each subset stays sorted
@@ -203,7 +204,7 @@ def _units(fives: pl.DataFrame, value_cols: list[str]) -> pl.DataFrame:
                     *value_cols,
                 )
             )
-    # ponytail: one row per (five, subset) before the group-by, ~21x the fives; a season of college
+    # ponytail: one row per (five, subset) before the group-by, ~26x the fives; a season of college
     # fives is a few hundred thousand rows, so this stays in memory.
     stacked = pl.concat(parts)
     return (
@@ -260,7 +261,7 @@ def lineup_seasons(
     zones: bool = False,
     level: str | None = None,
 ) -> pl.DataFrame:
-    """Season 2-, 3- and 5-man units: possessions, minutes, ORtg/DRtg/net and the four factors.
+    """Season 2-, 3-, 4- and 5-man units: possessions, minutes, ORtg/DRtg/net and the four factors.
 
     Args:
         rows: Game-impact rows (:func:`sportsdataverse._common.game_impact.impact_row_schema`).

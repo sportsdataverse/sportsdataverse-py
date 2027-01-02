@@ -131,11 +131,11 @@ def test_five_man_units_match_stats_nba_lineups() -> None:
 
 
 @pytest.mark.parametrize("lg", list(LEAGUES))
-def test_two_and_three_man_units_are_ten_times_the_fives(lg: str) -> None:
+def test_smaller_units_are_multiples_of_the_fives(lg: str) -> None:
     out = _built(lg)
     # A pair or trio can recur in many fives. All appearances must land on one canonical key.
     assert not out.select("season", "team_id", "n_players", "lineup_id").is_duplicated().any()
-    for size in (2, 3, 5):
+    for size in (2, 3, 4, 5):
         group = out.filter(pl.col("n_players") == size)
         players = group.select(f"player_{i}" for i in range(1, size + 1)).iter_rows()
         for ids, key in zip(players, group["lineup_id"], strict=True):
@@ -144,13 +144,13 @@ def test_two_and_three_man_units_are_ten_times_the_fives(lg: str) -> None:
     cols = [*_TOTALS, *_NS, "tov_pct_n"]
     per = out.group_by("team_id", "n_players").agg(pl.col(cols).sum())
     fives = per.filter(pl.col("n_players") == 5).drop("n_players")
-    for k in (2, 3):
+    for k, times in ((2, 10), (3, 10), (4, 5)):  # subsets of five
         units = per.filter(pl.col("n_players") == k).drop("n_players")
         both = fives.join(units, on="team_id", suffix=f"_{k}", validate="1:1")
         assert both.height == fives.height > 0
         for c in cols:
             ratio = both[f"{c}_{k}"] / both[c]
-            assert ((ratio - 10).abs() < 1e-5).all(), f"{lg} {k}-man {c}: {ratio.to_list()}"
+            assert ((ratio - times).abs() < 1e-5).all(), f"{lg} {k}-man {c}: {ratio.to_list()}"
     assert out.filter(pl.col("n_players") == 2)["player_3"].null_count() == out.filter(pl.col("n_players") == 2).height
 
 
@@ -199,7 +199,7 @@ def test_five_man_counts_add_up_to_the_possessions(lg: str) -> None:
 def test_ranks_follow_the_gate_and_direction() -> None:
     out = _built("nba").filter(pl.col("team_id").is_in(NBA_TEAMS))
     gate = (pl.col("poss") + pl.col("opp_poss")) >= 400
-    for k in (2, 3, 5):
+    for k in (2, 3, 4, 5):
         units = out.filter(pl.col("n_players") == k)
         ranked = units.filter(pl.col("net_rtg_rank").is_not_null())
         assert ranked.height >= 10 and ranked.filter(~gate).height == 0
@@ -227,7 +227,7 @@ def test_league_averages_cover_each_unit_size() -> None:
     gated = qualified.filter(pl.col("net_rtg_n") >= TEAM_MIN_N["nba"]["net_rtg"])
     # the cohort is the units over min_poss whose own sample also clears the net-rating gate
     assert five["n"].item() == gated.height < qualified.height and five["qualifier_min"].item() == 400.0
-    assert set(avg["category"]) == {"lineup_seasons_2man", "lineup_seasons_3man", "lineup_seasons_5man"}
+    assert set(avg["category"]) == {f"lineup_seasons_{k}man" for k in (2, 3, 4, 5)}
 
 
 def test_public_builder_reads_the_start_year(monkeypatch: pytest.MonkeyPatch) -> None:

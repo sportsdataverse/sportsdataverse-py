@@ -611,7 +611,7 @@ wbb_game_units(2025).filter(n_players=2).head()
 
 `wbb_lineup_seasons(seasons: 'int | list[int]', *, min_poss: 'int' = 200, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Women's college lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones.
+Women's college lineup seasons: 2-, 3-, 4- and 5-man units with ratings, four factors and shot zones.
 
 Delegates to `sportsdataverse.mbb.mbb_lineup_seasons.mbb_lineup_seasons` with
 `league="womens"`.

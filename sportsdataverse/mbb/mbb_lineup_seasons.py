@@ -239,7 +239,7 @@ def mbb_lineup_seasons(
     min_poss: int = MIN_POSS,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """College lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones.
+    """College lineup seasons: 2-, 3-, 4- and 5-man units with ratings, four factors and shot zones.
 
     The definitions are in :mod:`sportsdataverse._common.lineup_seasons`.
 
@@ -250,7 +250,7 @@ def mbb_lineup_seasons(
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        One row per ``(season, team_id, n_players, lineup_id)``: ``n_players`` (2, 3 or 5),
+        One row per ``(season, team_id, n_players, lineup_id)``: ``n_players`` (2 to 5),
         ``lineup_id`` (the NCAA player ids sorted and joined with ``-``), ``player_1..5``,
         ``minutes``, ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``, ``plus_minus``, ``off_rtg`` /
         ``def_rtg`` / ``net_rtg`` (per 100 possessions), the four factors for and against
