@@ -365,6 +365,27 @@ def test_shards_are_disjoint_and_cover_every_contest():
     assert sorted(sum(parts, [])) == sorted(ids)
 
 
+@pytest.mark.parametrize(
+    ("login", "label"),
+    [
+        ("user-session-a1:pw", "new exit IP per browser launch"),
+        ("user:pw_session-a1", "new exit IP per browser launch"),
+        ("user:pw", "exit IP fixed per port"),
+    ],
+)
+def test_the_log_says_whether_a_relaunch_changes_the_exit_ip(tmp_path, monkeypatch, caplog, login, label):
+    from sportsdataverse.scrape.ncaa import canary
+
+    (tmp_path / "canary_vendors.toml").write_text(
+        f'[[vendor]]\nname = "v"\ntype = "proxy_patchright"\nproxies = ["http://{login}@gw.proxy.invalid:1"]\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(canary, "build_fetcher", lambda vendor, cache_dir: object())
+    with caplog.at_level("INFO"):
+        capture._vendor_fetcher("v", tmp_path)
+    assert label in caplog.text and "pw" not in caplog.text
+
+
 def test_shard_rotation_starts_each_worker_on_its_own_sticky_proxy(tmp_path, monkeypatch):
     from sportsdataverse.scrape.ncaa import canary
 

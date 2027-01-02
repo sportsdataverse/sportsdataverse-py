@@ -263,7 +263,7 @@ def _redact_proxy_url(url: str | None) -> str:
     """Mask ``login:password`` in a ``http://login:password@host:port`` URL."""
     if not url:
         return "None"
-    m = re.match(r"^(https?://)[^:@/]+:[^@/]+@(.+)$", url)
+    m = re.match(r"^(https?://)[^:/]+:[^/]+@(.+)$", url)
     if m:
         return f"{m.group(1)}<redacted>:<redacted>@{m.group(2)}"
     return "<redacted>"
@@ -695,7 +695,7 @@ class _TermsRefusedError(_TermsGateError):
     (refusals come in windows), which ``fetch_html`` backs off and retries."""
 
 
-_SESSION_ID_RE = re.compile(r"(//[^:@/]*-session-|//[^:@/]*:[^@/]*_session-)[A-Za-z0-9]+")
+_SESSION_ID_RE = re.compile(r"(//[^:/]*-session-|//[^:/]*:[^/]*_session-)[A-Za-z0-9]+(?=[^/]*@)")
 
 
 def _fresh_session(proxy: str) -> str:
