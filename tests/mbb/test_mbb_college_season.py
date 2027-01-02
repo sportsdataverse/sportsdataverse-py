@@ -10,6 +10,10 @@ the 2024 seasons are rated without one (2023 is not committed).
 
 Every gate is the value observed when the products landed (2026-11-03) less a stated margin.
 Raise a gate when the model improves; never lower one.
+
+The gates here were observed with the NET estimate made by the blend, so every table in this file
+pins ``net_method="blend"`` (``BLEND``). The formula and the ``auto`` default have their own
+observations in ``tests/mbb/test_mbb_net_formula.py``.
 """
 
 from __future__ import annotations
@@ -55,6 +59,7 @@ FEB1 = datetime.date(2024, 2, 1)
 # Southern Indiana (ESPN 88) among them. ``None`` is the season_inputs default that reads it.
 INELIGIBLE = None
 LEAGUE = {"mbb": "mens", "wbb": "womens"}
+BLEND = {"net_method": "blend"}  # the method every gate in this file was observed with
 # One 2024 men's game (401600077) ships a box score with 0 turnovers; the ratings engine drops it
 # and says so. The women's 2024 box has none.
 # The preseason and first-week college slates here leave adj_net moving at the solver's cap, which warns
@@ -122,8 +127,8 @@ def corpus(lg):
         "seeds": pl.read_parquet(f"{FIX}/{lg}_prediction/ncaa_tourney_2024.parquet")
         .group_by("team_id")
         .agg(pl.col("seed").min()),
-        "full": season_inputs(sched, box, league=league, ineligible=INELIGIBLE),
-        "selection": season_inputs(sched, box, league=league, as_of_date=SELECTION, ineligible=INELIGIBLE),
+        "full": season_inputs(sched, box, league=league, ineligible=INELIGIBLE, **BLEND),
+        "selection": season_inputs(sched, box, league=league, as_of_date=SELECTION, ineligible=INELIGIBLE, **BLEND),
     }
 
 
@@ -219,7 +224,7 @@ def test_auto_bids_are_the_conference_champions(corpus):
 def test_auto_bids_before_the_finals_are_alive_conference_leaders(corpus):
     sched, box = corpus["sched"], corpus["box"]
     inp = season_inputs(
-        sched, box, league=corpus["league"], as_of_date=datetime.date(2024, 3, 1), ineligible=INELIGIBLE
+        sched, box, league=corpus["league"], as_of_date=datetime.date(2024, 3, 1), ineligible=INELIGIBLE, **BLEND
     )
     bids = inp.auto_bids.join(inp.resume, on=["season", "team_id"])
     assert bids.height == 32 and not bids["champion"].any()
@@ -407,7 +412,12 @@ def test_project_bracket_in_the_first_days_of_a_season(corpus):
     """Teams without a Division I game have a null résumé: no score and no bid, and no TypeError."""
     opening_night = datetime.date(2023, 11, 7)  # the season began on November 6
     early = season_inputs(
-        corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=opening_night, ineligible=INELIGIBLE
+        corpus["sched"],
+        corpus["box"],
+        league=corpus["league"],
+        as_of_date=opening_night,
+        ineligible=INELIGIBLE,
+        **BLEND,
     )
     waiting = early.resume.filter(pl.col("wab").is_null())
     assert 0 < waiting.height < early.resume.height
@@ -421,7 +431,9 @@ def test_project_bracket_in_the_first_days_of_a_season(corpus):
 
 @pytest.fixture(scope="module")
 def feb_sim(corpus):
-    inp = season_inputs(corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=FEB1, ineligible=INELIGIBLE)
+    inp = season_inputs(
+        corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=FEB1, ineligible=INELIGIBLE, **BLEND
+    )
     sim = simulate_season(
         inp.played, inp.remaining, inp.teams, inp.resume, league=corpus["league"], n_sims=2000, seed=0
     )
@@ -759,12 +771,13 @@ def test_auto_bids_mid_conference_tournaments(corpus):
         league=corpus["league"],
         as_of_date=datetime.date(2024, 3, 13),
         ineligible=INELIGIBLE,
+        **BLEND,
     )
     bids = inp.auto_bids
     assert bids.height == 32
     assert int(bids["champion"].sum()) == {"mbb": 11, "wbb": 14}[corpus["lg"]]
     final = season_inputs(
-        corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=SELECTION, ineligible=INELIGIBLE
+        corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=SELECTION, ineligible=INELIGIBLE, **BLEND
     )
     champs = final.auto_bids.select("conference_id", pl.col("team_id").alias("final_champ"))
     j = bids.join(champs, on="conference_id")
@@ -814,7 +827,9 @@ def prior_2024(lg):
 
 def test_2025_selection_sunday(lg, corpus_2025, prior_2024):
     sched, box, seeds = corpus_2025
-    inp = season_inputs(sched, box, league=LEAGUE[lg], as_of_date=datetime.date(2025, 3, 17), prior_season=prior_2024)
+    inp = season_inputs(
+        sched, box, league=LEAGUE[lg], as_of_date=datetime.date(2025, 3, 17), prior_season=prior_2024, **BLEND
+    )
     assert inp.auto_bids.height == 31  # the Pac-12 played 2024-25 with two members and no auto-bid
     champs = inp.auto_bids.filter(pl.col("champion"))
     # every conference whose final is in the release crowns a team that was in the field
@@ -840,7 +855,9 @@ def test_2025_selection_sunday(lg, corpus_2025, prior_2024):
 
 def test_2025_season_sim_bid_brier(lg, corpus_2025, prior_2024):
     sched, box, seeds = corpus_2025
-    inp = season_inputs(sched, box, league=LEAGUE[lg], as_of_date=FEB1.replace(year=2025), prior_season=prior_2024)
+    inp = season_inputs(
+        sched, box, league=LEAGUE[lg], as_of_date=FEB1.replace(year=2025), prior_season=prior_2024, **BLEND
+    )
     sim = simulate_season(inp.played, inp.remaining, inp.teams, inp.resume, league=LEAGUE[lg], n_sims=2000, seed=0)
     y = sim.join(seeds.select("team_id", pl.lit(1.0).alias("y")), on="team_id", how="left").with_columns(
         pl.col("y").fill_null(0.0)
@@ -851,7 +868,9 @@ def test_2025_season_sim_bid_brier(lg, corpus_2025, prior_2024):
 
 def test_preseason_tables_are_empty_not_errors(corpus):
     """Before the first game the daily tables still build: every team, no résumé, no field."""
-    inp = season_inputs(corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=datetime.date(2023, 10, 1))
+    inp = season_inputs(
+        corpus["sched"], corpus["box"], league=corpus["league"], as_of_date=datetime.date(2023, 10, 1), **BLEND
+    )
     assert inp.played.height == 0 and inp.resume.height == inp.teams.height
     br = season_bracketology(inp.resume, inp.auto_bids, league=corpus["league"])
     assert br.height == inp.teams.height and not br["bid"].any()
@@ -864,26 +883,29 @@ def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
 
     The floors are the observed values truncated to 4 dp, with no margin. The NET estimate is rated
     without the preseason prior (2026-12-03, owner-approved), as the real NET has none, and the
-    floors were raised to what that observes: men 0.9939 -> 0.9961, women 0.990 -> 0.9935.
+    floors were raised to what that observes: men 0.9939 -> 0.9961, women 0.990 -> 0.9935. On 2027-01-02
+    five team ids in the women's 2025 oracle were corrected (UT Martin, UNCW, Sacramento State, Alcorn State
+    and Morgan State sat under each other's ids: see the fixture README) and the women's floor rose to what
+    the corrected file observes, 0.9970. This is the blend; the formula is gated in test_mbb_net_formula.py.
     """
     sched, box, _seeds = corpus_2025
     wn = pl.read_parquet(f"{FIX}/bb_college_season/{lg}_warrennolan_2025.parquet")
-    r = season_inputs(sched, box, league=LEAGUE[lg], prior_season=prior_2024).resume.join(
+    r = season_inputs(sched, box, league=LEAGUE[lg], prior_season=prior_2024, **BLEND).resume.join(
         wn.select("team_id", pl.col("rpi_rank").alias("o_rpi"), pl.col("net_rank").alias("o_net")), on="team_id"
     )
     assert r.height == wn.height
     net = spearman_corr(r["net_estimate_rank"].to_numpy(), r["o_net"].to_numpy())
     # the WAB share is judged against AdjEM alone rated the same way, without the prior
-    bare = season_inputs(sched, box, league=LEAGUE[lg]).resume.join(
+    bare = season_inputs(sched, box, league=LEAGUE[lg], **BLEND).resume.join(
         wn.select("team_id", pl.col("net_rank").alias("o_net")), on="team_id"
     )
     em_only = spearman_corr(bare["adj_em_rank"].to_numpy(), bare["o_net"].to_numpy())
     # observed, the NET estimate without the prior: men 0.99616 (AdjEM alone, also without it, 0.99383),
-    # women 0.99352 (0.99227). With the prior in the NET too: men 0.99394 on the conference
+    # women 0.99703 (0.99685; 0.99352 and 0.99227 before the 2027-01-02 id fix). With the prior in the NET too: men 0.99394 on the conference
     # target, 0.9946 on the league target; women 0.9931. A few pseudo-games of prior (4 men, 3 women) out of
     # ~34 move the end-of-season AdjEM a little away from the NET, which has none. Margins over the floors
     # are ~5e-5 / ~2e-5, so a red run here after a polars rank or float-order change is drift, not a regression.
-    assert net >= {"mbb": 0.9961, "wbb": 0.9935}[lg], net
+    assert net >= {"mbb": 0.9961, "wbb": 0.9970}[lg], net
     assert net > em_only  # the WAB share earns its place out of sample
     if lg == "wbb":
         return  # 2025 women's release: 66% of D1 records differ from the oracle's (missing games)
@@ -913,7 +935,7 @@ def _early_log_loss(sched: pl.DataFrame, box: pl.DataFrame, lg: str, prior_seaso
     losses = []
     for week in range(7):
         cut = start + datetime.timedelta(days=7 * week)
-        res = season_inputs(sched, box, league=LEAGUE[lg], as_of_date=cut, prior_season=prior_season).resume
+        res = season_inputs(sched, box, league=LEAGUE[lg], as_of_date=cut, prior_season=prior_season, **BLEND).resume
         em = dict(zip(res["team_id"].to_list(), res["adj_em"].to_list(), strict=True))
         rated = [v for v in em.values() if v is not None]
         fill = min(rated) if rated else 0.0  # the sim's rule: an unrated team plays as the weakest
@@ -987,7 +1009,9 @@ def test_preseason_prior_regresses_last_season_and_defaults_new_programs(lg, cor
         np.testing.assert_allclose(old[f"{'off' if side == 'o' else 'def'}_dev"].to_numpy(), want)
     assert (prior["prior_avg"] == avg).all()
     # before the first game the ratings are the prior; a newcomer is rated, not left null
-    pre = season_inputs(sched, box, league=league, as_of_date=datetime.date(2024, 10, 1), prior_season=prior_2024)
+    pre = season_inputs(
+        sched, box, league=league, as_of_date=datetime.date(2024, 10, 1), prior_season=prior_2024, **BLEND
+    )
     r = pre.resume.join(prior, on="team_id", validate="1:1")
     assert r["adj_em"].null_count() == 0 and (r["games"] == 0).all()
     np.testing.assert_allclose(r["adj_em"].to_numpy(), (r["off_dev"] - r["def_dev"]).to_numpy(), atol=1e-9)
@@ -1001,7 +1025,7 @@ def test_first_week_sim_is_not_a_one_game_projection(lg, corpus_2025, prior_2024
     cut = start + datetime.timedelta(days=7)
     out = {}
     for name, ps, noise in (("bb_d17", None, False), ("shipped", prior_2024, True)):
-        inp = season_inputs(sched, box, league=league, as_of_date=cut, prior_season=ps)
+        inp = season_inputs(sched, box, league=league, as_of_date=cut, prior_season=ps, **BLEND)
         sim = simulate_season(
             inp.played, inp.remaining, inp.teams, inp.resume, league=league, n_sims=500, seed=0, rating_noise=noise
         )
@@ -1073,7 +1097,7 @@ def test_net_estimate_keeps_the_prior_for_a_team_without_a_box_score():
     box = pl.read_parquet(f"{FIX}/bb_college_season/mbb_team_box_2025.parquet")
     start = split_season(sched)[0]["date"].min()
     r = season_inputs(
-        sched, box, league="mens", as_of_date=start + datetime.timedelta(days=3), prior_season=_load("mbb")
+        sched, box, league="mens", as_of_date=start + datetime.timedelta(days=3), prior_season=_load("mbb"), **BLEND
     ).resume
     nobox = r.filter((pl.col("adj_em_n") == 0) & (pl.col("wins") + pl.col("losses") > 0) & (pl.col("sos_n") > 0))
     ranks = dict(zip(nobox["team_id"].to_list(), nobox["net_estimate_rank"].to_list(), strict=True))

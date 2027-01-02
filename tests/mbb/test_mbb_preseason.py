@@ -188,7 +188,14 @@ def test_the_public_functions(corpus, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("sportsdataverse.mbb.mbb_preseason.load_season_inputs", load)
     fn = {"mbb": mbb_preseason_outlook, "wbb": wbb_preseason_outlook}[corpus["lg"]]
     assert_frame_equal(fn(2025, n_sims=4000), corpus["out"])
-    assert seen == {"season": 2025, "as_of_date": SUMMER, "league": corpus["league"], "ineligible": ()}
+    # the summer table is the blend by definition: the formula has no games to read before a season starts
+    assert seen == {
+        "season": 2025,
+        "as_of_date": SUMMER,
+        "league": corpus["league"],
+        "ineligible": (),
+        "net_method": "blend",
+    }
     assert fn(2025, n_sims=10, return_as_pandas=True).shape == corpus["out"].shape
     assert core.load_season_inputs is not load
     with pytest.raises(ValueError, match="league"):
