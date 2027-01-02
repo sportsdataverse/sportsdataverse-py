@@ -4,10 +4,16 @@ CBS is the one measured alternate source with **no** offline id map: its NAPI pa
 carry an empty ``vendorMappings``, and the pre-kickoff id map's ``cbs_game_id`` column
 (:data:`sportsdataverse.football.sources.idmap.GAME_SCHEMA`) is null because no builder
 can fill it without this page. The id is published on the **week scoreboard page**, days
-before kickoff, as ``<div id="game-{cbs id}" data-enhanced="true"
-data-abbrev="NFL_{YYYYMMDD in US-Eastern}_{AWAY}@{HOME}">`` -- so the adapter scrapes one
-page per (season, season type, week), caches it for the life of the process, and joins on
-the Eastern date plus both club codes. That join is unique inside an NFL week.
+before kickoff -- so the adapter scrapes one page per (season, season type, week), caches it
+for the life of the process, and joins on the Eastern date plus both club codes. That join is
+unique inside an NFL week.
+
+Around 2026-12 the NFL scoreboard moved to a Next.js shell: the old
+``<div id="game-{id}" data-enhanced="..." data-abbrev="NFL_{date}_{AWAY}@{HOME}">`` card
+markup is gone (current and historical weeks both serve the new shell), and each game now rides
+in the page's React-flight JSON as ``\"id\":\"{cbs id}\",\"abbrev\":\"NFL_{date}_{AWAY}@{HOME}\"``.
+The card regex reads that pair; the new shell carries no ``data-enhanced`` flag, so ``enhanced``
+is null in the provenance. The CFB scoreboard still serves the old card markup (its own module).
 
 The join is by **label**, never by arithmetic on the id: CBS ids are 7-digit in 2019
 (``3115572``) and 8-digit in 2026 (``50029216``) with no relation between eras, and
@@ -28,12 +34,14 @@ from typing import Any, Callable, Dict, Optional, Tuple
 from sportsdataverse.dl_utils import download
 from sportsdataverse.football.cbs_common import _et_date, _resolve_from_scoreboard
 
-#: One scoreboard card: the CBS game id, whether CBS says it will carry enhanced (play-level)
-#: data, and the ``NFL_{date}_{away}@{home}`` abbreviation. ``data-enhanced`` is set days
-#: before kickoff and is the only pre-kickoff signal that CBS will serve play-by-play at all.
+#: One scoreboard game, read from the Next.js page's React-flight JSON:
+#: ``\"id\":\"{cbs id}\",\"abbrev\":\"NFL_{date}_{away}@{home}\"``. The new shell carries no
+#: ``data-enhanced`` flag, so there is no ``enhanced`` group (:func:`...cbs_common._parse_scoreboard`
+#: records ``enhanced=None``); the join is on the club codes in the abbreviation.
+# ponytail: relies on the flight JSON keeping ``id`` immediately before ``abbrev`` (true on every
+# week captured, current and historical); if CBS reorders those keys, widen to a two-field match.
 _CARD_RE = re.compile(
-    r'id="game-(?P<id>\d+)"\s+data-enhanced="(?P<enhanced>true|false)"\s+'
-    r'data-abbrev="NFL_(?P<date>\d{8})_(?P<away>[A-Z0-9]+)@(?P<home>[A-Z0-9]+)"'
+    r'\\"id\\":\\"(?P<id>\d+)\\",\\"abbrev\\":\\"NFL_(?P<date>\d{8})_(?P<away>[A-Z0-9]+)@(?P<home>[A-Z0-9]+)\\"'
 )
 
 #: ESPN season type -> the CBS scoreboard path segment.

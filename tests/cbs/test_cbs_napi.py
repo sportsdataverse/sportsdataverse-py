@@ -497,18 +497,47 @@ def test_boolean_flags_stay_boolean_and_never_read_nan(stem):
     assert [c for c, t in df.schema.items() if t == pl.String and "nan" in df[c].to_list()] == []
 
 
-def test_the_captured_401_says_cbs_closed_the_api(monkeypatch):
-    """Since December 2026 NAPI serves CBS's own apps only: the error says so and that a retry will not help."""
+def test_the_public_access_token_is_sent_on_every_request(monkeypatch):
+    """NAPI serves the content API only to callers presenting the token CBS's own web JS carries;
+    the runtime adds it to the query string of every request."""
+    from sportsdataverse.providers.cbs.cbs_napi import cbs_game_scoring_plays
+    from sportsdataverse.providers.cbs.cbs_napi_runtime import _ACCESS_TOKEN
+    from tests.codegen.test_runtime_errors import _serve
+
+    calls = _serve(monkeypatch, 200, json.dumps({"plays": []}))
+    cbs_game_scoring_plays(1, return_parsed=False)
+    assert calls and f"access_token={_ACCESS_TOKEN}" in calls[0]
+
+
+def test_a_rejected_token_401_says_how_to_recover(monkeypatch):
+    """A 401 now means the token was rejected (rotated) or cleared; the error says so, and the
+    request did carry the token."""
     from sportsdataverse.errors import AssetFetchError
     from sportsdataverse.providers.cbs.cbs_napi import cbs_game_scoring_plays
+    from sportsdataverse.providers.cbs.cbs_napi_runtime import _ACCESS_TOKEN
     from tests.codegen.test_runtime_errors import _serve
 
     body = (Path(__file__).resolve().parents[1] / "fixtures" / "cbs_napi" / "auth_401.json").read_text(encoding="utf-8")
     assert json.loads(body)["meta"]["authSettings"]["requireAuth"] is True
-    _serve(monkeypatch, 401, body)
-    with pytest.raises(AssetFetchError, match=r"HTTP 401.*CBS's own apps") as caught:
+    calls = _serve(monkeypatch, 401, body)
+    with pytest.raises(AssetFetchError, match=r"HTTP 401.*public web access_token") as caught:
         cbs_game_scoring_plays(1)
     assert "/resource/game/scoring/plays/1" in str(caught.value)
+    assert f"access_token={_ACCESS_TOKEN}" in calls[0]
+
+
+def test_an_empty_token_env_sends_no_token_and_restores_the_anonymous_401(monkeypatch):
+    """``SDV_PY_CBS_ACCESS_TOKEN=""`` clears the token, so the request is anonymous again."""
+    from sportsdataverse.errors import AssetFetchError
+    from sportsdataverse.providers.cbs.cbs_napi import cbs_game_scoring_plays
+    from tests.codegen.test_runtime_errors import _serve
+
+    monkeypatch.setenv("SDV_PY_CBS_ACCESS_TOKEN", "")
+    body = (Path(__file__).resolve().parents[1] / "fixtures" / "cbs_napi" / "auth_401.json").read_text(encoding="utf-8")
+    calls = _serve(monkeypatch, 401, body)
+    with pytest.raises(AssetFetchError):
+        cbs_game_scoring_plays(1)
+    assert "access_token" not in calls[0]
 
 
 def test_normalized_fields_do_not_overwrite_a_numbered_source_column():

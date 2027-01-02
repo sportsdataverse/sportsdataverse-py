@@ -683,7 +683,11 @@ def _game_jobs(
         if season >= _CBS_BOX_FLOOR[league]:
             jobs += [("game_boxscore", g) for g in games]
         if season >= _CBS_PLAYS_FLOOR:
-            jobs += [("game_scoring_plays", g) for g in games if g.get("enhanced")]
+            # ``enhanced`` is True/False on CFB's card markup, but unknown (None) on the NFL
+            # scoreboard's new Next.js markup, so attempt plays unless CBS explicitly flagged the
+            # game as not enhanced -- a game that carries none answers a 404 envelope and is marked
+            # missing, rather than never being tried (which left 0 NFL plays stored from 2026-12).
+            jobs += [("game_scoring_plays", g) for g in games if g.get("enhanced") is not False]
     return jobs
 
 

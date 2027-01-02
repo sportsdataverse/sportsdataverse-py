@@ -157,7 +157,7 @@ def cbs_bulk(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -228,7 +228,7 @@ def cbs_client_config(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -287,7 +287,7 @@ def cbs_coach_rankings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -343,7 +343,7 @@ def cbs_coach_team_associations(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -403,7 +403,7 @@ def cbs_division_subdivisions(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -459,7 +459,7 @@ def cbs_endpoint_registry(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -517,7 +517,7 @@ def cbs_event(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -574,7 +574,7 @@ def cbs_event_entrants(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -628,7 +628,7 @@ def cbs_event_leaderboard(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -682,7 +682,7 @@ def cbs_event_seasons(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -736,7 +736,7 @@ def cbs_event_venues(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -794,7 +794,7 @@ def cbs_game(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -851,7 +851,7 @@ def cbs_game_betting_splits(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -905,7 +905,7 @@ def cbs_game_boxscore(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -959,7 +959,7 @@ def cbs_game_content_preview(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1013,7 +1013,7 @@ def cbs_game_content_recap(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1069,7 +1069,7 @@ def cbs_game_content_story(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1125,7 +1125,7 @@ def cbs_game_featured(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1181,7 +1181,7 @@ def cbs_game_lineup(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1247,7 +1247,7 @@ def cbs_game_odds(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1307,7 +1307,7 @@ def cbs_game_odds_hq(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1361,7 +1361,7 @@ def cbs_game_outcomes(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1419,7 +1419,7 @@ def cbs_game_probable_players(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1486,7 +1486,7 @@ def cbs_game_props(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1546,7 +1546,7 @@ def cbs_game_rtwp(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1600,7 +1600,7 @@ def cbs_game_ruwt_highlights(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1654,7 +1654,7 @@ def cbs_game_scoring_boxscores(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1708,7 +1708,7 @@ def cbs_game_scoring_drives(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1762,7 +1762,7 @@ def cbs_game_scoring_leaders(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1816,7 +1816,7 @@ def cbs_game_scoring_player_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1870,7 +1870,7 @@ def cbs_game_scoring_plays(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1924,7 +1924,7 @@ def cbs_game_scoring_rosters(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1978,7 +1978,7 @@ def cbs_game_scoring_scoreboard(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2032,7 +2032,7 @@ def cbs_game_scoring_scores(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2086,7 +2086,7 @@ def cbs_game_scoring_team_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2140,7 +2140,7 @@ def cbs_game_scoring_winprob(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2194,7 +2194,7 @@ def cbs_game_scoring_ytd_player_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2248,7 +2248,7 @@ def cbs_game_scoring_ytd_team_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2302,7 +2302,7 @@ def cbs_game_ticket(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2356,7 +2356,7 @@ def cbs_game_weather(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2410,7 +2410,7 @@ def cbs_golf_event_markets(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2467,7 +2467,7 @@ def cbs_golf_player_markets(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2528,7 +2528,7 @@ def cbs_golfer_results(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2588,7 +2588,7 @@ def cbs_league(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2647,7 +2647,7 @@ def cbs_league_teams(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2703,7 +2703,7 @@ def cbs_odds(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2764,7 +2764,7 @@ def cbs_player(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2823,7 +2823,7 @@ def cbs_player_combine_data(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -2882,7 +2882,7 @@ def cbs_player_depth_charts(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2946,7 +2946,7 @@ def cbs_player_draft_info(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3009,7 +3009,7 @@ def cbs_player_encyclopedia(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3067,7 +3067,7 @@ def cbs_player_futures(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3128,7 +3128,7 @@ def cbs_player_game_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3187,7 +3187,7 @@ def cbs_player_hockey_meta(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3244,7 +3244,7 @@ def cbs_player_injuries(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3301,7 +3301,7 @@ def cbs_player_meta_baseball(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3356,7 +3356,7 @@ def cbs_player_meta_golf(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -3413,7 +3413,7 @@ def cbs_player_outlook(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3472,7 +3472,7 @@ def cbs_player_position_rankings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3539,7 +3539,7 @@ def cbs_player_rankings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3602,7 +3602,7 @@ def cbs_player_recruit_associations(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3669,7 +3669,7 @@ def cbs_player_standings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3744,7 +3744,7 @@ def cbs_player_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3813,7 +3813,7 @@ def cbs_player_team_associations(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3882,7 +3882,7 @@ def cbs_player_transactions(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3943,7 +3943,7 @@ def cbs_recruit_rankings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4002,7 +4002,7 @@ def cbs_season(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4062,7 +4062,7 @@ def cbs_season_teams(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4121,7 +4121,7 @@ def cbs_sport(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4178,7 +4178,7 @@ def cbs_sport_leagues(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4233,7 +4233,7 @@ def cbs_team_futures(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4290,7 +4290,7 @@ def cbs_team_metadata(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4349,7 +4349,7 @@ def cbs_team_players(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4410,7 +4410,7 @@ def cbs_team_polls(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4474,7 +4474,7 @@ def cbs_team_rankings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4533,7 +4533,7 @@ def cbs_team_rankings_sportsline(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -4598,7 +4598,7 @@ def cbs_team_seasons(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4665,7 +4665,7 @@ def cbs_team_standings(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4726,7 +4726,7 @@ def cbs_team_standings_sportsline(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4791,7 +4791,7 @@ def cbs_team_stats(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4852,7 +4852,7 @@ def cbs_venue(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4908,7 +4908,7 @@ def cbs_venue_metadata(
         .. _nflfastR: https://www.nflfastr.com
 
     Notes:
-        * CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (``requireAuth``, with an allow list), which raises ``AssetFetchError``. There is no public key to send.
+        * CBS serves this API only to callers presenting the public ``access_token`` its web/app JS carries; the runtime sends it automatically (override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN``). A rejected or cleared token answers HTTP 401, which raises ``AssetFetchError``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}

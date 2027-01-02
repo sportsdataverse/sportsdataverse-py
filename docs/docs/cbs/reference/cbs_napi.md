@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.providers.cbs` — 82 endpoints.
 
-> **Note:** CBS now limits this API to its own apps: on 2026-12-22 the routes checked answered HTTP 401 (`requireAuth`, with an allow list), which raises `AssetFetchError`. There is no public key to send.
+> **Note:** CBS serves this API only to callers presenting the public `access_token` its web/app JS carries; the runtime sends it automatically (override or clear it with `SDV_PY_CBS_ACCESS_TOKEN`). A rejected or cleared token answers HTTP 401, which raises `AssetFetchError`.
 
 **See also** (this API family):
 

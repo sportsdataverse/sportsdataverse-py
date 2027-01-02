@@ -443,16 +443,16 @@ def _stub_transport(html: str):
 
 
 def test_the_cbs_game_id_comes_from_the_week_scoreboard():
-    html = (CBS_FIX / "scoreboard_2019_regular_1_cards.html").read_text(encoding="utf-8")
-    assert len(_parse_scoreboard(html, _CARD_RE)) == 16
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
+    assert len(_parse_scoreboard(html, _CARD_RE)) == 6
     transport = _stub_transport(html)
-    # HOU (34) at NO (18), 2019 week 1
+    # HOU (34) at PHI (21), 2026 week 16 -- the new Next.js markup carries no enhanced flag
     cbs_id, provenance = _resolve_cbs_game_id(
-        2019, 2, 1, "18", "34", kickoff_utc="2019-09-09T17:10Z", transport=transport
+        2026, 2, 16, "21", "34", kickoff_utc="2026-12-24T18:00Z", transport=transport
     )
-    assert cbs_id == "3115586"
-    assert provenance["enhanced"] is True
-    assert transport.urls == ["https://www.cbssports.com/nfl/scoreboard/2019/regular/1/"]
+    assert cbs_id == "50029387"
+    assert provenance["enhanced"] is None
+    assert transport.urls == ["https://www.cbssports.com/nfl/scoreboard/2026/regular/16/"]
 
 
 def test_an_unresolvable_game_returns_none_rather_than_inventing_an_id():
@@ -500,24 +500,17 @@ def test_a_green_but_empty_napi_body_hands_over():
         adapter("nfl", CLE_JAX_ESPN_ID, _Ctx())
 
 
-def test_the_first_card_logo_is_the_away_team_on_a_real_page():
-    """B-L61: ``_parse_scoreboard`` takes a card's first logo as the away club and the second
-    as home. On the real 2025 week-1 page (trimmed to its 16 cards) every logo sits inside a
-    ``/nfl/teams/<CLUB>/`` link, which names the club independently of the card header."""
-    import re
-
-    html = gzip.decompress((CBS_FIX / "scoreboard_2025_regular_1.html.gz").read_bytes()).decode("utf-8")
-    hits = list(_CARD_RE.finditer(html))
+def test_the_new_markup_cards_carry_no_logos_and_enhanced_is_unknown():
+    """The NFL scoreboard's Next.js shell has no per-card ``team-logos/alt/<id>.svg`` logos and
+    no ``data-enhanced`` flag, so a card's CBS team ids come back None and ``enhanced`` is None.
+    (The away-first logo order ``_parse_scoreboard`` still applies to CFB's old markup is covered
+    by ``tests/cfb/cbs_pbp/test_to_espn_summary.py``.)"""
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
     cards = _parse_scoreboard(html, _CARD_RE)
-    assert len(cards) == len(hits) == 16
-    for i, card in enumerate(cards):
-        end = hits[i + 1].start() if i + 1 < len(hits) else len(html)
-        linked = re.findall(
-            r'/nfl/teams/([A-Z0-9]+)/[^"]*"[^<]*<img[^>]*team-logos/alt/(\d+)\.svg', html[hits[i].end() : end]
-        )
-        club_of = {logo: club for club, logo in linked}
-        assert len(club_of) == 2, card
-        assert (club_of[card["away_cbs_team_id"]], club_of[card["home_cbs_team_id"]]) == (card["away"], card["home"])
+    assert len(cards) == 6
+    assert all(c["enhanced"] is None for c in cards)
+    assert all(c["away_cbs_team_id"] is None and c["home_cbs_team_id"] is None for c in cards)
+    assert cards[0]["away"] == "HOU" and cards[0]["home"] == "PHI"
 
 
 # ------------------------------------------------- failure provenance (task 3.5: B-L53, B-L56)
@@ -531,7 +524,7 @@ def test_a_failed_scoreboard_page_is_retried_after_a_while_not_remembered_as_no_
 
     clock = [1000.0]
     monkeypatch.setattr(cbs_common, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
-    html = (CBS_FIX / "scoreboard_2019_regular_1_cards.html").read_text(encoding="utf-8")
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
 
     class _Resp:
         def __init__(self, status, text):
@@ -548,14 +541,15 @@ def test_a_failed_scoreboard_page_is_retried_after_a_while_not_remembered_as_no_
         return answer
 
     def resolve():
-        return _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)[0]
+        # HOU (34) at PHI (21), 2026 week 16
+        return _resolve_cbs_game_id(2026, 2, 16, "21", "34", transport=transport)[0]
 
     assert resolve() is None  # connection reset
     assert resolve() is None and len(urls) == 1  # inside the window: not re-read
     clock[0] += cbs_common._FAILURE_TTL_SECONDS
     assert resolve() is None and len(urls) == 2  # 503
     clock[0] += cbs_common._FAILURE_TTL_SECONDS
-    assert resolve() == "3115586" and len(urls) == 3
+    assert resolve() == "50029387" and len(urls) == 3
 
 
 def test_a_404_scoreboard_page_is_remembered_for_the_process(monkeypatch):
