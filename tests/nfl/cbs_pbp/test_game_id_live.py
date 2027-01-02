@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from sportsdataverse._codegen_runtime import _check_status
 from sportsdataverse.dl_utils import download
 from sportsdataverse.nfl.cbs_pbp.game_id import _resolve_cbs_game_id
 from sportsdataverse.providers.cbs import cbs_game_scoring_plays
@@ -42,7 +43,10 @@ def test_the_scraped_nfl_game_id_is_the_napi_id_and_fetches_plays():
 
     def _recording_transport(*args: Any, **kwargs: Any) -> Any:
         try:
-            return download(*args, **kwargs)
+            response = download(*args, **kwargs)
+            # download() RETURNS the last 429/5xx once its retries are spent; raise it like a dropped connection
+            _check_status(kwargs["url"], response.status_code)
+            return response
         except Exception as exc:  # noqa: BLE001 -- recorded, then re-raised for the resolver to swallow
             transient.append(exc)
             raise
