@@ -39,6 +39,11 @@ class _SessionDeniedError(RuntimeError):
 _DROPPED_FETCH = "TypeError: Failed to fetch"
 
 
+# Chromium's error for reading a response's body after the page has moved on. Seen on the page behind the Terms form,
+# which is then asked for in the page.
+_LOST_BODY = "No resource with given identifier found"
+
+
 # What a browser transport raises when the request, the page or the bot check failed on this proxy. Matched
 # anywhere in the message: the driver puts "Page.evaluate: " in front of its errors, and the capture transports
 # their own label ("patchright: bm-verify not passed after 4 attempts").
@@ -47,7 +52,6 @@ _RETRYABLE_BROWSER_TEXTS = (
     "net::ERR_",
     "Target page, context or browser has been closed",
     "Execution context was destroyed",  # the challenge page reloads itself while a fetch is running
-    "No resource with given identifier found",  # the page moved on before the body behind the Terms form was read
     "Page crashed",
     "Target crashed",
     "bm-verify not passed after ",

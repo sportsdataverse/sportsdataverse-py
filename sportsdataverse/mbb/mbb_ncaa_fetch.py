@@ -127,6 +127,7 @@ from sportsdataverse.mbb._ncaa_browser_profiles import (
 )
 from sportsdataverse.mbb._ncaa_transport import (
     _DROPPED_FETCH,
+    _LOST_BODY,
     _ServerErrorAnswer,
     _SessionDeniedError,
     _TermsAcceptError,
@@ -263,7 +264,7 @@ def _redact_proxy_url(url: str | None) -> str:
     """Mask ``login:password`` in a ``http://login:password@host:port`` URL."""
     if not url:
         return "None"
-    m = re.match(r"^(https?://)[^:/]+:[^/]+@(.+)$", url)
+    m = re.match(r"^(https?://)[^:/]+:[^/]+@([^@]+)$", url)
     if m:
         return f"{m.group(1)}<redacted>:<redacted>@{m.group(2)}"
     return "<redacted>"
@@ -766,10 +767,15 @@ def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> tuple[int, str]:
         if isinstance(exc, _TermsAcceptError) or not _retryable_transport_error(exc):
             raise
         raise _TermsAcceptError(f"stats.ncaa.org terms acceptance failed: {url}: {exc}") from exc
+    body = None
     if landed is not None and landed.url == url:
-        status, text = _response(landed.status, landed.text(), url)
-    else:
-        status, text = _fetch_in_page(page, url)
+        try:
+            body = landed.text()
+        except Exception as exc:
+            if not _browser_error(exc) or _LOST_BODY not in str(exc):
+                raise
+            logger.debug("the browser dropped the accepted page's body, asking again")  # one more of the 3 views
+    status, text = _fetch_in_page(page, url) if body is None else _response(landed.status, body, url)
     if _is_terms_gate(text):
         raise _TermsRefusedError(f"stats.ncaa.org terms gate not accepted: {url}")
     return status, text

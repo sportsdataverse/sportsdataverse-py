@@ -586,11 +586,6 @@ def test_unsolvable_proxy_is_rotated_away_from_not_returned(tmp_path: Path) -> N
         ("Page.goto: Page crashed", True),
         ("Page.evaluate: Target crashed", True),
         ("Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://stats.ncaa.org/", True),
-        (
-            "Response.text: Protocol error (Network.getResponseBody): No resource with given identifier found\n"
-            "Response body is not available for a response that was navigated away from.",
-            True,
-        ),
         ("Page.evaluate: SyntaxError: Unexpected token", False),
         ("no transport configured", False),
     ],
@@ -964,6 +959,19 @@ def test_terms_gate_is_accepted_and_the_redirect_body_is_returned() -> None:
 def test_redirect_elsewhere_falls_back_to_an_in_page_fetch() -> None:
     page = _GatedPage([_GATE, _CLEAN], _Landing("https://stats.ncaa.org/", _CLEAN))
     assert _transport_with(page)(_URL, {"http": _POOL[0]}, {})[1] == _CLEAN
+
+
+class _BodyGone(_Landing):
+    def text(self) -> str:
+        raise RuntimeError(
+            "Response.text: Protocol error (Network.getResponseBody): No resource with given identifier found"
+        )
+
+
+def test_an_accepted_page_whose_body_is_gone_is_asked_for_in_the_page() -> None:
+    """It ended a capture worker on 2027-01-01. The acceptance is paid for and covers this view, so no new browser."""
+    page = _GatedPage([_GATE, _CLEAN], _BodyGone(_URL, ""))
+    assert _transport_with(page)(_URL, {"http": _POOL[0]}, {}) == (200, _CLEAN)
 
 
 def test_terms_gate_surviving_acceptance_raises() -> None:
