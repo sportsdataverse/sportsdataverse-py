@@ -569,8 +569,7 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
             cards = [c for c in parsed if _in_window(_et_date(c["date"]), window, 0)]
             if cards:
                 fetched_at = datetime.now(timezone.utc).isoformat()
-                for card in cards:
-                    card["fetched_at"] = fetched_at
+                cards = [{**card, "fetched_at": fetched_at} for card in cards]
                 stored = {"url": url, "season": season, "cards": cards}
                 store.put("scoreboard", season, key, stored, gz=False)
             elif not refresh:
