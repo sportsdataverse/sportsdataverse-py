@@ -70,7 +70,7 @@ def load_nbagl_stats_schedules(seasons, return_as_pandas: bool = False):
         |away_wl                |String |
 
     Note:
-        NBA G League regular season, cup and playoff games; the running season also lists the games still to be played. Finished games of a kind the league's ids don't name (13 in 2021-22, one each in 2025-26 and 2026-27) are left out. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+        NBA G League regular season, cup and playoff games; the running season also lists the games still to be played. Finished games of a kind the league's ids don't name (13 in 2021-22, one each in 2025-26 and 2026-27) are left out.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2009.
@@ -242,7 +242,7 @@ def load_nbagl_stats_pbp(seasons, return_as_pandas: bool = False):
         |season                     |Int64   |
 
     Note:
-        Nearly every overtime since 2022-23, and the fourth quarter of 31 cup games in 2022-23, has no clock in the league's own file, so ``seconds_remaining`` is null there. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+        Nearly every overtime since 2022-23, and the fourth quarter of 31 cup games in 2022-23, has no clock in the league's own file, so ``seconds_remaining`` is null there.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2009.
@@ -351,7 +351,7 @@ def load_nbagl_stats_possessions(seasons, return_as_pandas: bool = False):
         |margin_at_change        |Int64   |
 
     Note:
-        Nearly every overtime since 2022-23 has no clock in the league's own file, so the start and end seconds are null there. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+        Nearly every overtime since 2022-23 has no clock in the league's own file, so the start and end seconds are null there.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2009.
@@ -429,7 +429,7 @@ def load_nbagl_stats_lineups(seasons, return_as_pandas: bool = False):
         |season        |Int64  |
 
     Note:
-        The ten players on the floor for each row of load_nbagl_stats_pbp, joined on (game_id, order_index). 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+        The ten players on the floor for each row of load_nbagl_stats_pbp, joined on (game_id, order_index).
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2009.

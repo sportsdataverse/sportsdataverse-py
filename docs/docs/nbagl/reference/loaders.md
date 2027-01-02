@@ -23,7 +23,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 Release: [nbagl_stats_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_schedules) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_schedules/nbagl_schedule_{season + 1}.parquet`
 
 :::caution[Coverage]
-NBA G League regular season, cup and playoff games; the running season also lists the games still to be played. Finished games of a kind the league's ids don't name (13 in 2021-22, one each in 2025-26 and 2026-27) are left out. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+NBA G League regular season, cup and playoff games; the running season also lists the games still to be played. Finished games of a kind the league's ids don't name (13 in 2021-22, one each in 2025-26 and 2026-27) are left out.
 :::
 
 ### Returns {#load_nbagl_stats_schedules-returns}
@@ -55,7 +55,7 @@ load_nbagl_stats_schedules(seasons=2025)
 Release: [nbagl_stats_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_pbp/nbagl_play_by_play_{season + 1}.parquet`
 
 :::caution[Coverage]
-Nearly every overtime since 2022-23, and the fourth quarter of 31 cup games in 2022-23, has no clock in the league's own file, so ``seconds_remaining`` is null there. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+Nearly every overtime since 2022-23, and the fourth quarter of 31 cup games in 2022-23, has no clock in the league's own file, so ``seconds_remaining`` is null there.
 :::
 
 ### Returns {#load_nbagl_stats_pbp-returns}
@@ -181,7 +181,7 @@ load_nbagl_stats_pbp(seasons=2025)
 Release: [nbagl_stats_possessions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_possessions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_possessions/nbagl_possessions_{season + 1}.parquet`
 
 :::caution[Coverage]
-Nearly every overtime since 2022-23 has no clock in the league's own file, so the start and end seconds are null there. 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+Nearly every overtime since 2022-23 has no clock in the league's own file, so the start and end seconds are null there.
 :::
 
 ### Returns {#load_nbagl_stats_possessions-returns}
@@ -244,7 +244,7 @@ load_nbagl_stats_possessions(seasons=2025)
 Release: [nbagl_stats_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_lineups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_lineups/nbagl_lineups_{season + 1}.parquet`
 
 :::caution[Coverage]
-The ten players on the floor for each row of load_nbagl_stats_pbp, joined on (game_id, order_index). 2012-13 and 2014-15 (``seasons`` 2012 and 2014) are not published: in those two seasons the players' time on the floor does not match the box scores often enough.
+The ten players on the floor for each row of load_nbagl_stats_pbp, joined on (game_id, order_index).
 :::
 
 ### Returns {#load_nbagl_stats_lineups-returns}
