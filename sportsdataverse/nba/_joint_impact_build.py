@@ -391,6 +391,9 @@ class SeasonPack:
         grams: The sums of the blend's earlier seasons.
         goal: The long-run rating the tracking correction learns from; None for a league without tracking.
         per_inch: What :func:`lean_by_height` adds on each side.
+        season_games: The regular-season games the season is scheduled to have. With it, a newcomer's few-minutes
+            term reads the possessions at the season's pace on a day in the middle of it; 0 leaves them as they are.
+            A pack that has it can't be read by the code from before it.
     """
 
     season: int
@@ -410,9 +413,13 @@ class SeasonPack:
     grams: dict[int, SeasonGram]
     goal: pl.DataFrame | None = None
     per_inch: dict[str, float] = field(default_factory=dict)
+    season_games: int = 0
 
     _FRAMES = ("belief", "games", "mix", "ages", "goal")
-    _WORDS = ("season", "league_id", "learned", "settings", "amounts", "blend", "pad_poss", "next_opening", "per_inch")
+    _WORDS = (
+        *("season", "league_id", "learned", "settings", "amounts", "blend", "pad_poss", "next_opening", "per_inch"),
+        "season_games",
+    )
 
     def save(self, path: Path) -> None:
         """Write one zip file."""
@@ -675,7 +682,7 @@ class SeasonBuild:
         box = self.box(regular, plays[s], whole=day is None, keep=keep)
         box = lean_by_height(box, self.players, self.pack.per_inch, lid)
         state = _roll(self.pack.belief, s, self.params, _moved(self.players, s, self.params))
-        ratings, belief = _rate(eq, box, self.ages, s, state, self.params, self.players)
+        ratings, belief = _rate(eq, box, self.ages, s, state, self.params, self.players, self.played(through))
         fading = fading_rapm(
             self.pack.grams | {s: luck_gram(regular)},
             s,
@@ -684,6 +691,14 @@ class SeasonBuild:
         )
         blended = career_blend(ratings, fading, box, weight=self.pack.blend["weight"])
         return blended.select(ratings.columns), belief
+
+    def played(self, through: pl.DataFrame) -> float:
+        """The share of the season's scheduled regular-season games among ``through``; 1 if the pack has no count."""
+        scheduled = self.pack.season_games
+        if not scheduled:
+            return 1.0
+        done = through.filter(self.regular)["game_id"].n_unique()
+        return min(max(done, 1) / scheduled, 1.0)
 
     def box(self, regular: pl.DataFrame, plays: pl.DataFrame, *, whole: bool, keep: bool) -> pl.DataFrame:
         """The season's box prior with every step, from the regular season's possessions so far."""
