@@ -509,6 +509,38 @@ def _espn_team_keys(info: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+#: ``load_cfb_team_info`` starts here; usable recruit classes start a year earlier.
+_TEAM_INFO_FLOOR = 2003
+#: How far to look for a school the season's own table does not have.
+_TEAM_INFO_SPAN = 4
+
+
+def _team_table(season: int) -> pl.DataFrame | None:
+    """A season's ``load_cfb_team_info``, or None when it has no schools."""
+    info = load_cfb_team_info(season)
+    if isinstance(info, pd.DataFrame):
+        info = pl.from_pandas(info)
+    return info if info is not None and info.height and "school" in info.columns else None
+
+
+def _with_near_seasons(lookup: pl.DataFrame, wanted: set[str], season: int, found: int) -> pl.DataFrame:
+    """``lookup`` of the season ``found`` plus the schools of ``wanted`` only a season near ``season`` has.
+
+    A school that sat the season out (23 of them in 2020, UAB in 2015 and 2016) or had not started to play
+    is missing from that season's table, and its whole class lost its id. The nearest season wins.
+    """
+    near = range(
+        max(season - _TEAM_INFO_SPAN, _TEAM_INFO_FLOOR), min(season + _TEAM_INFO_SPAN, most_recent_cfb_season()) + 1
+    )
+    for probe in sorted(set(near) - {found}, key=lambda s: (abs(s - season), s)):
+        if wanted <= set(lookup["norm_key"]):
+            break
+        info = _team_table(probe)
+        if info is not None:
+            lookup = pl.concat([lookup, _espn_team_keys(info)]).unique("norm_key", keep="first", maintain_order=True)
+    return lookup
+
+
 def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
     """Attach the ESPN ``team_id`` alongside 247's ``team_id_247``.
 
@@ -537,7 +569,6 @@ def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
     # publishing, where 2002-2016 all refused to build. team_info floors at
     # 2003 and carries `school` + `mascot`, which rebuild the same
     # "school mascot" shape 247 ships as the full team name.
-    _TEAM_INFO_FLOOR = 2003
     #: A signing class exists a year or more before its team table does, so the
     #: CURRENT class -- the one people most want -- has no same-season
     #: team_info. Walk back to the newest available table rather than failing:
@@ -545,19 +576,14 @@ def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
     #: (Left unhandled this raised ColumnNotFoundError on an empty frame and
     #: took the whole 2026 class down.)
     _TEAM_INFO_LOOKBACK = 3
-    #: How far to look for a school the season's own table does not have.
-    _TEAM_INFO_SPAN = 4
     season = max(int(recruits["season"].max()), _TEAM_INFO_FLOOR)
     info = None
     for back in range(_TEAM_INFO_LOOKBACK + 1):
         probe = season - back
         if probe < _TEAM_INFO_FLOOR:
             break
-        cand = load_cfb_team_info(probe)
-        if isinstance(cand, pd.DataFrame):
-            cand = pl.from_pandas(cand)
-        if cand is not None and cand.height and "school" in cand.columns:
-            info, found = cand, probe
+        info = _team_table(probe)
+        if info is not None:
             break
     if info is None:
         warnings.warn(
@@ -568,21 +594,8 @@ def _add_espn_team_id(recruits: pl.DataFrame) -> pl.DataFrame:
         )
         return recruits.select(list(_RECRUIT_SCHEMA))
 
-    lookup = _espn_team_keys(info)
     wanted = {_recruit_team_key(t) for t in recruits["team"].unique()} - {""}
-    # A school that sat the season out (23 of them in 2020, UAB in 2015 and 2016) or had not started to play
-    # is missing from that season's table, and its whole class lost its id. It is in a neighbouring one.
-    newest = most_recent_cfb_season()
-    for probe in sorted(range(season - _TEAM_INFO_SPAN, season + _TEAM_INFO_SPAN + 1), key=lambda s: abs(s - season)):
-        if wanted <= set(lookup["norm_key"]):
-            break
-        if probe == found or not _TEAM_INFO_FLOOR <= probe <= newest:
-            continue
-        near = load_cfb_team_info(probe)
-        if isinstance(near, pd.DataFrame):
-            near = pl.from_pandas(near)
-        if near is not None and near.height and "school" in near.columns:
-            lookup = pl.concat([lookup, _espn_team_keys(near)]).unique("norm_key", keep="first", maintain_order=True)
+    lookup = _with_near_seasons(_espn_team_keys(info), wanted, season, probe)
     out = (
         recruits.with_columns(pl.col("team").map_elements(_recruit_team_key, return_dtype=pl.Utf8).alias("_k"))
         .join(lookup, left_on="_k", right_on="norm_key", how="left")
