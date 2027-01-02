@@ -218,7 +218,9 @@ def test_a_height_free_season_reads_nobodys_height_or_position(pack, season) -> 
     assert len(pack.models["base"].feature_names) - len(free.models["base"].feature_names) == 2
     listed = _files().static
     assert listed["height_in"].n_unique() > 5 and listed["position_num"].n_unique() > 2
-    built = SeasonBuild(free, _files())
+    given = _files()
+    built = SeasonBuild(free, given)
+    assert given.static.equals(listed)  # the caller's files keep their bodies, for a build that reads them
     # the fixture's season has no per-stat forecasts; they read these two frames, so they are checked themselves
     assert built.files.static["height_in"].unique().to_list() == [build.SAME_HEIGHT]
     assert built.files.static["position_num"].unique().to_list() == [build.SAME_POSITION]

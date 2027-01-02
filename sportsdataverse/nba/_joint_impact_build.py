@@ -15,7 +15,7 @@ import json
 import pickle
 import zipfile
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -466,7 +466,7 @@ class SeasonPack:
         reads += [f"per_inch {side}" for side, v in self.per_inch.items() if v]
         if reads:
             raise ValueError(f"a height-free pack reads height or position: {reads}")
-        if "tracking" in self.amounts and self.priors is None:
+        if self.amounts.get("tracking") and self.priors is None:
             raise ValueError("a height-free pack with the tracking correction needs the earlier seasons' priors")
 
     def save(self, path: Path) -> None:
@@ -668,11 +668,12 @@ class SeasonBuild:
     """
 
     def __init__(self, pack: SeasonPack, files: SeasonFiles) -> None:
-        self.pack, self.files, s = pack, files, pack.season
+        self.pack, s = pack, pack.season
         self.params = JointImpactParams(**pack.settings)
         files.possessions, files.logs = whole_ids(files.possessions), whole_ids(files.logs)
         if pack.height_free:
-            files.static = same_body(files.static)
+            files = replace(files, static=same_body(files.static))  # a copy: the caller's files keep their bodies
+        self.files = files
         self.days = game_days(files.logs)
         self.regular = pl.col("game_id").str.starts_with(f"{pack.league_id}2")
         counted = files.possessions.filter(
@@ -766,7 +767,7 @@ class SeasonBuild:
         amounts = dict(pack.amounts)
         if not amounts:
             return plain
-        if f.tracking is None or f.hustle is None or pack.goal is None or not whole:
+        if not amounts.get("tracking") or f.tracking is None or f.hustle is None or pack.goal is None or not whole:
             amounts.pop("tracking", None)  # the season's totals say nothing of a day in the middle of it
         else:
             before = pack.priors if pack.height_free else f.box_prior.filter(pl.col("season") < s)

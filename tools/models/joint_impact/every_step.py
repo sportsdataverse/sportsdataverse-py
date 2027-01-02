@@ -1081,7 +1081,7 @@ def run_fit(at: Paths, workers: int, more: bool) -> None:
         for name, part in pool.imap_unordered(_predict, jobs, chunksize=1):
             found.setdefault(name, {}).update(part)
     found["plain"] = _earlier("plain", f"result_{at.league}.json")
-    if at.league == "nba":
+    if at.league == "nba" and not HEIGHT_FREE:  # its tracking correction is the one of the published box priors
         found["optional"] = _earlier("optional", "result_nba_optional.json")
     if more and (at.out / "found.pkl").exists():
         found["before"] = _load(at.out / "found.pkl")["every step"]
