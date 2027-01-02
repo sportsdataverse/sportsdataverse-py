@@ -321,7 +321,7 @@ One row per official per NFL game with the position worked. Crews come from ESPN
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season (Int64), its starting calendar year. |
-| `season_type` | String | REG or POST. |
+| `season_type` | String | Part of the season: REG or POST. |
 | `week` | Int64 | Week number (Int64). |
 | `game_id` | Int64 | ESPN game id (Int64). |
 | `nflverse_game_id` | String | nflverse game id ("2026_01_NE_SEA"). |

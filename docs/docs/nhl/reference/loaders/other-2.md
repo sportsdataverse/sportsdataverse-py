@@ -378,7 +378,7 @@ AHL, ECHL and SPHL moves: recalls, loans, reassignments, signings, releases and 
 | `transaction_type` | String | Kind of move as the league words it ("Recalled from Loan", "Placed on 14-day IR"); null on rows seen only in the short form. |
 | `description` | String | The league's text of the move ("Loaned from Calgary (NHL)"). |
 | `player_id` | Int32 | The league's player id (Int32); ids of two leagues are not comparable. |
-| `player_name` | String | Player's name. |
+| `player_name` | String | Player's name as the league lists it. |
 | `position` | String | Position code, where the league gives one. |
 | `team_id` | Int32 | The league's team id (Int32); ids of two leagues are not comparable. |
 | `team_name` | String | Team's name; null on some rows. |

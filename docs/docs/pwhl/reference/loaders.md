@@ -1042,7 +1042,7 @@ One row per stint on long-term injured reserve, read from the clubs' announcemen
 |---|---|---|
 | `season` | Int32 | Season (Int32), keyed by its END year (2027 for 2026-27). |
 | `player_id` | Int64 | PWHL player id (Int64), matched by name; null where no player matched. |
-| `player` | String | Player's name. |
+| `player` | String | Player's name as the club announced it. |
 | `team_id` | Int64 | PWHL team id of her team (Int64). |
 | `team` | String | Her team's full name. |
 | `team_abbr` | String | Her team's code. |

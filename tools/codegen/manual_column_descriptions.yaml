@@ -134950,7 +134950,7 @@ load_pwhl_transactions:
 load_pwhl_injured_reserve:
   season: 'Season (Int32), keyed by its END year (2027 for 2026-27).'
   player_id: 'PWHL player id (Int64), matched by name; null where no player matched.'
-  player: 'Player''s name.'
+  player: 'Player''s name as the club announced it.'
   team_id: 'PWHL team id of her team (Int64).'
   team: 'Her team''s full name.'
   team_abbr: 'Her team''s code.'
@@ -134970,7 +134970,7 @@ load_minor_hockey_transactions:
   transaction_type: 'Kind of move as the league words it ("Recalled from Loan", "Placed on 14-day IR"); null on rows seen only in the short form.'
   description: 'The league''s text of the move ("Loaned from Calgary (NHL)").'
   player_id: 'The league''s player id (Int32); ids of two leagues are not comparable.'
-  player_name: 'Player''s name.'
+  player_name: 'Player''s name as the league lists it.'
   position: 'Position code, where the league gives one.'
   team_id: 'The league''s team id (Int32); ids of two leagues are not comparable.'
   team_name: 'Team''s name; null on some rows.'
@@ -135002,7 +135002,7 @@ load_nfl_injury_report:
   practice_4_status: 'How much the player practiced on practice_4_date.'
 load_nfl_game_officials:
   season: 'Season (Int64), its starting calendar year.'
-  season_type: 'REG or POST.'
+  season_type: 'Part of the season: REG or POST.'
   week: 'Week number (Int64).'
   game_id: 'ESPN game id (Int64).'
   nflverse_game_id: 'nflverse game id ("2026_01_NE_SEA").'
