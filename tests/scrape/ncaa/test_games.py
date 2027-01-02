@@ -242,6 +242,16 @@ def test_an_old_last_day_does_not_pass_for_the_end_of_the_season(tmp_path, monke
         assert "games=2 boards_left=1 through=2025-02-16 remaining=1" in capsys.readouterr().out
 
 
+def test_a_page_with_no_day_range_is_not_counted_as_a_missing_board(tmp_path, monkeypatch, capsys, running):
+    """A season that has listed no day yet is the games=0 state, not an unfinished postseason."""
+    site = _season_site()  # a whole page (keeps the minDate: marker) whose day range will not parse
+    site.pages[_INDEX] = site.pages[_INDEX].replace("minDate: '02/06/2025',\n maxDate: '02/08/2025'", "minDate: ''")
+    running(date(2025, 2, 21))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    out = capsys.readouterr().out
+    assert "games=0 boards_left=0 through=2025-02-07 remaining=0" in out
+
+
 def test_a_fall_sport_is_stored_under_its_academic_year_like_its_pages(tmp_path, monkeypatch):
     seen = []
     monkeypatch.setattr(G, "ncaa_academic_year", lambda sport, season=None: 2026)

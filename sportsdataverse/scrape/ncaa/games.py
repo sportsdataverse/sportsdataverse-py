@@ -368,10 +368,11 @@ def _main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     i, n = _parse_shard(args.shard)
     through = None
+    today = date.today()  # one reading: a run that crosses midnight must not call its own fresh page old
     if ncaa_academic_year(args.sport, args.season) >= ncaa_academic_year(args.sport):
         if not args.in_season:
             parser.error(f"--season: {args.season} is not finished")
-        through = date.today() - timedelta(days=_OFFICIALS_REFRESH_DAYS)
+        through = today - timedelta(days=_OFFICIALS_REFRESH_DAYS)
         args.out = str(in_season_dir(args.out, ncaa_academic_year(args.sport, args.season)))  # as .pages has it
     season_id = ncaa_season_division_id(args.sport, args.season, args.division, allow_fetch=False)
 
@@ -379,7 +380,7 @@ def _main(argv: list[str] | None = None) -> None:
         return _vendor_fetcher(args.vendor, args.vendor_root, shard_i=i, shard_n=n)
 
     if through is not None:
-        _renew_first_scoreboard(args.out, season_id, factory)
+        _renew_first_scoreboard(args.out, season_id, factory, today)
     for _ in range(2):  # the season's own page, then the days it names
         _capture_scoreboards(scoreboard_paths(args.out, season_id, through), args.out, factory)
     ids = season_contest_ids(args.out, season_id, through)
@@ -391,9 +392,9 @@ def _main(argv: list[str] | None = None) -> None:
         boards_left = sum(stored_page(args.out, path) is None for path in boards)
         if len(boards) == 1 and through is None:  # no range on it; a running season may just not have begun
             boards_left = 1
-        if through and _from_earlier_day(page_file(args.out, boards[0])):  # it could not be renewed
-            known = scoreboard_paths(args.out, season_id)
-            if known == scoreboard_paths(args.out, season_id, through - timedelta(days=1)):  # ends before that day
+        if through and _from_earlier_day(page_file(args.out, boards[0]), today):  # it could not be renewed
+            known = scoreboard_paths(args.out, season_id)  # only when it lists days that end before the day wanted
+            if len(known) > 1 and known == scoreboard_paths(args.out, season_id, through - timedelta(days=1)):
                 boards_left += 1
         ids = season_contest_ids(args.out, season_id, through)  # after the count: another process may have stored a day
         bundles = _SeasonBundles(Path(args.out).resolve(), str(args.season))
@@ -402,21 +403,21 @@ def _main(argv: list[str] | None = None) -> None:
         print(f"season={args.season} games={len(ids)} boards_left={boards_left} {until}remaining={left}", flush=True)
 
 
-def _from_earlier_day(file: Path) -> bool:
+def _from_earlier_day(file: Path, on: date) -> bool:
     try:
-        return date.fromtimestamp(file.stat().st_mtime) < date.today()
+        return date.fromtimestamp(file.stat().st_mtime) < on
     except FileNotFoundError:
         return False
 
 
-def _renew_first_scoreboard(out: str, season_division_id: int, fetcher_factory: Callable[[], Any]) -> None:
+def _renew_first_scoreboard(out: str, season_division_id: int, fetcher_factory: Callable[[], Any], on: date) -> None:
     """Fetch the season's own page again if it is from an earlier day: its last day moves when the postseason is added.
 
     The stored one stays in place until a new one is here, as no day and no game is known without it.
     """
     page = scoreboard_paths(out, season_division_id)[0]
     file = page_file(out, page)
-    if not _from_earlier_day(file):
+    if not _from_earlier_day(file, on):
         return
     with TemporaryDirectory() as new:
         _capture_scoreboards([page], new, fetcher_factory)
