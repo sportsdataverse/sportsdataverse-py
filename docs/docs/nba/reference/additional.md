@@ -237,7 +237,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [game_page_frames](additional/models-and-calculators-2.md#game_page_frames) | Everything the Game on Paper basketball game page needs, from one `espn_<league>_pbp` payload. |
 | [game_page_tables](additional/models-and-calculators-2.md#game_page_tables) | Every game-page table for one game, from its basketball pbp / team box / player box frames. |
 | [game_regulation_periods](additional/models-and-calculators-2.md#game_regulation_periods) | Regulation periods of one game: 2 (halves) or 4 (quarters). |
-| [get_constants](additional/models-and-calculators-2.md#get_constants) | Return the `LeagueConstants` for a `league_id`. |
+| [get_constants](additional/models-and-calculators-3.md#get_constants) | Return the `LeagueConstants` for a `league_id`. |
 | [get_shrinkage_k](additional/models-and-calculators-3.md#get_shrinkage_k) | Shooter-talent shrinkage `k` for a league. |
 | [goaltending_rates](additional/models-and-calculators-3.md#goaltending_rates) | Defensive and offensive goaltending calls on each player, per 100 possessions on that end. |
 | [home_prior](additional/models-and-calculators-3.md#home_prior) | Pregame home win probability for the in-game model, and where it came from. |
@@ -258,7 +258,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_current_impact_context](additional/models-and-calculators-3.md#nba_current_impact_context) | Append `<m>_n`, `<m>_rank` and `<m>_pct` to a `current_impact` table, within each `as_of` date. |
 | [nba_darko](additional/models-and-calculators-3.md#nba_darko) | Project each player's next-season rating via a per-player Kalman filter + aging curve. |
 | [nba_decay_rapm](additional/models-and-calculators-3.md#nba_decay_rapm) | Time-decay RAPM: ridge weighted by `0.5 ** (days_ago / half_life_days)`. |
-| [nba_draft_model](additional/models-and-calculators-3.md#nba_draft_model) | Project each draft pick's NBA career value from where he was picked. |
+| [nba_draft_model](additional/models-and-calculators-4.md#nba_draft_model) | Project each draft pick's NBA career value from where he was picked. |
 | [nba_expected_turnovers](additional/models-and-calculators-4.md#nba_expected_turnovers) | Expected TOV + residual ball-security skill from Synergy play-type mix. |
 | [nba_four_factor_rapm](additional/models-and-calculators-4.md#nba_four_factor_rapm) | Four-factor RAPM: four independent ridge fits (efg/ftr/orbd/tov) on the SAME design. |
 | [nba_in_game_win_prob](additional/models-and-calculators-4.md#nba_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |

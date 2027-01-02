@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: box_prior–get_constants"
-sidebar_label: "Models and calculators: box_prior–get_constants"
+title: "NBA — additional Python functions — Models and calculators: box_prior–game_regulation"
+sidebar_label: "Models and calculators: box_prior–game_regulation"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: box_prior–get_constants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: box_prior–game_regulation — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: box_prior–get_constants
+# NBA — additional Python functions — Models and calculators: box_prior–game_regulation
 
 ### box_prior_features {#box_prior_features}
 
@@ -945,7 +945,7 @@ both in use `free_throw_share + trip_share` of it is taken out: to take it out o
 
 **Returns**
 
-`possessions` in its own order with `trip_points`, 0 without a free throw.
+`possessions` in its own order with `trip_points`, 0 without a free throw, and 0 throughout when `plays` has no regular-season free throw at all.
 
 | col_name | type | description |
 |---|---|---|
@@ -1301,33 +1301,4 @@ game_regulation_periods("wnba", season=2024, format_regulation_periods=4.0)  # 4
 # A warehouse schedule row
 
 game_regulation_periods("mbb", season=2024, format_regulation_periods=2.0)  # 2
-```
-
-### get_constants {#get_constants}
-
-`get_constants(league_id: 'str') -> 'LeagueConstants'`
-
-Return the `LeagueConstants` for a `league_id`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `league_id` | `str` |  | stats.nba.com league id -- `"00"` NBA, `"10"` WNBA, `"20"` G-League. |
-
-**Returns**
-
-The league's `LeagueConstants`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not a known key of `LEAGUE_CONSTANTS`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_prediction_constants import get_constants
-get_constants("00").hfa
 ```
