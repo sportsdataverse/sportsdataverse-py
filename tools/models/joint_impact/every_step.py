@@ -300,6 +300,13 @@ def _save(path: Path, thing: Any) -> None:
     part.replace(path)
 
 
+def _write(path: Path, frame: pl.DataFrame) -> None:
+    """Under another name until it is whole: a file that exists is taken as finished."""
+    part = path.with_suffix(f".{os.getpid()}.part")
+    frame.write_parquet(part)
+    part.replace(path)
+
+
 def _load(path: Path) -> Any:
     with path.open("rb") as f:
         return pickle.load(f)
@@ -367,9 +374,8 @@ def one_season(job: tuple[Paths, int]) -> int:
     )
     player_logs, _ = panel_tool._logs(s, at.raw)
     full = own.drop_nulls([*panel_tool._OFF, *panel_tool._DEF]).with_columns(pl.lit(s, pl.Int64).alias("season"))
-    player_stat_games(player_logs, full).write_parquet(at.out / f"games_{s}.parquet")
-    mix = shot_mix_games(plays[s], player_logs, travel=team_travel(at, s, player_logs))
-    mix.write_parquet(at.out / f"mix_{s}.parquet")
+    _write(at.out / f"games_{s}.parquet", player_stat_games(player_logs, full))
+    _write(at.out / f"mix_{s}.parquet", shot_mix_games(plays[s], player_logs, travel=team_travel(at, s, player_logs)))
     return s
 
 
@@ -394,9 +400,7 @@ def adjusted_games(at: Paths) -> None:
     path = at.out / "adjusted_games.parquet"
     if not path.exists():
         games = _stacked(at, "games").sort("player_id", "game_date", "game_id")
-        part = path.with_suffix(f".{os.getpid()}.part")
-        schedule_adjusted_games(games, _stacked(at, "mix")).write_parquet(part)
-        part.replace(path)
+        _write(path, schedule_adjusted_games(games, _stacked(at, "mix")))
 
 
 def _coaches(at: Paths) -> pl.DataFrame:
@@ -441,7 +445,7 @@ def _anchor(job: tuple[Paths, int], kind: str, make: Callable[[Paths, pl.DataFra
             rows = inputs.seq.last_before(day)
             rate = combiner.predict(inputs.features(rows, (day - dt.date(1970, 1, 1)).days, season))
             line = _line_frame(games, inputs.seq, rows, rate)
-            line.write_parquet(at.out / f"{kind}_{name}_{s}.parquet")
+            _write(at.out / f"{kind}_{name}_{s}.parquet", line)
     return anchor
 
 
@@ -470,9 +474,8 @@ def one_line(job: tuple[Paths, int]) -> int:
         older = bio.with_columns(pl.col("age") + 1) if when == "next" else bio
         features = box_prior_features(player_logs, team_logs, rows, older, pad_poss=panel_tool.LG.pad_poss, line=line)
         features = features.join(mix, on="player_id", how="left").join(calls, on="player_id", how="left")
-        features.with_columns(pl.col(extra).fill_null(0.0), pl.lit(s, pl.Int64).alias("season")).write_parquet(
-            at.out / f"features_{name}_{s}.parquet"
-        )
+        features = features.with_columns(pl.col(extra).fill_null(0.0), pl.lit(s, pl.Int64).alias("season"))
+        _write(at.out / f"features_{name}_{s}.parquet", features)
     return s
 
 

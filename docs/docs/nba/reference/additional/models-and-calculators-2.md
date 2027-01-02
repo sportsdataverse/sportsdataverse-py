@@ -932,6 +932,9 @@ The second of two goes in about five points in a hundred more often than the fir
 about the players on the floor, so `trip_share` can take this out. The effect of each number (first of one, second
 of two and so on) is the league's makes less the shooters' usual rates over the three seasons before.
 
+`free_throw_luck` is measured against the shooter's usual rate for any free throw, so it holds this effect too. With
+both in use `free_throw_share + trip_share` of it is taken out: to take it out once, their sum should be 1.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

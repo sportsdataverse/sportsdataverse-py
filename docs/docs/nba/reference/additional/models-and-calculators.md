@@ -366,7 +366,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `entry_height_off` | `float` | `0.0` | What 3.5 inches of height add to a newcomer's offense. |
 | `entry_height_def` | `float` | `0.0` | What they add to the defense. |
 | `projection_share` | `float` | `0.0` | Share of the change from `o_box_prior` to `o_box_next` (and `d_`) that the projection takes over. |
-| `trip_share` | `float` | `0.0` | Share of a possession's `trip_points` taken out of its points. |
+| `trip_share` | `float` | `0.0` | Share of a possession's `trip_points` taken out of its points, on top of the `free_throw_share` of the same effect that its free-throw luck already holds. |
 | `blowout_share` | `float` | `0.0` | How far a possession's weight falls with its `decided`, from 0 (all count the same) to 1 (none in a game that is over). |
 | `preseason_share` | `float` | `0.0` | Weight of a possession marked `preseason`. Such rows never count as the season's possessions. |
 | `coach_speed` | `float` | `0.0` | Log of how much faster a skill's variance grows into a season that starts under another coach of the same team. |
