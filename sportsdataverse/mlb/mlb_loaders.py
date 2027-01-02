@@ -101,6 +101,7 @@ __all__ = [
     "load_mlb_transactions",
     "load_ncaa_baseball_espn_team_crosswalk",
     "load_ncaa_baseball_espn_schools",
+    "load_mlb_statsapi_transactions",
 ]
 
 
@@ -4904,4 +4905,70 @@ def load_ncaa_baseball_espn_schools(return_as_pandas: bool = False):
     out = df if df is not None else _empty_from_schema("loader_schemas:load_ncaa_baseball_espn_schools")
     out = _type_untyped("loader_schemas:load_ncaa_baseball_espn_schools", out)
     out = _cast_ids_int64(out, ["espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_statsapi_transactions(seasons, return_as_pandas: bool = False):
+    """Load mlb_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2001).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name         |type   |
+        |:----------------|:------|
+        |season           |Int64  |
+        |transaction_id   |Int64  |
+        |transaction_date |Date   |
+        |effective_date   |Date   |
+        |resolution_date  |Date   |
+        |type_code        |String |
+        |type_desc        |String |
+        |description      |String |
+        |player_id        |Int64  |
+        |player_name      |String |
+        |from_team_id     |Int64  |
+        |from_team_name   |String |
+        |to_team_id       |Int64  |
+        |to_team_name     |String |
+
+    Note:
+        MLB's own transaction log from the Stats API, majors and minors: options, recalls, assignments, injured-list moves, signings, releases, trades and more, one row per player or asset moved. The source repeats moves in two ways, so clean up before counting. First, drop the rows with a null player_id whose type_code is not TR: 19,249 of those 19,912 rows, mostly from 2021 to 2023, repeat a row that names the player (the other 663 have no such row, and most have no text). Then keep one row of those alike in every column but transaction_id, which removes 26,913 more. Years before 2009 are thin at the source. load_mlb_transactions reads ESPN's feed, a different source. Rebuilt daily by baseballr-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2001.
+
+    Example:
+        Quick start::
+
+            load_mlb_statsapi_transactions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2001:
+            raise SeasonNotFoundError("season cannot be less than 2001")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_transactions/mlb_transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mlb_statsapi_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mlb_statsapi_transactions")
+    )
+    out = _type_untyped("loader_schemas:load_mlb_statsapi_transactions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

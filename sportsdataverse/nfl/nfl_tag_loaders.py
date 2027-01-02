@@ -122,6 +122,8 @@ _NFL_TAG_RELEASES: dict[str, tuple[str, int, tuple[str, ...]]] = {
     "espn_injuries": (SDVRELEASES + "espn_nfl_injuries/injuries_{season}.parquet", 2026, ()),
     "espn_transactions": (SDVRELEASES + "espn_nfl_transactions/transactions_{season}.parquet", 2026, ()),
     "event_odds": (SDVRELEASES + "espn_nfl_event_odds/event_odds_{season}.parquet", 2026, ()),
+    "game_officials": (SDVRELEASES + "nfl_officials/officials_{season}.parquet", 1999, ()),
+    "injury_report": (SDVRELEASES + "nfl_injuries/injuries_{season}.parquet", 2009, ()),
     "passing": (SDVRELEASES + "nfl_passing/passing_{season}.parquet", 1999, ()),
     "play_participants": (
         SDVRELEASES + "espn_nfl_play_participants/play_participants_{season}.parquet",

@@ -17,6 +17,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nbagl_stats_pbp` | [nbagl_stats_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_pbp) | — |
 | `load_nbagl_stats_possessions` | [nbagl_stats_possessions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_possessions) | — |
 | `load_nbagl_stats_lineups` | [nbagl_stats_lineups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_lineups) | — |
+| `load_nbagl_stats_transactions` | [nbagl_stats_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_transactions) | — |
+| `load_nbagl_stats_referee_assignments` | [nbagl_stats_referee_assignments](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_referee_assignments) | — |
 
 ## load_nbagl_stats_schedules
 
@@ -269,4 +271,60 @@ The ten players on the floor for each row of load_nbagl_stats_pbp, joined on (ga
 
 ```python
 load_nbagl_stats_lineups(seasons=2025)
+```
+
+## load_nbagl_stats_transactions
+
+Release: [nbagl_stats_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_transactions/nbagl_transactions_{season + 1}.parquet`
+
+:::caution[Coverage]
+The G League's own transaction log since August 3, 2021: assignments, call-ups and recalls, waivers, trades, two-way signings and drafts, one row per player moved. Most waivers have two rows, "Waived" and then "Waivers Cleared", both typed Waived/Buyout: count the ones whose transaction_description is "Waived". A season runs from July 1 to June 30. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built daily, all year, by hoopR-nba-stats-data.
+:::
+
+### Returns {#load_nbagl_stats_transactions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26); it starts on July 1. |
+| `transaction_date` | Date | Day the league dates the move (Date). |
+| `transaction_id` | String | The league's id of the move, its kind and a number ("Trade 2021020"). Not unique: a trade is one id with a row per player. Five trades from 2024 to 2026 have the text "None" for an id. |
+| `transaction_type` | String | Kind of move, as the league writes it: Acquired/Assigned, Waived/Buyout, Call-Up/Recall, Trade, Two-Way Signing or Drafted. |
+| `transaction_description` | String | The league's text on the move. |
+| `team_id` | Int64 | NBA Stats team id of the G League team of the move (Int64), on a trade the one that received the player. On call-ups, recalls and two-way signings the NBA team is other_team_id. Null on nearly all "Waivers Cleared" rows. |
+| `team_slug` | String | That team's short name in the league's site addresses. |
+| `other_team_id` | Int64 | Id of the other team, where the log names one (Int64): an NBA team on call-ups, recalls and two-way signings, a G League team on trades. |
+| `player_id` | Int64 | NBA Stats player id (Int64). |
+| `player_slug` | String | The player's name in the league's site addresses. |
+
+```python
+load_nbagl_stats_transactions(seasons=2025)
+```
+
+## load_nbagl_stats_referee_assignments
+
+Release: [nbagl_stats_referee_assignments](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_referee_assignments) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_referee_assignments/nbagl_referee_assignments_{season + 1}.parquet`
+
+:::caution[Coverage]
+One row per official per G League game, the crew the league announced that day, from December 21, 2017 on. A few officials have no id at the source, and more have no jersey number. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.
+:::
+
+### Returns {#load_nbagl_stats_referee_assignments-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), keyed by its END year (2026 for 2025-26). |
+| `season_type_id` | String | Season type code, the third digit of game_id (String): "2" regular season, "4" playoffs, "5" Showcase Cup, "6" the cup's final from 2025-26 on ("5" before). |
+| `game_id` | String | G League game id (String, 10 characters, e.g. 2022500001). |
+| `game_date` | Date | Date the game was played (Date, US Eastern). |
+| `home_team_id` | Int64 | Home team's id at the league's stats site (Int64). |
+| `away_team_id` | Int64 | Away team's id at the league's stats site (Int64). |
+| `home_team_abbr` | String | Home team's three-letter code. |
+| `away_team_abbr` | String | Away team's three-letter code. |
+| `crew_position` | Int64 | Place in the league's crew list, 1 to 4. The first is the crew chief by custom and the fourth the alternate; the source does not name the roles. |
+| `official_id` | Int64 | NBA Stats id of the official (Int64); null where the source gives none. |
+| `official_name` | String | The official's full name. |
+| `jersey_num` | String | The official's jersey number; null where the source gives none. |
+
+```python
+load_nbagl_stats_referee_assignments(seasons=2025)
 ```

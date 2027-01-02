@@ -1,11 +1,11 @@
 ---
-title: "NHL dataset loaders — Other: event_odds–game_predictions"
-sidebar_label: "Other: event_odds–game_predictions"
+title: "NHL dataset loaders — Other: nhl_event–minor_hockey"
+sidebar_label: "Other: nhl_event–minor_hockey"
 sidebar_position: 6
-description: "NHL dataset loaders — Other: event_odds–game_predictions — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL dataset loaders — Other: nhl_event–minor_hockey — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL dataset loaders — Other: event_odds–game_predictions
+# NHL dataset loaders — Other: nhl_event–minor_hockey
 
 ## load_nhl_event_odds
 
@@ -355,4 +355,36 @@ One row per game: pregame expected goals, win and regulation-tie probabilities f
 
 ```python
 load_nhl_game_predictions(seasons=2026)
+```
+
+## load_minor_hockey_transactions
+
+Release: [minor_hockey_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/minor_hockey_transactions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/minor_hockey_transactions/minor_hockey_transactions_{season}.parquet`
+
+:::caution[Coverage]
+AHL, ECHL and SPHL moves: recalls, loans, reassignments, signings, releases and injured reserve, one row per player, club and move, so a move between two clubs of a league is two rows. The leagues serve only their latest 50 rows, so the table starts on December 26, 2026 (SPHL), December 28 (ECHL) and December 29 (AHL) and grows from there. A row first seen outside the latest 20 has no transaction_type, transaction_time, timezone or other_team. A few dates are mistyped at the source, one of them a year ahead. Updated four times a day by fastRhockey-nhl-data.
+:::
+
+### Returns {#load_minor_hockey_transactions-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season (Int32), keyed by its END year (2027 for 2026-27); it starts on July 1. |
+| `league` | String | League code: ahl, echl or sphl. |
+| `transaction_date` | Date | Day of the move (Date). |
+| `transaction_time` | String | Time of the move in timezone; null on rows seen only in the short form. |
+| `timezone` | String | Time zone of transaction_time; null on rows seen only in the short form. |
+| `action` | String | ADD when the player joins the roster, DEL when he leaves it. |
+| `transaction_type` | String | Kind of move as the league words it ("Recalled from Loan", "Placed on 14-day IR"); null on rows seen only in the short form. |
+| `description` | String | The league's text of the move ("Loaned from Calgary (NHL)"). |
+| `player_id` | Int32 | The league's player id (Int32); ids of two leagues are not comparable. |
+| `player_name` | String | Player's name. |
+| `position` | String | Position code, where the league gives one. |
+| `team_id` | Int32 | The league's team id (Int32); ids of two leagues are not comparable. |
+| `team_name` | String | Team's name; null on some rows. |
+| `team_code` | String | Team's code; null on some rows. |
+| `other_team` | String | The other club or the contract ("Calgary (NHL)", "PTO"), where the league gives one. On a Reassigned row it is the NHL club that ordered the move; description names the club he came from or went to. |
+
+```python
+load_minor_hockey_transactions(seasons=2027)
 ```

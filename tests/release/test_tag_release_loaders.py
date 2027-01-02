@@ -45,8 +45,16 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every loader under test: 187 tags (one or more loaders per tag).
+# Every loader under test: 199 tags (one or more loaders per tag).
 _TAGS = {
+    "pwhl": [
+        "pwhl_injured_reserve",
+        "pwhl_transactions",
+    ],
+    "nbagl": [
+        "nbagl_stats_referee_assignments",
+        "nbagl_stats_transactions",
+    ],
     "cfb": [
         "cfb_defense_vs_position",
         "cfb_league_averages",
@@ -78,6 +86,8 @@ _TAGS = {
         *(f"espn_cfb_{s}" for s in ("coaches", "event_odds", "futures")),
     ],
     "nfl": [
+        "nfl_injuries",
+        "nfl_officials",
         *(
             f"espn_nfl_adv_{s}"
             for s in (
@@ -139,6 +149,7 @@ _TAGS = {
         ),
     ],
     "nba": [
+        "nba_stats_transactions",
         *(
             f"nba_stats_{s}"
             for s in (
@@ -170,6 +181,9 @@ _TAGS = {
         *(f"nba_game_{s}" for s in ("on_off", "stints", "units")),
     ],
     "wnba": [
+        "wnba_stats_injury_report",
+        "wnba_stats_referee_assignments",
+        "wnba_stats_transactions",
         "wnba_stats_gravity",
         "wnba_stats_shot_quality",
         "wnba_stats_team_strength",
@@ -212,6 +226,7 @@ _TAGS = {
         *(f"espn_wbb_{s}" for s in ("coaches", "event_odds")),
     ],
     "mlb": [
+        "mlb_transactions",
         "espn_mlb_depthcharts",
         "ncaa_softball_crosswalk",
         "ncaa_softball_groups",
@@ -219,6 +234,7 @@ _TAGS = {
         *(f"espn_mlb_{s}" for s in ("coaches", "futures", "injuries", "transactions")),
     ],
     "nhl": [
+        "minor_hockey_transactions",
         "espn_nhl_futures",
         "ncaa_mhockey_groups",
         "ncaa_whockey_groups",
@@ -250,7 +266,10 @@ _RETIRED = {
 }
 # The id columns a loader casts from text, by the releases.yaml key that names them.
 _ID_CASTS = {"id_int64": pl.Int64, "id_int32": pl.Int32}
-_DTYPES = {"Datetime(time_unit='us', time_zone='UTC')": pl.Datetime("us", "UTC")}
+_DTYPES = {
+    "Datetime(time_unit='us', time_zone='UTC')": pl.Datetime("us", "UTC"),
+    "Datetime(time_unit='us', time_zone=None)": pl.Datetime("us"),
+}
 # ``ncaa_tournament_games`` holds a men's and a women's file, so it serves two leagues.
 _TAG_LEAGUES = {tag: {lg for lg, ts in _TAGS.items() if tag in ts} for tags in _TAGS.values() for tag in tags}
 _NEW = {e["fn"]: e for e in _ENTRIES if e["tag"] in _TAG_LEAGUES}
@@ -309,10 +328,10 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUES) == 187
+    assert len(_TAG_LEAGUES) == 199
     for tag, leagues in _TAG_LEAGUES.items():
         assert {e["league"] for e in _NEW.values() if e["tag"] == tag} == leagues, tag
-    assert len(_FNS) == 201
+    assert len(_FNS) == 213
 
 
 @pytest.mark.parametrize("fn", _FNS)
@@ -414,7 +433,7 @@ def test_string_ids_are_cast_to_integers(fn: str, key: str, monkeypatch: pytest.
 
 def test_nba_assets_are_keyed_by_the_season_end_year(monkeypatch: pytest.MonkeyPatch) -> None:
     """The public season is the START year: each NBA loader's first season reads the asset one year later."""
-    for fn in [f for f in _FNS if f.startswith("load_nba_stats_") or f == "load_nba_odds"]:
+    for fn in [f for f in _FNS if f.startswith(("load_nba_stats_", "load_nbagl_stats_")) or f == "load_nba_odds"]:
         first = _NEW[fn]["min_season"]
         urls: list[str] = []
         _stub(monkeypatch, fn, lambda url, urls=urls, fn=fn: urls.append(url) or _fixture(fn))

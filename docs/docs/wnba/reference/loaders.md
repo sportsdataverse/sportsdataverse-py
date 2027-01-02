@@ -71,6 +71,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wnba_game_stints` | [wnba_game_stints](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_stints) | — |
 | `load_wnba_game_units` | [wnba_game_units](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_units) | — |
 | `load_wnba_game_on_off` | [wnba_game_on_off](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_game_on_off) | — |
+| `load_wnba_stats_transactions` | [wnba_stats_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_transactions) | — |
+| `load_wnba_stats_referee_assignments` | [wnba_stats_referee_assignments](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_referee_assignments) | — |
+| `load_wnba_stats_injury_report` | [wnba_stats_injury_report](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_injury_report) | — |
 
 ## Game
 
@@ -123,6 +126,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_stats_shot_quality](loaders/stats.md#load_wnba_stats_shot_quality) | Release: wnba_stats_shot_quality · asset … |
 | [load_wnba_stats_team_strength](loaders/stats-2.md#load_wnba_stats_team_strength) | Release: wnba_stats_team_strength · asset … |
 | [load_wnba_stats_gravity](loaders/stats-2.md#load_wnba_stats_gravity) | Release: wnba_stats_gravity · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_gravity/gravity_{season}.parquet` |
+| [load_wnba_stats_transactions](loaders/stats-2.md#load_wnba_stats_transactions) | Release: wnba_stats_transactions · asset … |
+| [load_wnba_stats_referee_assignments](loaders/stats-2.md#load_wnba_stats_referee_assignments) | Release: wnba_stats_referee_assignments · asset … |
+| [load_wnba_stats_injury_report](loaders/stats-2.md#load_wnba_stats_injury_report) | Release: wnba_stats_injury_report · asset … |
 
 ## Team
 

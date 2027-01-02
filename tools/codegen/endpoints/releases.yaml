@@ -5821,3 +5821,113 @@ loaders:
   example_args:
     seasons: 2027
   notes: 'One row per game of the season still to be played: expected goals, win and regulation-tie probabilities from the two teams'' ratings on as_of_date, the day the file was built. Rebuilt after each daily PWHL build; a game leaves the table once it is played and is then in load_pwhl_game_predictions, except the games of the season''s first game date, which that table leaves out. Not a full schedule: a postponed game is missing until it has a new date. When the season is over the file has no rows. The forecasts are not kept, so yesterday''s are gone. season is the END year, 2027 on. Built by fastRhockey-pwhl-data with pwhl_upcoming_predictions.'
+- fn: load_nba_stats_transactions
+  league: nba
+  base: sdv_releases
+  url: nba_stats_transactions/nba_transactions_{season + 1}.parquet
+  tag: nba_stats_transactions
+  min_season: 2015
+  example_args:
+    seasons: 2025
+  notes: 'The NBA''s own transaction log: signings, waivers, trades, waiver claims and contract conversions since July 1, 2015, one row per player or asset moved. A season runs from July 1 to June 30. It does not list G League assignments and recalls; load_nbagl_stats_transactions does. load_nba_transactions reads ESPN''s feed, a different source. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built daily, all year, by hoopR-nba-stats-data.'
+- fn: load_nbagl_stats_transactions
+  league: nbagl
+  base: sdv_releases
+  url: nbagl_stats_transactions/nbagl_transactions_{season + 1}.parquet
+  tag: nbagl_stats_transactions
+  min_season: 2021
+  example_args:
+    seasons: 2025
+  notes: 'The G League''s own transaction log since August 3, 2021: assignments, call-ups and recalls, waivers, trades, two-way signings and drafts, one row per player moved. Most waivers have two rows, "Waived" and then "Waivers Cleared", both typed Waived/Buyout: count the ones whose transaction_description is "Waived". A season runs from July 1 to June 30. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built daily, all year, by hoopR-nba-stats-data.'
+- fn: load_nbagl_stats_referee_assignments
+  league: nbagl
+  base: sdv_releases
+  url: nbagl_stats_referee_assignments/nbagl_referee_assignments_{season + 1}.parquet
+  tag: nbagl_stats_referee_assignments
+  min_season: 2017
+  example_args:
+    seasons: 2025
+  notes: 'One row per official per G League game, the crew the league announced that day, from December 21, 2017 on. A few officials have no id at the source, and more have no jersey number. Files carry the season''s END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.'
+- fn: load_wnba_stats_transactions
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_transactions/wnba_transactions_{season}.parquet
+  tag: wnba_stats_transactions
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'The WNBA''s own transaction log: signings, waivers, trades, drafts, releases and waiver claims, one row per player moved. The league serves the current season only, so the table starts on April 3, 2026 and grows from there. Qualifying offers, options, suspensions and activations are under Other, spelled out in transaction_description. load_wnba_transactions reads ESPN''s feed, a different source. Built daily, all year, by hoopR-nba-stats-data.'
+- fn: load_wnba_stats_referee_assignments
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_referee_assignments/referee_assignments_{season}.parquet
+  tag: wnba_stats_referee_assignments
+  min_season: 2018
+  example_args:
+    seasons: 2026
+  notes: 'One row per official per WNBA game, the crew the league announced that day, in the league''s crew order, from May 22, 2018 on. A late change can differ from load_wnba_stats_officials, which has the officials of the box score. Built by wehoop-wnba-stats-data from official.nba.com.'
+- fn: load_wnba_stats_injury_report
+  league: wnba
+  base: sdv_releases
+  url: wnba_stats_injury_report/injury_report_{season}.parquet
+  tag: wnba_stats_injury_report
+  min_season: 2026
+  example_args:
+    seasons: 2026
+  notes: 'The WNBA''s official injury report since the first on May 7, 2026: one version per change, with a few unchanged ones at midnight. A player repeats once per version. For the final word keep the rows of the last report_datetime of each game_date and report_matchup, not of each team or player: a later version can drop a player, and a team missing from a game''s last version listed nobody. load_wnba_injuries reads ESPN''s feed, a different source. Built by wehoop-wnba-stats-data.'
+- fn: load_mlb_statsapi_transactions
+  league: mlb
+  base: sdv_releases
+  url: mlb_transactions/mlb_transactions_{season}.parquet
+  tag: mlb_transactions
+  min_season: 2001
+  example_args:
+    seasons: 2026
+  notes: 'MLB''s own transaction log from the Stats API, majors and minors: options, recalls, assignments, injured-list moves, signings, releases, trades and more, one row per player or asset moved. The source repeats moves in two ways, so clean up before counting. First, drop the rows with a null player_id whose type_code is not TR: 19,249 of those 19,912 rows, mostly from 2021 to 2023, repeat a row that names the player (the other 663 have no such row, and most have no text). Then keep one row of those alike in every column but transaction_id, which removes 26,913 more. Years before 2009 are thin at the source. load_mlb_transactions reads ESPN''s feed, a different source. Rebuilt daily by baseballr-data.'
+- fn: load_pwhl_transactions
+  league: pwhl
+  base: sdv_releases
+  url: pwhl_transactions/transactions_{season}.parquet
+  tag: pwhl_transactions
+  min_season: 2024
+  example_args:
+    seasons: 2026
+  notes: 'Signings, trades and expansion picks as thepwhl.com lists them, one row per player or asset. The league removed the 2024-25 signings, so 2025 has one trade table only. Built by fastRhockey-pwhl-data.'
+- fn: load_pwhl_injured_reserve
+  league: pwhl
+  base: sdv_releases
+  url: pwhl_injured_reserve/injured_reserve_{season}.parquet
+  tag: pwhl_injured_reserve
+  min_season: 2024
+  example_args:
+    seasons: 2026
+  notes: 'One row per stint on long-term injured reserve, read from the clubs'' announcements. A null activated_date means that no announcement mentions her return, not that she is still out. The PWHL publishes no game-day injury report. Built by fastRhockey-pwhl-data.'
+- fn: load_minor_hockey_transactions
+  league: nhl
+  base: sdv_releases
+  url: minor_hockey_transactions/minor_hockey_transactions_{season}.parquet
+  tag: minor_hockey_transactions
+  min_season: 2027
+  example_args:
+    seasons: 2027
+  notes: 'AHL, ECHL and SPHL moves: recalls, loans, reassignments, signings, releases and injured reserve, one row per player, club and move, so a move between two clubs of a league is two rows. The leagues serve only their latest 50 rows, so the table starts on December 26, 2026 (SPHL), December 28 (ECHL) and December 29 (AHL) and grows from there. A row first seen outside the latest 20 has no transaction_type, transaction_time, timezone or other_team. A few dates are mistyped at the source, one of them a year ahead. Updated four times a day by fastRhockey-nhl-data.'
+- fn: load_nfl_injury_report
+  league: nfl
+  base: sdv_releases
+  url: nfl_injuries/injuries_{season}.parquet
+  tag: nfl_injuries
+  on_missing: raise
+  min_season: 2009
+  example_args:
+    seasons: 2026
+  notes: 'The weekly NFL injury report, one row per player, team and week, with each practice day. Same feed as nflverse''s load_nfl_injuries, with nflverse''s names for the shared columns, plus the practice_1 to practice_4 dates and statuses. The feed lacks some playoff rounds: 2013 has no Super Bowl, 2023 stops after the wild card round, and 2024 has no divisional round (load_nfl_injuries has that one). Built daily in season by nfl-data.'
+- fn: load_nfl_game_officials
+  league: nfl
+  base: sdv_releases
+  url: nfl_officials/officials_{season}.parquet
+  tag: nfl_officials
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2026
+  notes: 'One row per official per NFL game with the position worked. Crews come from ESPN''s game summaries and, where ESPN''s is short or repeats a position, from nflverse; source says which. Before 2002 most games list only the referee, and a few have no row. load_nfl_officials reads nflverse''s table. Built daily in season by nfl-data.'

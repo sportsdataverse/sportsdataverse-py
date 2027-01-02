@@ -23,6 +23,10 @@ The two `{mbb,wbb}_adjusted_breakdowns` tags were added on 2026-12-27, the day t
 `pwhl_team_ratings` and `pwhl_game_predictions` (published 2026-12-27) and `pwhl_upcoming_predictions` were added on
 2026-12-30, the day the last was published. Its only season is 2027.
 `cfb_matchup_line` was re-captured the same day, after its 2004 to 2014 seasons were published.
+The twelve transactions, injury and officials tags (`{nba,nbagl,wnba}_stats_transactions`, `mlb_transactions`,
+`minor_hockey_transactions`, `pwhl_{transactions,injured_reserve}`, `nfl_{injuries,officials}`,
+`wnba_stats_{injury_report,referee_assignments}`, `nbagl_stats_referee_assignments`) were added on 2027-01-02, the day
+they were published.
 
 Used by `tests/release/test_release_season_floors.py`. When a release gains an earlier season, change that
 loader's `min_season` in `tools/codegen/endpoints/releases.yaml` and re-capture that tag here.

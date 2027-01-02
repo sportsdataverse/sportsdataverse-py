@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Other: passing–play_participants"
-sidebar_label: "Other: passing–play_participants"
+title: "NFL dataset loaders — Other: passing–game_officials"
+sidebar_label: "Other: passing–game_officials"
 sidebar_position: 18
-description: "NFL dataset loaders — Other: passing–play_participants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Other: passing–game_officials — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: passing–play_participants
+# NFL dataset loaders — Other: passing–game_officials
 
 ## load_nfl_passing
 
@@ -266,4 +266,75 @@ One row per play (unique game_id, play_id) with the players ESPN credits in each
 
 ```python
 load_nfl_play_participants(seasons=2026)
+```
+
+## load_nfl_injury_report
+
+Release: [nfl_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_injuries) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_injuries/injuries_{season}.parquet`
+
+:::caution[Coverage]
+The weekly NFL injury report, one row per player, team and week, with each practice day. Same feed as nflverse's load_nfl_injuries, with nflverse's names for the shared columns, plus the practice_1 to practice_4 dates and statuses. The feed lacks some playoff rounds: 2013 has no Super Bowl, 2023 stops after the wild card round, and 2024 has no divisional round (load_nfl_injuries has that one). Built daily in season by nfl-data.
+:::
+
+### Returns {#load_nfl_injury_report-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), its starting calendar year. |
+| `game_type` | String | Part of the season: REG, WC, DIV, CON or SB. |
+| `week` | Int64 | Week number in nflverse's count (Int64); the playoffs follow on from the regular season. |
+| `team` | String | Team's nflverse code. |
+| `gsis_id` | String | The player's GSIS id (String, e.g. 00-0039808). |
+| `position` | String | Player's position. |
+| `full_name` | String | Player's full name. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `report_primary_injury` | String | Main injury on the game status report. |
+| `report_secondary_injury` | String | Second injury on the game status report. |
+| `report_status` | String | Game status: Out, Doubtful, Questionable or, before 2016, Probable. Null for a player with no designation. |
+| `practice_primary_injury` | String | Main injury on the practice report. |
+| `practice_secondary_injury` | String | Second injury on the practice report. |
+| `practice_status` | String | How much the player practiced on the last practice day of the week. |
+| `practice_1_date` | Date | Date of the player's first listed practice day that week (Date), which is not always the team's first; null where the feed gives none. |
+| `practice_1_status` | String | How much the player practiced on practice_1_date. |
+| `practice_2_date` | Date | Date of the player's second listed practice day that week (Date), which is not always the team's second; null where the feed gives none. |
+| `practice_2_status` | String | How much the player practiced on practice_2_date. |
+| `practice_3_date` | Date | Date of the player's third listed practice day that week (Date), which is not always the team's third; null where the feed gives none. |
+| `practice_3_status` | String | How much the player practiced on practice_3_date. |
+| `practice_4_date` | Date | Date of the player's fourth listed practice day that week (Date), which is not always the team's fourth; null where the feed gives none. Rarely filled. |
+| `practice_4_status` | String | How much the player practiced on practice_4_date. |
+
+```python
+load_nfl_injury_report(seasons=2026)
+```
+
+## load_nfl_game_officials
+
+Release: [nfl_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_officials) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_officials/officials_{season}.parquet`
+
+:::caution[Coverage]
+One row per official per NFL game with the position worked. Crews come from ESPN's game summaries and, where ESPN's is short or repeats a position, from nflverse; source says which. Before 2002 most games list only the referee, and a few have no row. load_nfl_officials reads nflverse's table. Built daily in season by nfl-data.
+:::
+
+### Returns {#load_nfl_game_officials-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (Int64), its starting calendar year. |
+| `season_type` | String | REG or POST. |
+| `week` | Int64 | Week number (Int64). |
+| `game_id` | Int64 | ESPN game id (Int64). |
+| `nflverse_game_id` | String | nflverse game id ("2026_01_NE_SEA"). |
+| `home_team` | String | Home team's nflverse code. |
+| `away_team` | String | Away team's nflverse code. |
+| `official_name` | String | The official's full name. |
+| `position` | String | Position worked (Referee, Umpire, Line Judge, ...). Replay Official and Video Operator appear on nflverse crews only, so crew size depends on source. Down Judge is Head Linesman on nflverse crews before 2017. |
+| `position_id` | Int64 | ESPN's id of the position (Int64); null on nflverse rows. |
+| `crew_order` | Int64 | Place in ESPN's crew list (Int64); null on nflverse rows. |
+| `official_id` | String | nflverse's id of the official (OFF and four digits), matched by name within the game; null where none matched. |
+| `jersey_number` | Int64 | The official's jersey number (Int64), from nflverse; null where it gives none or no nflverse official matched. |
+| `source` | String | Where the game's crew comes from: espn or nflverse. |
+
+```python
+load_nfl_game_officials(seasons=2026)
 ```

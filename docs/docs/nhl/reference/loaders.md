@@ -70,6 +70,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nhl_player_props` | [nhl_player_props](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_player_props) | — |
 | `load_nhl_goalie_gsax` | [nhl_goalie_gsax](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_goalie_gsax) | — |
 | `load_nhl_game_predictions` | [nhl_game_predictions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_game_predictions) | — |
+| `load_minor_hockey_transactions` | [minor_hockey_transactions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/minor_hockey_transactions) | — |
 
 ## Edge
 
@@ -152,3 +153,4 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nhl_player_props](loaders/other-2.md#load_nhl_player_props) | Release: nhl_player_props · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_player_props/nhl_player_props_{season}.parquet` |
 | [load_nhl_goalie_gsax](loaders/other-2.md#load_nhl_goalie_gsax) | Release: nhl_goalie_gsax · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_gsax/nhl_goalie_gsax_{season}.parquet` |
 | [load_nhl_game_predictions](loaders/other-2.md#load_nhl_game_predictions) | Release: nhl_game_predictions · asset … |
+| [load_minor_hockey_transactions](loaders/other-2.md#load_minor_hockey_transactions) | Release: minor_hockey_transactions · asset … |

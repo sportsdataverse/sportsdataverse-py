@@ -97,6 +97,8 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nfl_team_summaries` | [nfl_team_summaries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_team_summaries) | — |
 | `load_nfl_passing` | [nfl_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_passing) | — |
 | `load_nfl_play_participants` | [espn_nfl_play_participants](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_play_participants) | — |
+| `load_nfl_injury_report` | [nfl_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_injuries) | — |
+| `load_nfl_game_officials` | [nfl_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_officials) | — |
 
 ## Advanced stats
 
@@ -221,3 +223,5 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nfl_special_teams_phase](loaders/other-3.md#load_nfl_special_teams_phase) | Release: nfl_special_teams_phase · asset … |
 | [load_nfl_passing](loaders/other-4.md#load_nfl_passing) | Release: nfl_passing · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_passing/passing_{season}.parquet` |
 | [load_nfl_play_participants](loaders/other-4.md#load_nfl_play_participants) | Release: espn_nfl_play_participants · asset … |
+| [load_nfl_injury_report](loaders/other-4.md#load_nfl_injury_report) | Release: nfl_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_injuries/injuries_{season}.parquet` |
+| [load_nfl_game_officials](loaders/other-4.md#load_nfl_game_officials) | Release: nfl_officials · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_officials/officials_{season}.parquet` |
