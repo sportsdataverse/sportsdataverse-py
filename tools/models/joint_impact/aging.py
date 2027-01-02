@@ -112,6 +112,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--raw", default="")
     ap.add_argument("--workers", type=int, default=3)
     args = ap.parse_args(argv)
+    if es.HEIGHT_FREE:
+        raise SystemExit(
+            "this stage was fitted for the settings that read height only: it would write over their result"
+        )
     at = (args.panel, args.data, args.out, args.raw or es.panel_tool.LEAGUES[ml.LEAGUE].raw, ml.LEAGUE)
     t0, solved = time.time(), {}
     height._open(at)

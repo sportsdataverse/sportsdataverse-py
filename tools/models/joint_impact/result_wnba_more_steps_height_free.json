@@ -1,0 +1,524 @@
+{
+  "settings": {
+    "season_var": 0.389642,
+    "noise_scale": 0.498534,
+    "miss_var": 0.206594,
+    "box_var": 0.327688,
+    "box_poss_var": 2642.61,
+    "entry_var": 5.35545,
+    "miss_carry": 0.821724,
+    "entry_level": -2.26741,
+    "entry_low": -3.86253,
+    "box_low": 1.55386,
+    "drift": -0.203688,
+    "growth": 0.107222,
+    "decline": 0.0341692,
+    "luck_share": 0.567597,
+    "free_throw_share": 1.0,
+    "context_share": 0.0,
+    "recency_share": 0.0,
+    "playoff_share": 0.0,
+    "box_trust": 0.0,
+    "young_speed": 0.0,
+    "move_speed": 0.0,
+    "entry_draft": 0.507053,
+    "entry_age": -0.120965,
+    "entry_height_off": 0.0,
+    "entry_height_def": 0.0,
+    "projection_share": 0.0,
+    "belief_spread": 1.38525,
+    "noise_spread": 2.00588,
+    "ahead_spread": 1.4255,
+    "trip_share": 0.0,
+    "blowout_share": 0.0,
+    "preseason_share": 0.0,
+    "coach_speed": 0.0,
+    "offense_decline": 0.0
+  },
+  "box_amounts": {},
+  "blend": {
+    "decay": 0.6,
+    "weight": 0.15
+  },
+  "variance_factor": 0.7619,
+  "rmse": {
+    "every step": 12.353,
+    "plain": 12.392
+  },
+  "minus": {
+    "plain": {
+      "as_played": {
+        "delta_mse": -0.9641,
+        "interval": [
+          -2.4468,
+          0.4736
+        ],
+        "seasons_better": 11,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.5234,
+        "interval": [
+          -1.6527,
+          0.5561
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      }
+    },
+    "plain, same newcomers": {
+      "as_played": {
+        "delta_mse": -0.1852,
+        "interval": [
+          -1.5018,
+          1.1061
+        ],
+        "seasons_better": 9,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": 0.0714,
+        "interval": [
+          -0.9882,
+          1.1006
+        ],
+        "seasons_better": 7,
+        "seasons": 19
+      }
+    }
+  },
+  "blend_minus_every_step": {
+    "as_played": {
+      "delta_mse": -0.0651,
+      "interval": [
+        -0.3308,
+        0.1991
+      ],
+      "seasons_better": 7,
+      "seasons": 19
+    },
+    "without_luck": {
+      "delta_mse": -0.2792,
+      "interval": [
+        -0.5186,
+        -0.0583
+      ],
+      "seasons_better": 13,
+      "seasons": 19
+    }
+  },
+  "estimated_minus_every_step": {
+    "as_played": {
+      "delta_mse": 5.0103,
+      "interval": [
+        1.7274,
+        8.3124
+      ],
+      "seasons_better": 5,
+      "seasons": 19
+    },
+    "without_luck": {
+      "delta_mse": 3.4981,
+      "interval": [
+        0.8536,
+        6.1383
+      ],
+      "seasons_better": 6,
+      "seasons": 19
+    }
+  },
+  "by_season": {
+    "2008": {
+      "every step": 130.6165,
+      "plain": 131.7593
+    },
+    "2009": {
+      "every step": 126.5344,
+      "plain": 126.1319
+    },
+    "2010": {
+      "every step": 144.9286,
+      "plain": 147.017
+    },
+    "2011": {
+      "every step": 134.9833,
+      "plain": 130.8427
+    },
+    "2012": {
+      "every step": 164.7995,
+      "plain": 168.3711
+    },
+    "2013": {
+      "every step": 164.2349,
+      "plain": 162.5581
+    },
+    "2014": {
+      "every step": 126.0868,
+      "plain": 124.3479
+    },
+    "2015": {
+      "every step": 151.552,
+      "plain": 149.7927
+    },
+    "2016": {
+      "every step": 147.278,
+      "plain": 145.3204
+    },
+    "2017": {
+      "every step": 161.2391,
+      "plain": 164.9059
+    },
+    "2018": {
+      "every step": 162.4447,
+      "plain": 164.9303
+    },
+    "2019": {
+      "every step": 164.246,
+      "plain": 166.4296
+    },
+    "2020": {
+      "every step": 159.223,
+      "plain": 161.2019
+    },
+    "2021": {
+      "every step": 152.9914,
+      "plain": 147.2533
+    },
+    "2022": {
+      "every step": 143.3058,
+      "plain": 143.8301
+    },
+    "2023": {
+      "every step": 142.1191,
+      "plain": 145.75
+    },
+    "2024": {
+      "every step": 140.5974,
+      "plain": 140.4819
+    },
+    "2025": {
+      "every step": 198.2158,
+      "plain": 205.9789
+    },
+    "2026": {
+      "every step": 168.5326,
+      "plain": 171.2993
+    }
+  },
+  "worth": {
+    "luck_share": {
+      "as_played": {
+        "delta_mse": -0.1119,
+        "interval": [
+          -0.7618,
+          0.5895
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0841,
+        "interval": [
+          -0.6944,
+          0.5428
+        ],
+        "seasons_better": 12,
+        "seasons": 19
+      }
+    },
+    "free_throw_share": {
+      "as_played": {
+        "delta_mse": -0.1553,
+        "interval": [
+          -0.3929,
+          0.0966
+        ],
+        "seasons_better": 13,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0878,
+        "interval": [
+          -0.3009,
+          0.1356
+        ],
+        "seasons_better": 14,
+        "seasons": 19
+      }
+    },
+    "entry": {
+      "as_played": {
+        "delta_mse": -0.0708,
+        "interval": [
+          -0.2342,
+          0.1023
+        ],
+        "seasons_better": 13,
+        "seasons": 19
+      },
+      "without_luck": {
+        "delta_mse": -0.0651,
+        "interval": [
+          -0.2023,
+          0.0831
+        ],
+        "seasons_better": 10,
+        "seasons": 19
+      }
+    }
+  },
+  "walk_forward_settings": {
+    "2007": {
+      "season_var": 0.1759,
+      "noise_scale": 0.826,
+      "miss_var": 0.7696,
+      "box_var": 0.4736,
+      "box_poss_var": 2088.0,
+      "entry_var": 5.304,
+      "miss_carry": 0.8788,
+      "entry_level": -2.129,
+      "entry_low": -3.542,
+      "box_low": 1.78,
+      "drift": -0.2184,
+      "growth": 0.03987,
+      "decline": 0.06304,
+      "luck_share": 0.7738,
+      "free_throw_share": 0.8797,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.1709,
+      "entry_age": 0.2558,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    },
+    "2010": {
+      "season_var": 0.2163,
+      "noise_scale": 0.7509,
+      "miss_var": 0.9877,
+      "box_var": 0.4806,
+      "box_poss_var": 3607.0,
+      "entry_var": 4.681,
+      "miss_carry": 0.8631,
+      "entry_level": -2.133,
+      "entry_low": -3.674,
+      "box_low": 1.576,
+      "drift": -0.2061,
+      "growth": -0.002484,
+      "decline": 0.07023,
+      "luck_share": 0.8145,
+      "free_throw_share": 1.0,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.4419,
+      "entry_age": 0.116,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    },
+    "2013": {
+      "season_var": 0.3386,
+      "noise_scale": 0.7482,
+      "miss_var": 0.5898,
+      "box_var": 0.4759,
+      "box_poss_var": 3916.0,
+      "entry_var": 4.121,
+      "miss_carry": 0.8448,
+      "entry_level": -1.917,
+      "entry_low": -3.778,
+      "box_low": 3.123,
+      "drift": -0.1998,
+      "growth": 0.01814,
+      "decline": 0.07175,
+      "luck_share": 0.6272,
+      "free_throw_share": 0.9396,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.748,
+      "entry_age": 0.1314,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    },
+    "2016": {
+      "season_var": 0.255,
+      "noise_scale": 0.8322,
+      "miss_var": 0.203,
+      "box_var": 0.447,
+      "box_poss_var": 5243.0,
+      "entry_var": 4.696,
+      "miss_carry": 0.8061,
+      "entry_level": -1.634,
+      "entry_low": -4.259,
+      "box_low": 2.435,
+      "drift": -0.2991,
+      "growth": 0.009684,
+      "decline": 0.06424,
+      "luck_share": 0.6194,
+      "free_throw_share": 0.7748,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.8805,
+      "entry_age": 0.1608,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    },
+    "2019": {
+      "season_var": 0.2116,
+      "noise_scale": 0.8532,
+      "miss_var": 0.2935,
+      "box_var": 0.4344,
+      "box_poss_var": 5910.0,
+      "entry_var": 5.084,
+      "miss_carry": 0.851,
+      "entry_level": -1.711,
+      "entry_low": -4.468,
+      "box_low": 2.42,
+      "drift": -0.2196,
+      "growth": 0.04474,
+      "decline": 0.05603,
+      "luck_share": 0.5826,
+      "free_throw_share": 0.9774,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.9152,
+      "entry_age": 0.1136,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    },
+    "2022": {
+      "season_var": 0.3978,
+      "noise_scale": 0.6967,
+      "miss_var": 0.2969,
+      "box_var": 0.4119,
+      "box_poss_var": 3628.0,
+      "entry_var": 7.12,
+      "miss_carry": 0.829,
+      "entry_level": -2.014,
+      "entry_low": -4.268,
+      "box_low": 2.697,
+      "drift": -0.2584,
+      "growth": 0.06178,
+      "decline": 0.04593,
+      "luck_share": 0.5625,
+      "free_throw_share": 1.0,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.5176,
+      "entry_age": 0.1577,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    },
+    "2025": {
+      "season_var": 0.5227,
+      "noise_scale": 0.6894,
+      "miss_var": 0.3801,
+      "box_var": 0.3575,
+      "box_poss_var": 2640.0,
+      "entry_var": 7.166,
+      "miss_carry": 0.8701,
+      "entry_level": -2.28,
+      "entry_low": -3.838,
+      "box_low": 1.759,
+      "drift": -0.1947,
+      "growth": 0.1,
+      "decline": 0.0345,
+      "luck_share": 0.5849,
+      "free_throw_share": 1.0,
+      "context_share": 0.0,
+      "recency_share": 0.0,
+      "playoff_share": 0.0,
+      "box_trust": 0.0,
+      "young_speed": 0.0,
+      "move_speed": 0.0,
+      "entry_draft": 0.4044,
+      "entry_age": -0.03396,
+      "entry_height_off": 0.0,
+      "entry_height_def": 0.0,
+      "projection_share": 0.0,
+      "belief_spread": 1.0,
+      "noise_spread": 1.0,
+      "ahead_spread": 1.0,
+      "trip_share": 0.0,
+      "blowout_share": 0.0,
+      "preseason_share": 0.0,
+      "coach_speed": 0.0,
+      "offense_decline": 0.0
+    }
+  }
+}

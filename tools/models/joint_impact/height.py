@@ -139,7 +139,7 @@ def misses(
 
 def settings(league: str, anchor: int) -> tuple[JointImpactParams, np.ndarray]:
     """The settings and the box amounts ``every_step.py more`` found at an anchor; the last season's are the final ones."""
-    found = json.loads((es.HERE / f"result_{league}_more_steps.json").read_text(encoding="utf-8"))
+    found = json.loads((es.HERE / f"result_{league}_more_steps{es.RESULT}.json").read_text(encoding="utf-8"))
     values = found["walk_forward_settings"].get(str(anchor)) or found["settings"] | found["box_amounts"]
     x = np.zeros(len(es.ALL))
     for n in es.BOXES:
@@ -188,6 +188,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--raw", default="")
     ap.add_argument("--workers", type=int, default=3)
     args = ap.parse_args(argv)
+    if es.HEIGHT_FREE:
+        raise SystemExit("a height-free fit has no points per inch: skip this stage")
     at = (args.panel, args.data, args.out, args.raw or es.panel_tool.LEAGUES[args.league].raw, args.league)
     t0, last, variance = time.time(), es.SEASONS[-1], GAME_VARIANCE[args.league]
     found: dict[str, dict[int, dict[str, np.ndarray]]] = {"with": {}, "without": {}}

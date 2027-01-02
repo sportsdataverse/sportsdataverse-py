@@ -23,6 +23,7 @@ window line. ``tools/gate_stat_memory.py --version combine`` scores it on 2026-2
 from __future__ import annotations
 
 import datetime as dt
+import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -300,7 +301,14 @@ def fit_stat_combiner(
         known = ~np.isnan(x)
         fill = np.where(known, x, 0.0).sum(axis=0) / np.maximum(known.sum(axis=0), 1)
         z, y = _scaled(x, scale, fill), y / scale
-        scaler = StandardScaler().fit(z, sample_weight=w)
+        with warnings.catch_warnings():
+            # A column that is one number (everyone's height in a height-free rating) can get a weighted variance a
+            # rounding error below zero. sklearn warns on its square root, then scales the column by 1 as it does
+            # for any constant one.
+            warnings.filterwarnings("ignore", "invalid value encountered in sqrt", RuntimeWarning)
+            scaler = StandardScaler().fit(z, sample_weight=w)
+        if not np.isfinite(scaler.scale_).all():
+            raise ValueError(f"the features of {s} have a column without a finite scale")
         ridge = RidgeCV(alphas=np.logspace(-3, 3, 10)).fit(scaler.transform(z), y, sample_weight=w)
         boost = HistGradientBoostingRegressor(
             learning_rate=0.03, max_iter=1000, min_samples_leaf=2000, early_stopping=True, random_state=42

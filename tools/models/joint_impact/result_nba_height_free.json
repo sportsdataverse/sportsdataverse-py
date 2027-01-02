@@ -1,0 +1,91 @@
+{
+  "seasons": [
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "height_free_minus_height": {
+    "margin": {
+      "delta_mse": 0.3592,
+      "interval": [
+        0.0542,
+        0.657
+      ],
+      "seasons_better": 4,
+      "seasons": 19,
+      "interval_99_5": [
+        -0.0819,
+        0.7669
+      ]
+    },
+    "luck_free": {
+      "delta_mse": 0.0433,
+      "interval": [
+        -0.2365,
+        0.3274
+      ],
+      "seasons_better": 10,
+      "seasons": 19,
+      "interval_99_5": [
+        -0.3601,
+        0.4479
+      ]
+    },
+    "side": {
+      "delta_mse": 0.1484,
+      "interval": [
+        0.0188,
+        0.272
+      ],
+      "seasons_better": 4,
+      "seasons": 19,
+      "interval_99_5": [
+        -0.0385,
+        0.3226
+      ]
+    },
+    "lineups": {
+      "delta_mse": 0.155,
+      "interval": [
+        0.0152,
+        0.2939
+      ],
+      "seasons_better": 5,
+      "seasons": 19,
+      "interval_99_5": [
+        -0.0413,
+        0.3578
+      ]
+    },
+    "lineups_undecided": {
+      "delta_mse": 0.0854,
+      "interval": [
+        -0.0274,
+        0.1915
+      ],
+      "seasons_better": 5,
+      "seasons": 19,
+      "interval_99_5": [
+        -0.0768,
+        0.2312
+      ]
+    }
+  },
+  "used": false
+}

@@ -52,7 +52,7 @@ WEIGHT = 0.1
 HEIGHTS = ("height_o", "height_d")
 ALL = (*es.ALL, *HEIGHTS)
 AT = {name: i for i, name in enumerate(ALL)}
-HELD = (*es.LEFT_OUT, *es.NO_USE[LEAGUE])
+HELD = (*es.LEFT_OUT, *es.NO_USE[LEAGUE], *((*es.HEIGHT_SETTINGS, *HEIGHTS) if es.HEIGHT_FREE else ()))
 ON = np.array([i for i, name in enumerate(ALL) if name not in HELD])
 CENTRE = np.array([*es.FROM[LEAGUE][: len(es.NAMES)], *np.zeros(len(ALL) - len(es.NAMES))])
 WIDE = np.array([*es.WIDE, *(height.WIDE for _ in HEIGHTS)])
@@ -73,9 +73,11 @@ def within(x: np.ndarray) -> np.ndarray:
 def start(anchor: int) -> np.ndarray:
     """Where the search starts: the settings ``every_step.py more`` and ``height.py`` found at the anchor."""
     p, amounts = height.settings(LEAGUE, anchor)
-    lean = json.loads((es.HERE / f"result_{LEAGUE}_height.json").read_text(encoding="utf-8"))["walk_forward"]
     first = [getattr(p, n) for n in es.NAMES]
     values = [*np.log(first[:6]), np.log(first[6] / (1.0 - first[6])), *first[7:], *(getattr(p, n) for n in es.STEPS)]
+    if es.HEIGHT_FREE:
+        return np.array([*values, *amounts[len(values) :], 0.0, 0.0])
+    lean = json.loads((es.HERE / f"result_{LEAGUE}_height.json").read_text(encoding="utf-8"))["walk_forward"]
     return np.array([*values, *amounts[len(values) :], 0.0, lean[str(anchor)]["defense"]])
 
 
@@ -248,7 +250,7 @@ def written(solved: dict[int, tuple[np.ndarray, list[list[float]]]], scores: dic
     def amounts(at: np.ndarray) -> dict[str, float]:
         return {n: float(at[AT[n]]) for n in es.BOXES if n not in HELD}
 
-    blend = json.loads((es.HERE / f"result_{LEAGUE}_more_steps.json").read_text(encoding="utf-8"))["blend"]
+    blend = json.loads((es.HERE / f"result_{LEAGUE}_more_steps{es.RESULT}.json").read_text(encoding="utf-8"))["blend"]
     return {
         "settings": short(settings),
         "box_amounts": short(amounts(x)),
@@ -297,7 +299,7 @@ def main(argv: list[str] | None = None) -> None:
     seasons = sorted(found["new"])
     scores = {k: compare(*({s: found[n][s][k] for s in seasons} for n in ("new", "old"))) for k in kinds}
     text = json.dumps(written(solved, scores), indent=2)
-    (es.HERE / f"result_{LEAGUE}_margin_lineup.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    (es.HERE / f"result_{LEAGUE}_margin_lineup{es.RESULT}.json").write_text(text + "\n", encoding="utf-8", newline="\n")
     print("done", round(time.time() - t0), json.dumps(scores), flush=True)
 
 

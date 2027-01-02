@@ -15,7 +15,7 @@ import json
 import pickle
 import zipfile
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -88,6 +88,13 @@ FIRST_TRAVEL_SEASON = 2002
 SIDES = ["o_box_prior", "d_box_prior"]
 #: The height in inches that :func:`lean_by_height` leaves as it is, about the league's average.
 LEVEL_HEIGHT = {"00": 79.0, "10": 73.0}
+#: The height and listed position everyone gets in a rating that reads neither: the values the per-stat forecasts
+#: center on, so a player's role has nothing of them.
+SAME_HEIGHT, SAME_POSITION = 79.0, 3.0
+#: What the box prior reads of a player's body; a height-free pack's models have neither.
+BODY_FEATURES = ("height_rel", "position_c")
+#: The rookie settings that read height; 0 in a height-free pack.
+HEIGHT_SETTINGS = ("entry_height_off", "entry_height_def")
 #: The steps of the box prior, each a change from one version of it to another.
 CHANGES: dict[str, tuple[str, str]] = {
     "line": ("line", "base"),
@@ -369,6 +376,28 @@ def unpacked_games(packed: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def same_body(static: pl.DataFrame) -> pl.DataFrame:
+    """``static`` with one height and one listed position for everyone.
+
+    Heights are listed by teams and a listed position follows size, so a rating that should not tell players apart by
+    their bodies reads this instead: roles are then padded with the league's average, not the position's, and the
+    per-stat forecasts and the box prior see the same number for everyone.
+
+    Args:
+        static: ``player_id`` with ``height_in`` and ``position_num``, or either of them; other columns are kept.
+
+    Returns:
+        The same rows, ``height_in`` at :data:`SAME_HEIGHT` and ``position_num`` at :data:`SAME_POSITION`.
+
+    Example:
+        The raw store's player index, blind to size::
+
+            static = same_body(player_index(index))
+    """
+    same = {"height_in": SAME_HEIGHT, "position_num": SAME_POSITION}
+    return static.with_columns(pl.lit(v, pl.Float64).alias(n) for n, v in same.items() if n in static.columns)
+
+
 @dataclass
 class SeasonPack:
     """What rating a season needs from the seasons before it and from the fits.
@@ -394,6 +423,12 @@ class SeasonPack:
         season_games: The regular-season games the season is scheduled to have. With it, a newcomer's few-minutes
             term reads the possessions at the season's pace on a day in the middle of it; 0 leaves them as they are.
             A pack that has it can't be read by the code from before it.
+        height_free: The rating reads nobody's height or listed position: everyone gets :func:`same_body`, the box
+            prior starts from the pack's own ``base`` model and not from the published one, and the models have no
+            :data:`BODY_FEATURES`. ``per_inch`` and :data:`HEIGHT_SETTINGS` have to be 0. A pack that has it can't be
+            read by the code from before it.
+        priors: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior`` of the seasons before, from box priors
+            that read no height: what the tracking correction of a height-free pack learns from.
     """
 
     season: int
@@ -414,17 +449,31 @@ class SeasonPack:
     goal: pl.DataFrame | None = None
     per_inch: dict[str, float] = field(default_factory=dict)
     season_games: int = 0
+    height_free: bool = False
+    priors: pl.DataFrame | None = None
 
-    _FRAMES = ("belief", "games", "mix", "ages", "goal")
+    _FRAMES = ("belief", "games", "mix", "ages", "goal", "priors")
     _WORDS = (
         *("season", "league_id", "learned", "settings", "amounts", "blend", "pad_poss", "next_opening", "per_inch"),
-        "season_games",
+        *("season_games", "height_free"),
     )
 
+    def __post_init__(self) -> None:
+        if not self.height_free:
+            return
+        reads = sorted({n for m in self.models.values() for n in m.feature_names if n in BODY_FEATURES})
+        reads += [n for n in HEIGHT_SETTINGS if self.settings.get(n)]
+        reads += [f"per_inch {side}" for side, v in self.per_inch.items() if v]
+        if reads:
+            raise ValueError(f"a height-free pack reads height or position: {reads}")
+        if self.amounts.get("tracking") and self.priors is None:
+            raise ValueError("a height-free pack with the tracking correction needs the earlier seasons' priors")
+
     def save(self, path: Path) -> None:
-        """Write one zip file."""
+        """Write one zip file. ``height_free`` is written only when set, so earlier packages still read the others."""
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr("pack.json", json.dumps({n: getattr(self, n) for n in self._WORDS}, indent=2))
+            words = {n: getattr(self, n) for n in self._WORDS if n != "height_free" or self.height_free}
+            z.writestr("pack.json", json.dumps(words, indent=2))
             for name in self._FRAMES:
                 if getattr(self, name) is not None:
                     part = io.BytesIO()
@@ -619,9 +668,12 @@ class SeasonBuild:
     """
 
     def __init__(self, pack: SeasonPack, files: SeasonFiles) -> None:
-        self.pack, self.files, s = pack, files, pack.season
+        self.pack, s = pack, pack.season
         self.params = JointImpactParams(**pack.settings)
         files.possessions, files.logs = whole_ids(files.possessions), whole_ids(files.logs)
+        if pack.height_free:
+            files = replace(files, static=same_body(files.static))  # a copy: the caller's files keep their bodies
+        self.files = files
         self.days = game_days(files.logs)
         self.regular = pl.col("game_id").str.starts_with(f"{pack.league_id}2")
         counted = files.possessions.filter(
@@ -705,7 +757,9 @@ class SeasonBuild:
         s, f, pack = self.pack.season, self.files, self.pack
         ids = pl.col("player_id", "season").cast(pl.Int64)
         plain = f.box_prior.filter(pl.col("season") == s).select(ids, *SIDES)
-        ready = whole and not plain.is_empty()  # a build that leaves the season's box prior out gets ours
+        # A build that leaves the season's box prior out gets ours; so does a height-free pack: the published one
+        # reads height and position.
+        ready = whole and not plain.is_empty() and not pack.height_free
         if ready and not pack.amounts:
             return plain
         boxes = self._versions(regular, plays, keep=keep)
@@ -713,12 +767,12 @@ class SeasonBuild:
         amounts = dict(pack.amounts)
         if not amounts:
             return plain
-        if f.tracking is None or f.hustle is None or pack.goal is None or not whole:
+        if not amounts.get("tracking") or f.tracking is None or f.hustle is None or pack.goal is None or not whole:
             amounts.pop("tracking", None)  # the season's totals say nothing of a day in the middle of it
         else:
-            every = pl.concat(
-                [f.box_prior.filter(pl.col("season") < s).select(ids, *SIDES), plain], how="vertical_relaxed"
-            )
+            before = pack.priors if pack.height_free else f.box_prior.filter(pl.col("season") < s)
+            assert before is not None
+            every = pl.concat([before.select(ids, *SIDES), plain], how="vertical_relaxed")
             tracked = tracking_box_prior(every, f.tracking, f.hustle, pack.goal, s)
             boxes["tracking"] = tracked.select("player_id", "season", *SIDES)
         return box_with_steps(plain, boxes, amounts)
