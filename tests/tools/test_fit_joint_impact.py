@@ -266,3 +266,62 @@ def test_the_faster_fall_on_offense_is_tested_and_not_used() -> None:
         assert wide_low <= low <= scores[kind]["delta_mse"] <= high <= wide_high
     settled = [every_step._settled(league)[0] for league in ("nba", "wnba")]
     assert all(getattr(p, saved["setting"]) == 0.0 for p in (*JOINT_IMPACT_PARAMS.values(), *settled))
+
+
+def _height_free(name: str) -> dict:
+    return json.loads((Path(ft.__file__).parent / f"result_{name}.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", ["nba_more_steps", "nba_margin_lineup", "wnba_more_steps"])
+def test_a_height_free_result_reads_no_height(name: str) -> None:
+    saved = _height_free(f"{name}_height_free")
+    assert not any(saved["settings"][n] for n in every_step.HEIGHT_SETTINGS)
+    assert not any(saved.get("per_inch", {}).values())
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    # The optional rating's tracking correction belongs to the box priors that read height: it is not scored here.
+    assert "optional" not in json.dumps(saved)
+    league = name.split("_")[0]
+    unused = {*every_step.LEFT_OUT, *every_step.NO_USE[league]}
+    assert not any((saved["box_amounts"] | saved["settings"]).get(n) for n in unused)
+
+
+def test_the_height_free_results_match_the_written_ones() -> None:
+    """The height-free lineup fit is in by the rule of the one with height, and the docstring says the files."""
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split("Height-free (")[1].split("This is development")[0].split())
+    nba, wnba = (_height_free(f"{league}_more_steps_height_free")["minus"]["plain"] for league in ("nba", "wnba"))
+    for plain in (nba, wnba):
+        assert f"{_said(plain['as_played'])} of 19; {_said(plain['without_luck'])}." in text
+    assert nba["as_played"]["interval"][1] < 0 < wnba["as_played"]["interval"][1] and "**not shown**" in text
+    saved = _height_free("nba_margin_lineup_height_free")
+    scores = saved["minus_every_step_with_height"]  # the key of the stage; here neither side reads height
+    level = max(scores[k]["delta_mse"] for k in ("margin", "luck_free", "side")) <= 0.05
+    better = all(scores[k]["interval"][1] < 0 for k in ("lineups", "lineups_undecided"))
+    assert saved["used"] is (level and better and scores["lineups"]["seasons_better"] >= 13) is True
+    for kind in scores:
+        assert _said(scores[kind]) in text
+
+
+def test_the_cost_of_leaving_height_out_is_the_written_one() -> None:
+    """``height_free.py`` says what its result file holds, and no published setting is the height-free one."""
+    saved = _height_free("nba_height_free")
+    scores = saved["height_free_minus_height"]
+    assert saved["used"] is False and saved["seasons"] == list(range(2008, 2027))
+    text = " ".join((Path(ft.__file__).parent / "height_free.py").read_text(encoding="utf-8").split('"""')[1].split())
+    for kind, place in (("margin", "on margins, better in"), ("lineups", "on lineups, in")):
+        low, high = scores[kind]["interval"]
+        assert (
+            f"{scores[kind]['delta_mse']:.2f} ({low:.2f} to {high:.2f}) {place} {scores[kind]['seasons_better']}"
+            in text
+        )
+        assert low > 0  # clearly worse at 95%
+    for kind in scores:
+        wide_low, wide_high = scores[kind]["interval_99_5"]
+        low, high = scores[kind]["interval"]
+        assert wide_low <= low <= scores[kind]["delta_mse"] <= high <= wide_high
+        assert wide_low < 0 < wide_high  # "None of it is clear at 99.5%"
+    assert scores["luck_free"]["interval"][0] < 0 < scores["luck_free"]["interval"][1]
+    for league in ("nba", "wnba"):
+        p, _, _, per_inch = every_step._settled(league)
+        assert every_step.HEIGHT_FREE is False and (league == "wnba" or per_inch["d"] > 0)
+        assert dataclasses.asdict(p) != _height_free(f"{league}_more_steps_height_free")["settings"]

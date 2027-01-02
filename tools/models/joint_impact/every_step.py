@@ -102,6 +102,16 @@ For the WNBA only the steps of :data:`WNBA_USES` are in. Against its ``JOINT_IMP
 12 of 19; -0.43 (-1.50 to 0.62), 11. So it is better on average and **not shown** to be better, and the steps were picked
 on these same seasons.
 
+Height-free (``SDV_JOINT_IMPACT_HEIGHT_FREE=1``), each against the same league's ``JOINT_IMPACT_PARAMS`` without height:
+
+* NBA, the ``more`` stage: -1.83 (-2.73 to -0.95), 16 of 19; -1.54 (-2.37 to -0.68), 15.
+* NBA, fitted to next season's lineups as well, against that stage. It is used by the same rule. Lineups:
+  -0.88 (-1.06 to -0.70), 19 of 19, and -0.51 (-0.63 to -0.38), 18 while undecided. Margins level:
+  -0.06 (-0.31 to 0.18), 9 as played; -0.07 (-0.26 to 0.11), 10 without the luck; 0.01 (-0.13 to 0.14), 9 by side.
+* WNBA: -0.96 (-2.45 to 0.47), 11 of 19; -0.52 (-1.65 to 0.56), 10. Better on average and **not shown**.
+* Against the NBA rating with height, each as it is rated (``height_free.py``): a little worse on margins and on
+  lineups, level on margins without the luck, and none of it clear at 99.5%. No published setting is height-free.
+
 This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
 one at a time first. A test needs games from 2027 on.
 """
