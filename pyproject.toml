@@ -946,6 +946,7 @@ files = [
     "sportsdataverse/nba/nba_player_possessions_ended.py",
     "sportsdataverse/nba/nba_play_style.py",
     "sportsdataverse/nba/nba_game_flow.py",
+    "sportsdataverse/nba/nba_margin_minutes.py",
     "sportsdataverse/nba/nba_game_story.py",
     "sportsdataverse/cfb/cfb_game_story.py",
     "sportsdataverse/nfl/nfl_game_story.py",
