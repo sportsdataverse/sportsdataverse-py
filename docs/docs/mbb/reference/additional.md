@@ -414,7 +414,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_game_player_impact](additional/analytics-2.md#mbb_game_player_impact) | The college game impact box: per player and game, minutes, on-court possessions, +/- and ratings. |
 | [mbb_game_stints](additional/analytics-2.md#mbb_game_stints) | College game stints: per player and game, every stretch on the floor with its clock, points and possessions. |
 | [mbb_game_units](additional/analytics-3.md#mbb_game_units) | College in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
-| [mbb_lineup_seasons](additional/analytics-3.md#mbb_lineup_seasons) | College lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones. |
+| [mbb_lineup_seasons](additional/analytics-3.md#mbb_lineup_seasons) | College lineup seasons: 2-, 3-, 4- and 5-man units with ratings, four factors and shot zones. |
 | [mbb_live_stints](additional/analytics-3.md#mbb_live_stints) | Every player's stretches on the floor so far in a men's college game, from ESPN's plays. |
 | [mbb_matchup_stints](additional/analytics-3.md#mbb_matchup_stints) | College matchup stints: per game, each stretch with the same ten players on the floor. |
 | [mbb_official_seasons](additional/analytics-3.md#mbb_official_seasons) | Men's college official season profiles: games, fouls and FTA per game, pace and home splits. |

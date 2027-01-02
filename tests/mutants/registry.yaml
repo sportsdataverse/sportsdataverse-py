@@ -10360,7 +10360,7 @@
   file: sportsdataverse/_common/lineup_seasons.py
   snippet: 'for idx in combinations(range(5), k):'
   mutant: 'for idx in combinations(range(1, 5), k):'
-  test: tests/nba/test_nba_lineup_seasons.py::test_two_and_three_man_units_are_ten_times_the_fives
+  test: tests/nba/test_nba_lineup_seasons.py::test_smaller_units_are_multiples_of_the_fives
   expected: kill
   note: Subsets drawn from four of the five players would give six pairs per five, not ten, and no five-man rows.
 

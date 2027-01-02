@@ -165,7 +165,7 @@ def nba_lineup_seasons(
     min_poss: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings, four factors and shot zones.
+    """Lineup seasons: 2-, 3-, 4- and 5-man units with possessions, minutes, ratings, four factors and shot zones.
 
     The definitions are in :mod:`sportsdataverse._common.lineup_seasons`.
 
@@ -180,7 +180,7 @@ def nba_lineup_seasons(
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        One row per ``(season, team_id, n_players, lineup_id)``: ``n_players`` (2, 3 or 5),
+        One row per ``(season, team_id, n_players, lineup_id)``: ``n_players`` (2 to 5),
         ``lineup_id`` (the player ids sorted and joined with ``-``), ``player_1..5``, ``minutes``,
         ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``, ``plus_minus``, ``off_rtg`` / ``def_rtg`` /
         ``net_rtg`` (per 100 possessions), the four factors for (``efg_pct``, ``tov_pct``,

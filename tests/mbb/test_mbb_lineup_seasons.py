@@ -157,15 +157,15 @@ def test_free_throws_count_on_the_foul_lineup(lg: str) -> None:
 @pytest.mark.parametrize("lg", list(LEAGUES))
 def test_units_add_up_and_zones_split_the_attempts(lg: str) -> None:
     out = _built(lg)
-    assert out["team_id"].null_count() == 0 and out["n_players"].unique().sort().to_list() == [2, 3, 5]
+    assert out["team_id"].null_count() == 0 and out["n_players"].unique().sort().to_list() == [2, 3, 4, 5]
     cols = ["minutes", "poss", "opp_poss", "pts", "opp_pts", "rim_pct_n", "mid_pct_n", "fg3_pct_n", "opp_rim_pct_n"]
     per = out.group_by("team_id", "n_players").agg(pl.col(cols).sum())
     fives = per.filter(pl.col("n_players") == 5).drop("n_players")
-    for k in (2, 3):
+    for k, times in ((2, 10), (3, 10), (4, 5)):  # subsets of five
         both = fives.join(per.filter(pl.col("n_players") == k).drop("n_players"), on="team_id", suffix="_k")
         assert both.height == fives.height > 0
         for c in cols:
-            assert ((both[f"{c}_k"] / both[c] - 10).abs() < 1e-5).all(), (
+            assert ((both[f"{c}_k"] / both[c] - times).abs() < 1e-5).all(), (
                 f"{lg} {k}-man {c}"
             )  # minutes are rounded to 1e-6
     shot = out.filter(pl.col("efg_pct_n") > 0)
@@ -177,7 +177,7 @@ def test_units_add_up_and_zones_split_the_attempts(lg: str) -> None:
 @pytest.mark.parametrize("lg", list(LEAGUES))
 def test_ranks_follow_the_gate_and_direction(lg: str) -> None:
     out = _built(lg)
-    for k in (2, 3):
+    for k in (2, 3, 4):
         units = out.filter(pl.col("n_players") == k)
         ranked = units.filter(pl.col("net_rtg_rank").is_not_null())
         assert ranked.height >= 10 and ranked.filter(pl.col("poss") + pl.col("opp_poss") < 20).height == 0

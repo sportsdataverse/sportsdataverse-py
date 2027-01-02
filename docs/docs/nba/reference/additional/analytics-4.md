@@ -135,7 +135,7 @@ rows = nba_lineup_count_rows(L.load_nba_stats_possessions(2024), L.load_nba_stat
 
 `nba_lineup_seasons(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season', min_poss: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings, four factors and shot zones.
+Lineup seasons: 2-, 3-, 4- and 5-man units with possessions, minutes, ratings, four factors and shot zones.
 
 The definitions are in `sportsdataverse._common.lineup_seasons`.
 
@@ -151,7 +151,7 @@ The definitions are in `sportsdataverse._common.lineup_seasons`.
 
 **Returns**
 
-One row per `(season, team_id, n_players, lineup_id)`: `n_players` (2, 3 or 5), `lineup_id` (the player ids sorted and joined with `-`), `player_1..5`, `minutes`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions), the four factors for (`efg_pct`, `tov_pct`, `orb_pct`, `ft_rate`) and against (`opp_*`) as fractions, the shot zones for and against (`rim_rate` / `mid_rate` / `fg3_rate` and `rim_pct` / `mid_pct` / `fg3_pct`, the rim a two from under 4 feet), and for every rate `<m>_rank` / `<m>_pct` (within the season and unit size, among units with at least `min_poss`) and `<m>_n`. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
+One row per `(season, team_id, n_players, lineup_id)`: `n_players` (2 to 5), `lineup_id` (the player ids sorted and joined with `-`), `player_1..5`, `minutes`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions), the four factors for (`efg_pct`, `tov_pct`, `orb_pct`, `ft_rate`) and against (`opp_*`) as fractions, the shot zones for and against (`rim_rate` / `mid_rate` / `fg3_rate` and `rim_pct` / `mid_pct` / `fg3_pct`, the rim a two from under 4 feet), and for every rate `<m>_rank` / `<m>_pct` (within the season and unit size, among units with at least `min_poss`) and `<m>_n`. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
