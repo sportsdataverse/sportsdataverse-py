@@ -369,7 +369,7 @@ def test_shards_are_disjoint_and_cover_every_contest():
     ("login", "label"),
     [
         ("user-session-a1:pw", "new exit IP per browser launch"),
-        ("user:pw_session-a1", "new exit IP per browser launch"),
+        ("user:pw_session-a1b2c3", "new exit IP per browser launch"),
         ("user:pw", "exit IP fixed per port"),
     ],
 )

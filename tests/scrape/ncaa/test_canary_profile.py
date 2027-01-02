@@ -120,6 +120,8 @@ def test_every_launch_asks_for_a_new_exit_ip_when_the_session_id_is_in_the_passw
         "http://user:pw_hardsession-x00000@host:1000",  # Evomi's two "never change this IP" forms
         "http://user:pw_lockedsession-x00000@host:1000",
         "http://user:pw-session-x00000@host:1000",  # a password that only looks like Decodo's username form
+        "http://user:secret_session-x@host:1000",  # a fixed password: Evomi's ids have 6 to 15 characters
+        "http://user:secret_session-x0000000000000000@host:1000",
         "http://a-session-b.example.com:8080",  # the host, and no login
     ],
 )

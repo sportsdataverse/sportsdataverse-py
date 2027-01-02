@@ -696,7 +696,9 @@ class _TermsRefusedError(_TermsGateError):
     (refusals come in windows), which ``fetch_html`` backs off and retries."""
 
 
-_SESSION_ID_RE = re.compile(r"(//[^:/]*-session-|//[^:/]*:[^/]*_session-)[A-Za-z0-9]+(?=[^/]*@)")
+_SESSION_ID_RE = re.compile(
+    r"(//[^:/]*-session-|//[^:/]*:[^/]*_session-(?=[A-Za-z0-9]{6,15}[_@]))[A-Za-z0-9]+(?=[^/]*@)"
+)
 
 
 def _fresh_session(proxy: str) -> str:

@@ -13203,7 +13203,7 @@
   group: ncaa-denial-rotation
   finding: ncaa-denied-proxy-reuse
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: '|//[^:/]*:[^/]*_session-)'
+  snippet: '|//[^:/]*:[^/]*_session-(?=[A-Za-z0-9]{6,15}[_@]))'
   mutant: ')'
   test: tests/scrape/ncaa/test_canary_profile.py -k "in_the_password"
   expected: kill

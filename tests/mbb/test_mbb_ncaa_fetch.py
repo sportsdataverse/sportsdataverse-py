@@ -754,7 +754,7 @@ def test_a_dead_port_is_tried_once_per_round_not_on_every_page(tmp_path: Path, s
 def test_a_banned_session_entry_comes_back_with_a_new_ip(tmp_path: Path, before: str, after: str, size: int) -> None:
     """The banned IP is never asked again, even by a one-entry pool, whose unchanged entry would not relaunch the
     browser. Retiring the entry instead would drain the pool for nothing."""
-    pool = [f"{before}{i}{after}" for i in "ab"[:size]]
+    pool = [f"{before}{i}{after}" for i in ("aaaaaa", "bbbbbb")[:size]]
     transport = FakeTransport([(403, "Access Denied")] * size + [(200, _CLEAN)])
     cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0)
     fetcher = NcaaFetcher(cfg, proxy_pool=pool)
