@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -120,22 +121,84 @@ def test_the_saved_optional_result_matches_the_written_one() -> None:
     assert f"{m['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {m['seasons_better']} of {m['seasons']}" in ft.__doc__
 
 
+def _said(part: dict) -> str:
+    low, high = part["interval"]
+    return f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {part['seasons_better']}"
+
+
 def test_the_saved_result_of_the_further_steps_matches_the_written_one() -> None:
     saved = json.loads((Path(ft.__file__).parent / "result_nba_more_steps.json").read_text(encoding="utf-8"))
     assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
-    assert set(saved["worth"]) == set(every_step.WORTH) - set(every_step.LEFT_OUT)
+    unused = {*every_step.LEFT_OUT, *every_step.NO_USE["nba"]}
+    assert set(saved["worth"]) == set(every_step.WORTH) - unused
+    assert not any((saved["box_amounts"] | saved["settings"]).get(n) for n in unused)
     assert every_step.__doc__ is not None
-    text = " ".join(every_step.__doc__.split("With the seven steps")[1].split())
-    assert not set(every_step.LEFT_OUT) & (set(saved["box_amounts"]) | set(every_step.MORE))
+    text = " ".join(every_step.__doc__.split("With the further steps")[1].split())
     for m in (saved["minus"]["before"], saved["minus"]["plain"], saved["worth"]["preseason_share"]):
-        assert m["as_played"]["interval"][1] < 0 and m["without_luck"]["delta_mse"] < 0
         for part in (m["as_played"], m["without_luck"]):
-            low, high = part["interval"]
-            assert f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {part['seasons_better']}" in text
-    unclear = [p for n in every_step.MORE if n != "preseason_share" for p in saved["worth"][n].values()]
-    assert len(unclear) == 2 * 6 and all(p["interval"][0] < 0 < p["interval"][1] for p in unclear)
-    assert f"each within {max(abs(p['delta_mse']) for p in unclear):.2f} of zero" in text
-    assert saved["box_amounts"]["second_pass"] < 0
+            assert part["interval"][1] < 0
+            assert _said(part) in text
+    others = [n for n in every_step.MORE if n != "preseason_share" and n not in unused]
+    assert len(others) == 4
+    small = [[saved["worth"][n][k] for k in ("as_played", "without_luck")] for n in others]
+    assert all(any(p["interval"][0] < 0 < p["interval"][1] for p in pair) for pair in small)
+    assert f"each within {max(abs(p['delta_mse']) for pair in small for p in pair):.2f} of zero" in text
+
+
+def test_the_saved_result_of_the_wnba_matches_the_written_one() -> None:
+    saved = json.loads((Path(ft.__file__).parent / "result_wnba_more_steps.json").read_text(encoding="utf-8"))
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    assert set(saved["worth"]) == {"luck_share", "free_throw_share", "entry"}
+    on = {n for n, v in (saved["box_amounts"] | saved["settings"]).items() if v and n in every_step.AT}
+    assert on - set(every_step.NAMES) == set(every_step.WNBA_USES)
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split("For the WNBA only")[1].split())
+    plain = saved["minus"]["plain"]
+    assert f"{_said(plain['as_played'])} of 19; {_said(plain['without_luck'])}. So" in text
+    assert plain["as_played"]["interval"][1] > 0 and "**not shown**" in text
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba"])
+def test_height_is_used_only_by_its_rule(league: str) -> None:
+    saved = json.loads((Path(ft.__file__).parent / f"result_{league}_height.json").read_text(encoding="utf-8"))
+    scores = saved["with_minus_without"]
+    rule = scores["side"]["interval"][1] < 0 and max(scores[k]["delta_mse"] for k in ("margin", "luck_free")) <= 0.05
+    last = list(saved["walk_forward"].values())[-1]
+    assert saved["used"] is rule is (league == "nba")
+    assert saved["per_inch"] == {"o": 0.0, "d": last["defense"] if rule else 0.0}
+    if rule:
+        assert every_step.__doc__ is not None
+        text = " ".join(every_step.__doc__.split())
+        assert f"{saved['per_inch']['d']:.2f} points per inch" in text
+        assert _said(scores["side"]) in text
+
+
+def test_the_margin_and_lineup_settings_are_used_only_by_their_rule() -> None:
+    """What the NBA is rated with is the saved fit, and the fit is in by the rule written in its script."""
+    saved = json.loads((Path(ft.__file__).parent / "result_nba_margin_lineup.json").read_text(encoding="utf-8"))
+    scores = saved["minus_every_step_with_height"]
+    level = max(scores[k]["delta_mse"] for k in ("margin", "luck_free", "side")) <= 0.05
+    better = all(scores[k]["interval"][1] < 0 for k in ("lineups", "lineups_undecided"))
+    assert saved["used"] is (level and better and scores["lineups"]["seasons_better"] >= 13) is True
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    unused = {*every_step.LEFT_OUT, *every_step.NO_USE["nba"]}
+    assert not any((saved["box_amounts"] | saved["settings"]).get(n) for n in unused)
+    p, amounts, blend, per_inch = every_step._settled("nba")
+    assert dataclasses.asdict(p) == saved["settings"]
+    assert amounts == {n: v for n, v in saved["box_amounts"].items() if v}
+    assert (blend, per_inch) == (saved["blend"], saved["per_inch"])
+    assert per_inch["o"] == 0.0 < per_inch["d"]
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split("Fitted to next season's lineups as well")[1].split())
+    for kind in ("margin", "luck_free", "side", "lineups"):
+        assert _said(scores[kind]) in text
+
+
+def test_the_wnba_is_rated_with_the_further_steps() -> None:
+    saved = json.loads((Path(ft.__file__).parent / "result_wnba_more_steps.json").read_text(encoding="utf-8"))
+    p, _, blend, per_inch = every_step._settled("wnba")
+    assert dataclasses.asdict(p) == saved["settings"]
+    assert blend == saved["blend"] and per_inch == {"o": 0.0, "d": 0.0}
 
 
 def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
