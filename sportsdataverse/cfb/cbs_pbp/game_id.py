@@ -54,10 +54,14 @@ _CARD_RE = re.compile(
 )
 
 
+#: CBS regular-season week numbers; no season since 2015 runs past 16.
+_REGULAR_WEEKS = tuple(range(1, 17))
+
 #: CBS postseason week numbers continue its own regular-season count (FBS 2015: 17-20, 2017:
-#: 16-19), and ESPN numbers every bowl week 1, so a postseason game tries this whole window.
-# ponytail: a fixed window, not the season's own week list; the upgrade path is reading week 1's
-# navigation links like the history harvest does, if CBS ever runs a week past 21.
+#: 16-19; FCS starts on 14 in 2021; the 2024 FBS final is on 21), and ESPN numbers every bowl
+#: week 1, so a postseason game tries this whole window. The history harvest reads it too.
+# ponytail: a fixed window, because CBS's own week menu leaves out weeks that have games; widen it
+# if CBS ever runs a week past 21.
 _POSTSEASON_WEEKS = tuple(range(14, 22))
 
 

@@ -396,21 +396,31 @@ def test_yahoo_slot_cap_and_incomplete_responses_remain_retryable(
         assert not store.has("game_ids_by_date", 2025, f"{day:%Y%m%d}_{day:%Y%m%d}")
 
 
-@pytest.mark.parametrize("linked", [[20, 21], [], [16, 19]])
-def test_cbs_cfb_reads_every_postseason_week_whatever_the_menu_links(linked: List[int]) -> None:
-    def link(phase: str, week: int, div: str = "FCS", season: int = 2024) -> str:
-        return f'<a href="/college-football/scoreboard/{div}/{season}/{phase}/{week}/">'
+def test_cbs_listing_reads_every_week_without_trusting_the_menu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CBS's week menu left out the 2024 FCS semifinals (postseason 17) and a 2026 bowl (FCS regular 15)."""
+    asked: List[str] = []
+    monkeypatch.setattr(xh, "_cbs_page", lambda pacer, url: asked.append(url.split("/scoreboard/")[1]) or ("ok", ""))
+    xh.cbs_listing(xh.Store(tmp_path, "cbs", "cfb"), xh.Pacer("cbs"), "cfb", 2024, refresh=True)
+    assert sorted(asked) == sorted(
+        f"{div}/2024/{phase}/{w}/"
+        for div in ("FBS", "FCS")
+        for phase, weeks in (("regular", range(1, 17)), ("postseason", range(14, 22)))
+        for w in weeks
+    )
+    asked.clear()
+    xh.cbs_listing(xh.Store(tmp_path, "cbs", "nfl"), xh.Pacer("cbs"), "nfl", 2026, refresh=True)
+    assert asked == [f"2026/regular/{w}/" for w in range(1, 19)] + [f"2026/post/{w}/" for w in range(19, 24)]
 
-    html = "".join(link("regular", w) for w in range(1, 17)) + "".join(link("postseason", w) for w in linked)
-    html += link("postseason", 30, div="FBS") + link("postseason", 31, season=2023)
-    queue: List[Any] = []
-    xh._queue_cfb_weeks(html, "FCS_regular_1", 2024, {"FCS_regular_1"}, queue)
-    assert [k for k, _ in queue] == [f"FCS_regular_{w}" for w in range(2, 17)] + [
-        f"FCS_postseason_{w}" for w in range(14, 23)
-    ]
 
-
-def test_cbs_cfb_page_without_week_links_queues_nothing() -> None:
-    queue: List[Any] = []
-    xh._queue_cfb_weeks("<html></html>", "FBS_regular_1", 2024, {"FBS_regular_1"}, queue)
-    assert queue == []
+def test_an_empty_cbs_page_is_marked_missing_only_once_the_season_is_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A bowl week read in September has no games yet; a mark left then would hide it after the season."""
+    monkeypatch.setattr(xh, "_cbs_page", lambda pacer, url: ("ok", ""))
+    store = xh.Store(tmp_path, "cbs", "cfb")
+    assert xh.cbs_listing(store, xh.Pacer("cbs"), "cfb", 2024, refresh=True) == []
+    assert xh.Store(tmp_path, "cbs", "cfb").missing("scoreboard", 2024) == {}
+    assert xh.cbs_listing(store, xh.Pacer("cbs"), "cfb", 2024, refresh=False) == []
+    assert xh.Store(tmp_path, "cbs", "cfb").missing("scoreboard", 2024)["FBS_postseason_17"] == "no-cards"
