@@ -141,8 +141,28 @@ def _logs(season: int, raw: str) -> tuple[pl.DataFrame, pl.DataFrame]:
             pl.col("player_id" if "player_id" in f.columns else "team_id").cast(pl.Int64),
         )
 
-    p, t = get("regular-season_p"), get("regular-season")
-    return p.with_columns(pl.col("team_id").cast(pl.Int64)), t.with_columns(pl.col("team_id").cast(pl.Int64))
+    p, t = (f.with_columns(pl.col("team_id").cast(pl.Int64)) for f in (get("regular-season_p"), get("regular-season")))
+    return p, _repair_team_logs(t, p) if LG.name == "wnba" else t
+
+
+def _repair_team_logs(team: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame:
+    """WNBA team game logs with the minutes and turnovers the publishing build gives them.
+
+    The source's team ``min`` is wrong in some early seasons (2000 and 2003), and ``tov`` near zero before 2001.
+    The build that publishes the prior (``_repair_team_logs`` in wehoop-wnba-stats-data) replaces minutes by the
+    sum of the team's players and takes the larger of the turnovers and that sum. The fit has to read the same
+    inputs: unrepaired, 2000's and 2003's rates differ from the ones the fitted model is applied to.
+    """
+    number = [pl.col(c).cast(pl.Float64, strict=False) for c in ("min", "tov")]
+    sums = player.group_by("game_id", "team_id").agg(number[0].sum().alias("_m"), number[1].sum().alias("_t"))
+    return (
+        team.join(sums, on=["game_id", "team_id"], how="left", validate="1:1")
+        .with_columns(
+            pl.col("_m").fill_null(0.0).alias("min"),
+            pl.max_horizontal(number[1].fill_null(0.0), pl.col("_t").fill_null(0.0)).alias("tov"),
+        )
+        .drop("_m", "_t")
+    )
 
 
 def _height(h: str | None) -> float | None:

@@ -26,6 +26,12 @@ train on 2026) moved.
 |---|---:|---|
 | `gate.parquet` | 696 | `gate` for every regular season 1998-2026: one row per season, split (`fold0..4`: five game-grouped folds; `chrono`: fit before the date by which 60% of the games were played, score the rest) and method, with the held-out `sse` and `n`, the REML penalties and prior weights. Methods: `rapm` (plain RAPM at the WNBA `RAPM_PENALTY`, the baseline: the WNBA has no adjusted-RAPM prior), `prior` (the box prior alone), `v2` (REML-shrunk toward the prior), `v2_fixed` (the prior at the fixed penalty). |
 | `report.json` | | `report`: pooled MSE, paired differences against `rapm` (basis points; mean, SE, seasons, seasons the method wins), the REML penalties and prior weights per season. No long-window oracle block: there is no outside WNBA RAPM to compare with. |
+| `team_log_repair_teams.parquet`, `team_log_repair_players.parquet` | 12, 121 | Team and player rows (`min`, `tov`) of six captured games (`leaguegamelog`, wehoop-wnba-stats-raw `main`, read 2027-01-02): two with zero team minutes (2000, 2003), two in overtime, two ordinary. For `_repair_team_logs`. |
+
+**Known fault in this run (found 2027-01-02).** It read the team logs unrepaired. Team minutes are 0 in most 2000 games
+and in every 2003 game, so those two seasons' rates, and the models trained on them, differ from the inputs the
+publishing build applies the model to (player SD 0.12 to 0.26 per 100 a side from the inputs alone). `_logs` now repairs them as
+that build does; the files above are kept as the record of the shipped fit until the next one.
 
 Regenerate (local inputs; nothing reaches the Data API):
 
