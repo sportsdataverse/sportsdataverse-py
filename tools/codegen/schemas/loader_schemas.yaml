@@ -6780,6 +6780,10 @@ load_cfb_recruits:
   type: Float64
 - name: position
   type: String
+- name: later_class
+  type: Int64
+- name: rating_source
+  type: String
 load_cfb_returning_production:
 - name: season
   type: Int64

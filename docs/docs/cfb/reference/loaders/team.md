@@ -133,7 +133,7 @@ load_cfb_teams(seasons=2024)
 Release: [cfb_team_portal](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_team_portal) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_team_portal/cfb_team_portal_{season}.parquet`
 
 :::caution[Coverage]
-Portal counts are D-I to D-I moves visible in ESPN rosters (FBS and FCS mixed): an athlete id on a different team's roster the prior season. JUCO and non-D-I arrivals are not counted. Talent points name-join players to the cfb_recruits release, so an unmatched player carries the 0-star default.
+Portal counts are D-I to D-I moves visible in ESPN rosters (FBS and FCS mixed): an athlete id on a different team's roster the prior season. JUCO and non-D-I arrivals are not counted. From 2021 on a transfer counts at CollegeFootballData's stars for that move. One it does not rate, and every one before 2021, counts at the signing stars name-joined from the cfb_recruits release, and an unmatched player at the 0-star default.
 :::
 
 ### Returns {#load_cfb_team_portal-returns}
@@ -146,8 +146,8 @@ Portal counts are D-I to D-I moves visible in ESPN rosters (FBS and FCS mixed): 
 | `transfers_in_n` | Int64 | Players on this season's roster whose ESPN athlete id sat on a different D-I team's roster the prior season. |
 | `transfers_out_n` | Int64 | Players from the team's prior-season roster whose ESPN athlete id sits on a different D-I team's roster this season. |
 | `portal_share` | Float64 | Incoming D-I transfers as a share of the roster (transfers_in_n / roster_n); JUCO and non-D-I arrivals are not counted. |
-| `transfer_talent_in` | Float64 | Recruit-star talent points summed over incoming transfers, name-joined to cfb_recruits (unmatched players count the 0-star default). |
-| `transfer_talent_out` | Float64 | Recruit-star talent points summed over outgoing transfers, name-joined to cfb_recruits (unmatched players count the 0-star default). |
+| `transfer_talent_in` | Float64 | Star talent points summed over incoming transfers, at CollegeFootballData's stars for that move from 2021 on; a transfer it does not rate, and all before 2021, count at their signing stars in cfb_recruits (unmatched players at the 0-star default). |
+| `transfer_talent_out` | Float64 | Star talent points summed over outgoing transfers, at CollegeFootballData's stars for that move from 2021 on; a transfer it does not rate, and all before 2021, count at their signing stars in cfb_recruits (unmatched players at the 0-star default). |
 | `net_transfer_talent` | Float64 | Incoming minus outgoing transfer talent points (transfer_talent_in - transfer_talent_out); positive means the team gained talent. |
 
 ```python

@@ -8543,6 +8543,8 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "stars": pl.Int64,
         "grade": pl.Float64,
         "position": pl.String,
+        "later_class": pl.Int64,
+        "rating_source": pl.String,
     },
     "loader_schemas:load_cfb_returning_production": {
         "season": pl.Int64,

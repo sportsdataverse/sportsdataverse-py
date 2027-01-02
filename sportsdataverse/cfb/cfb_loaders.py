@@ -1117,17 +1117,22 @@ def load_cfb_recruits(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name    |type    |
-        |:-----------|:-------|
-        |season      |Int64   |
-        |team_id     |Int64   |
-        |team_id_247 |String  |
-        |team        |String  |
-        |recruit_id  |String  |
-        |player_name |String  |
-        |stars       |Int64   |
-        |grade       |Float64 |
-        |position    |String  |
+        |col_name      |type    |
+        |:-------------|:-------|
+        |season        |Int64   |
+        |team_id       |Int64   |
+        |team_id_247   |String  |
+        |team          |String  |
+        |recruit_id    |String  |
+        |player_name   |String  |
+        |stars         |Int64   |
+        |grade         |Float64 |
+        |position      |String  |
+        |later_class   |Int64   |
+        |rating_source |String  |
+
+    Note:
+        Stars and grades are from when the player signed, not from a later transfer, except where rating_source is 247_moved or 247_shared. A player who signed twice (junior college or a prep year) has a row in each class: filter to rows where later_class is null to count each player once.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2002.
@@ -1736,7 +1741,7 @@ def load_cfb_team_portal(seasons, return_as_pandas: bool = False):
         |net_transfer_talent |Float64 |
 
     Note:
-        Portal counts are D-I to D-I moves visible in ESPN rosters (FBS and FCS mixed): an athlete id on a different team's roster the prior season. JUCO and non-D-I arrivals are not counted. Talent points name-join players to the cfb_recruits release, so an unmatched player carries the 0-star default.
+        Portal counts are D-I to D-I moves visible in ESPN rosters (FBS and FCS mixed): an athlete id on a different team's roster the prior season. JUCO and non-D-I arrivals are not counted. From 2021 on a transfer counts at CollegeFootballData's stars for that move. One it does not rate, and every one before 2021, counts at the signing stars name-joined from the cfb_recruits release, and an unmatched player at the 0-star default.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
