@@ -805,6 +805,7 @@ from sportsdataverse.mbb import (
     mbb_ncaa_team_ids,
     mbb_ncaa_team_parsers,
     mbb_ncaa_tournament,
+    mbb_net_formula,
     mbb_pbp,
     mbb_play_by_play,
     mbb_play_style,

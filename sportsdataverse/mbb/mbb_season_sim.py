@@ -20,6 +20,7 @@ from scipy.stats import norm
 from sportsdataverse._common.ratings import align_team_ids
 from sportsdataverse.mbb.mbb_game_predict import predict_margin
 from sportsdataverse.mbb.mbb_ncaa_tournament import _knockout, tournament_field_size
+from sportsdataverse.mbb.mbb_net_formula import NetMethod
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
@@ -304,6 +305,8 @@ def mbb_season_projections(
     seed: int = 0,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
@@ -317,6 +320,8 @@ def mbb_season_projections(
     seed: int = 0,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -329,6 +334,8 @@ def mbb_season_projections(
     seed: int = 0,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The daily ``season_sim`` table: projected W-L, conference standings, title and bid odds.
@@ -350,6 +357,16 @@ def mbb_season_projections(
         ineligible: Team ids barred from the NCAA tournament (no bid; see
             :func:`~sportsdataverse.mbb.mbb_bracketology.mbb_bracketology`). ``None`` (default)
             reads the bundled list.
+        net_method: How the NET estimate (and so the quads) is made. ``"auto"`` (default) uses
+            the early-season blend before December 1 of the season and the NCAA's formula from
+            December 1 on; men's seasons before 2024 and women's before 2021 always use the blend. ``"blend"`` or ``"formula"`` forces one
+            on any date and raises if it cannot run. ``"blend"`` gives the numbers this
+            function returned before the formula existed. The result's ``net_method`` column
+            says which was used. On the day ``"auto"`` switches, ranks move about 15 places on
+            average. See :func:`~sportsdataverse.mbb.mbb_college_season.net_estimate`.
+        net_weight: Your own weight for the formula, in place of the bundled one
+            (:func:`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an
+            official ranking). Refused with ``"blend"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -360,7 +377,8 @@ def mbb_season_projections(
         ``at_large_prob``, ``bid_prob``, ``seed_mean`` (over sims with a
         bid), ``seed_1_prob`` .. ``seed_16_prob``, and the chance to reach each NCAA tournament
         round, ``reach_s16_prob`` .. ``reach_final_prob`` and ``champion_prob`` (each sim's field
-        plays its opening games and the 64-team bracket, seeded on the S-curve).
+        plays its opening games and the 64-team bracket, seeded on the S-curve). The last
+        column, ``net_method``, names the method behind the résumé the simulation starts from.
 
     Example:
         Quick start::
@@ -379,6 +397,13 @@ def mbb_season_projections(
     """
     from sportsdataverse.mbb.mbb_college_season import load_season_inputs, simulate_season
 
-    inp = load_season_inputs(season, as_of_date=as_of_date, league=league, ineligible=ineligible)
+    inp = load_season_inputs(
+        season,
+        as_of_date=as_of_date,
+        league=league,
+        ineligible=ineligible,
+        net_method=net_method,
+        net_weight=net_weight,
+    )
     out = simulate_season(inp.played, inp.remaining, inp.teams, inp.resume, league=league, n_sims=n_sims, seed=seed)
     return out.to_pandas() if return_as_pandas else out

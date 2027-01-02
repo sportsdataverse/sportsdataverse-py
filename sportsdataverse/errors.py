@@ -822,6 +822,31 @@ class RatingsConvergenceWarning(UserWarning):
     """
 
 
+class NetWeightWarning(UserWarning):
+    """Warned when the NET formula runs for a season that has no checked weight of its own.
+
+    The NET formula (:mod:`sportsdataverse.mbb.mbb_net_formula`) has one number that changes from
+    season to season, the weight on the Team Value Index, and each bundled weight was fitted to an
+    official ranking of its season. A season newer than the bundled ones gets the mean of the two
+    most recent earlier weights: the ranking it produces is still far closer to the NET than the
+    blend (about 0.6 ranks of average miss against 0.3 with the season's own weight, on the
+    seasons that can be checked), but it has not been checked against that season's official
+    ranking. The result frame says so too (``net_weight_source`` is ``"carried_forward"``).
+
+    Example:
+        Strict mode for a producer::
+
+            import warnings
+            from sportsdataverse.errors import NetWeightWarning
+
+            warnings.simplefilter("error", NetWeightWarning)
+
+    See Also:
+        * :func:`sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` -- fit the season's weight
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
 class V3PlacementWarning(UserWarning):
     """Warned when an ESPN NBA / WNBA game is built without v3 placement although it was asked for.
 

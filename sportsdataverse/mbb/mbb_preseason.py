@@ -250,6 +250,6 @@ def mbb_preseason_outlook(
     if league not in PRESEASON_RANGE:
         raise ValueError(f"league must be one of {list(PRESEASON_RANGE)}, got {league!r}")
     summer = datetime.date(season - 1, 8, 1)  # before any game of the season, so none counts as played
-    inputs = load_season_inputs(season, as_of_date=summer, league=league, ineligible=())
+    inputs = load_season_inputs(season, as_of_date=summer, league=league, ineligible=(), net_method="blend")
     out = preseason_outlook(inputs, league=league, n_sims=n_sims, seed=seed)
     return out.to_pandas() if return_as_pandas else out

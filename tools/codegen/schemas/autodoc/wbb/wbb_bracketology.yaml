@@ -64,3 +64,6 @@ columns:
 - name: bubble
   type: character
   description: ''
+- name: net_method
+  type: character
+  description: ''

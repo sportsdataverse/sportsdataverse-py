@@ -17,6 +17,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_tournament import _seed_field, tournament_field_size
+from sportsdataverse.mbb.mbb_net_formula import NetMethod
 
 __all__ = [
     "mbb_bracketology",
@@ -179,6 +180,8 @@ def mbb_bracketology(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
@@ -190,6 +193,8 @@ def mbb_bracketology(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -200,6 +205,8 @@ def mbb_bracketology(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The daily ``bracketology`` table: the projected field, seeds and bubble as of a date.
@@ -218,6 +225,16 @@ def mbb_bracketology(
             postseason bans): no at-large bid, and a barred conference champion passes the
             auto-bid to the final's runner-up. ESPN does not flag them. ``None`` (default) reads the bundled list
             (:func:`~sportsdataverse.mbb.mbb_tournament_eligibility.mbb_tournament_ineligible`); ``()`` bars no one.
+        net_method: How the NET estimate (and so the quads) is made. ``"auto"`` (default) uses
+            the early-season blend before December 1 of the season and the NCAA's formula from
+            December 1 on; men's seasons before 2024 and women's before 2021 always use the blend. ``"blend"`` or ``"formula"`` forces one
+            on any date and raises if it cannot run. ``"blend"`` gives the numbers this
+            function returned before the formula existed. The result's ``net_method`` column
+            says which was used. On the day ``"auto"`` switches, ranks move about 15 places on
+            average. See :func:`~sportsdataverse.mbb.mbb_college_season.net_estimate`.
+        net_weight: Your own weight for the formula, in place of the bundled one
+            (:func:`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an
+            official ranking). Refused with ``"blend"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -225,7 +242,8 @@ def mbb_bracketology(
         RPI ranks, WAB and Quad-1 record, ``resume_score``, ``auto_bid`` /
         ``conf_champion``, ``at_large_rank``, ``bid``, ``projected_seed``,
         ``at_large_prob`` and the ``bubble`` label (``last_four_byes``, ``last_four_in``,
-        ``first_four_out``, ``next_four_out``).
+        ``first_four_out``, ``next_four_out``). The last column, ``net_method``, names the
+        method behind the NET ranks and quads (``"blend"`` or ``"formula"``).
 
     Example:
         Quick start::
@@ -233,6 +251,7 @@ def mbb_bracketology(
             import datetime
             from sportsdataverse.mbb import mbb_bracketology
             field = mbb_bracketology(2024, as_of_date=datetime.date(2024, 3, 18))
+            old = mbb_bracketology(2024, as_of_date=datetime.date(2024, 3, 18), net_method="blend")  # as before
 
         Pipeline next step (one line)::
 
@@ -244,6 +263,13 @@ def mbb_bracketology(
     """
     from sportsdataverse.mbb.mbb_college_season import load_season_inputs, season_bracketology
 
-    inp = load_season_inputs(season, as_of_date=as_of_date, league=league, ineligible=ineligible)
+    inp = load_season_inputs(
+        season,
+        as_of_date=as_of_date,
+        league=league,
+        ineligible=ineligible,
+        net_method=net_method,
+        net_weight=net_weight,
+    )
     out = season_bracketology(inp.resume, inp.auto_bids, league=league)
     return out.to_pandas() if return_as_pandas else out

@@ -50,8 +50,12 @@ def _load(league: str, first: int) -> dict[int, tuple[SeasonInputs, pl.DataFrame
         now = (normalize_college_schedule(load_schedule([season])), load_box([season]))
         if before is not None:
             summer = datetime.date(season - 1, 8, 1)
-            pre = season_inputs(*now, as_of_date=summer, league=league, ineligible=(), prior_season=before)
-            final = season_inputs(*now, league=league, ineligible=()).resume.select("team_id", final="adj_em")
+            pre = season_inputs(
+                *now, as_of_date=summer, league=league, ineligible=(), prior_season=before, net_method="blend"
+            )
+            final = season_inputs(*now, league=league, ineligible=(), net_method="blend").resume.select(
+                "team_id", final="adj_em"
+            )
             scored = pre.remaining.filter(pl.col("completed").fill_null(False) & pl.col("home_score").is_not_null())
             truth = pre.resume.select("season", "team_id", prior="adj_em").join(final, on="team_id", how="left")
             out[season] = (pre, truth.join(_wins(scored), on="team_id", how="left").drop_nulls())

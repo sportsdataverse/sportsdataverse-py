@@ -178,7 +178,7 @@ wbb_situational_team_games(2026).filter(split="clutch").head()
 
 ### wbb_strength_of_schedule {#wbb_strength_of_schedule}
 
-`wbb_strength_of_schedule(seasons: 'list[int]', *, as_of_date: 'datetime.date | None' = None, ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`wbb_strength_of_schedule(seasons: 'list[int]', *, as_of_date: 'datetime.date | None' = None, ineligible: 'Iterable[str] | None' = None, net_method: 'NetMethod' = 'auto', net_weight: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate.
 
@@ -191,11 +191,13 @@ Delegates to `sportsdataverse.mbb.mbb_strength_of_schedule.mbb_strength_of_sched
 | `seasons` | `list[int]` |  | Seasons to compute (e.g. `[2024]`). |
 | `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game. |
 | `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (sets `eligible`); `None` (default) reads the bundled list for each season. |
+| `net_method` | `NetMethod` | `'auto'` | How the NET estimate (and so the quads) is made. `"auto"` (default) uses the early-season blend before December 1 of the season and the NCAA's formula from December 1 on; women's seasons before 2021 always use the blend. `"blend"` or `"formula"` forces one on any date and raises if it cannot run. `"blend"` gives the numbers this function returned before the formula existed. The result's `net_method` column says which was used. On the day `"auto"` switches, ranks move about 15 places on average. See `~sportsdataverse.mbb.mbb_college_season.net_estimate`. |
+| `net_weight` | `float \| None` | `None` | Your own weight for the formula, in place of the bundled one (`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an official ranking); one season at a time. Refused with `"blend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per Division I (season, team_id) -- see the mbb core for the full contract.
+One row per Division I (season, team_id) -- see the mbb core for the full contract. The last three columns, `net_method`, `net_weight` and `net_weight_source`, say how the NET estimate was made.
 
 | col_name | type | description |
 |---|---|---|
@@ -231,7 +233,7 @@ One row per Division I (season, team_id) -- see the mbb core for the full contra
 | `rpi_owp` | Float64 | Opponents' winning percentage: each opponent's unweighted Division I record without its games against this team, averaged over this team's games. |
 | `rpi_oowp` | Float64 | Opponents' opponents' winning percentage: the opponents' rpi_owp averaged over this team's games. |
 | `rpi` | Float64 | NCAA Rating Percentage Index: 0.25 * rpi_wp + 0.50 * rpi_owp + 0.25 * rpi_oowp. |
-| `net_estimate` | Float64 | NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET's efficiency and results halves; weights fitted to the men's 2024 NET). Both are rated without the preseason prior, as the real NET has none (a team with no box score yet keeps its prior rating, which also enters the season z-scores), so with a prior they differ from the adj_em / wab columns. Higher is better. |
+| `net_estimate` | Float64 | NET score, standardized within the season; higher is better. With net_method formula (the default from December 1 of a checked season): z(E + w * V), the NCAA formula as recovered from its published rankings, where E is a ridge fit of game net efficiency, V a penalized logistic fit of wins and losses, and w the season's weight (net_weight). With net_method blend (earlier in a season, or by request): 0.8 * z(AdjEM) + 0.2 * z(WAB), both rated without the preseason prior, as the real NET has none (a team with no box score yet keeps its prior rating). |
 | `adj_em_rank` | Float64 | Rank of adj_em within the season among Division I teams: 1 is best, average ties. |
 | `adj_em_pct` | Float64 | Percentile of adj_em within the season: 100 * (n + 1 - rank) / (n + 1). |
 | `adj_em_n` | Int64 | Sample size of adj_em: the games behind the ratings. |
@@ -247,12 +249,16 @@ One row per Division I (season, team_id) -- see the mbb core for the full contra
 | `net_estimate_rank` | Float64 | Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams: 1 is best, average ties. |
 | `net_estimate_pct` | Float64 | Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1). |
 | `net_estimate_n` | Int64 | Sample size of net_estimate: the team's Division I games. |
+| `net_method` | String | How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021). |
+| `net_weight` | Float64 | The weight w on the results part in E + w * V when net_method is formula: the caller's net_weight when one was passed, else the one bundled per league and season, else the mean of the two latest bundled seasons for a later one. Null when net_method is blend. |
+| `net_weight_source` | String | Where net_weight came from: explicit (the net_weight argument), bundled (fitted to that season's official rankings) or carried_forward (a season newer than the bundled ones). Null when net_method is blend. |
 
 **Example**
 
 ```python
 from sportsdataverse.wbb import wbb_strength_of_schedule
 wbb_strength_of_schedule([2024]).sort("rpi_rank").head(20)
+wbb_strength_of_schedule([2024], net_method="blend")  # the numbers from before the formula
 ```
 
 ### wbb_team_game_four_factors {#wbb_team_game_four_factors}

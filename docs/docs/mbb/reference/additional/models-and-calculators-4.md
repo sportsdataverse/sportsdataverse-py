@@ -1,10 +1,60 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: transfer_cohort–win_prob"
-sidebar_label: "Models and calculators: transfer_cohort–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: spearman_corr–win_prob"
+sidebar_label: "Models and calculators: spearman_corr–win_prob"
 sidebar_position: 17
-description: "Men's college basketball — additional Python functions — Models and calculators: transfer_cohort–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: spearman_corr–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: transfer_cohort–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: spearman_corr–win_prob
+
+### spearman_corr {#spearman_corr}
+
+`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
+
+Spearman rank correlation between two arrays.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `ndarray` |  | First array of values. |
+| `b` | `ndarray` |  | Second array of values (same length as `a`). |
+
+**Returns**
+
+The Spearman rank correlation coefficient.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse._common.metrics import spearman_corr
+spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
+```
+
+### talent_split_mse {#talent_split_mse}
+
+`talent_split_mse(scored: 'pl.DataFrame', *, k: 'float', seed: 'int' = 0) -> 'float'`
+
+Weighted MSE of the k-regressed first half predicting the raw second half.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `scored` | `DataFrame` |  | `mbb_shot_quality` output. |
+| `k` | `float` |  | Shrinkage pseudo-shots to evaluate. |
+| `seed` | `int` | `0` | Split seed. |
+
+**Returns**
+
+`sum(n_h2 * (oe_h1 * n_h1/(n_h1+k) - oe_h2)^2) / sum(n_h2)`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
+talent_split_mse(scored, k=200.0)
+```
 
 ### transfer_cohort {#transfer_cohort}
 

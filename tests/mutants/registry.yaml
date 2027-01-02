@@ -9960,8 +9960,8 @@
   group: bb-preseason-prior
   finding: BB-preseason-prior
   file: sportsdataverse/mbb/mbb_college_season.py
-  snippet: 'prior=p, prior_weight=PRESEASON_PRIOR[league].weight)'
-  mutant: 'prior=p, prior_weight=0.0)'
+  snippet: 'prior=prior, prior_weight=PRESEASON_PRIOR[league].weight)'
+  mutant: 'prior=prior, prior_weight=0.0)'
   test: tests/mbb/test_mbb_college_season.py::test_preseason_prior_improves_early_season_log_loss
   expected: kill
   note: With no pseudo-games of prior the as-of AdjEM is one game's noise again; the weeks 0-6 log loss gate fails.
@@ -9970,8 +9970,8 @@
   group: bb-preseason-prior
   finding: BB-preseason-prior
   file: sportsdataverse/mbb/mbb_college_season.py
-  snippet: 'for p in (prior, None)'
-  mutant: 'for p in (prior, prior)'
+  snippet: 'blend_ratings=lambda: (ratings, rate(None)),'
+  mutant: 'blend_ratings=lambda: (ratings, ratings),'
   test: tests/mbb/test_mbb_college_season.py::test_2025_rpi_and_net_estimate_out_of_sample
   expected: kill
   note: The NET estimate rated with the preseason prior agrees with the real 2025 NET at 0.99394 (men), under the 0.9961 floor.
@@ -9980,11 +9980,203 @@
   group: bb-preseason-prior
   finding: BB-preseason-prior
   file: sportsdataverse/mbb/mbb_college_season.py
-  snippet: 'net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=["season", "team_id"], how="anti")])'
+  snippet: 'net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=keys, how="anti")])'
   mutant: 'net_ratings = net_ratings'
   test: tests/mbb/test_mbb_college_season.py::test_net_estimate_keeps_the_prior_for_a_team_without_a_box_score
   expected: kill
   note: Without the fallback the four unboxed men's teams fall out of the NET join, so their SoS, WAB and NET go null.
+
+# The NET formula and the in-season switch (tests/mbb/test_mbb_net_formula.py).
+
+- id: bb-net-formula-ridge-two-rows
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "NET_FORMULA_RIDGE = 1.0"
+  mutant: "NET_FORMULA_RIDGE = 0.5"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "Penalty 1 belongs to one row a game. Halved (the two-rows-a-game reading), the men's 2024 Selection Sunday ranking falls under its floor of 201 exact ranks."
+
+- id: bb-net-formula-value-two-rows
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "lam = NET_FORMULA_VALUE_PENALTY * 2.0 * len(i) / n"
+  mutant: "lam = NET_FORMULA_VALUE_PENALTY * 1.0 * len(i) / n"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "The results part's penalty scales with games per team (two team-games a game); with one it is half as strong and the ranking misses its floors."
+
+- id: bb-net-formula-value-penalty
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "NET_FORMULA_VALUE_PENALTY = 0.0105"
+  mutant: "NET_FORMULA_VALUE_PENALTY = 0.021"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "Twice the recovered penalty on the results part."
+
+- id: bb-net-formula-ft-weight
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "    w = COLLEGE_FT_POSSESSION_WEIGHT\n"
+  mutant: "    w = 0.44\n"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "The NET counts 0.475 possessions a free throw attempt; the NBA's 0.44 moves enough teams to miss the floors."
+
+- id: bb-net-formula-weight-of-another-season
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "(\"mens\", 2024): 2.01,"
+  mutant: "(\"mens\", 2024): 2.47,"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "Each season has its own weight on the results part: 2026's on 2024 fails the 2024 floors."
+
+- id: bb-net-formula-weight-of-another-season-women
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "(\"womens\", 2024): 0.58,"
+  mutant: "(\"womens\", 2024): 1.27,"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "The women's weights are far from the men's and from each other."
+
+- id: bb-net-formula-site-corrections-off
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "site = net_site_corrections().select(\"game_id\", \"site\") if site_corrections else None"
+  mutant: "site = None"
+  test: tests/mbb/test_mbb_net_formula.py::test_auto_reproduces_the_daily_net_in_season
+  expected: kill
+  note: "Without the 61 games the NCAA places elsewhere, 2027-01-01 has 204 exact ranks, under the floor of 242."
+
+- id: bb-net-formula-site-swap-side
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "swap = pl.col(\"site\") == \"away\""
+  mutant: "swap = pl.col(\"site\") == \"home\""
+  test: tests/mbb/test_mbb_net_formula.py::test_auto_reproduces_the_daily_net_in_season
+  expected: kill
+  note: "A correction to `away` means ESPN's away team is the home team; swapping on `home` instead reverses the good rows."
+
+- id: bb-net-formula-own-possessions
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "pl.col(\"away_pts\") / pl.col(\"away_poss\")"
+  mutant: "pl.col(\"away_pts\") / pl.col(\"home_poss\")"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "Each team's points are divided by its own possessions, not the opponent's."
+
+- id: bb-net-formula-value-venue-penalty
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "pen = np.r_[np.full(n, lam), lam / 2.0]"
+  mutant: "pen = np.r_[np.full(n, lam), lam * 200.0]"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "A heavily shrunk home term in the results part moves road-heavy teams past the floors. (The efficiency part's venue penalty is not identified by any ranking: twenty times larger changes no rank that matters, so it has no row.)"
+
+- id: bb-net-formula-no-venue
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "pl.when(pl.col(\"neutral_site\")).then(0.0).otherwise(1.0).alias(\"venue\")"
+  mutant: "pl.lit(0.0).alias(\"venue\")"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_reproduces_the_season_end_net
+  expected: kill
+  note: "Both parts carry a home-court term."
+
+- id: bb-net-auto-switch-date
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "NET_AUTO_SWITCH = (12, 1)"
+  mutant: "NET_AUTO_SWITCH = (11, 1)"
+  test: tests/mbb/test_mbb_net_formula.py::test_auto_changes_method_once_and_never_returns
+  expected: kill
+  note: "The switch is December 1; a month earlier the day-by-day walk changes method on the wrong day."
+
+- id: bb-net-auto-min-games
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "NET_AUTO_MIN_GAMES = 4.0"
+  mutant: "NET_AUTO_MIN_GAMES = 12.0"
+  test: tests/mbb/test_mbb_net_formula.py::test_the_tables_switch_on_december_1
+  expected: kill
+  note: "Teams average about seven Division I games on December 1; a bar of twelve would keep the blend for weeks."
+
+- id: bb-net-auto-first-season
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_net_formula.py
+  snippet: "if season < NET_FORMULA_FIRST_SEASON[league]:"
+  mutant: "if False:"
+  test: tests/mbb/test_mbb_net_formula.py::test_auto_rule
+  expected: kill
+  note: "A season before the first checked one stays on the blend under auto."
+
+- id: bb-net-auto-always-blend
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: "            else net_auto_method(s, day, league=league, games_per_team=2.0 * n_games[s] / n_teams[s])"
+  mutant: "            else \"blend\""
+  test: tests/mbb/test_mbb_net_formula.py::test_auto_reproduces_the_daily_net_in_season
+  expected: kill
+  note: "The default must reach the formula in season: as the blend the 2027-01-01 ranking misses by five places on average."
+
+- id: bb-net-explicit-method-ignored
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: "        if method != \"auto\":\n            chosen[s] = method"
+  mutant: "        if False:\n            chosen[s] = method"
+  test: tests/mbb/test_mbb_net_formula.py::test_the_tables_switch_on_december_1
+  expected: kill
+  note: "An explicit method is honored on every date; without this the caller gets auto's choice."
+
+- id: bb-net-weight-without-formula
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: "    if method != \"formula\":\n        raise ValueError("
+  mutant: "    if False:\n        raise ValueError("
+  test: tests/mbb/test_mbb_net_formula.py::test_bad_options_fail_before_any_work
+  expected: kill
+  note: "A weight passed with auto or blend would be ignored silently."
+
+- id: bb-net-formula-not-standardized
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: ".with_columns(_z(\"_raw\").cast(pl.Float64).alias(\"net_estimate\"), pl.lit(\"formula\").alias(\"net_method\"))"
+  mutant: ".with_columns(pl.col(\"_raw\").cast(pl.Float64).alias(\"net_estimate\"), pl.lit(\"formula\").alias(\"net_method\"))"
+  test: tests/mbb/test_mbb_net_formula.py::test_formula_output_is_standardized_ordered_and_null_without_a_result
+  expected: kill
+  note: "net_estimate is a z-score under both methods, so downstream cut-offs keep their scale across the switch."
+
+- id: bb-net-blend-weights-golden
+  group: bb-net-formula
+  finding: BB-net-formula
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: "NET_ESTIMATE_WEIGHTS = {\"adj_em\": 0.8, \"wab\": 0.2}"
+  mutant: "NET_ESTIMATE_WEIGHTS = {\"adj_em\": 0.79, \"wab\": 0.21}"
+  test: tests/mbb/test_mbb_net_formula.py::test_blend_is_the_estimate_from_before_the_formula
+  expected: kill
+  note: "The blend is pinned to the tables from before the formula, to 1e-9: a hundredth on a weight fails."
 
 - id: bb-prior-college-new-team
   group: bb-preseason-prior

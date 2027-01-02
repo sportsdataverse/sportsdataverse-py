@@ -136,3 +136,6 @@ columns:
 - name: n_sims
   type: integer
   description: ''
+- name: net_method
+  type: character
+  description: ''

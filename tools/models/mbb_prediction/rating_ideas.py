@@ -535,7 +535,10 @@ def net_agreement(cache: Path) -> dict[str, object]:
     engine = importlib.import_module("sportsdataverse.mbb.mbb_team_ratings")
     shipped = engine.raw_game_efficiency
     frozen = json.loads(FROZEN.read_text())
-    gates = {"mbb": {2024: 0.994, 2025: 0.9961}, "wbb": {2024: 0.995, 2025: 0.9935}}
+    # The women's 2025 floor was 0.9935 until 2027-01-02, when five team ids in the women's 2025 oracle were
+    # corrected (tests/fixtures/bb_college_season/README.md): every women's 2025 agreement rose by 0.0035, the
+    # floor with it, and the verdict did not move (idea A 0.99253 against 0.9935 before, 0.99604 against 0.9970 now).
+    gates = {"mbb": {2024: 0.994, 2025: 0.9961}, "wbb": {2024: 0.995, 2025: 0.9970}}
     out: dict[str, object] = {}
     for lg in LEAGUES:
         threes = pl.concat(
@@ -565,7 +568,9 @@ def net_agreement(cache: Path) -> dict[str, object]:
             for name, fn in (("today", shipped), ("idea_a", changed)):
                 setattr(engine, "raw_game_efficiency", fn)
                 try:
-                    r = season_inputs(sched, box, league=LEAGUES[lg], ineligible=None, prior_season=prior).resume
+                    r = season_inputs(
+                        sched, box, league=LEAGUES[lg], ineligible=None, prior_season=prior, net_method="blend"
+                    ).resume
                 finally:
                     setattr(engine, "raw_game_efficiency", shipped)
                 r = r.join(real, on="team_id")

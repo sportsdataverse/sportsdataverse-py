@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split"
-sidebar_label: "Models and calculators: mbb_draft–talent_split"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–slow_regression"
+sidebar_label: "Models and calculators: mbb_draft–slow_regression"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_draft–slow_regression — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–talent_split
+# Men's college basketball — additional Python functions — Models and calculators: mbb_draft–slow_regression
 
 ### mbb_draft_projection {#mbb_draft_projection}
 
@@ -334,7 +334,7 @@ proj.sort("exp_box_bpm", descending=True).head(15)
 
 ### mbb_season_projections {#mbb_season_projections}
 
-`mbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, net_method: 'NetMethod' = 'auto', net_weight: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The daily `season_sim` table: projected W-L, conference standings, title and bid odds.
 
@@ -355,11 +355,13 @@ season, the regular-season conference titles, every unfinished conference tourna
 | `seed` | `int` | `0` | RNG seed. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
 | `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (no bid; see `~sportsdataverse.mbb.mbb_bracketology.mbb_bracketology`). `None` (default) reads the bundled list. |
+| `net_method` | `NetMethod` | `'auto'` | How the NET estimate (and so the quads) is made. `"auto"` (default) uses the early-season blend before December 1 of the season and the NCAA's formula from December 1 on; men's seasons before 2024 and women's before 2021 always use the blend. `"blend"` or `"formula"` forces one on any date and raises if it cannot run. `"blend"` gives the numbers this function returned before the formula existed. The result's `net_method` column says which was used. On the day `"auto"` switches, ranks move about 15 places on average. See `~sportsdataverse.mbb.mbb_college_season.net_estimate`. |
+| `net_weight` | `float \| None` | `None` | Your own weight for the formula, in place of the bundled one (`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an official ranking). Refused with `"blend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays its opening games and the 64-team bracket, seeded on the S-curve).
+One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays its opening games and the 64-team bracket, seeded on the S-curve). The last column, `net_method`, names the method behind the résumé the simulation starts from.
 
 | col_name | type | description |
 |---|---|---|
@@ -408,6 +410,7 @@ One row per Division I team: current and projected overall and conference W-L, t
 | `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
 | `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the opening games, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
 | `n_sims` | Int64 | Simulated seasons. |
+| `net_method` | String | How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021). |
 
 **Example**
 
@@ -1241,54 +1244,4 @@ from sportsdataverse.mbb.mbb_rapm import slow_regression, calculate_rapm
 x = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
 solver = slow_regression(x, 1.0, ctx)  # ctx["num_players"] == 2
 rapm = calculate_rapm(solver, [1.0, 2.0, 3.0])
-```
-
-### spearman_corr {#spearman_corr}
-
-`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Spearman rank correlation between two arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First array of values. |
-| `b` | `ndarray` |  | Second array of values (same length as `a`). |
-
-**Returns**
-
-The Spearman rank correlation coefficient.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse._common.metrics import spearman_corr
-spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
-```
-
-### talent_split_mse {#talent_split_mse}
-
-`talent_split_mse(scored: 'pl.DataFrame', *, k: 'float', seed: 'int' = 0) -> 'float'`
-
-Weighted MSE of the k-regressed first half predicting the raw second half.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `scored` | `DataFrame` |  | `mbb_shot_quality` output. |
-| `k` | `float` |  | Shrinkage pseudo-shots to evaluate. |
-| `seed` | `int` | `0` | Split seed. |
-
-**Returns**
-
-`sum(n_h2 * (oe_h1 * n_h1/(n_h1+k) - oe_h2)^2) / sum(n_h2)`.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_shooter_talent import talent_split_mse
-talent_split_mse(scored, k=200.0)
 ```

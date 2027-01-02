@@ -414,7 +414,9 @@ def net(_: Path) -> dict[str, object]:
                 ("fixed", edge_set(lg, measured[lg]["constant"])),
             ):
                 with change:
-                    r = season_inputs(sched, box, league=league, ineligible=None, prior_season=prior).resume
+                    r = season_inputs(
+                        sched, box, league=league, ineligible=None, prior_season=prior, net_method="blend"
+                    ).resume
                 r = r.join(real, on="team_id", how="inner", validate="1:1")
                 found[name] = round(pc.spearman_corr(r["net_estimate_rank"].to_numpy(), r["net_rank"].to_numpy()), 5)
             years[str(year)] = found
