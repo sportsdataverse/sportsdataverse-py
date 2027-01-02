@@ -1,0 +1,349 @@
+<!doctype html><html lang=en dir=ltr class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-guides/models/basketball-live-win-probability" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>Basketball live win probability | sdv-py</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true name=twitter:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true property=og:url content=https://py.sportsdataverse.org/docs/guides/models/basketball-live-win-probability /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true property=og:type content=website /><meta data-rh=true property=og:site_name content="sdv-py | SportsDataverse"/><meta data-rh=true property=og:image:width content=1080 /><meta data-rh=true property=og:image:height content=540 /><meta data-rh=true property=og:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=twitter:site content=@sportsdataverse /><meta data-rh=true name=twitter:creator content=@saiemgilani /><meta data-rh=true name=twitter:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=docusaurus_version content=current /><meta data-rh=true name=docusaurus_tag content=docs-default-current /><meta data-rh=true name=docsearch:version content=current /><meta data-rh=true name=docsearch:docusaurus_tag content=docs-default-current /><meta data-rh=true property=og:title content="Basketball live win probability | sdv-py"/><meta data-rh=true name=description content="Live win probability for the NBA, WNBA and college basketball: what goes in, how it did on a held-out season, and its limits."/><meta data-rh=true property=og:description content="Live win probability for the NBA, WNBA and college basketball: what goes in, how it did on a held-out season, and its limits."/><link data-rh=true rel=icon href=/img/favicon.ico /><link data-rh=true rel=canonical href=https://py.sportsdataverse.org/docs/guides/models/basketball-live-win-probability /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/guides/models/basketball-live-win-probability hreflang=en /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/guides/models/basketball-live-win-probability hreflang=x-default /><script data-rh=true type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/guides","name":"Guides","position":1},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/guides/models/","name":"Model write-ups","position":2},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/guides/models/basketball-live-win-probability","name":"Basketball live win probability","position":3}]}</script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}},plausible.init()</script><link rel=preload href=/fonts/inter-latin-wght-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=preload href=/fonts/barlow-condensed-latin-700-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=apple-touch-icon sizes=180x180 href=/img/favicon/apple-touch-icon-180x180.png><script src=https://plausible.io/js/pa-weWpHgIcVfaVUEgwwTBHX.js async></script><link rel=stylesheet href=/assets/css/styles.b50f5433.css /><script src=/assets/js/runtime~main.df6ca199.js defer></script><script src=/assets/js/main.f6ca8560.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-a54")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><link rel=preload as=image href=/img/logo.png /><div role=region aria-label="Skip to main content"><a class=skipToContent_fXgn href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top navbarHideable_m1mJ navbar--dark"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/><div class=navbar__logo><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/></div><b class="navbar__title text--truncate">sdv-py</b></a><a aria-current=page class="navbar__item navbar__link navbar__link--active" href=/docs/intro>Docs</a><a class="navbar__item navbar__link" href=/CHANGELOG>Changelog</a><div class="navbar__item dropdown dropdown--hoverable"><a href=# aria-haspopup=true aria-expanded=false role=button class="navbar__link sdv-packages-dropdown">SDV</a><ul class=dropdown__menu><li><a href=https://sportsdataverse.org target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">SportsDataverse<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportsdataverse.org/cheatsheets/sportsdataverse-py.pdf target=_self rel="noopener noreferrer" class=dropdown__link>Cheat Sheet (PDF)<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">Python Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-py<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportypy.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportypy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://collegebaseball.readthedocs.io/en/latest/index.html target=_self rel="noopener noreferrer" class=dropdown__link>collegebaseball<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslpy target=_self rel="noopener noreferrer" class=dropdown__link>nwslpy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">R Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-R<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbfastR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbfastR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://hoopR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>hoopR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://wehoop.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>wehoop<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://fastRhockey.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>fastRhockey<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://baseballr.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>baseballr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportyR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportyR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://abhiamishra.github.io/ggshakeR/ target=_self rel="noopener noreferrer" class=dropdown__link>ggshakeR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/Dato-Futbol/soccerAnimate target=_self rel="noopener noreferrer" class=dropdown__link>soccerAnimate<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://oddsapiR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>oddsapiR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://camdenk.github.io/mlbplotR/ target=_self rel="noopener noreferrer" class=dropdown__link>mlbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfb4th.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfb4th<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbseedR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbseedR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/sportsdataverse/softballR/ target=_self rel="noopener noreferrer" class=dropdown__link>softballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslR/ target=_self rel="noopener noreferrer" class=dropdown__link>nwslR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://usfootballR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>usfootballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://recruitR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>recruitR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://puntalytics.github.io/puntr/ target=_self rel="noopener noreferrer" class=dropdown__link>puntr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://jaseziv.github.io/chessR/ target=_self rel="noopener noreferrer" class=dropdown__link>chessR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">Node.js Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse.js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://plot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot-js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nntrn/nfl-nerd/ target=_self rel="noopener noreferrer" class=dropdown__link>nfl-nerd<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a class=navbar__link aria-haspopup=true aria-expanded=false role=button href=/docs/guides/models/basketball-live-win-probability>main (latest)</a><ul class=dropdown__menu><li><a aria-current=page class="dropdown__link dropdown__link--active" href=/docs/guides/models/basketball-live-win-probability>main (latest)</a><li><a class=dropdown__link href=/docs/0.2.0/intro>0.2.0</a><li><a class=dropdown__link href=/docs/0.0.75/intro>0.0.75</a><li><a class=dropdown__link href=/docs/0.0.74/intro>0.0.74</a></ul></div><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><a href=https://github.com/sportsdataverse/sportsdataverse-py/ target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div><div class=navbarSearchContainer_Bca1><div class="navbar__search searchBarContainer_NW3z" dir=ltr><svg aria-hidden=true class=searchIcon_T3tP focusable=false viewBox="0 0 16 16"><path fill=currentColor d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"/></svg><input placeholder=Search aria-label=Search class="navbar__search-input searchInput_YFbd" value="" /><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class=docsWrapper_hBAB><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type=button></button><div class=docRoot_UBD9><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class=sidebarViewport_aRkj><div class="sidebar_njMd sidebarWithHideableNavbar_wUlq"><a tabindex=-1 class=sidebarLogo_isFc href=/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/><b>sdv-py</b></a><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/intro><span class=linkLabel_WmDU>Getting Started</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/ecosystem><span class=linkLabel_WmDU>Ecosystem & philosophy</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/quality-of-life><span class=linkLabel_WmDU>Quality-of-life</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" href=/docs/guides><span class=categoryLinkLabel_W154>Guides</span></a><button aria-label="Collapse sidebar category 'Guides'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/install-and-cli><span class=linkLabel_WmDU>Install & CLI</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/migration-0-2-0><span class=linkLabel_WmDU>Migrating to 0.2.0</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/ids-and-joins><span class=linkLabel_WmDU>IDs and joins</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/recipes><span class=linkLabel_WmDU>How-to recipes</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/modeling><span class=linkLabel_WmDU>Modeling guide</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex=0 href=/docs/guides/models/><span class=categoryLinkLabel_W154>Model write-ups</span></a><button aria-label="Collapse sidebar category 'Model write-ups'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link menu__link--active" aria-current=page tabindex=0 href=/docs/guides/models/basketball-live-win-probability><span class=linkLabel_WmDU>Basketball live win probability</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/possession-value><span class=linkLabel_WmDU>Possession value</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/current-player-impact><span class=linkLabel_WmDU>Current player impact</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/mlb-player-value><span class=linkLabel_WmDU>MLB player value</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/pwhl-live-win-probability><span class=linkLabel_WmDU>PWHL live win probability</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/nba-shot-making><span class=linkLabel_WmDU>NBA shot making</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/nba-chance-of-playing><span class=linkLabel_WmDU>NBA chance of playing</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/college-blended-rating><span class=linkLabel_WmDU>College player rating</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/models/minor-league-hockey-xg><span class=linkLabel_WmDU>Minor-league hockey xG</span></a></ul><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/guides/troubleshooting><span class=linkLabel_WmDU>Troubleshooting & FAQ</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/guides/families/hockeytech><span class=categoryLinkLabel_W154>Family overviews</span></a></div></ul><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/category/tutorials><span class=categoryLinkLabel_W154>Tutorials</span></a><button aria-label="Expand sidebar category 'Tutorials'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/football><span class=categoryLinkLabel_W154>Football</span></a><button aria-label="Expand sidebar category 'Football'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/basketball><span class=categoryLinkLabel_W154>Basketball</span></a><button aria-label="Expand sidebar category 'Basketball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/hockey><span class=categoryLinkLabel_W154>Hockey</span></a><button aria-label="Expand sidebar category 'Hockey'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/baseball><span class=categoryLinkLabel_W154>Baseball</span></a><button aria-label="Expand sidebar category 'Baseball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/soccer><span class=categoryLinkLabel_W154>Soccer</span></a><button aria-label="Expand sidebar category 'Soccer'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/other><span class=categoryLinkLabel_W154>More sports & sources</span></a><button aria-label="Expand sidebar category 'More sports & sources'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/architecture-and-reference><span class=categoryLinkLabel_W154>Architecture & reference</span></a><button aria-label="Expand sidebar category 'Architecture & reference'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div></ul></nav><button type=button title="Collapse sidebar" aria-label="Collapse sidebar" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width=20 height=20 aria-hidden=true class=collapseSidebarButtonIcon_kv0_><g fill=#7a7a7a><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"/><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"/></g></svg></button></div></div></aside><main class=docMainContainer_TBSr><div class="container padding-top--md padding-bottom--lg"><div class=row><div class="col docItemCol_VOVn"><div class=docItemContainer_Djhp><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label=Breadcrumbs><ul class=breadcrumbs><li class=breadcrumbs__item><a aria-label="Home page" class=breadcrumbs__link href=/><svg viewBox="0 0 24 24" class=breadcrumbHomeIcon_YNFT><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill=currentColor /></svg></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/guides><span>Guides</span></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/guides/models/><span>Model write-ups</span></a><li class="breadcrumbs__item breadcrumbs__item--active"><span class=breadcrumbs__link>Basketball live win probability</span></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type=button class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Basketball live win probability</h1></header>
+<p>After every play, how likely is the home team to win? Four models answer that, one each for the NBA, the WNBA, and men's
+and women's college basketball. The NBA's is a short formula. The other three are gradient-boosted trees of one design.</p>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=use-it>Use it<a href=#use-it class=hash-link aria-label="Direct link to Use it" title="Direct link to Use it" translate=no>​</a></h2>
+<p>Give it one game's plays and the home team's chance before the game:</p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> polars </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> pl</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">nba </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> load_nba_pbp</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> nba_in_game_win_prob</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ot_adjusted_seconds</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> win_prob_from_margin</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain" style=display:inline-block></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">plays </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> load_nba_pbp</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">game </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> plays</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token builtin">filter</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"game_id"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"> </span><span class="token operator" style=color:#4d5b74>==</span><span class="token plain"> plays</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"game_id"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">game </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> ot_adjusted_seconds</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">game</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">         </span><span class="token comment" style=color:#4d5b74;font-style:italic># in overtime, count down the overtime clock</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">pregame </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> win_prob_from_margin</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>4.5</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">      </span><span class="token comment" style=color:#4d5b74;font-style:italic># say the home team is favored by 4.5 points: 0.62</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">wp </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> nba_in_game_win_prob</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">game</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> pregame</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>print</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">wp</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">select</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"sec_left"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"score_diff"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"home_win_prob"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">tail</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<p><code>wnba_in_game_win_prob</code>, <code>mbb_in_game_win_prob</code> and <code>wbb_in_game_win_prob</code> work the same way. Without
+<code>ot_adjusted_seconds</code>, every overtime play counts as no time left. Some games have two halves, not four quarters: all men's
+college games, women's college games before 2015-16 and WNBA games before 2006. Call it with <code>regulation_periods=2</code> for
+those, or let <code>game_regulation_periods("wbb", season=2015)</code> say which it is. Everything the
+models need comes with <code>pip install sportsdataverse</code>.</p>
+<p><code>score_win_prob(game, league="nba")</code> does it in one step, for any of the four leagues. It takes the pregame chance from
+the game's betting line where there is one and handles overtime. It sets the last play to the result when the plays carry
+their end-of-game row ("End Game" or "End Period" in <code>type_text</code>). Without that row the last play keeps the model's number.</p>
+<p><code>build_wnba_season_wp</code>, <code>build_mbb_season_wp</code> and <code>build_wbb_season_wp</code> score a whole season and work out the pregame
+number themselves. The WNBA one counts every overtime play as no time left. For a college season
+that number blends in a preseason projection. <code>pregame="weekly"</code> uses this season's games alone, as the builders did
+through 0.2, and is far too sure of itself in the first weeks. Women's seasons through 2008 use it either way,
+and women's 2009 has no season before it to project from.
+The college team rating rows below are for <code>pregame="weekly"</code>. The projection isn't scored on this page.</p>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=what-goes-in>What goes in<a href=#what-goes-in class=hash-link aria-label="Direct link to What goes in" title="Direct link to What goes in" translate=no>​</a></h2>
+<p><strong>NBA:</strong> the margin, the time left and the pregame chance. The formula has five fitted numbers. The lead counts for more as
+the clock runs down, and the pregame chance for less. A bigger home lead never lowers the home team's chance.</p>
+<p><strong>The other three:</strong> those, the margin against the square root of the time left, and a possession mark. All but the time
+left can push only one way, so a bigger home lead never lowers the home team's chance there either. The college models
+work out who has the ball after each play. The WNBA model only reads whether the play belongs to the home team, so right
+after a home basket it still says home. The NBA formula doesn't use possession.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>League<th>Fitted on<th>Held out<tbody><tr><td>NBA<td>2013 to 2023 and 2025 (7,136,402 plays, each game counted once)<td>2026<tr><td>WNBA<td>2021 to 2024 (377,343 plays)<td>2025<tr><td>Men's college<td>2022, 2023, 2025 (5,370,793 plays)<td>2026<tr><td>Women's college<td>2022, 2023, 2025 (5,069,311 plays)<td>2026</table>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=how-it-did>How it did<a href=#how-it-did class=hash-link aria-label="Direct link to How it did" title="Direct link to How it did" translate=no>​</a></h2>
+<p>The plays of the held-out season, scored for each pregame number we could give them:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>League<th>Pregame number<th>Games<th>Brier score<th>Log loss<th>Calibration slope<tbody><tr><td>NBA<td>Betting line<td>1,321<td>0.144<td>0.433<td>0.95<tr><td>NBA<td>Team rating<td>1,321<td>0.147<td>0.442<td>0.95<tr><td>NBA<td>Home court only<td>1,321<td>0.163<td>0.479<td>1.08<tr><td>WNBA<td>Team rating<td>312<td>0.155<td>0.459<td>0.94<tr><td>WNBA<td>Home court only<td>312<td>0.164<td>0.483<td>0.92<tr><td>Men's college<td>Team rating<td>6,275<td>0.120<td>0.367<td>0.96<tr><td>Men's college<td>Home court only<td>6,275<td>0.132<td>0.399<td>0.99<tr><td>Women's college<td>Team rating<td>6,011<td>0.101<td>0.313<td>1.00<tr><td>Women's college<td>Home court only<td>6,011<td>0.120<td>0.364<td>1.12</table>
+<p>The betting line was there for every NBA game. A team rating uses only earlier games, in
+college those before the week of the game. About one college game in ten had no rating yet, and its row uses home court
+instead. No score with a betting line is saved for the WNBA or college.</p>
+<p>Don't compare one league's scores with another's: college has more mismatches, and those are easier to call.</p>
+<p><strong>Against a plain formula.</strong> For the college models we also scored a textbook formula that needs no fitting on plays: the
+final margin is spread like a bell curve around the lead plus the points the favorite is still expected to gain.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>League<th>Pregame number<th>Brier score, model minus formula (95% range)<th>Log loss, model minus formula (95% range)<tbody><tr><td>Men's college<td>Team rating<td>-0.0025 (-0.0033 to -0.0017)<td>-0.0196 (-0.0247 to -0.0149)<tr><td>Men's college<td>Home court only<td>-0.0021 (-0.0029 to -0.0013)<td>-0.0127 (-0.0156 to -0.0098)<tr><td>Women's college<td>Team rating<td>-0.0003 (-0.0010 to 0.0003)<td>-0.0076 (-0.0119 to -0.0041)<tr><td>Women's college<td>Home court only<td>-0.0005 (-0.0007 to -0.0003)<td>-0.0033 (-0.0044 to -0.0023)</table>
+<p>The model wins, by little, and with a rating on the women's side its Brier score is a tie. <strong>The pregame number is worth
+more than the model.</strong> In the men's game, going from home court to a team rating lowers the Brier score by 0.0123, about
+five times what the model gains on the formula.</p>
+<p>No such comparison is saved for the WNBA. There we only have the score of the model it replaced, with no 95% range: log
+loss went from 0.553 to 0.484 (home court only).</p>
+<p><strong>The NBA formula against the trees it replaced</strong> (December 2026). The trees went by the pregame number alone when a team
+started under about 17% or over about 91%: a 10% underdog up 25 with five minutes left still showed 15%. The formula
+shows over 99%. Here each game counts once, so the log loss differs from the first table:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Season<th>Games<th>Formula<th>Trees<th>Difference (two standard errors)<tbody><tr><td>2025-26<td>1,325<td>0.426<td>0.431<td>-0.005 (0.009)<tr><td>2026-27 through late December<td>478<td>0.443<td>0.446<td>-0.003 (0.006)<tr><td>2023-24<td>1,320<td>0.424<td>0.435<td>-0.011 (0.009)</table>
+<p>Neither model was fitted on these seasons. The formula missed two checks set before it was scored, and shipped as an
+accepted exception:</p>
+<ul>
+<li class=""><strong>2025-26 alone.</strong> It had to rule out being worse by more than 0.002. It could only rule out 0.004.</li>
+<li class=""><strong>Calibration on 399 games of 2023-24.</strong> Its largest gap was 5.6 points, over the limit of 5. The trees passed at 3.0. A
+sample that small goes over the limit by chance alone most of the time. So the check now uses the whole season with the
+same limit, and starts each game from the betting line instead of a team rating. We made that change after the miss.</li>
+</ul>
+<p>On calibration the two are level. The formula gains on lopsided starts and on log loss. The largest gap, in points:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Season<th>Games<th>Formula<th>Trees<tbody><tr><td>2023-24<td>1,320<td>3.6<td>5.9<tr><td>2025-26<td>1,325<td>3.8<td>3.3<tr><td>2026-27 through late December<td>478<td>10.1<td>7.8<tr><td>All three<td>3,123<td>2.7<td>2.8</table>
+<p>At 478 games a gap over 5 is about as likely as not by chance alone.</p>
+<p><strong>By quarter</strong>, NBA with the betting line:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Quarter<th>Plays<th>Brier score<tbody><tr><td>1st<td>151,800<td>0.192<tr><td>2nd<td>163,932<td>0.170<tr><td>3rd<td>158,329<td>0.136<tr><td>4th<td>161,378<td>0.082<tr><td>Overtime<td>3,846<td>0.154</table>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=what-to-know-before-using-it>What to know before using it<a href=#what-to-know-before-using-it class=hash-link aria-label="Direct link to What to know before using it" title="Direct link to What to know before using it" translate=no>​</a></h2>
+<ul>
+<li class=""><strong>It doesn't see</strong> fouls, timeouts, the bonus or who is on the floor. For the college models we tried the bonus and the
+timeouts left. They missed the gain our rule asked for, so they stayed out.</li>
+<li class=""><strong>It is too sure of itself in NBA and women's college overtime.</strong> The calibration slope there is 0.83, from 3,846
+plays, in the NBA with the betting line, and 0.71, from 18,699 plays, in the women's college game with a team rating.
+The men's college model is closer (0.90), and 431 plays are too few to say for the WNBA.</li>
+<li class=""><strong>The men's college model missed one of its checks.</strong> With a team rating, its average in the first half is further off
+than that of the model it replaced (0.011 against 0.007). Its Brier score was better, and it shipped as an accepted
+exception.</li>
+<li class=""><strong>NBA home favorites win a little less often than it says.</strong> On the 2025-26 plays where, with the betting line, it gave
+the home team 80% to 90% (85% on average), the home team won 81% of the time. The 95% range of that gap only just leaves
+out zero.</li>
+<li class=""><strong>The WNBA model never opens above 80% or below 10%.</strong> It was fitted on a weekly rating that is too sure of itself (its
+starts of 80% or more said 87.5% and won 81.0%), and its trees see thousands of plays but only one pregame number a
+game. Give it a good pregame number of 95% and it still opens at 80%. A formula like the NBA's, fitted on the ratings
+from <code>nba_rated_priors</code>, opens within 3 points of any start and did better on four past seasons (log loss 0.421 against
+0.430), though in three of them its largest calibration gap was a little bigger. We picked it after a first try failed,
+so it has to pass on the 2027 season before it replaces the model.</li>
+<li class=""><strong>The <code>_in_game_win_prob</code> functions don't look up a pregame number.</strong> Bring the best one you have.
+<code>nba_rated_priors(2026)</code> gives the NBA ratings used here, and <code>nba_rated_priors(2025, league_id="10")</code> the WNBA's.</li>
+<li class=""><strong>They never read the result either.</strong> After the last play the number is close to 0 or 1, not exactly there.</li>
+<li class=""><strong>The men's college model learned 2022 from a faulty clock</strong> that ran 10 to 20 minutes high. The refit our rule picked
+on the repaired clock did worse on 2026 with home court only and tied with a team rating, so the first fit stays.</li>
+<li class=""><strong>The NBA's team rating saw these seasons.</strong> Two of its settings were kept after a look at 2024 to 2026, so its row
+may be a little flattering.</li>
+<li class="">Each model has now been scored on its held-out season, so the next season is the first clean test of any change.</li>
+</ul>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=where-it-comes-from>Where it comes from<a href=#where-it-comes-from class=hash-link aria-label="Direct link to Where it comes from" title="Direct link to Where it comes from" translate=no>​</a></h2>
+<p>The plays are the ESPN play-by-play in the SportsDataverse releases. The fitting scripts are
+<code>tools/models/nba_prediction/train_in_game_wp.py</code> and <code>tools/models/mbb_prediction/train_in_game_wp.py</code>, and the numbers
+on this page are in the model cards beside each model (<code>sportsdataverse/nba/models/nba_in_game_wp.card.json</code> and its
+three siblings) and in the <code>in_game_wp_*.json</code> reports beside the scripts.</div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href=https://github.com/sportsdataverse/sportsdataverse-py/edit/main/docs/docs/guides/models/basketball-live-win-probability.md target=_blank rel="noopener noreferrer" class=theme-edit-this-page><svg fill=currentColor height=20 width=20 viewBox="0 0 40 40" class=iconEdit_Z9Sw aria-hidden=true><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"/></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href=/docs/guides/models/><div class=pagination-nav__sublabel>Previous</div><div class=pagination-nav__label>Overview</div></a><a class="pagination-nav__link pagination-nav__link--next" href=/docs/guides/models/possession-value><div class=pagination-nav__sublabel>Next</div><div class=pagination-nav__label>Possession value</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#use-it class="table-of-contents__link toc-highlight">Use it</a><li><a href=#what-goes-in class="table-of-contents__link toc-highlight">What goes in</a><li><a href=#how-it-did class="table-of-contents__link toc-highlight">How it did</a><li><a href=#what-to-know-before-using-it class="table-of-contents__link toc-highlight">What to know before using it</a><li><a href=#where-it-comes-from class="table-of-contents__link toc-highlight">Where it comes from</a></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Docs</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/docs/intro>Getting started</a><li class=footer__item><a class=footer__link-item href=/>Leagues</a><li class=footer__item><a class=footer__link-item href=/docs/category/tutorials>Tutorials</a><li class=footer__item><a class=footer__link-item href=/CHANGELOG>Changelog</a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Community</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://github.com/sportsdataverse/sportsdataverse-py target=_blank rel="noopener noreferrer" class=footer__link-item>GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://bsky.app/profile/sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>Bluesky<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://twitter.com/sportsdataverse target=_blank rel="noopener noreferrer" class=footer__link-item>X<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>SportsDataverse</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sportsdataverse.org<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sdvplot.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sdvplot<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://r.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>R packages<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class=footer__link-item>Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright>Copyright © 2027 <strong>sportsdataverse-py</strong>, developed by <a href=https://twitter.com/saiemgilani>Saiem Gilani</a>, part of the <a href=https://sportsdataverse.org>SportsDataverse</a>.</div></div></div></footer></div></body>

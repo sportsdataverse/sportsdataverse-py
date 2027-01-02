@@ -1,0 +1,3485 @@
+<!doctype html><html lang=en dir=ltr class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-myfantasyleague/reference/mfl/other" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>MyFantasyLeague — MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key) — Other | sdv-py</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true name=twitter:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true property=og:url content=https://py.sportsdataverse.org/docs/myfantasyleague/reference/mfl/other /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true property=og:type content=website /><meta data-rh=true property=og:site_name content="sdv-py | SportsDataverse"/><meta data-rh=true property=og:image:width content=1080 /><meta data-rh=true property=og:image:height content=540 /><meta data-rh=true property=og:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=twitter:site content=@sportsdataverse /><meta data-rh=true name=twitter:creator content=@saiemgilani /><meta data-rh=true name=twitter:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=docusaurus_version content=current /><meta data-rh=true name=docusaurus_tag content=docs-default-current /><meta data-rh=true name=docsearch:version content=current /><meta data-rh=true name=docsearch:docusaurus_tag content=docs-default-current /><meta data-rh=true property=og:title content="MyFantasyLeague — MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key) — Other | sdv-py"/><meta data-rh=true name=description content="MyFantasyLeague — MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key) — Other — function reference in sdv-py, the SportsDataverse Python package."/><meta data-rh=true property=og:description content="MyFantasyLeague — MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key) — Other — function reference in sdv-py, the SportsDataverse Python package."/><link data-rh=true rel=icon href=/img/favicon.ico /><link data-rh=true rel=canonical href=https://py.sportsdataverse.org/docs/myfantasyleague/reference/mfl/other /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/myfantasyleague/reference/mfl/other hreflang=en /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/myfantasyleague/reference/mfl/other hreflang=x-default /><script data-rh=true type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/leagues/other","name":"More sports & sources","position":1},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/myfantasyleague/","name":"MyFantasyLeague","position":2},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/myfantasyleague/reference/mfl","name":"MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)","position":3},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/myfantasyleague/reference/mfl/other","name":"Other","position":4}]}</script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}},plausible.init()</script><link rel=preload href=/fonts/inter-latin-wght-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=preload href=/fonts/barlow-condensed-latin-700-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=apple-touch-icon sizes=180x180 href=/img/favicon/apple-touch-icon-180x180.png><script src=https://plausible.io/js/pa-weWpHgIcVfaVUEgwwTBHX.js async></script><link rel=stylesheet href=/assets/css/styles.b50f5433.css /><script src=/assets/js/runtime~main.df6ca199.js defer></script><script src=/assets/js/main.f6ca8560.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-a54")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><link rel=preload as=image href=/img/logo.png /><div role=region aria-label="Skip to main content"><a class=skipToContent_fXgn href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top navbarHideable_m1mJ navbar--dark"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/><div class=navbar__logo><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/></div><b class="navbar__title text--truncate">sdv-py</b></a><a aria-current=page class="navbar__item navbar__link navbar__link--active" href=/docs/intro>Docs</a><a class="navbar__item navbar__link" href=/CHANGELOG>Changelog</a><div class="navbar__item dropdown dropdown--hoverable"><a href=# aria-haspopup=true aria-expanded=false role=button class="navbar__link sdv-packages-dropdown">SDV</a><ul class=dropdown__menu><li><a href=https://sportsdataverse.org target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">SportsDataverse<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportsdataverse.org/cheatsheets/sportsdataverse-py.pdf target=_self rel="noopener noreferrer" class=dropdown__link>Cheat Sheet (PDF)<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">Python Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-py<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportypy.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportypy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://collegebaseball.readthedocs.io/en/latest/index.html target=_self rel="noopener noreferrer" class=dropdown__link>collegebaseball<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslpy target=_self rel="noopener noreferrer" class=dropdown__link>nwslpy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">R Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-R<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbfastR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbfastR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://hoopR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>hoopR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://wehoop.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>wehoop<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://fastRhockey.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>fastRhockey<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://baseballr.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>baseballr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportyR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportyR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://abhiamishra.github.io/ggshakeR/ target=_self rel="noopener noreferrer" class=dropdown__link>ggshakeR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/Dato-Futbol/soccerAnimate target=_self rel="noopener noreferrer" class=dropdown__link>soccerAnimate<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://oddsapiR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>oddsapiR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://camdenk.github.io/mlbplotR/ target=_self rel="noopener noreferrer" class=dropdown__link>mlbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfb4th.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfb4th<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbseedR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbseedR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/sportsdataverse/softballR/ target=_self rel="noopener noreferrer" class=dropdown__link>softballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslR/ target=_self rel="noopener noreferrer" class=dropdown__link>nwslR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://usfootballR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>usfootballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://recruitR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>recruitR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://puntalytics.github.io/puntr/ target=_self rel="noopener noreferrer" class=dropdown__link>puntr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://jaseziv.github.io/chessR/ target=_self rel="noopener noreferrer" class=dropdown__link>chessR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">Node.js Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse.js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://plot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot-js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nntrn/nfl-nerd/ target=_self rel="noopener noreferrer" class=dropdown__link>nfl-nerd<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a class=navbar__link aria-haspopup=true aria-expanded=false role=button href=/docs/myfantasyleague/reference/mfl/other>main (latest)</a><ul class=dropdown__menu><li><a aria-current=page class="dropdown__link dropdown__link--active" href=/docs/myfantasyleague/reference/mfl/other>main (latest)</a><li><a class=dropdown__link href=/docs/0.2.0/intro>0.2.0</a><li><a class=dropdown__link href=/docs/0.0.75/intro>0.0.75</a><li><a class=dropdown__link href=/docs/0.0.74/intro>0.0.74</a></ul></div><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><a href=https://github.com/sportsdataverse/sportsdataverse-py/ target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div><div class=navbarSearchContainer_Bca1><div class="navbar__search searchBarContainer_NW3z" dir=ltr><svg aria-hidden=true class=searchIcon_T3tP focusable=false viewBox="0 0 16 16"><path fill=currentColor d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"/></svg><input placeholder=Search aria-label=Search class="navbar__search-input searchInput_YFbd" value="" /><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class=docsWrapper_hBAB><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type=button></button><div class=docRoot_UBD9><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class=sidebarViewport_aRkj><div class="sidebar_njMd sidebarWithHideableNavbar_wUlq"><a tabindex=-1 class=sidebarLogo_isFc href=/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/><b>sdv-py</b></a><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/intro><span class=linkLabel_WmDU>Getting Started</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/ecosystem><span class=linkLabel_WmDU>Ecosystem & philosophy</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/quality-of-life><span class=linkLabel_WmDU>Quality-of-life</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/guides><span class=categoryLinkLabel_W154>Guides</span></a><button aria-label="Expand sidebar category 'Guides'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/category/tutorials><span class=categoryLinkLabel_W154>Tutorials</span></a><button aria-label="Expand sidebar category 'Tutorials'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/football><span class=categoryLinkLabel_W154>Football</span></a><button aria-label="Expand sidebar category 'Football'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/basketball><span class=categoryLinkLabel_W154>Basketball</span></a><button aria-label="Expand sidebar category 'Basketball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/hockey><span class=categoryLinkLabel_W154>Hockey</span></a><button aria-label="Expand sidebar category 'Hockey'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/baseball><span class=categoryLinkLabel_W154>Baseball</span></a><button aria-label="Expand sidebar category 'Baseball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/leagues/soccer><span class=categoryLinkLabel_W154>Soccer</span></a><button aria-label="Expand sidebar category 'Soccer'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" href=/docs/leagues/other><span class=categoryLinkLabel_W154>More sports & sources</span></a><button aria-label="Collapse sidebar category 'More sports & sources'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/cricket/><span class=categoryLinkLabel_W154>Cricket</span></a><button aria-label="Expand sidebar category 'Cricket'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/lacrosse/><span class=categoryLinkLabel_W154>Lacrosse</span></a><button aria-label="Expand sidebar category 'Lacrosse'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/golf/><span class=categoryLinkLabel_W154>Golf</span></a><button aria-label="Expand sidebar category 'Golf'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/tennis/><span class=categoryLinkLabel_W154>Tennis</span></a><button aria-label="Expand sidebar category 'Tennis'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/racing/><span class=categoryLinkLabel_W154>Motorsport</span></a></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/mma/><span class=categoryLinkLabel_W154>Combat sports</span></a></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/rugby/><span class=categoryLinkLabel_W154>Rugby & Australian football</span></a></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/volleyball/><span class=categoryLinkLabel_W154>Volleyball, field hockey & water polo</span></a></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/odds/><span class=categoryLinkLabel_W154>Betting odds</span></a><button aria-label="Expand sidebar category 'Betting odds'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role=button aria-expanded=true tabindex=0 href=/docs/cbs/><span class=categoryLinkLabel_W154>Cross-sport providers</span></a></div><ul class=menu__list><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/cbs/><span class=categoryLinkLabel_W154>CBS Sports</span></a><button aria-label="Expand sidebar category 'CBS Sports'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/yahoo/><span class=categoryLinkLabel_W154>Yahoo Sports</span></a><button aria-label="Expand sidebar category 'Yahoo Sports'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/fox/><span class=categoryLinkLabel_W154>Fox Sports</span></a><button aria-label="Expand sidebar category 'Fox Sports'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/espn_content/><span class=categoryLinkLabel_W154>ESPN content (news)</span></a><button aria-label="Expand sidebar category 'ESPN content (news)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/espn_fantasy/><span class=categoryLinkLabel_W154>ESPN Fantasy</span></a><button aria-label="Expand sidebar category 'ESPN Fantasy'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/thesportsdb/><span class=categoryLinkLabel_W154>TheSportsDB</span></a><button aria-label="Expand sidebar category 'TheSportsDB'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/champion_data/><span class=categoryLinkLabel_W154>Champion Data (netball, rugby league)</span></a><button aria-label="Expand sidebar category 'Champion Data (netball, rugby league)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/ncaa_gql/><span class=categoryLinkLabel_W154>NCAA.com scoreboards</span></a><button aria-label="Expand sidebar category 'NCAA.com scoreboards'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex=0 href=/docs/myfantasyleague/><span class=categoryLinkLabel_W154>MyFantasyLeague</span></a><button aria-label="Collapse sidebar category 'MyFantasyLeague'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-4 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex=0 href=/docs/myfantasyleague/reference/mfl><span class=categoryLinkLabel_W154>MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)</span></a><button aria-label="Collapse sidebar category 'MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-5 menu__list-item"><a class=menu__link tabindex=0 href=/docs/myfantasyleague/reference/mfl/player><span class=linkLabel_WmDU>Player</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-5 menu__list-item"><a class="menu__link menu__link--active" aria-current=page tabindex=0 href=/docs/myfantasyleague/reference/mfl/other><span class=linkLabel_WmDU>Other</span></a></ul></ul><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/fleaflicker/><span class=categoryLinkLabel_W154>Fleaflicker</span></a><button aria-label="Expand sidebar category 'Fleaflicker'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div></ul><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/ultimate/><span class=categoryLinkLabel_W154>Ultimate (UFA)</span></a><button aria-label="Expand sidebar category 'Ultimate (UFA)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/aquatics/><span class=categoryLinkLabel_W154>Aquatics (World Aquatics)</span></a><button aria-label="Expand sidebar category 'Aquatics (World Aquatics)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div></ul><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/architecture-and-reference><span class=categoryLinkLabel_W154>Architecture & reference</span></a><button aria-label="Expand sidebar category 'Architecture & reference'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div></ul></nav><button type=button title="Collapse sidebar" aria-label="Collapse sidebar" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width=20 height=20 aria-hidden=true class=collapseSidebarButtonIcon_kv0_><g fill=#7a7a7a><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"/><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"/></g></svg></button></div></div></aside><main class=docMainContainer_TBSr><div class="container padding-top--md padding-bottom--lg"><div class=row><div class="col docItemCol_VOVn"><div class=docItemContainer_Djhp><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label=Breadcrumbs><ul class=breadcrumbs><li class=breadcrumbs__item><a aria-label="Home page" class=breadcrumbs__link href=/><svg viewBox="0 0 24 24" class=breadcrumbHomeIcon_YNFT><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill=currentColor /></svg></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/leagues/other><span>More sports & sources</span></a><li class=breadcrumbs__item><span class=breadcrumbs__link>Cross-sport providers</span><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/myfantasyleague/><span>MyFantasyLeague</span></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/myfantasyleague/reference/mfl><span>MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key)</span></a><li class="breadcrumbs__item breadcrumbs__item--active"><span class=breadcrumbs__link>Other</span></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type=button class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>MyFantasyLeague — MyFantasyLeague developer API (api.myfantasyleague.com; public leagues, no key) — Other</h1></header>
+<p><strong>See also</strong> (this API family):</p>
+<ul>
+<li class=""><a href="https://api.myfantasyleague.com/2026/api_info?STATE=details" target=_blank rel="noopener noreferrer" class="">MyFantasyLeague developer program</a> — the API reference and its rules</li>
+</ul>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_league>mfl_league<a href=#mfl_league class=hash-link aria-label="Direct link to mfl_league" title="Direct link to mfl_league" translate=no>​</a></h2>
+<p>A fantasy league and its settings: size, weeks, rosters, starting lineup and waivers.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=league&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=league&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_league-returns>Returns<a href=#mfl_league-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>name</code><td>String<td>Name of the league.<tr><td><code>franchises</code><td>Int64<td>Number of franchises in the league.<tr><td><code>head_to_head</code><td>Boolean<td>True for a league with head-to-head games.<tr><td><code>start_week</code><td>Int64<td>First week of the league's season.<tr><td><code>last_regular_season_week</code><td>Int64<td>Last week before the playoffs.<tr><td><code>end_week</code><td>Int64<td>Last week of the league's season.<tr><td><code>roster_size</code><td>Int64<td>Most players on an active roster.<tr><td><code>taxi_squad</code><td>Int64<td>Places on the taxi squad.<tr><td><code>injured_reserve</code><td>Int64<td>Places on injured reserve.<tr><td><code>starters</code><td>String<td>Starting lineup by position, such as QB 1, RB 1-6.<tr><td><code>best_lineup</code><td>Boolean<td>True when the site picks the best lineup after the games.<tr><td><code>copies_per_player</code><td>Int64<td>How many franchises may own the same player.<tr><td><code>waiver_type</code><td>String<td>Kind of waivers, such as BBID for blind bids.<tr><td><code>uses_salaries</code><td>Boolean<td>True for a league with player salaries.<tr><td><code>score_decimals</code><td>Int64<td>Decimals the league scores to.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_league-raises>Raises<a href=#mfl_league-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_league-example>Example<a href=#mfl_league-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_league</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_franchises>mfl_franchises<a href=#mfl_franchises class=hash-link aria-label="Direct link to mfl_franchises" title="Direct link to mfl_franchises" translate=no>​</a></h2>
+<p>A league's franchises, with division, waiver order and blind bid money left.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=league&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=league&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_franchises-returns>Returns<a href=#mfl_franchises-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>franchise_name</code><td>String<td>Name of the franchise.<tr><td><code>division_id</code><td>String<td>Id of the franchise's division; null in a league without divisions.<tr><td><code>division_name</code><td>String<td>Name of the franchise's division; null in a league without divisions.<tr><td><code>waiver_order</code><td>Int64<td>Place of the franchise in the waiver order.<tr><td><code>blind_bid_balance</code><td>Float64<td>Money the franchise has left for blind bids.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_franchises-raises>Raises<a href=#mfl_franchises-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_franchises-example>Example<a href=#mfl_franchises-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_franchises</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rules>mfl_rules<a href=#mfl_rules class=hash-link aria-label="Direct link to mfl_rules" title="Direct link to mfl_rules" translate=no>​</a></h2>
+<p>A league's scoring rules by position. <code>mfl_all_rules()</code> explains each event.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=rules&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=rules&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rules-returns>Returns<a href=#mfl_rules-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>positions</code><td>String<td>Positions the rule is for, separated by a bar.<tr><td><code>event</code><td>String<td>Abbreviation of what is scored, explained by mfl_all_rules().<tr><td><code>points</code><td>String<td>Points for the event as the site writes them: *6 is six for each one.<tr><td><code>range</code><td>String<td>Range of values the rule applies to, such as 0-10.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rules-raises>Raises<a href=#mfl_rules-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rules-example>Example<a href=#mfl_rules-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_rules</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_all_rules>mfl_all_rules<a href=#mfl_all_rules class=hash-link aria-label="Direct link to mfl_all_rules" title="Direct link to mfl_all_rules" translate=no>​</a></h2>
+<p>Every scoring rule the site has, with what it counts.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=allRules" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=allRules</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_all_rules-returns>Returns<a href=#mfl_all_rules-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>event</code><td>String<td>Abbreviation of what is scored, explained by mfl_all_rules().<tr><td><code>name</code><td>String<td>Short name of the scoring rule.<tr><td><code>description</code><td>String<td>What the rule counts.<tr><td><code>for_players</code><td>Boolean<td>True when the rule can score players.<tr><td><code>for_teams</code><td>Boolean<td>True when the rule can score team positions.<tr><td><code>for_coaches</code><td>Boolean<td>True when the rule can score coaches.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_all_rules-raises>Raises<a href=#mfl_all_rules-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_all_rules-example>Example<a href=#mfl_all_rules-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_all_rules</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rosters>mfl_rosters<a href=#mfl_rosters class=hash-link aria-label="Direct link to mfl_rosters" title="Direct link to mfl_rosters" translate=no>​</a></h2>
+<p>Every franchise's players, with status and, in a salary league, salary and contract.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=rosters&L=54040&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=rosters&L=54040&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the current one.<tr><td><code>FRANCHISE</code><td><code>franchise_id</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only this franchise, such as 0001.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rosters-returns>Returns<a href=#mfl_rosters-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>status</code><td>String<td>Where the player is: ROSTER, INJURED_RESERVE or TAXI_SQUAD.<tr><td><code>acquired</code><td>String<td>How the franchise got the player, a draft pick such as 3.04 where drafted.<tr><td><code>salary</code><td>Float64<td>Salary of the player; null in a league without salaries.<tr><td><code>contract_year</code><td>String<td>Year of the contract, as the league counts it; null in a league without contracts.<tr><td><code>contract_status</code><td>String<td>Status of the contract, in the league's own terms.<tr><td><code>contract_info</code><td>String<td>Note on the contract, in the league's own terms.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rosters-raises>Raises<a href=#mfl_rosters-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_rosters-example>Example<a href=#mfl_rosters-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_rosters</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_free_agents>mfl_free_agents<a href=#mfl_free_agents class=hash-link aria-label="Direct link to mfl_free_agents" title="Direct link to mfl_free_agents" translate=no>​</a></h2>
+<p>The players no franchise of a league has.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=freeAgents&L=54040&POSITION=TE" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=freeAgents&L=54040&POSITION=TE</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>POSITION</code><td><code>position</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Position: <code>QB</code>, <code>RB</code>, <code>WR</code>, <code>TE</code>, <code>PK</code> or <code>Def</code>.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_free_agents-returns>Returns<a href=#mfl_free_agents-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_free_agents-raises>Raises<a href=#mfl_free_agents-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_free_agents-example>Example<a href=#mfl_free_agents-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_free_agents</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> position</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'TE'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_schedule>mfl_schedule<a href=#mfl_schedule class=hash-link aria-label="Direct link to mfl_schedule" title="Direct link to mfl_schedule" translate=no>​</a></h2>
+<p>The fantasy schedule, one row per franchise per game, with scores and results.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=schedule&L=54040&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=schedule&L=54040&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the whole season.<tr><td><code>F</code><td><code>franchise_id</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only this franchise, such as 0001.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_schedule-returns>Returns<a href=#mfl_schedule-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>opponent_id</code><td>String<td>Id of the franchise on the other side; null for a franchise without an opponent that week.<tr><td><code>is_home</code><td>Boolean<td>True for the home franchise.<tr><td><code>score</code><td>Float64<td>Points the franchise scored.<tr><td><code>result</code><td>String<td>W, L or T; null before the game is over and for a franchise without an opponent.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_schedule-raises>Raises<a href=#mfl_schedule-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_schedule-example>Example<a href=#mfl_schedule-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_schedule</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_standings>mfl_standings<a href=#mfl_standings class=hash-link aria-label="Direct link to mfl_standings" title="Direct link to mfl_standings" translate=no>​</a></h2>
+<p>The standings of a league. A column the league does not show is null.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?ALL=1&JSON=1&TYPE=leagueStandings&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?ALL=1&JSON=1&TYPE=leagueStandings&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_standings-returns>Returns<a href=#mfl_standings-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>place</code><td>Int64<td>Place in the order of the standings, from 1.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>franchise_name</code><td>String<td>Name of the franchise.<tr><td><code>wins</code><td>Int64<td>Head-to-head wins of the franchise.<tr><td><code>losses</code><td>Int64<td>Head-to-head losses of the franchise.<tr><td><code>ties</code><td>Int64<td>Head-to-head ties of the franchise.<tr><td><code>win_percentage</code><td>Float64<td>Share of games won, from 0 to 1.<tr><td><code>streak</code><td>String<td>Current streak, such as W3.<tr><td><code>points_for</code><td>Float64<td>Points the franchise has scored.<tr><td><code>average_points_for</code><td>Float64<td>Points the franchise has scored per week.<tr><td><code>points_against</code><td>Float64<td>Points scored against the franchise.<tr><td><code>average_points_against</code><td>Float64<td>Points scored against the franchise per week.<tr><td><code>all_play_percentage</code><td>Float64<td>Share won, from 0 to 1, had the franchise played every other one each week.<tr><td><code>power_rank</code><td>Float64<td>The site's power rank number; higher is better.<tr><td><code>victory_points</code><td>Float64<td>Victory points of the franchise, in a league that uses them.<tr><td><code>blind_bid_balance</code><td>Float64<td>Money the franchise has left for blind bids.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_standings-raises>Raises<a href=#mfl_standings-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_standings-example>Example<a href=#mfl_standings-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_standings</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_results>mfl_weekly_results<a href=#mfl_weekly_results class=hash-link aria-label="Direct link to mfl_weekly_results" title="Direct link to mfl_weekly_results" translate=no>​</a></h2>
+<p>A week's games: score, best possible score, and the ids of starters and bench.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=weeklyResults&L=54040&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=weeklyResults&L=54040&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the current one.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_results-returns>Returns<a href=#mfl_weekly_results-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>regular_season</code><td>Boolean<td>True for a regular season game.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>opponent_id</code><td>String<td>Id of the franchise on the other side; null for a franchise without an opponent that week.<tr><td><code>is_home</code><td>Boolean<td>True for the home franchise.<tr><td><code>score</code><td>Float64<td>Points the franchise scored.<tr><td><code>best_score</code><td>Float64<td>Points the best lineup would have scored.<tr><td><code>result</code><td>String<td>W, L or T; null before the game is over and for a franchise without an opponent.<tr><td><code>starters</code><td>List<td>Player ids of the starters.<tr><td><code>bench</code><td>List<td>Player ids of the players who did not start.<tr><td><code>best_lineup</code><td>List<td>Player ids of the lineup that would have scored most.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_results-raises>Raises<a href=#mfl_weekly_results-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_results-example>Example<a href=#mfl_weekly_results-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_weekly_results</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_players>mfl_weekly_players<a href=#mfl_weekly_players class=hash-link aria-label="Direct link to mfl_weekly_players" title="Direct link to mfl_weekly_players" translate=no>​</a></h2>
+<p>The points of every rostered player in a week, and whether the player started.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=weeklyResults&L=54040&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=weeklyResults&L=54040&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the current one.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_players-returns>Returns<a href=#mfl_weekly_players-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>status</code><td>String<td>starter or nonstarter.<tr><td><code>score</code><td>Float64<td>Fantasy points of the player in the week.<tr><td><code>in_best_lineup</code><td>Boolean<td>True when the player belongs to the lineup that would have scored most.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_players-raises>Raises<a href=#mfl_weekly_players-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_weekly_players-example>Example<a href=#mfl_weekly_players-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_weekly_players</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_live_scoring>mfl_live_scoring<a href=#mfl_live_scoring class=hash-link aria-label="Direct link to mfl_live_scoring" title="Direct link to mfl_live_scoring" translate=no>​</a></h2>
+<p>A week's scores as they stand, with players and seconds left.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=liveScoring&L=54040&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=liveScoring&L=54040&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the current one.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_live_scoring-returns>Returns<a href=#mfl_live_scoring-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>opponent_id</code><td>String<td>Id of the franchise on the other side; null for a franchise without an opponent that week.<tr><td><code>is_home</code><td>Boolean<td>True for the home franchise.<tr><td><code>score</code><td>Float64<td>Points the franchise scored.<tr><td><code>seconds_remaining</code><td>Int64<td>Seconds of NFL games left for the franchise's starters.<tr><td><code>players_yet_to_play</code><td>Int64<td>Starters whose NFL game has not begun.<tr><td><code>players_playing</code><td>Int64<td>Starters whose NFL game is on.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_live_scoring-raises>Raises<a href=#mfl_live_scoring-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_live_scoring-example>Example<a href=#mfl_live_scoring-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_live_scoring</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_projected_scores>mfl_projected_scores<a href=#mfl_projected_scores class=hash-link aria-label="Direct link to mfl_projected_scores" title="Direct link to mfl_projected_scores" translate=no>​</a></h2>
+<p>Players' projected fantasy points for a week, from FantasySharks' projections under the league's rules.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=projectedScores&L=54040&W=3&COUNT=5" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=projectedScores&L=54040&W=3&COUNT=5</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the current one.<tr><td><code>PLAYERS</code><td><code>player_id</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>MyFantasyLeague player id, or several separated by commas.<tr><td><code>POSITION</code><td><code>position</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Position: <code>QB</code>, <code>RB</code>, <code>WR</code>, <code>TE</code>, <code>PK</code> or <code>Def</code>.<tr><td><code>STATUS</code><td><code>status</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td><code>freeagent</code> for only the players no franchise has.<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>About how many players to return; the site can send one more.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_projected_scores-returns>Returns<a href=#mfl_projected_scores-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>score</code><td>Float64<td>Projected fantasy points of the player.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_projected_scores-raises>Raises<a href=#mfl_projected_scores-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_projected_scores-example>Example<a href=#mfl_projected_scores-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_projected_scores</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> limit</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_draft_results>mfl_draft_results<a href=#mfl_draft_results class=hash-link aria-label="Direct link to mfl_draft_results" title="Direct link to mfl_draft_results" translate=no>​</a></h2>
+<p>A league's draft: round, pick, franchise, player and time. An auction league has none.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=draftResults&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=draftResults&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_draft_results-returns>Returns<a href=#mfl_draft_results-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>unit</code><td>String<td>Part of the league the draft is for, LEAGUE when there is one draft.<tr><td><code>round</code><td>Int64<td>Round of the draft.<tr><td><code>pick</code><td>Int64<td>Pick in the round, from 1.<tr><td><code>overall</code><td>Int64<td>Pick in the whole draft, from 1.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>picked_at</code><td>Datetime<td>When the pick was made, UTC.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_draft_results-raises>Raises<a href=#mfl_draft_results-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_draft_results-example>Example<a href=#mfl_draft_results-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_draft_results</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_future_draft_picks>mfl_future_draft_picks<a href=#mfl_future_draft_picks class=hash-link aria-label="Direct link to mfl_future_draft_picks" title="Direct link to mfl_future_draft_picks" translate=no>​</a></h2>
+<p>The picks each franchise holds in coming drafts, and whose they were.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=futureDraftPicks&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=futureDraftPicks&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_future_draft_picks-returns>Returns<a href=#mfl_future_draft_picks-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>draft_season</code><td>Int64<td>Season of the draft the pick is in.<tr><td><code>round</code><td>Int64<td>Round of the draft.<tr><td><code>original_franchise_id</code><td>String<td>Id of the franchise the pick first belonged to.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_future_draft_picks-raises>Raises<a href=#mfl_future_draft_picks-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_future_draft_picks-example>Example<a href=#mfl_future_draft_picks-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_future_draft_picks</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_transactions>mfl_transactions<a href=#mfl_transactions class=hash-link aria-label="Direct link to mfl_transactions" title="Direct link to mfl_transactions" translate=no>​</a></h2>
+<p>A league's moves: free agents, waivers and blind bids, trades, injured reserve and taxi squad.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=transactions&L=54040&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=transactions&L=54040&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the current one.<tr><td><code>TRANS_TYPE</code><td><code>transaction_type</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Types separated by commas, such as <code>TRADE,FREE_AGENT,BBID_WAIVER,IR,TAXI</code>, or <code>*</code> for every type.<tr><td><code>FRANCHISE</code><td><code>franchise_id</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only this franchise, such as 0001.<tr><td><code>DAYS</code><td><code>days</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only the last so many days.<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Most transactions to return.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_transactions-returns>Returns<a href=#mfl_transactions-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>timestamp</code><td>Datetime<td>When the transaction was made, UTC.<tr><td><code>type</code><td>String<td>Kind of transaction, such as FREE_AGENT, BBID_WAIVER, TRADE, IR or TAXI.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>added</code><td>List<td>Player ids added; null for a kind that adds none, auction bids included.<tr><td><code>dropped</code><td>List<td>Player ids dropped; null for a kind that drops none.<tr><td><code>bid</code><td>Float64<td>Amount bid: the winning blind bid of a waiver, or an auction's opening, later or winning bid; null for another kind.<tr><td><code>bid_player_id</code><td>String<td>Player an auction bid is for; null for another kind.<tr><td><code>trade_partner_id</code><td>String<td>Id of the other franchise in a trade.<tr><td><code>gave_up</code><td>List<td>Ids of the players and picks franchise_id gave in a trade; a pick starts with DP or FP.<tr><td><code>received</code><td>List<td>Ids of the players and picks franchise_id got in a trade; a pick starts with DP or FP.<tr><td><code>activated</code><td>List<td>Player ids taken off injured reserve.<tr><td><code>deactivated</code><td>List<td>Player ids put on injured reserve.<tr><td><code>promoted</code><td>List<td>Player ids moved up from the taxi squad.<tr><td><code>demoted</code><td>List<td>Player ids moved down to the taxi squad.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_transactions-raises>Raises<a href=#mfl_transactions-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_transactions-example>Example<a href=#mfl_transactions-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_transactions</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_trade_bait>mfl_trade_bait<a href=#mfl_trade_bait class=hash-link aria-label="Direct link to mfl_trade_bait" title="Direct link to mfl_trade_bait" translate=no>​</a></h2>
+<p>What each franchise offers for trade, and what it wants.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?INCLUDE_DRAFT_PICKS=1&JSON=1&TYPE=tradeBait&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?INCLUDE_DRAFT_PICKS=1&JSON=1&TYPE=tradeBait&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_trade_bait-returns>Returns<a href=#mfl_trade_bait-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>franchise_id</code><td>String<td>Id of the franchise in the league, text with leading zeros.<tr><td><code>offered</code><td>List<td>Ids of the players and picks on offer; a pick starts with DP or FP.<tr><td><code>wanted</code><td>String<td>What the franchise wants for them, in its own words.<tr><td><code>updated_at</code><td>Datetime<td>When the franchise last changed its offer, UTC.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_trade_bait-raises>Raises<a href=#mfl_trade_bait-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_trade_bait-example>Example<a href=#mfl_trade_bait-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_trade_bait</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_brackets>mfl_playoff_brackets<a href=#mfl_playoff_brackets class=hash-link aria-label="Direct link to mfl_playoff_brackets" title="Direct link to mfl_playoff_brackets" translate=no>​</a></h2>
+<p>A league's playoff brackets.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=playoffBrackets&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=playoffBrackets&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_brackets-returns>Returns<a href=#mfl_playoff_brackets-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>bracket_id</code><td>Int64<td>Id of the bracket in the league.<tr><td><code>name</code><td>String<td>Name the league gave the bracket.<tr><td><code>winner_title</code><td>String<td>Title the league gives the bracket's winner.<tr><td><code>teams</code><td>Int64<td>Franchises in the bracket.<tr><td><code>start_week</code><td>Int64<td>Week the bracket starts in.<tr><td><code>start_week_games</code><td>Int64<td>Games of the bracket in its first week.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_brackets-raises>Raises<a href=#mfl_playoff_brackets-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_brackets-example>Example<a href=#mfl_playoff_brackets-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_playoff_brackets</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_bracket>mfl_playoff_bracket<a href=#mfl_playoff_bracket class=hash-link aria-label="Direct link to mfl_playoff_bracket" title="Direct link to mfl_playoff_bracket" translate=no>​</a></h2>
+<p>The games of one playoff bracket.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=playoffBracket&L=37920&BRACKET_ID=1" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=playoffBracket&L=37920&BRACKET_ID=1</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.<tr><td><code>BRACKET_ID</code><td><code>bracket_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Bracket id from <code>mfl_playoff_brackets()</code>.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_bracket-returns>Returns<a href=#mfl_playoff_bracket-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>bracket_id</code><td>Int64<td>Id of the bracket in the league.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>game_id</code><td>Int64<td>Number of the game in the bracket.<tr><td><code>home_seed</code><td>Int64<td>Seed of the home franchise in the bracket.<tr><td><code>home_franchise_id</code><td>String<td>Id of the home franchise; null before it is known.<tr><td><code>home_points</code><td>Float64<td>Points of the home franchise in the game.<tr><td><code>home_winner_of_game</code><td>Int64<td>Game of the bracket whose winner is the home franchise.<tr><td><code>home_loser_of_game</code><td>Int64<td>Game of the bracket whose loser is the home franchise.<tr><td><code>away_seed</code><td>Int64<td>Seed of the away franchise in the bracket.<tr><td><code>away_franchise_id</code><td>String<td>Id of the away franchise; null before it is known.<tr><td><code>away_points</code><td>Float64<td>Points of the away franchise in the game.<tr><td><code>away_winner_of_game</code><td>Int64<td>Game of the bracket whose winner is the away franchise.<tr><td><code>away_loser_of_game</code><td>Int64<td>Game of the bracket whose loser is the away franchise.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_bracket-raises>Raises<a href=#mfl_playoff_bracket-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_playoff_bracket-example>Example<a href=#mfl_playoff_bracket-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_playoff_bracket</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">bracket_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>1</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'37920'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_points_allowed>mfl_points_allowed<a href=#mfl_points_allowed class=hash-link aria-label="Direct link to mfl_points_allowed" title="Direct link to mfl_points_allowed" translate=no>​</a></h2>
+<p>Fantasy points each NFL team has allowed by position, under the league's rules.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=pointsAllowed&L=54040" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2020/export?JSON=1&TYPE=pointsAllowed&L=54040</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY). A league keeps its id but its data is per season.<tr><td><code>L</code><td><code>league_id</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>MyFantasyLeague league id. The league must be public.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_points_allowed-returns>Returns<a href=#mfl_points_allowed-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>league_id</code><td>String<td>MyFantasyLeague id of the league, as text.<tr><td><code>nfl_team</code><td>String<td>MyFantasyLeague code of the NFL team.<tr><td><code>position</code><td>String<td>Position the points were allowed to.<tr><td><code>points</code><td>Float64<td>Fantasy points the team has allowed to the position.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_points_allowed-raises>Raises<a href=#mfl_points_allowed-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_points_allowed-example>Example<a href=#mfl_points_allowed-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_points_allowed</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'54040'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2020</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_adp>mfl_adp<a href=#mfl_adp class=hash-link aria-label="Direct link to mfl_adp" title="Direct link to mfl_adp" translate=no>​</a></h2>
+<p>Average draft position across the site's drafts.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=adp&PERIOD=AUG15" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=adp&PERIOD=AUG15</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>PERIOD</code><td><code>period</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only drafts started after this point: <code>ALL</code>, <code>RECENT</code>, <code>DRAFT</code>, <code>JUNE</code>, <code>JULY</code>, <code>AUG1</code>, <code>AUG15</code>, <code>START</code>, <code>MID</code> or <code>PLAYOFF</code>. Not for a past season.<tr><td><code>FCOUNT</code><td><code>franchises</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only leagues of this size: 8 (or fewer), 10, 12, 14 or 16 (or more).<tr><td><code>IS_PPR</code><td><code>is_ppr</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>1 for only leagues with points per reception, 0 for only those without.<tr><td><code>IS_KEEPER</code><td><code>league_types</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Letters of the league types to count: N redraft, K keeper, R rookie-only drafts.<tr><td><code>IS_MOCK</code><td><code>is_mock</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>1 for only mock drafts, 0 for none.<tr><td><code>CUTOFF</code><td><code>cutoff</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only players picked in at least this percentage of the drafts.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_adp-returns>Returns<a href=#mfl_adp-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>rank</code><td>Int64<td>Rank by average pick, from 1.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>average_pick</code><td>Float64<td>Average pick the player is taken at.<tr><td><code>earliest_pick</code><td>Int64<td>Earliest pick the player was taken at.<tr><td><code>latest_pick</code><td>Int64<td>Latest pick the player was taken at.<tr><td><code>drafts_selected_in</code><td>Int64<td>Drafts the player was taken in.<tr><td><code>percent_selected</code><td>Float64<td>Percentage of the drafts or auctions the player was taken in.<tr><td><code>drafts</code><td>Int64<td>Drafts the averages come from.<tr><td><code>updated_at</code><td>Datetime<td>When the figures were last worked out, UTC.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_adp-raises>Raises<a href=#mfl_adp-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_adp-example>Example<a href=#mfl_adp-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_adp</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">period</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'AUG15'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_aav>mfl_aav<a href=#mfl_aav class=hash-link aria-label="Direct link to mfl_aav" title="Direct link to mfl_aav" translate=no>​</a></h2>
+<p>Average auction value across the site's auctions, on a scale of 1,000 dollars a league.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=aav&PERIOD=AUG15" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=aav&PERIOD=AUG15</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>PERIOD</code><td><code>period</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only auctions started after this point: <code>ALL</code>, <code>RECENT</code>, <code>DRAFT</code>, <code>JUNE</code>, <code>JULY</code>, <code>AUG1</code>, <code>AUG15</code>, <code>START</code>, <code>MID</code> or <code>PLAYOFF</code>. Not for a past season.<tr><td><code>IS_PPR</code><td><code>is_ppr</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>1 for only leagues with points per reception, 0 for only those without.<tr><td><code>IS_KEEPER</code><td><code>league_types</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Letters of the league types to count: N redraft, K keeper, R rookie-only drafts.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_aav-returns>Returns<a href=#mfl_aav-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>rank</code><td>Int64<td>Rank by average value, from 1.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>average_value</code><td>Float64<td>Average price in an auction, for a league with 1,000 dollars in all.<tr><td><code>lowest_value</code><td>Float64<td>Lowest price paid for the player.<tr><td><code>highest_value</code><td>Float64<td>Highest price paid for the player.<tr><td><code>percent_selected</code><td>Float64<td>Percentage of the drafts or auctions the player was taken in.<tr><td><code>auctions</code><td>Int64<td>Auctions the averages come from.<tr><td><code>updated_at</code><td>Datetime<td>When the figures were last worked out, UTC.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_aav-raises>Raises<a href=#mfl_aav-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_aav-example>Example<a href=#mfl_aav-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_aav</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">period</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>'AUG15'</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_adds>mfl_top_adds<a href=#mfl_top_adds class=hash-link aria-label="Direct link to mfl_top_adds" title="Direct link to mfl_top_adds" translate=no>​</a></h2>
+<p>The players added in most leagues this week.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topAdds&COUNT=5" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topAdds&COUNT=5</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>About how many players to return; the site can send one more.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_adds-returns>Returns<a href=#mfl_top_adds-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>percent</code><td>Float64<td>Percentage of leagues.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_adds-raises>Raises<a href=#mfl_top_adds-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_adds-example>Example<a href=#mfl_top_adds-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_top_adds</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">limit</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_drops>mfl_top_drops<a href=#mfl_top_drops class=hash-link aria-label="Direct link to mfl_top_drops" title="Direct link to mfl_top_drops" translate=no>​</a></h2>
+<p>The players dropped in most leagues this week.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topDrops&COUNT=5" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topDrops&COUNT=5</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>About how many players to return; the site can send one more.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_drops-returns>Returns<a href=#mfl_top_drops-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>percent</code><td>Float64<td>Percentage of leagues.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_drops-raises>Raises<a href=#mfl_top_drops-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_drops-example>Example<a href=#mfl_top_drops-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_top_drops</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">limit</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_starters>mfl_top_starters<a href=#mfl_top_starters class=hash-link aria-label="Direct link to mfl_top_starters" title="Direct link to mfl_top_starters" translate=no>​</a></h2>
+<p>The players started in most leagues this week.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topStarters&COUNT=5" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topStarters&COUNT=5</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>About how many players to return; the site can send one more.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_starters-returns>Returns<a href=#mfl_top_starters-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>percent</code><td>Float64<td>Percentage of leagues.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_starters-raises>Raises<a href=#mfl_top_starters-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_starters-example>Example<a href=#mfl_top_starters-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_top_starters</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">limit</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_trades>mfl_top_trades<a href=#mfl_top_trades class=hash-link aria-label="Direct link to mfl_top_trades" title="Direct link to mfl_top_trades" translate=no>​</a></h2>
+<p>The players traded in most leagues this week.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topTrades&COUNT=5" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topTrades&COUNT=5</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>About how many players to return; the site can send one more.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_trades-returns>Returns<a href=#mfl_top_trades-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>percent</code><td>Float64<td>Percentage of leagues.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_trades-raises>Raises<a href=#mfl_top_trades-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_trades-example>Example<a href=#mfl_top_trades-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_top_trades</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">limit</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_owns>mfl_top_owns<a href=#mfl_top_owns class=hash-link aria-label="Direct link to mfl_top_owns" title="Direct link to mfl_top_owns" translate=no>​</a></h2>
+<p>The players on a roster in most leagues.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topOwns&COUNT=5" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=topOwns&COUNT=5</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>COUNT</code><td><code>limit</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>About how many players to return; the site can send one more.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_owns-returns>Returns<a href=#mfl_top_owns-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>percent</code><td>Float64<td>Percentage of leagues.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_owns-raises>Raises<a href=#mfl_top_owns-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_top_owns-example>Example<a href=#mfl_top_owns-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_top_owns</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">limit</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_injuries>mfl_injuries<a href=#mfl_injuries class=hash-link aria-label="Direct link to mfl_injuries" title="Direct link to mfl_injuries" translate=no>​</a></h2>
+<p>The NFL injury report: status, injury and expected return.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=injuries&W=10" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=injuries&W=10</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week; omitted, the latest.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_injuries-returns>Returns<a href=#mfl_injuries-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>player_id</code><td>String<td>MyFantasyLeague id of the player, text with leading zeros.<tr><td><code>status</code><td>String<td>Status on the injury report, such as Questionable or Out.<tr><td><code>details</code><td>String<td>Injury, or another reason, such as Knee.<tr><td><code>expected_return</code><td>Date<td>Date the player is expected back.<tr><td><code>updated_at</code><td>Datetime<td>When the injury report was last updated, UTC.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_injuries-raises>Raises<a href=#mfl_injuries-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_injuries-example>Example<a href=#mfl_injuries-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_injuries</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>10</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_schedule>mfl_nfl_schedule<a href=#mfl_nfl_schedule class=hash-link aria-label="Direct link to mfl_nfl_schedule" title="Direct link to mfl_nfl_schedule" translate=no>​</a></h2>
+<p>The NFL schedule with kickoff, scores and point spreads.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=nflSchedule&W=3" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=nflSchedule&W=3</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Week, or <code>ALL</code> for the season; omitted, the current week.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_schedule-returns>Returns<a href=#mfl_nfl_schedule-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>week</code><td>Int64<td>Week of the season.<tr><td><code>kickoff</code><td>Datetime<td>Kickoff of the game, UTC.<tr><td><code>home_team</code><td>String<td>MyFantasyLeague code of the home NFL team.<tr><td><code>home_score</code><td>Int64<td>Points of the home NFL team.<tr><td><code>home_spread</code><td>Float64<td>Point spread of the home NFL team; negative for the favorite.<tr><td><code>away_team</code><td>String<td>MyFantasyLeague code of the away NFL team.<tr><td><code>away_score</code><td>Int64<td>Points of the away NFL team.<tr><td><code>away_spread</code><td>Float64<td>Point spread of the away NFL team; negative for the favorite.<tr><td><code>seconds_remaining</code><td>Int64<td>Seconds left in the game; 0 once it is over.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_schedule-raises>Raises<a href=#mfl_nfl_schedule-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_schedule-example>Example<a href=#mfl_nfl_schedule-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_nfl_schedule</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h2 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_bye_weeks>mfl_nfl_bye_weeks<a href=#mfl_nfl_bye_weeks class=hash-link aria-label="Direct link to mfl_nfl_bye_weeks" title="Direct link to mfl_nfl_bye_weeks" translate=no>​</a></h2>
+<p>Each NFL team's bye week.</p>
+<p><strong>Endpoint URL:</strong> <code>GET https://api.myfantasyleague.com/{season}/export</code></p>
+<p><strong>Valid URL:</strong> <a href="https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=nflByeWeeks" target=_blank rel="noopener noreferrer" class="">https://api.myfantasyleague.com/2026/export?JSON=1&TYPE=nflByeWeeks</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>API Parameter<th>Python<th style=text-align:center>Pattern<th style=text-align:center>Required<th style=text-align:center>Nullable<th>Description<tbody><tr><td><code>season</code><td><code>season</code><td style=text-align:center><td style=text-align:center><code>Y</code><td style=text-align:center><td>Season (YYYY).<tr><td><code>W</code><td><code>week</code><td style=text-align:center><td style=text-align:center><td style=text-align:center><code>Y</code><td>Only the teams with their bye in this week.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_bye_weeks-returns>Returns<a href=#mfl_nfl_bye_weeks-returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h3>
+<p><strong><code>return_parsed=True</code></strong> (default) — a tidy <code>polars.DataFrame</code> with the columns below; pass <code>return_as_pandas=True</code> for a <code>pandas.DataFrame</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int64<td>Season year, such as 2026.<tr><td><code>team</code><td>String<td>MyFantasyLeague code of the NFL team.<tr><td><code>bye_week</code><td>Int64<td>Week the team does not play.</table>
+<p><strong><code>return_parsed=False</code></strong> — the raw JSON <code>Dict</code> payload, unparsed.</p>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_bye_weeks-raises>Raises<a href=#mfl_nfl_bye_weeks-raises class=hash-link aria-label="Direct link to Raises" title="Direct link to Raises" translate=no>​</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>NoDataError</code><td>The host answered 404 -- the requested resource does not exist. The site has no such league, or nothing of what was asked for (an auction in a league that drafts).<tr><td><code>ValueError</code><td>The host answered 400 / 422 -- the request is wrong; retrying cannot help. The request is wrong (HTTP 400 or 422).<tr><td><code>AssetFetchError</code><td>The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. Any other failed fetch: a private league, a rate limit, a server error, or an answer that is not JSON.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=mfl_nfl_bye_weeks-example>Example<a href=#mfl_nfl_bye_weeks-example class=hash-link aria-label="Direct link to Example" title="Direct link to Example" translate=no>​</a></h3>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">mfl_nfl_bye_weeks</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href=https://github.com/sportsdataverse/sportsdataverse-py/edit/main/docs/docs/myfantasyleague/reference/mfl/other.md target=_blank rel="noopener noreferrer" class=theme-edit-this-page><svg fill=currentColor height=20 width=20 viewBox="0 0 40 40" class=iconEdit_Z9Sw aria-hidden=true><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"/></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href=/docs/myfantasyleague/reference/mfl/player><div class=pagination-nav__sublabel>Previous</div><div class=pagination-nav__label>Player</div></a><a class="pagination-nav__link pagination-nav__link--next" href=/docs/fleaflicker/><div class=pagination-nav__sublabel>Next</div><div class=pagination-nav__label>Fleaflicker</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#mfl_league class="table-of-contents__link toc-highlight">mfl_league</a><li><a href=#mfl_franchises class="table-of-contents__link toc-highlight">mfl_franchises</a><li><a href=#mfl_rules class="table-of-contents__link toc-highlight">mfl_rules</a><li><a href=#mfl_all_rules class="table-of-contents__link toc-highlight">mfl_all_rules</a><li><a href=#mfl_rosters class="table-of-contents__link toc-highlight">mfl_rosters</a><li><a href=#mfl_free_agents class="table-of-contents__link toc-highlight">mfl_free_agents</a><li><a href=#mfl_schedule class="table-of-contents__link toc-highlight">mfl_schedule</a><li><a href=#mfl_standings class="table-of-contents__link toc-highlight">mfl_standings</a><li><a href=#mfl_weekly_results class="table-of-contents__link toc-highlight">mfl_weekly_results</a><li><a href=#mfl_weekly_players class="table-of-contents__link toc-highlight">mfl_weekly_players</a><li><a href=#mfl_live_scoring class="table-of-contents__link toc-highlight">mfl_live_scoring</a><li><a href=#mfl_projected_scores class="table-of-contents__link toc-highlight">mfl_projected_scores</a><li><a href=#mfl_draft_results class="table-of-contents__link toc-highlight">mfl_draft_results</a><li><a href=#mfl_future_draft_picks class="table-of-contents__link toc-highlight">mfl_future_draft_picks</a><li><a href=#mfl_transactions class="table-of-contents__link toc-highlight">mfl_transactions</a><li><a href=#mfl_trade_bait class="table-of-contents__link toc-highlight">mfl_trade_bait</a><li><a href=#mfl_playoff_brackets class="table-of-contents__link toc-highlight">mfl_playoff_brackets</a><li><a href=#mfl_playoff_bracket class="table-of-contents__link toc-highlight">mfl_playoff_bracket</a><li><a href=#mfl_points_allowed class="table-of-contents__link toc-highlight">mfl_points_allowed</a><li><a href=#mfl_adp class="table-of-contents__link toc-highlight">mfl_adp</a><li><a href=#mfl_aav class="table-of-contents__link toc-highlight">mfl_aav</a><li><a href=#mfl_top_adds class="table-of-contents__link toc-highlight">mfl_top_adds</a><li><a href=#mfl_top_drops class="table-of-contents__link toc-highlight">mfl_top_drops</a><li><a href=#mfl_top_starters class="table-of-contents__link toc-highlight">mfl_top_starters</a><li><a href=#mfl_top_trades class="table-of-contents__link toc-highlight">mfl_top_trades</a><li><a href=#mfl_top_owns class="table-of-contents__link toc-highlight">mfl_top_owns</a><li><a href=#mfl_injuries class="table-of-contents__link toc-highlight">mfl_injuries</a><li><a href=#mfl_nfl_schedule class="table-of-contents__link toc-highlight">mfl_nfl_schedule</a><li><a href=#mfl_nfl_bye_weeks class="table-of-contents__link toc-highlight">mfl_nfl_bye_weeks</a></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Docs</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/docs/intro>Getting started</a><li class=footer__item><a class=footer__link-item href=/>Leagues</a><li class=footer__item><a class=footer__link-item href=/docs/category/tutorials>Tutorials</a><li class=footer__item><a class=footer__link-item href=/CHANGELOG>Changelog</a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Community</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://github.com/sportsdataverse/sportsdataverse-py target=_blank rel="noopener noreferrer" class=footer__link-item>GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://bsky.app/profile/sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>Bluesky<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://twitter.com/sportsdataverse target=_blank rel="noopener noreferrer" class=footer__link-item>X<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>SportsDataverse</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sportsdataverse.org<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sdvplot.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sdvplot<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://r.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>R packages<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class=footer__link-item>Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright>Copyright © 2027 <strong>sportsdataverse-py</strong>, developed by <a href=https://twitter.com/saiemgilani>Saiem Gilani</a>, part of the <a href=https://sportsdataverse.org>SportsDataverse</a>.</div></div></div></footer></div></body>
