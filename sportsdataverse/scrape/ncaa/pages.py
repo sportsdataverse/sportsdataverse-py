@@ -13,6 +13,7 @@ Left out, checked on real pages 2026-12-22: ``ranking_summary`` and the trend ch
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import logging
 import os
@@ -45,6 +46,7 @@ logger = logging.getLogger(__name__)
 __all__ = [
     "capture_pages",
     "division_page_paths",
+    "division_player_paths",
     "empty_pages",
     "page_file",
     "player_page_paths",
@@ -78,9 +80,14 @@ _MARKERS = tuple(
         (r"people/\d+\?sport_code=(\w+)", r'id="coach_history_data_table"|!?sport_code=\1"'),
         # Asked for a conference it does not know, the site lists the whole division.
         (
-            r"team/inst_team_list\?academic_year=(\d+)&conf_id=(-?\d+)&division=(\d+)&sport_code=(\w+)",
+            r"team/inst_team_list\?academic_year=(\d+)&conf_id=(\d+)&division=(\d+)&sport_code=(\w+)",
             r'name="academic_year" value="\1"|name="conf_id" value="\2"|name="division" value="\3"'
-            r'|name="sport_code" value="\4"|href="/teams/',
+            r'|name="sport_code" value="\4"',
+        ),
+        (
+            r"team/inst_team_list\?academic_year=(\d+)&conf_id=-1&division=(\d+)&sport_code=(\w+)",
+            r'name="academic_year" value="\1"|name="conf_id" value="-1"|name="division" value="\2"'
+            r'|name="sport_code" value="\3"|href="/teams/',
         ),
         # The tab shown, not the schedule itself: older seasons have none.
         (r"teams/(\d+)", r'selected="selected" value="\1"|class="nav-link active" href="/teams/\1"'),
@@ -125,9 +132,12 @@ _LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_
 _FINAL_RE = re.compile(r'<option value="([\d.]+)"[^>]*>[^<]*-Final Statistics')
 _TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
 #: A team with no season statistics: the site sends its scoreboard of the day instead.
+_STATS_PAGE = "/season_to_date_stats"
 _NO_STATS_RE = re.compile(r"teams/\d+/season_to_date_stats")
 _SCOREBOARD = " application contests/livestream_scoreboards "
 _COACH_RE = re.compile(r"/people/(\d+)")
+#: A roster page's players with a game: the first column is games played.
+_PLAYED_RE = re.compile(r'<tr[^>]*>\s*<td[^>]*>\s*[1-9]\d*\s*</td>(?:(?!</tr>).)*?href="/(players/\d+)"', re.S)
 #: A season of a player page's career table: the id the player had that year, at any school.
 _CAREER_RE = re.compile(r'<a href="/(players/\d+)">\d{4}-\d\d</a>')
 #: A schedule page's season list: the school's team id in each season it played.
@@ -301,20 +311,66 @@ def division_page_paths(out: str | Path, sport: str, academic_years: Iterable[in
         :func:`capture_pages`: Fetches and stores them.
     """
     years = sorted(set(academic_years), reverse=True)
-    lists, pages, stats = [], [], {}
+    lists, seasons = _division_teams(out, sport, years, division)
+    teams = [team for season in seasons.values() for team in season]
+    orgs = list(dict.fromkeys(_linked(out, teams, re.compile(rf"/teams/history/{sport}/(\d+)"))))
+    stats = {f"{team}{_STATS_PAGE}": year for year, season in seasons.items() for team in season}
+    linked = team_page_paths(out, sport, years, orgs, stats, divisions=(division,))
+    # a team that only a national list names has its page and roster taken too
+    teams += [path.removesuffix(_STATS_PAGE) for path in linked if path.endswith(_STATS_PAGE)]
+    pages = [page for team in teams for page in (team, f"{team}/roster")]
+    reports = season_page_paths(out, sport, years, orgs, divisions=(division,))
+    return list(dict.fromkeys([*lists, *pages, *reports, *linked]))
+
+
+def _division_teams(
+    out: str | Path, sport: str, years: Iterable[int], division: int
+) -> tuple[list[str], dict[int, list[str]]]:
+    """The team lists of *years*, the division's and each conference's, and the team pages the stored ones name."""
+    lists: list[str] = []
+    seasons: dict[int, list[str]] = {}
     for year in years:
         query = f"team/inst_team_list?academic_year={year}&conf_id={{}}&division={division}&sport_code={sport}"
         whole = query.format(-1)
         conferences = dict.fromkeys(_linked(out, [whole], _CONFERENCE_RE))
         lists += [whole, *(query.format(conference) for conference in conferences)]
-        for team in _linked(out, [whole], _TEAM_RE):
-            pages += [f"teams/{team}", f"teams/{team}/roster"]
-            stats[f"teams/{team}/season_to_date_stats"] = year
-    own = re.compile(rf"/teams/history/{sport}/(\d+)")
-    orgs = list(dict.fromkeys(_linked(out, pages[::2], own)))
-    season = season_page_paths(out, sport, years, orgs, divisions=(division,))
-    teams = team_page_paths(out, sport, years, orgs, stats, divisions=(division,))
-    return list(dict.fromkeys([*lists, *pages, *season, *teams]))
+        seasons[year] = [f"teams/{team}" for team in _linked(out, [whole], _TEAM_RE)]
+    return lists, seasons
+
+
+def division_player_paths(out: str | Path, sport: str, academic_years: Iterable[int], division: int) -> list[str]:
+    """The career pages of a division's players to fetch next, from its stored roster pages; call it again after a capture.
+
+    A team list or roster page that is not stored yet comes first: without it its players would be missed unnoticed.
+
+    Args:
+        out: The directory pages are stored under, the one :func:`division_page_paths` was captured to.
+        sport: stats.ncaa.org sport code, e.g. ``"MBB"``.
+        academic_years: Ending years of the finished academic years wanted.
+        division: The site's division number, as in :func:`division_page_paths`.
+
+    Returns:
+        Site paths that are not stored yet: the missing lists and rosters, then the pages of
+        :func:`player_page_paths` for every player with a game; none once all careers are.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.scrape.ncaa.pages import division_player_paths
+            division_player_paths("d23/mbb", "MBB", [2025, 2026], division=2)
+
+    See Also:
+        :func:`player_page_paths`: Which page stands for a career.
+    """
+    years = sorted(set(academic_years), reverse=True)
+    lists, seasons = _division_teams(out, sport, years, division)
+    missing = [path for path in lists if not _stored(page_file(out, path))]
+    players: dict[str, int] = {}
+    for year, teams in seasons.items():
+        rosters = [f"{team}/roster" for team in teams]
+        missing += [path for path in rosters if not _stored(page_file(out, path))]
+        players |= dict.fromkeys(_linked(out, rosters, _PLAYED_RE), year)
+    return [*missing, *player_page_paths(out, players)]
 
 
 def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
@@ -566,9 +622,28 @@ def _store(file: Path, html: str, *, retry_empty: bool = False) -> bool:
     return True
 
 
-def _main(argv: list[str] | None = None) -> None:
-    import argparse
+def _stored_sources(
+    parser: argparse.ArgumentParser, args: argparse.Namespace, years: Iterable[int]
+) -> tuple[list[str], dict[str, int], dict[str, int]]:
+    """The schools, season-stats pages and players the command line points to; nothing with --division, which needs none."""
+    if args.division is not None:
+        if args.set not in ("division", "players"):
+            parser.error(f"--set {args.set} is Division I's; --division goes with --set division or players")
+        return [], {}, {}
+    if args.set == "division":
+        parser.error("--set division needs --division")
+    if args.set == "players" and not args.rosters:
+        parser.error("--set players needs --rosters or --division")
+    if not args.schedule_html:
+        parser.error(f"--set {args.set} needs --schedule-html")
+    orgs, stats = _schedule_links(args.schedule_html, args.sport)
+    if not orgs:
+        raise SystemExit(f"no {args.sport} schools found under {args.schedule_html}")
+    teams = [path.split("/")[1] for path in stats]
+    return orgs, stats, _roster_players(args.rosters, years, teams) if args.set == "players" else {}
 
+
+def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Capture team, coach, player, ranking, report and NET/RPI pages.")
     parser.add_argument("--sport", choices=sorted(_DIVISIONS), required=True)
     parser.add_argument(
@@ -576,10 +651,12 @@ def _main(argv: list[str] | None = None) -> None:
         choices=("reports", "teams", "players", "division"),
         default="reports",
         help="reports: history, coaches summary, reports, NET/RPI. teams: season stats, national lists, coaches. "
-        "players: one page a career, for the players on --rosters with a game. "
+        "players: one page a career, for the players on --rosters (or of --division) with a game. "
         "division: everything but players for --division, from the site's own team list.",
     )
-    parser.add_argument("--division", type=int, help="With --set division: 1, 2 or 3 (football: 11 FBS, 12 FCS).")
+    parser.add_argument(
+        "--division", type=int, help="With --set division or players: 1, 2 or 3 (football: 11 FBS, 12 FCS)."
+    )
     parser.add_argument("--rosters", help="With --set players: directory of the stored rosters, {year}.parquet.")
     parser.add_argument("--out", required=True, help="Directory to store under, e.g. <repo>/mbb.")
     parser.add_argument("--schedule-html", help="Stored team schedule pages, to read team links from (other sets).")
@@ -597,28 +674,28 @@ def _main(argv: list[str] | None = None) -> None:
     years = range(int(first), int(last or first) + 1)
     if _in_progress(years[-1]):
         parser.error(f"--years: {years[-1]} is not finished")
-    if args.set == "players" and not args.rosters:
-        parser.error("--set players needs --rosters")
-    if (args.set == "division") != (args.division is not None):
-        parser.error("--set division and --division go together")
-    if args.set != "division" and not args.schedule_html:
-        parser.error(f"--set {args.set} needs --schedule-html")
-    orgs, stats = _schedule_links(args.schedule_html, args.sport) if args.schedule_html else ([], {})
-    if not orgs and args.set != "division":
-        raise SystemExit(f"no {args.sport} schools found under {args.schedule_html}")
-
-    if args.set == "players":
-        players = _roster_players(args.rosters, years, [path.split("/")[1] for path in stats])
+    orgs, stats, players = _stored_sources(parser, args, years)
 
     known: dict[str, Callable[[], list[str]]] = {
         "reports": lambda: season_page_paths(args.out, args.sport, years, orgs),
         "teams": lambda: team_page_paths(args.out, args.sport, years, orgs, stats),
-        "players": lambda: player_page_paths(args.out, players),
+        "players": lambda: (
+            division_player_paths(args.out, args.sport, years, args.division)
+            if args.division
+            else player_page_paths(args.out, players)
+        ),
         "division": lambda: division_page_paths(args.out, args.sport, years, args.division),
     }
 
     def todo() -> list[str]:
-        return [path for path in known[args.set]() if not _stored(page_file(args.out, path))]
+        # Another process may store a page after it was read for links here and before it is looked up below. So nothing
+        # is left only if a second look, at pages that were all stored by then, finds no more links.
+        seen: list[str] | None = None
+        while (paths := known[args.set]()) != seen:
+            if left := [path for path in paths if not _stored(page_file(args.out, path))]:
+                return left
+            seen = paths
+        return []
 
     left, pages = args.max_pages, todo()
     before: list[str] = []

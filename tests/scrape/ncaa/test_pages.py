@@ -449,7 +449,7 @@ def test_ten_pages_in_a_row_without_one_halt_the_run(tmp_path, monkeypatch, answ
         _in_order(tmp_path, monkeypatch, answers + "w")
 
 
-@pytest.mark.parametrize("path", [_RANKINGS, _INDEX_2026])
+@pytest.mark.parametrize("path", [_RANKINGS, _INDEX_2026, _TEAM_LIST, "teams/610077", "teams/610077/roster"])
 def test_an_index_page_is_never_remembered_as_missing(tmp_path, path):
     assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({}))["failed"] == 1
     assert P.stored_page(tmp_path, path) is None
@@ -623,6 +623,75 @@ def test_the_cli_captures_a_division_from_the_sites_own_team_list(cli, capsys, t
     P._main([*args, "--set", "division", "--division", "2"])
     assert sorted(site.asked) == sorted(site.pages)
     assert capsys.readouterr().out.rstrip().endswith("remaining=0")
+
+
+def _roster(team: str, *rows: tuple[str, int]) -> str:
+    """A roster page with a row per ``(games played, player)``, laid out as the site does."""
+    body = "".join(
+        f'<tr>\n <td>{games}</td>\n <td>0</td><td data-order="x"><a class="skipMask" href="/players/{player}">P</a></td></tr>'
+        for games, player in rows
+    )
+    return _page(f"{team}/roster", f"<table><tbody>{body}</tbody></table>")
+
+
+def test_the_cli_captures_a_divisions_careers_from_its_roster_pages(cli, capsys, tmp_path):
+    site, args = cli
+    args = [a for a in args if a not in ("--schedule-html", str(tmp_path / "html"))]
+    conference, team = _TEAM_LIST.replace("=-1", "=828"), "teams/610077"
+    menu = '<a href="javascript:changeConference(828);">CCAA</a>'
+    site.pages = {
+        _TEAM_LIST: _page(_TEAM_LIST, menu),
+        conference: _page(conference, menu),
+        f"{team}/roster": _roster(team, ("", 1), ("0", 2), ("12", 3), ("1", 4)),  # 1 and 2 never played
+        "players/3": _player(3, 3),
+        "players/4": _player(4, 4),
+    }
+    P._main([*args, "--set", "players", "--division", "2"])  # the team list and roster are fetched as well
+    assert sorted(site.asked) == sorted(site.pages)
+    assert capsys.readouterr().out.rstrip().endswith("remaining=0")
+
+
+def test_a_page_another_process_stores_during_the_listing_still_leads_on(cli, capsys, monkeypatch):
+    """Stored after it was read for links and before it was looked up, the history's coach must not be forgotten."""
+    site, args = cli
+    site.pages = _teams()
+    history, coach = "teams/history/MBB/657", "people/44632?sport_code=MBB"
+    read, out = P.stored_page, args[args.index("--out") + 1]
+
+    def racing(folder, path):
+        page = read(folder, path)
+        if path == history and page is None and P.stored_page is racing:
+            for stored in (p for p in site.pages if not p.startswith("people/")):
+                P._store(P.page_file(out, stored), site.pages[stored])
+        return page
+
+    monkeypatch.setattr(P, "stored_page", racing)
+    P._main([*args, "--set", "teams"])
+    assert coach in site.asked
+    assert capsys.readouterr().out.rstrip().endswith("remaining=0")
+
+
+def test_every_year_and_a_team_only_a_national_list_names(tmp_path):
+    older = _TEAM_LIST.replace("2026", "2025")
+    rankings = _RANKINGS.replace("division=1", "division=2")
+    P._store(P.page_file(tmp_path, _TEAM_LIST), _page(_TEAM_LIST))
+    P._store(P.page_file(tmp_path, older), _page(older).replace("610077", "590001"))
+    P._store(P.page_file(tmp_path, rankings), f'<a href="/{_LIST.replace("=1.0", "=2.0")}">Scoring</a>')
+    P._store(P.page_file(tmp_path, _LIST.replace("=1.0", "=2.0")), '<a href="/teams/5">only here</a>')
+    paths = P.division_page_paths(tmp_path, "MBB", [2025, 2026], 2)
+    assert {f"teams/{t}{page}" for t in (610077, 590001, 5) for page in ("", "/roster", "/season_to_date_stats")} <= {
+        *paths
+    }
+
+
+def test_a_conference_may_list_no_team_but_a_division_may_not(tmp_path):
+    for path, stored in ((_TEAM_LIST.replace("=-1", "=828"), True), (_TEAM_LIST, False)):
+        assert _stores(tmp_path, path, _page(path).replace('<a href="/teams/610077">AUM</a>', "")) is stored
+
+
+def test_a_roster_that_cannot_be_fetched_keeps_the_careers_unfinished(tmp_path):
+    P._store(P.page_file(tmp_path, _TEAM_LIST), _page(_TEAM_LIST))
+    assert P.division_player_paths(tmp_path, "MBB", [2026], 2) == ["teams/610077/roster"]
 
 
 @pytest.mark.parametrize("extra", [["--set", "division"], ["--division", "2"], ["--set", "teams", "--division", "2"]])

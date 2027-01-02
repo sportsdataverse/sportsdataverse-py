@@ -13329,6 +13329,26 @@
   expected: kill
   note: A Division II capture would store Division I's NET reports under its own tree.
 
+- id: ncaa-division-careers-without-a-roster
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'return [*missing, *player_page_paths(out, players)]'
+  mutant: 'return player_page_paths(out, players)'
+  test: 'tests/scrape/ncaa/test_pages.py -k "keeps_the_careers_unfinished"'
+  expected: kill
+  note: A roster that was not captured would drop its players and still report the careers as complete.
+
+- id: ncaa-page-stored-while-listing
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: '            seen = paths'
+  mutant: '            return []'
+  test: 'tests/scrape/ncaa/test_pages.py -k "during_the_listing"'
+  expected: kill
+  note: One of several processes reports nothing left although a page another one just stored links to more.
+
 - id: ncaa-stat-category-page-of-another-category
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
