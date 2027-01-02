@@ -657,3 +657,63 @@ def test_recruit_pages_distinguish_empty_tail_from_unavailable_middle(monkeypatc
     assert seen == [1, 2, 2]
     assert partial.is_empty() and partial.schema == rows.schema
     assert any("page 2 unavailable for 2021" in str(w.message) for w in rec)
+
+
+def _resolved(season: int, *teams: str) -> list[str | None]:
+    """What the resolver gives 247's names of a class."""
+    rec = pl.DataFrame({"season": [season] * len(teams), "team": list(teams)})
+    empty = [pl.lit(None, dtype=t).alias(c) for c, t in _mod._RECRUIT_SCHEMA.items() if c not in rec.columns]
+    return _mod._add_espn_team_id(rec.with_columns(empty))["team_id"].to_list()
+
+
+@pytest.fixture
+def school_tables(monkeypatch):
+    """The released ``cfb_team_info`` rows of 14 schools, 2012 to 2026."""
+    import json
+    from pathlib import Path
+
+    saved = json.loads((Path(__file__).parent / "fixtures/recruit_schools.json").read_text(encoding="utf-8"))
+    asked: list[int] = []
+
+    def info(season, *a, **k):
+        asked.append(season)
+        rows = saved["team_info"].get(str(season), [])
+        return pl.DataFrame(rows, schema=saved["columns"], orient="row") if rows else pl.DataFrame()
+
+    monkeypatch.setattr(_mod, "load_cfb_team_info", info)
+    return asked
+
+
+def test_schools_247_names_differently_get_their_id(school_tables) -> None:
+    """Hawai'i had no id in any class, so no season of team talent had it."""
+    named = {
+        "Hawaii Rainbow Warriors": "62",
+        "Albany Great Danes": "399",
+        "Morgan State Golden Bears": "2415",
+        "Saint Francis (PA) Red Flash": "2598",
+        "St. Thomas Tommies": "2900",
+        "UTRGV Vaqueros": "292",
+        "Wayne State Warriors": "131",
+    }
+    assert _resolved(2025, *named) == list(named.values())
+
+
+@pytest.mark.parametrize(
+    ("season", "team", "espn"),
+    [
+        (2015, "UAB Blazers", "5"),
+        (2016, "UAB Blazers", "5"),
+        (2020, "UConn Huskies", "41"),
+        (2020, "Yale Bulldogs", "43"),
+    ],
+)
+def test_a_school_that_sat_the_season_out_keeps_its_id(school_tables, season, team, espn) -> None:
+    """Its name is missing from that season's table; the class still signed with it."""
+    assert _resolved(season, team, "Michigan Wolverines") == [espn, "130"]
+    assert school_tables[0] == season
+
+
+def test_a_known_school_needs_one_table_and_an_unknown_one_stays_null(school_tables) -> None:
+    assert _resolved(2020, "Michigan Wolverines") == ["130"]
+    assert school_tables == [2020]
+    assert _resolved(2020, "West Texas A&M Buffaloes") == [None]
