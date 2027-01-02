@@ -1,5 +1,5 @@
 """Loaders over the season tables nfl-data publishes (``nfl_player_war``, ``nfl_team_summaries``, ``nfl_passing``, ...)
-and ESPN's NFL play participants, betting lines, injuries and transactions releases.
+(the injury report and game officials too) and ESPN's NFL play participants, betting lines, injuries and transactions.
 
 Hand-written (NFL is not a generated-loader league), so a season with no asset raises ``NoDataError``.
 Each reads through :data:`sportsdataverse.nfl.nfl_tag_loaders._NFL_TAG_RELEASES`.
@@ -20,6 +20,8 @@ __all__ = [
     "load_nfl_espn_injuries",
     "load_nfl_espn_transactions",
     "load_nfl_event_odds",
+    "load_nfl_game_officials",
+    "load_nfl_injury_report",
     "load_nfl_passing",
     "load_nfl_play_participants",
     "load_nfl_player_war",
@@ -264,6 +266,124 @@ def load_nfl_event_odds(
               the release and its assets
     """
     return _load_nfl_tag_release("event_odds", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_game_officials(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_game_officials(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_game_officials(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_game_officials(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load the officials of each NFL game (``nfl_officials`` release).
+
+    One row per official per game with the position worked. Crews come from ESPN's game summaries and, where ESPN's
+    is short or repeats a position, from nflverse; ``source`` says which. Before 2002 most games list only the referee.
+    A season with no asset raises NoDataError.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 1999 through the current season. Each season is one release asset. ``None`` loads the
+            current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads
+            are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 1999.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_game_officials
+            df = load_nfl_game_officials(seasons=[2026])
+            print(df.group_by("official_name").len())
+
+        See Also:
+            * ``load_nfl_officials`` -- nflverse's table, 2001 on, every season in one file
+            * `nfl_officials <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_officials>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("game_officials", seasons, return_as_pandas)
+
+
+@overload
+def load_nfl_injury_report(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_injury_report(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_injury_report(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
+@cached_loader
+def load_nfl_injury_report(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
+    """Load the weekly NFL injury report with each practice day (``nfl_injuries`` release).
+
+    One row per player, team and week. Same feed as nflverse's ``load_nfl_injuries``, with nflverse's names for the
+    shared columns, plus the ``practice_1`` to ``practice_4`` dates and statuses. The feed lacks some playoff rounds: 2013
+    has no Super Bowl, 2023 stops after the wild card round and 2024 has no divisional round.
+    A season with no asset raises NoDataError.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2026 =
+            the 2026-27 season), 2009 through the current season. Each season is one release asset. ``None`` loads the
+            current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads
+            are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2009.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.nfl import load_nfl_injury_report
+            df = load_nfl_injury_report(seasons=[2026])
+            print(df.filter(pl.col("report_status") == "Out").shape)
+
+        See Also:
+            * ``load_nfl_injuries`` -- nflverse's file, without the practice days
+            * `nfl_injuries <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_injuries>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("injury_report", seasons, return_as_pandas)
 
 
 @overload

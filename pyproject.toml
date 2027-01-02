@@ -1573,6 +1573,7 @@ files = [
     "tools/models/joint_impact/every_step.py",
     "tools/models/joint_impact/height.py",
     "tools/models/joint_impact/margin_lineup.py",
+    "tools/models/joint_impact/aging.py",
     "tools/models/nba_prediction/in_game_wp_design.py",
     "tools/models/nfl_prediction/fit_props.py",
     "tools/models/nfl_projection/fit_constants.py",

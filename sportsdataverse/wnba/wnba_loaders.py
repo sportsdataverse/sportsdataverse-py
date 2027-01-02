@@ -78,6 +78,9 @@ __all__ = [
     "load_wnba_game_stints",
     "load_wnba_game_units",
     "load_wnba_game_on_off",
+    "load_wnba_stats_transactions",
+    "load_wnba_stats_referee_assignments",
+    "load_wnba_stats_injury_report",
 ]
 
 
@@ -4843,4 +4846,201 @@ def load_wnba_game_on_off(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_wnba_game_on_off")
     )
     out = _type_untyped("loader_schemas:load_wnba_game_on_off", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_transactions(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                |type   |
+        |:-----------------------|:------|
+        |season                  |Int64  |
+        |transaction_date        |Date   |
+        |transaction_id          |String |
+        |transaction_type        |String |
+        |transaction_description |String |
+        |team_id                 |Int64  |
+        |team_slug               |String |
+        |other_team_id           |Int64  |
+        |player_id               |Int64  |
+        |player_slug             |String |
+
+    Note:
+        The WNBA's own transaction log: signings, waivers, trades, drafts, releases and waiver claims, one row per player moved. The league serves the current season only, so the table starts on April 3, 2026 and grows from there. Qualifying offers, options, suspensions and activations are under Other, spelled out in transaction_description. load_wnba_transactions reads ESPN's feed, a different source. Built daily, all year, by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_transactions(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_transactions/wnba_transactions_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_stats_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_transactions")
+    )
+    out = _type_untyped("loader_schemas:load_wnba_stats_transactions", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_referee_assignments(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_referee_assignments (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_referee_assignments
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2018).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name       |type   |
+        |:--------------|:------|
+        |season         |Int64  |
+        |season_type_id |String |
+        |game_id        |String |
+        |game_date      |Date   |
+        |home_team_id   |Int64  |
+        |away_team_id   |Int64  |
+        |home_team_abbr |String |
+        |away_team_abbr |String |
+        |crew_position  |Int64  |
+        |official_id    |Int64  |
+        |official_name  |String |
+        |jersey_num     |String |
+
+    Note:
+        One row per official per WNBA game, the crew the league announced that day, in the league's crew order, from May 22, 2018 on. A late change can differ from load_wnba_stats_officials, which has the officials of the box score. Built by wehoop-wnba-stats-data from official.nba.com.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2018.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_referee_assignments(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2018:
+            raise SeasonNotFoundError("season cannot be less than 2018")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_referee_assignments/referee_assignments_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_wnba_stats_referee_assignments: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_referee_assignments")
+    )
+    out = _type_untyped("loader_schemas:load_wnba_stats_referee_assignments", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_injury_report(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_injury_report (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_injury_report
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name           |type                                     |
+        |:------------------|:----------------------------------------|
+        |season             |Int64                                    |
+        |report_datetime    |Datetime(time_unit='us', time_zone=None) |
+        |game_date          |Date                                     |
+        |game_time          |String                                   |
+        |report_matchup     |String                                   |
+        |away_team_abbr     |String                                   |
+        |home_team_abbr     |String                                   |
+        |team               |String                                   |
+        |report_player_name |String                                   |
+        |current_status     |String                                   |
+        |reason             |String                                   |
+        |category           |String                                   |
+        |previous_status    |String                                   |
+        |game_id            |String                                   |
+        |team_id            |Int64                                    |
+        |person_id          |Int64                                    |
+        |match_method       |String                                   |
+
+    Note:
+        The WNBA's official injury report since the first on May 7, 2026: one version per change, with a few unchanged ones at midnight. A player repeats once per version. For the final word keep the rows of the last report_datetime of each game_date and report_matchup, not of each team or player: a later version can drop a player, and a team missing from a game's last version listed nobody. load_wnba_injuries reads ESPN's feed, a different source. Built by wehoop-wnba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_injury_report(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_injury_report/injury_report_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_stats_injury_report: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_injury_report")
+    )
+    out = _type_untyped("loader_schemas:load_wnba_stats_injury_report", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

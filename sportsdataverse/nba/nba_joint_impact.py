@@ -138,7 +138,7 @@ class JointImpactParams:
         growth: Yearly gain per year under 27.
         decline: Yearly loss per year over 29.
         luck_share: Share of a possession's ``three_point_luck`` taken out of its points. This setting and every one
-            below, down to ``coach_speed``, is 0 by default, which leaves its step out.
+            below, down to ``offense_decline``, is 0 by default, which leaves its step out.
         free_throw_share: Share of a possession's ``free_throw_luck`` taken out of its points.
         context_share: Share of a possession's ``context_points`` taken out of its points.
         recency_share: How far a possession's weight follows its ``recency``, from 0 (all count the same) to 1.
@@ -164,6 +164,7 @@ class JointImpactParams:
         preseason_share: Weight of a possession marked ``preseason``. Such rows never count as the season's possessions.
         coach_speed: Log of how much faster a skill's variance grows into a season that starts under another coach of the
             same team.
+        offense_decline: Further yearly loss on offense alone for each year of age over 30, on top of ``decline``.
 
     Raises:
         ValueError: If a setting is not finite, a variance, ``noise_scale`` or a spread is not positive, ``miss_carry``
@@ -221,6 +222,7 @@ class JointImpactParams:
     blowout_share: float = 0.0
     preseason_share: float = 0.0
     coach_speed: float = 0.0
+    offense_decline: float = 0.0
 
     def __post_init__(self) -> None:
         if not all(np.isfinite(v) for v in astuple(self)):
@@ -474,10 +476,11 @@ def _roll(
         change = (
             p.drift + p.growth * (27.0 - age).clip(lower_bound=0.0) - p.decline * (age - 29.0).clip(lower_bound=0.0)
         )
+        late = p.offense_decline * (age - 30.0).clip(lower_bound=0.0)
         gained = p.season_var * _speed(listed, p, moved if year == season - 1 else None)
         state = state.with_columns(
             pl.lit(year + 1, dtype=pl.Int64).alias("season"),
-            *(pl.col(c) + change for c in _STATE_PAIRS[0]),
+            *(pl.col(c) + aged for c, aged in zip(_STATE_PAIRS[0], (change - late, change), strict=True)),
             *(pl.col(c) * p.miss_carry for c in _STATE_PAIRS[1]),
             *(pl.col(c) + gained for c in _STATE_PAIRS[2]),
             *(pl.col(c) * p.miss_carry for c in _STATE_PAIRS[3]),

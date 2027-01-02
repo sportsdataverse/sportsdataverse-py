@@ -32,7 +32,8 @@
     "trip_share": 0.0,
     "blowout_share": 0.118279,
     "preseason_share": 0.704765,
-    "coach_speed": 0.0
+    "coach_speed": 0.0,
+    "offense_decline": 0.0
   },
   "box_amounts": {
     "line": 0.901848,

@@ -113,6 +113,7 @@ __all__ = [
     "load_nba_game_stints",
     "load_nba_game_units",
     "load_nba_game_on_off",
+    "load_nba_stats_transactions",
 ]
 
 
@@ -8691,4 +8692,79 @@ def load_nba_game_on_off(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_nba_game_on_off")
     )
     out = _type_untyped("loader_schemas:load_nba_game_on_off", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_transactions(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+            Pass the season's START year (e.g. ``2015`` for the
+            2015-16 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_transactions(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name                |type   |
+        |:-----------------------|:------|
+        |season                  |Int64  |
+        |transaction_date        |Date   |
+        |transaction_id          |String |
+        |transaction_type        |String |
+        |transaction_description |String |
+        |team_id                 |Int64  |
+        |team_slug               |String |
+        |other_team_id           |Int64  |
+        |player_id               |Int64  |
+        |player_slug             |String |
+
+    Note:
+        The NBA's own transaction log: signings, waivers, trades, waiver claims and contract conversions since July 1, 2015, one row per player or asset moved. A season runs from July 1 to June 30. It does not list G League assignments and recalls; load_nbagl_stats_transactions does. load_nba_transactions reads ESPN's feed, a different source. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built daily, all year, by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_transactions(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_transactions/nba_transactions_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_transactions")
+    )
+    out = _type_untyped("loader_schemas:load_nba_stats_transactions", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

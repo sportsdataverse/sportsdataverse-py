@@ -24,6 +24,8 @@ __all__ = [
     "load_nbagl_stats_pbp",
     "load_nbagl_stats_possessions",
     "load_nbagl_stats_lineups",
+    "load_nbagl_stats_transactions",
+    "load_nbagl_stats_referee_assignments",
 ]
 
 
@@ -461,4 +463,154 @@ def load_nbagl_stats_lineups(seasons, return_as_pandas: bool = False):
         else _empty_from_schema("loader_schemas:load_nbagl_stats_lineups")
     )
     out = _type_untyped("loader_schemas:load_nbagl_stats_lineups", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nbagl_stats_transactions(seasons, return_as_pandas: bool = False):
+    """Load nbagl_stats_transactions (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_transactions
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2021).
+            Pass the season's START year (e.g. ``2021`` for the
+            2021-22 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nbagl_stats_transactions(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Unshifted sibling loaders in this league stamp the START year
+           for that same real season, so do not join on ``season`` across
+           the two groups without normalizing first.
+
+        |col_name                |type   |
+        |:-----------------------|:------|
+        |season                  |Int64  |
+        |transaction_date        |Date   |
+        |transaction_id          |String |
+        |transaction_type        |String |
+        |transaction_description |String |
+        |team_id                 |Int64  |
+        |team_slug               |String |
+        |other_team_id           |Int64  |
+        |player_id               |Int64  |
+        |player_slug             |String |
+
+    Note:
+        The G League's own transaction log since August 3, 2021: assignments, call-ups and recalls, waivers, trades, two-way signings and drafts, one row per player moved. Most waivers have two rows, "Waived" and then "Waivers Cleared", both typed Waived/Buyout: count the ones whose transaction_description is "Waived". A season runs from July 1 to June 30. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built daily, all year, by hoopR-nba-stats-data.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2021.
+
+    Example:
+        Quick start::
+
+            load_nbagl_stats_transactions(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2021:
+            raise SeasonNotFoundError("season cannot be less than 2021")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_transactions/nbagl_transactions_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nbagl_stats_transactions: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nbagl_stats_transactions")
+    )
+    out = _type_untyped("loader_schemas:load_nbagl_stats_transactions", out)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nbagl_stats_referee_assignments(seasons, return_as_pandas: bool = False):
+    """Load nbagl_stats_referee_assignments (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nbagl_stats_referee_assignments
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2017).
+            Pass the season's START year (e.g. ``2017`` for the
+            2017-18 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nbagl_stats_referee_assignments(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Unshifted sibling loaders in this league stamp the START year
+           for that same real season, so do not join on ``season`` across
+           the two groups without normalizing first.
+
+        |col_name       |type   |
+        |:--------------|:------|
+        |season         |Int64  |
+        |season_type_id |String |
+        |game_id        |String |
+        |game_date      |Date   |
+        |home_team_id   |Int64  |
+        |away_team_id   |Int64  |
+        |home_team_abbr |String |
+        |away_team_abbr |String |
+        |crew_position  |Int64  |
+        |official_id    |Int64  |
+        |official_name  |String |
+        |jersey_num     |String |
+
+    Note:
+        One row per official per G League game, the crew the league announced that day, from December 21, 2017 on. A few officials have no id at the source, and more have no jersey number. Files carry the season's END year, so seasons=2025 returns season 2026 (2025-26). Built by hoopR-nba-stats-data from official.nba.com.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2017.
+
+    Example:
+        Quick start::
+
+            load_nbagl_stats_referee_assignments(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2017:
+            raise SeasonNotFoundError("season cannot be less than 2017")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nbagl_stats_referee_assignments/nbagl_referee_assignments_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_nbagl_stats_referee_assignments: no data for season(s) {missing} (skipped)".format(missing=missing)
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nbagl_stats_referee_assignments")
+    )
+    out = _type_untyped("loader_schemas:load_nbagl_stats_referee_assignments", out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

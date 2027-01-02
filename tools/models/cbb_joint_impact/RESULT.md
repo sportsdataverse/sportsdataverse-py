@@ -64,5 +64,22 @@ at most 2.1e-7 and the variances are 0.998 to 1.000 of the exact ones.
 
 ## What is not done
 
-* No fair test. The one possible is a season nothing here has read. Adopting or publishing waits for that.
+* No fair test yet. Adopting or publishing waits for one, and for a decision after it.
+
+## The one look at 2027
+
+`run.py final` scores the committed settings on the 2027 season, which no setting here has seen: the games after
+February 1 from the ratings as of then, and all of the season's games from the ratings carried over from 2026. It is
+the remodeled ratings' own test season and the same games, so it is run after their `final` and reported beside it.
+It replaces nothing by itself.
+
+* Frozen: `settings_mens.json`, `settings_womens.json`, `model.py`, `inputs.py` and `fit.py`, as committed on
+  January 2, 2027. The step refuses when one of them is not what is committed or was changed after February 1, 2027,
+  before April 7, 2027, without the remodeled ratings' result for that league, and when its result file exists.
+* Decided before: a difference counts when its whole 95% range is below zero. The question is the season's start,
+  where development had this model ahead of the remodeled blend (men -1.53, women -1.61). Later in the season
+  development had the blend ahead, and that is what is expected again.
+* One season is one sample. 2023 to 2026 are run through to reach 2027 and never scored.
+* The step was checked on 2022 instead: with the settings fitted through 2019 it gives the 2022 numbers of
+  `scores_mens.json` and `scores_womens.json` to 1e-9, against all three ratings and on both scores.
 * How sure a rating is stays out of `rate`'s table: the ranges were never checked against what happened.
