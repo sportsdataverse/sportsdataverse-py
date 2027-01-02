@@ -625,6 +625,20 @@ def test_the_cli_captures_a_division_from_the_sites_own_team_list(cli, capsys, t
     assert capsys.readouterr().out.rstrip().endswith("remaining=0")
 
 
+def test_the_cli_takes_a_running_season_only_when_told_to(cli, monkeypatch, tmp_path):
+    site, args = cli
+    monkeypatch.setattr(P, "_in_progress", lambda year: year >= 2026)
+    with pytest.raises(SystemExit):
+        P._main(args)
+    assert not site.asked
+    P._main([*args, "--in-season"])
+    assert sorted(site.asked) == sorted(site.pages)
+    assert not (tmp_path / "mbb" / "pages").exists()  # the finished season will start from nothing
+    assert (tmp_path / "mbb" / "in_season" / "2026" / "pages").is_dir()
+    with pytest.raises(SystemExit):
+        P._main([*args, "--in-season", "--years", "2025-2026"])
+
+
 def _roster(team: str, *rows: tuple[str, int]) -> str:
     """A roster page with a row per ``(games played, player)``, laid out as the site does."""
     body = "".join(

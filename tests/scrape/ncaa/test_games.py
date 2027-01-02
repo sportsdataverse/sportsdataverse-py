@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -10,7 +12,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYet
 from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 from sportsdataverse.scrape.ncaa import games as G
 from sportsdataverse.scrape.ncaa.bundle import is_captured, read_bundle
-from sportsdataverse.scrape.ncaa.pages import stored_page
+from sportsdataverse.scrape.ncaa.pages import page_file, stored_page
 
 _ID = 18503  # softball D-I 2024-25 in the bundled id table
 _INDEX = f"season_divisions/{_ID}/scoreboards"
@@ -67,6 +69,30 @@ def shuffled(monkeypatch) -> list:
     lists: list = []
     monkeypatch.setattr(G.random, "shuffle", lists.append)
     return lists
+
+
+@pytest.fixture
+def running(monkeypatch, tmp_path):
+    """Call it with a day: season 2025 is running, today is that day, and what is on disk was stored the day before."""
+
+    def on(today: date) -> None:
+        file = page_file(G.in_season_dir(tmp_path / "softball", 2025), _INDEX)
+        if file.exists():
+            os.utime(file, (0, 0))
+
+        class Day(date):
+            @classmethod
+            def today(cls) -> date:
+                return today
+
+            @classmethod
+            def fromtimestamp(cls, stamp: float) -> date:
+                return today if stamp else date(1970, 1, 1)
+
+        monkeypatch.setattr(G, "date", Day)
+        monkeypatch.setattr(G, "ncaa_academic_year", lambda sport, season=None: 2025)
+
+    return on
 
 
 def _no_pages(*contest_ids: str, answer: Exception = _NOT_POSTED) -> dict:
@@ -153,6 +179,48 @@ def test_a_halted_run_still_says_what_is_left(tmp_path, monkeypatch, capsys):
 def test_a_running_season_is_refused(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         _run(monkeypatch, _Site({}), tmp_path, "--season", "2999")
+
+
+def test_a_running_season_is_captured_up_to_two_weeks_ago_and_picked_up_later(tmp_path, monkeypatch, capsys, running):
+    """Later days are left alone, and so is the game on the season's own page, which shows a day of its own choice."""
+
+    site = _season_site()
+    running(date(2025, 2, 21))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "season=2025 games=2 boards_left=0 through=2025-02-07 remaining=0" in capsys.readouterr().out
+    assert not [path for path in site.asked if "02%2F08%2F2025" in path or path.startswith("contests/3/")]
+    running(date(2025, 2, 22))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "season=2025 games=3 boards_left=0 through=2025-02-08 remaining=0" in capsys.readouterr().out
+    assert sorted(site.asked) == sorted([*site.pages, _INDEX])  # the season's own page again, every other page once
+    assert not (tmp_path / "softball" / "raw").exists()  # the finished season will start from nothing
+
+
+def test_a_postseason_added_later_is_still_captured(tmp_path, monkeypatch, capsys, running):
+    """The last day of the season is on its own page, and moves."""
+    site = _season_site()
+    whole = site.pages[_INDEX]
+    site.pages[_INDEX] = whole.replace("maxDate: '02/08/2025'", "maxDate: '02/07/2025'")
+    running(date(2025, 3, 1))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "games=2 boards_left=0" in capsys.readouterr().out
+    site.pages[_INDEX] = whole
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "games=2 boards_left=0" in capsys.readouterr().out  # the same day: several processes share the page
+    running(date(2025, 3, 2))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "games=3 boards_left=0" in capsys.readouterr().out
+
+
+def test_a_running_season_without_a_settled_day_lists_no_games(tmp_path, monkeypatch, capsys, running):
+    running(date(2025, 2, 10))
+    _run(monkeypatch, _season_site(), tmp_path, "--in-season")
+    assert "season=2025 games=0 boards_left=0 through=2025-01-27 remaining=0" in capsys.readouterr().out
+
+
+def test_in_season_changes_nothing_for_a_finished_season(tmp_path, monkeypatch, capsys):
+    _run(monkeypatch, _season_site(), tmp_path, "--in-season")
+    assert "season=2025 games=3 boards_left=0 remaining=0" in capsys.readouterr().out
 
 
 def test_max_games_stops_cleanly(tmp_path, monkeypatch, capsys):
