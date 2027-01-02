@@ -38,8 +38,8 @@ from sportsdataverse.football.cbs_common import _et_date, _resolve_from_scoreboa
 #: ``\"id\":\"{cbs id}\",\"abbrev\":\"NFL_{date}_{away}@{home}\"``. The new shell carries no
 #: ``data-enhanced`` flag, so there is no ``enhanced`` group (:func:`...cbs_common._parse_scoreboard`
 #: records ``enhanced=None``); the join is on the club codes in the abbreviation.
-# ponytail: relies on the flight JSON keeping ``id`` immediately before ``abbrev`` (true on every
-# week captured, current and historical); if CBS reorders those keys, widen to a two-field match.
+# ponytail: relies on the flight JSON keeping ``id`` immediately before ``abbrev`` (true on
+# the weeks checked, 2024 wk 10 and 2026 wk 16); if CBS reorders those keys, widen to a two-field match.
 _CARD_RE = re.compile(
     r'\\"id\\":\\"(?P<id>\d+)\\",\\"abbrev\\":\\"NFL_(?P<date>\d{8})_(?P<away>[A-Z0-9]+)@(?P<home>[A-Z0-9]+)\\"'
 )

@@ -8,12 +8,11 @@ with HTTP 200 and ``{"warnings": [{"code": 404, "type": "NotFoundException", ...
 :class:`~sportsdataverse.errors.NoDataError` instead of parsing to a zero-row frame (B-L60).
 
 On 2026-12-22 the routes checked answered HTTP 401, ``requireAuth: true`` with an allow list
-(``tests/fixtures/cbs_napi/auth_401.json``). CBS serves the content API only to callers that present the
-``access_token`` its own web/app JS carries: the public ``sportsmediajs`` bundle hard-codes it for the
-``getTorqStateFile`` JSONP fallback, it rotates by addition (old values keep working), and sent as an
-``?access_token=`` query param it reopens every ``/napi/resource/...`` route (verified 2027-01-02 on the
-scoring plays / drives / scoreboard / playerStats routes, NFL and CFB). :func:`_get` sends it on every
-request; override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN`` (an empty value sends none, restoring the 401).
+(``tests/fixtures/cbs_napi/auth_401.json``). The ``access_token`` that CBS's public ``sportsmediajs``
+bundle hard-codes reopens them when sent as a query param; the same value as a header is still a 401.
+Checked 2027-01-02: scoring plays / scoreboard / drives and the box score for the NFL and CFB, plus the
+NFL odds and the CFB game body. The value can change with CBS's bundle. :func:`_get` sends it on every
+request; override or clear it with ``SDV_PY_CBS_ACCESS_TOKEN`` (an empty value sends none).
 """
 
 from __future__ import annotations
@@ -27,8 +26,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__ = ["_get"]
 
-#: The ``access_token`` cbssports.com's public ``sportsmediajs`` JS sends on every NAPI request. It is
-#: open (hard-coded and shipped in the page bundle) and the owner has cleared its use (2027-01-02).
+#: Shipped to every visitor in cbssports.com's public ``sportsmediajs`` bundle; not a private credential.
 _ACCESS_TOKEN = "23acc7742eb3f95c4f162e969caa4aed380a4bc8"
 
 
