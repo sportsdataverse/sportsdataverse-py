@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -102,7 +103,7 @@ def _by_hand(g: pl.DataFrame, stat: str, m: StatMemory, day: dt.date, season: in
     mean, var, last = 0.0, 1.0 / m.pad, None
     num = den = 0.0
     for r in g.filter(pl.col("game_date") < day).iter_rows(named=True):
-        gap = (r["game_date"] - last["game_date"]).days if last else 0
+        gap = min((r["game_date"] - last["game_date"]).days, m.cap) if last else 0
         new_s = last is not None and r["season"] != last["season"]
         new_t = last is not None and r["team_id"] != last["team_id"]
         x, n = r[f"{stat}_x"], r[f"{stat}_n"]
@@ -119,7 +120,9 @@ def _by_hand(g: pl.DataFrame, stat: str, m: StatMemory, day: dt.date, season: in
         return None
     if m.form == "kalman":
         return mean
-    keep = 0.5 ** ((day - last["game_date"]).days / m.half_life) * (m.season if season > last["season"] else 1.0)
+    keep = 0.5 ** (min((day - last["game_date"]).days, m.cap) / m.half_life) * (
+        m.season if season > last["season"] else 1.0
+    )
     return num * keep / (den * keep + m.pad)
 
 
@@ -130,6 +133,8 @@ def _by_hand(g: pl.DataFrame, stat: str, m: StatMemory, day: dt.date, season: in
         # shocks large enough that leaving one out shows, in both forms
         ("fga", StatMemory("decay", 50.0, half_life=90.0, season=0.6, team=0.4)),
         ("fga", StatMemory("kalman", 120.0, drift=1e-5, season=0.004, team=0.003)),
+        ("fga", StatMemory("decay", 50.0, half_life=20.0, season=0.9, team=0.9, cap=3.0)),
+        ("fga", StatMemory("kalman", 120.0, drift=1e-3, cap=3.0)),
     ],
 )
 def test_filter_matches_a_game_by_game_loop(two, stat, memory) -> None:
@@ -148,6 +153,19 @@ def test_filter_matches_a_game_by_game_loop(two, stat, memory) -> None:
         for r, v in zip(rows, got, strict=True):
             hand = _by_hand(two.filter(pl.col("player_id") == int(seq.pid[r])), stat, memory, day, 2013)
             assert v == pytest.approx(hand, abs=1e-10)
+
+
+@pytest.mark.parametrize("m", [StatMemory("decay", 50.0, half_life=20.0), StatMemory("kalman", 120.0, drift=1e-3)])
+def test_a_limit_on_absences_changes_rates(two, m) -> None:
+    seq, x, n = GameSequence(two), two["fga_x"].to_numpy(), two["fga_n"].to_numpy()
+    rows, day = seq.last_before(_MID), (_MID - dt.date(1970, 1, 1)).days
+    rate = {
+        cap: stat_rate(seq, stat_state(seq, x, n, c), rows, day, 2013, c)
+        for cap in (3.0, 1e6, float("inf"))
+        for c in [replace(m, cap=cap)]
+    }
+    np.testing.assert_array_equal(rate[1e6], rate[float("inf")])
+    assert np.abs(rate[3.0] - rate[1e6]).max() > 1e-3
 
 
 def test_the_slice_holds_season_and_team_changes(two) -> None:

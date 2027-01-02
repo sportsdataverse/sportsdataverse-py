@@ -264,6 +264,6 @@ def test_the_optional_settings_are_the_fitted_ones() -> None:
 
 def test_the_settings_of_every_step_are_the_fitted_ones() -> None:
     saved = json.loads((_TOOL / "result_nba_every_step.json").read_text(encoding="utf-8"))
-    assert asdict(JOINT_IMPACT_FULL_PARAMS) == saved["settings"]
+    assert JOINT_IMPACT_FULL_PARAMS == JointImpactParams(**saved["settings"])  # newer settings stay at 0
     assert FULL_BOX_AMOUNTS == saved["box_amounts"]
     assert FULL_BLEND == saved["blend"]

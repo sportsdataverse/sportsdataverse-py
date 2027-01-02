@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–calibrate_replacement"
-sidebar_label: "Models and calculators: AdjRapmModel–calibrate_replacement"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–boosted_box"
+sidebar_label: "Models and calculators: AdjRapmModel–boosted_box"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–calibrate_replacement — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–boosted_box — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–calibrate_replacement
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–boosted_box
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -134,7 +134,7 @@ A cross-fitted box prior: one offense and one defense linear rule per player fol
 
 ### CombineInputs {#CombineInputs}
 
-`CombineInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', *, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}) -> 'None'`
+`CombineInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', *, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071, cap=inf), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513, cap=inf), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327, cap=inf), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055, cap=inf), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425, cap=inf), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999, cap=inf), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933, cap=inf), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885, cap=inf), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442, cap=inf), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0, cap=inf), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423, cap=inf), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994, cap=inf), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313, cap=inf)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935, cap=inf), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225, cap=inf), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317, cap=inf), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564, cap=inf), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299, cap=inf), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07, cap=inf), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758, cap=inf), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05, cap=inf), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05, cap=inf), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06, cap=inf), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825, cap=inf), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07, cap=inf), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888, cap=inf)}) -> 'None'`
 
 Everything a combiner reads, computed once per games table.
 
@@ -144,8 +144,8 @@ Everything a combiner reads, computed once per games table.
 |---|---|---|---|
 | `games` | `DataFrame` |  | `~sportsdataverse.nba.nba_stat_memory.player_stat_games` output (sorted by player, then date). |
 | `bio` | `DataFrame` |  | One row per player and season with `player_id`, `season`, `age` and `height_in`. A player who is absent gets the average player's age and height. |
-| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}` | The decaying average per stat. |
-| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}` | The Kalman filter per stat. |
+| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071, cap=inf), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513, cap=inf), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327, cap=inf), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055, cap=inf), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425, cap=inf), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999, cap=inf), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933, cap=inf), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885, cap=inf), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442, cap=inf), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0, cap=inf), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423, cap=inf), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994, cap=inf), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313, cap=inf)}` | The decaying average per stat. |
+| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935, cap=inf), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225, cap=inf), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317, cap=inf), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564, cap=inf), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299, cap=inf), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07, cap=inf), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758, cap=inf), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05, cap=inf), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05, cap=inf), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06, cap=inf), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825, cap=inf), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07, cap=inf), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888, cap=inf)}` | The Kalman filter per stat. |
 
 **Raises**
 
@@ -332,7 +332,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### JointImpactParams {#JointImpactParams}
 
-`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0) -> None`
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, trip_share: 'float' = 0.0, blowout_share: 'float' = 0.0, preseason_share: 'float' = 0.0, coach_speed: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0) -> None`
 
 Settings of the filter, each for one side of the ball, in points per 100 possessions.
 
@@ -353,7 +353,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `drift` | `float` |  | Yearly change at every age. |
 | `growth` | `float` |  | Yearly gain per year under 27. |
 | `decline` | `float` |  | Yearly loss per year over 29. |
-| `luck_share` | `float` | `0.0` | Share of a possession's `three_point_luck` taken out of its points. This setting and every one below, down to `projection_share`, is 0 by default, which leaves its step out. |
+| `luck_share` | `float` | `0.0` | Share of a possession's `three_point_luck` taken out of its points. This setting and every one below, down to `coach_speed`, is 0 by default, which leaves its step out. |
 | `free_throw_share` | `float` | `0.0` | Share of a possession's `free_throw_luck` taken out of its points. |
 | `context_share` | `float` | `0.0` | Share of a possession's `context_points` taken out of its points. |
 | `recency_share` | `float` | `0.0` | How far a possession's weight follows its `recency`, from 0 (all count the same) to 1. |
@@ -366,6 +366,10 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `entry_height_off` | `float` | `0.0` | What 3.5 inches of height add to a newcomer's offense. |
 | `entry_height_def` | `float` | `0.0` | What they add to the defense. |
 | `projection_share` | `float` | `0.0` | Share of the change from `o_box_prior` to `o_box_next` (and `d_`) that the projection takes over. |
+| `trip_share` | `float` | `0.0` | Share of a possession's `trip_points` taken out of its points, on top of the `free_throw_share` of the same effect that its free-throw luck already holds. |
+| `blowout_share` | `float` | `0.0` | How far a possession's weight falls with its `decided`, from 0 (all count the same) to 1 (none in a game that is over). |
+| `preseason_share` | `float` | `0.0` | Weight of a possession marked `preseason`. Such rows never count as the season's possessions. |
+| `coach_speed` | `float` | `0.0` | Log of how much faster a skill's variance grows into a season that starts under another coach of the same team. |
 | `belief_spread` | `float` | `1.0` | How many times larger the variance of a belief is, once the box prior is read, than the filter says. This and the next two change standard deviations only, never a rating; at 1, the default, they do nothing. |
 | `noise_spread` | `float` | `1.0` | The same for the lineup noise, which `noise_scale` sets for the best forecasts. |
 | `ahead_spread` | `float` | `1.0` | The same for `projected_sd`. |
@@ -374,7 +378,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a setting is not finite, a variance, `noise_scale` or a spread is not positive, `miss_carry` is outside [0, 1), or one of the five shares of points and possessions is outside [0, 1]. |
+| `ValueError` | If a setting is not finite, a variance, `noise_scale` or a spread is not positive, `miss_carry` is outside [0, 1), one of the shares of points and possessions is outside [0, 1], or `recency_share` and `blowout_share` add up to more than 1. |
 
 **Example**
 
@@ -521,6 +525,52 @@ Aggregate the fold's box (restricted to its game_ids) and apply SPM coeffs.
 
 `RatingsFit` with `o_ratings` and `d_ratings` dicts mapping player_id to per-100 OSPM/DSPM. Returns empty dicts when no box features can be built from the fold's games.
 
+### PaceInputs {#PaceInputs}
+
+`PaceInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', mix: 'pl.DataFrame', coaches: 'pl.DataFrame', *, season: 'int', first: 'int' = 1998, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=61.51, half_life=57.17, drift=0.0, season=0.986, team=0.6071, cap=67.0), 'fga': StatMemory(form='decay', pad=38.26, half_life=33.66, drift=0.0, season=0.9994, team=0.4513, cap=43.2), 'fg3a': StatMemory(form='decay', pad=13.76, half_life=24.23, drift=0.0, season=0.9996, team=0.5327, cap=26.4), 'fta': StatMemory(form='decay', pad=116.3, half_life=62.81, drift=0.0, season=0.9976, team=0.9055, cap=62.5), 'ast': StatMemory(form='decay', pad=31.36, half_life=54.95, drift=0.0, season=0.9958, team=0.5425, cap=52.3), 'oreb': StatMemory(form='decay', pad=84.55, half_life=81.86, drift=0.0, season=0.6569, team=0.9999, cap=2.03), 'tov': StatMemory(form='decay', pad=291.4, half_life=154.3, drift=0.0, season=0.768, team=0.7933, cap=74.2), 'dreb': StatMemory(form='decay', pad=84.51, half_life=48.32, drift=0.0, season=0.6751, team=0.9885, cap=1.79), 'stl': StatMemory(form='decay', pad=475.5, half_life=110.2, drift=0.0, season=0.858, team=0.9442, cap=1.45), 'blk': StatMemory(form='decay', pad=90.51, half_life=90.39, drift=0.0, season=0.9995, team=1.0, cap=39.5), 'pf': StatMemory(form='decay', pad=80.24, half_life=18.17, drift=0.0, season=1.0, team=0.8423, cap=0.827), 'fg3_pct': StatMemory(form='decay', pad=68.58, half_life=2288, drift=0.0, season=0.896, team=0.9994, cap=2.18), 'mpg': StatMemory(form='decay', pad=0.1357, half_life=6.686, drift=0.0, season=0.9999, team=0.1313, cap=11.5)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=157.2, half_life=365.0, drift=8.163e-06, season=1.125e-06, team=0.0008935, cap=104.0), 'fga': StatMemory(form='kalman', pad=102.1, half_life=365.0, drift=2.108e-05, season=4.542e-08, team=0.002225, cap=75.5), 'fg3a': StatMemory(form='kalman', pad=31.53, half_life=365.0, drift=4.144e-05, season=6.731e-08, team=0.002317, cap=56.6), 'fta': StatMemory(form='kalman', pad=344.1, half_life=365.0, drift=5.839e-06, season=2.064e-07, team=0.0002564, cap=92.2), 'ast': StatMemory(form='kalman', pad=47.24, half_life=365.0, drift=8.442e-06, season=6.611e-07, team=0.001299, cap=94.7), 'oreb': StatMemory(form='kalman', pad=115.9, half_life=365.0, drift=2.956e-06, season=3.351e-06, team=2.526e-07, cap=89.6), 'tov': StatMemory(form='kalman', pad=659.2, half_life=365.0, drift=1.838e-06, season=0.0002481, team=0.0001758, cap=1.8), 'dreb': StatMemory(form='kalman', pad=136.9, half_life=365.0, drift=3.839e-06, season=0.0004426, team=7.587e-05, cap=18.1), 'stl': StatMemory(form='kalman', pad=609.8, half_life=365.0, drift=6.474e-07, season=6.788e-05, team=2.23e-05, cap=9.94), 'blk': StatMemory(form='kalman', pad=129.8, half_life=365.0, drift=3.499e-06, season=3.933e-09, team=1.711e-06, cap=71.1), 'pf': StatMemory(form='kalman', pad=135.3, half_life=365.0, drift=5.875e-06, season=2.85e-08, team=0.0004825, cap=60.9), 'fg3_pct': StatMemory(form='kalman', pad=82.4, half_life=365.0, drift=2.466e-07, season=0.000487, team=1.938e-07, cap=194.0), 'mpg': StatMemory(form='kalman', pad=0.212, half_life=365.0, drift=0.02272, season=5.46e-06, team=0.2888, cap=42.7)}) -> 'None'`
+
+What a combiner reads, with a stat's speed, a player's absence and his coach.
+
+Five columns are added to each stat's features: the stat's fast average less its own, that step less the one before
+it (fast less own, less own less slow), the log of days since the last game, the log of games under the coach of
+the day, and whether that coach is new to the player.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | As for `~sportsdataverse.nba.nba_stat_role.RoleInputs`. |
+| `bio` | `DataFrame` |  | As there. |
+| `mix` | `DataFrame` |  | As there. |
+| `coaches` | `DataFrame` |  | One row per run of games of a head coach: `season`, `team_id`, `coach_id` and `first_date`. |
+| `season` | `int` |  | As there. |
+| `first` | `int` | `1998` | As there. |
+| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=61.51, half_life=57.17, drift=0.0, season=0.986, team=0.6071, cap=67.0), 'fga': StatMemory(form='decay', pad=38.26, half_life=33.66, drift=0.0, season=0.9994, team=0.4513, cap=43.2), 'fg3a': StatMemory(form='decay', pad=13.76, half_life=24.23, drift=0.0, season=0.9996, team=0.5327, cap=26.4), 'fta': StatMemory(form='decay', pad=116.3, half_life=62.81, drift=0.0, season=0.9976, team=0.9055, cap=62.5), 'ast': StatMemory(form='decay', pad=31.36, half_life=54.95, drift=0.0, season=0.9958, team=0.5425, cap=52.3), 'oreb': StatMemory(form='decay', pad=84.55, half_life=81.86, drift=0.0, season=0.6569, team=0.9999, cap=2.03), 'tov': StatMemory(form='decay', pad=291.4, half_life=154.3, drift=0.0, season=0.768, team=0.7933, cap=74.2), 'dreb': StatMemory(form='decay', pad=84.51, half_life=48.32, drift=0.0, season=0.6751, team=0.9885, cap=1.79), 'stl': StatMemory(form='decay', pad=475.5, half_life=110.2, drift=0.0, season=0.858, team=0.9442, cap=1.45), 'blk': StatMemory(form='decay', pad=90.51, half_life=90.39, drift=0.0, season=0.9995, team=1.0, cap=39.5), 'pf': StatMemory(form='decay', pad=80.24, half_life=18.17, drift=0.0, season=1.0, team=0.8423, cap=0.827), 'fg3_pct': StatMemory(form='decay', pad=68.58, half_life=2288, drift=0.0, season=0.896, team=0.9994, cap=2.18), 'mpg': StatMemory(form='decay', pad=0.1357, half_life=6.686, drift=0.0, season=0.9999, team=0.1313, cap=11.5)}` | The decaying average per stat. |
+| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=157.2, half_life=365.0, drift=8.163e-06, season=1.125e-06, team=0.0008935, cap=104.0), 'fga': StatMemory(form='kalman', pad=102.1, half_life=365.0, drift=2.108e-05, season=4.542e-08, team=0.002225, cap=75.5), 'fg3a': StatMemory(form='kalman', pad=31.53, half_life=365.0, drift=4.144e-05, season=6.731e-08, team=0.002317, cap=56.6), 'fta': StatMemory(form='kalman', pad=344.1, half_life=365.0, drift=5.839e-06, season=2.064e-07, team=0.0002564, cap=92.2), 'ast': StatMemory(form='kalman', pad=47.24, half_life=365.0, drift=8.442e-06, season=6.611e-07, team=0.001299, cap=94.7), 'oreb': StatMemory(form='kalman', pad=115.9, half_life=365.0, drift=2.956e-06, season=3.351e-06, team=2.526e-07, cap=89.6), 'tov': StatMemory(form='kalman', pad=659.2, half_life=365.0, drift=1.838e-06, season=0.0002481, team=0.0001758, cap=1.8), 'dreb': StatMemory(form='kalman', pad=136.9, half_life=365.0, drift=3.839e-06, season=0.0004426, team=7.587e-05, cap=18.1), 'stl': StatMemory(form='kalman', pad=609.8, half_life=365.0, drift=6.474e-07, season=6.788e-05, team=2.23e-05, cap=9.94), 'blk': StatMemory(form='kalman', pad=129.8, half_life=365.0, drift=3.499e-06, season=3.933e-09, team=1.711e-06, cap=71.1), 'pf': StatMemory(form='kalman', pad=135.3, half_life=365.0, drift=5.875e-06, season=2.85e-08, team=0.0004825, cap=60.9), 'fg3_pct': StatMemory(form='kalman', pad=82.4, half_life=365.0, drift=2.466e-07, season=0.000487, team=1.938e-07, cap=194.0), 'mpg': StatMemory(form='kalman', pad=0.212, half_life=365.0, drift=0.02272, season=5.46e-06, team=0.2888, cap=42.7)}` | The Kalman filter per stat. |
+
+**Example**
+
+```python
+inputs = PaceInputs(league_on_day(games), bio, mix, coaches, season=2026)
+combiner = fit_stat_combiner(inputs, 2026)
+```
+
+**Methods**
+
+#### PaceInputs.features
+
+`PaceInputs.features(rows: 'np.ndarray', day: 'np.ndarray | int', season: 'np.ndarray | int') -> 'dict[str, np.ndarray]'`
+
+Each stat's feature matrix at `day`: `RoleInputs.features` and the five columns of the pace.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rows` | `ndarray` |  |  |
+| `day` | `ndarray \| int` |  |  |
+| `season` | `ndarray \| int` |  |  |
+
 ### RemlFit {#RemlFit}
 
 `RemlFit(coef: 'np.ndarray', intercept: 'float', lambda_o: 'float', lambda_d: 'float', sigma2: 'float', prior_weight: 'np.ndarray', reml: 'float', converged: 'bool') -> None`
@@ -598,7 +648,7 @@ FitResult with `coef` shape `(2P,)`, scalar `intercept`, and `posterior=None`.
 
 ### RoleInputs {#RoleInputs}
 
-`RoleInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', mix: 'pl.DataFrame', *, season: 'int', first: 'int' = 1998, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}) -> 'None'`
+`RoleInputs(games: 'pl.DataFrame', bio: 'pl.DataFrame', mix: 'pl.DataFrame', *, season: 'int', first: 'int' = 1998, decay: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071, cap=inf), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513, cap=inf), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327, cap=inf), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055, cap=inf), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425, cap=inf), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999, cap=inf), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933, cap=inf), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885, cap=inf), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442, cap=inf), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0, cap=inf), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423, cap=inf), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994, cap=inf), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313, cap=inf)}, kalman: 'Mapping[str, StatMemory]' = {'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935, cap=inf), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225, cap=inf), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317, cap=inf), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564, cap=inf), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299, cap=inf), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07, cap=inf), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758, cap=inf), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05, cap=inf), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05, cap=inf), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06, cap=inf), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825, cap=inf), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07, cap=inf), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888, cap=inf)}) -> 'None'`
 
 What a combiner reads, with a player's role beside his own history.
 
@@ -618,8 +668,8 @@ and the role plus the player's form against it.
 | `mix` | `DataFrame` |  | `shot_mix_games` of the same games. |
 | `season` | `int` |  | The roles are learned from the seasons before this one. A combiner can be fitted for it or a later one. |
 | `first` | `int` | `1998` | The first season roles are learned from. |
-| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313)}` | The decaying average per stat. |
-| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888)}` | The Kalman filter per stat, not a decaying average. |
+| `decay` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='decay', pad=74.55, half_life=125.4, drift=0.0, season=0.9761, team=0.6071, cap=inf), 'fga': StatMemory(form='decay', pad=45.96, half_life=98.61, drift=0.0, season=0.9995, team=0.4513, cap=inf), 'fg3a': StatMemory(form='decay', pad=14.83, half_life=89.51, drift=0.0, season=0.9993, team=0.5327, cap=inf), 'fta': StatMemory(form='decay', pad=143.6, half_life=145.5, drift=0.0, season=0.9963, team=0.9055, cap=inf), 'ast': StatMemory(form='decay', pad=32.63, half_life=138.7, drift=0.0, season=0.9942, team=0.5425, cap=inf), 'oreb': StatMemory(form='decay', pad=73.83, half_life=237.9, drift=0.0, season=0.9563, team=0.9999, cap=inf), 'tov': StatMemory(form='decay', pad=264.0, half_life=254.7, drift=0.0, season=0.8586, team=0.7933, cap=inf), 'dreb': StatMemory(form='decay', pad=80.93, half_life=558.0, drift=0.0, season=0.4282, team=0.9885, cap=inf), 'stl': StatMemory(form='decay', pad=511.0, half_life=996.9, drift=0.0, season=0.7607, team=0.9442, cap=inf), 'blk': StatMemory(form='decay', pad=103.1, half_life=200.1, drift=0.0, season=0.9998, team=1.0, cap=inf), 'pf': StatMemory(form='decay', pad=105.2, half_life=165.6, drift=0.0, season=0.9781, team=0.8423, cap=inf), 'fg3_pct': StatMemory(form='decay', pad=111.2, half_life=1578.0, drift=0.0, season=0.9896, team=0.9994, cap=inf), 'mpg': StatMemory(form='decay', pad=0.5428, half_life=58.68, drift=0.0, season=0.9999, team=0.1313, cap=inf)}` | The decaying average per stat. |
+| `kalman` | `Mapping[str, StatMemory]` | `{'pts': StatMemory(form='kalman', pad=202.5, half_life=365.0, drift=3.832e-06, season=7.809e-07, team=0.0008935, cap=inf), 'fga': StatMemory(form='kalman', pad=120.8, half_life=365.0, drift=7.536e-06, season=3.676e-08, team=0.002225, cap=inf), 'fg3a': StatMemory(form='kalman', pad=31.79, half_life=365.0, drift=1.198e-05, season=6.072e-08, team=0.002317, cap=inf), 'fta': StatMemory(form='kalman', pad=368.0, half_life=365.0, drift=2.482e-06, season=1.794e-07, team=0.0002564, cap=inf), 'ast': StatMemory(form='kalman', pad=45.99, half_life=365.0, drift=3.241e-06, season=5.846e-07, team=0.001299, cap=inf), 'oreb': StatMemory(form='kalman', pad=97.47, half_life=365.0, drift=1.446e-06, season=2.769e-06, team=2.526e-07, cap=inf), 'tov': StatMemory(form='kalman', pad=497.1, half_life=365.0, drift=5.819e-07, season=0.0001362, team=0.0001758, cap=inf), 'dreb': StatMemory(form='kalman', pad=130.6, half_life=365.0, drift=1.359e-06, season=0.0002002, team=7.587e-05, cap=inf), 'stl': StatMemory(form='kalman', pad=724.8, half_life=365.0, drift=1.305e-07, season=5.066e-05, team=2.23e-05, cap=inf), 'blk': StatMemory(form='kalman', pad=134.4, half_life=365.0, drift=1.821e-06, season=3.723e-06, team=1.711e-06, cap=inf), 'pf': StatMemory(form='kalman', pad=189.4, half_life=365.0, drift=2.675e-06, season=1.799e-08, team=0.0004825, cap=inf), 'fg3_pct': StatMemory(form='kalman', pad=138.2, half_life=365.0, drift=5.502e-07, season=8.618e-05, team=1.938e-07, cap=inf), 'mpg': StatMemory(form='kalman', pad=0.8781, half_life=365.0, drift=0.002268, season=3.022e-06, team=0.2888, cap=inf)}` | The Kalman filter per stat, not a decaying average. |
 
 **Raises**
 
@@ -718,7 +768,7 @@ The league-relative rate of every row of `CombineInputs.features`.
 
 ### StatMemory {#StatMemory}
 
-`StatMemory(form: "Literal['decay', 'kalman']", pad: 'float', half_life: 'float' = 365.0, drift: 'float' = 0.0, season: 'float' = 1.0, team: 'float' = 1.0) -> None`
+`StatMemory(form: "Literal['decay', 'kalman']", pad: 'float', half_life: 'float' = 365.0, drift: 'float' = 0.0, season: 'float' = 1.0, team: 'float' = 1.0, cap: 'float' = inf) -> None`
 
 How one stat is remembered.
 
@@ -732,6 +782,7 @@ How one stat is remembered.
 | `drift` | `float` | `0.0` | Variance added per day, in units of one exposure's noise variance (`kalman`). |
 | `season` | `float` | `1.0` | At a new season: the share of old weight kept (`decay`, 1 = all) or the variance added (`kalman`, 0 = none). |
 | `team` | `float` | `1.0` | The same at a team change. |
+| `cap` | `float` | `inf` | The most days that one gap between games counts for. |
 
 ### ValidationReport {#ValidationReport}
 
@@ -1048,167 +1099,4 @@ only add what a line can't say. A player's own rows are never used for him, as i
 
 ```python
 add = boosted_box_misses(panel, features, BOX_PRIOR_FEATURES, season=2026)
-```
-
-### box_prior_features {#box_prior_features}
-
-`box_prior_features(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', *, game_ids: 'Sequence[str] | None' = None, pad_poss: 'float' = 1000.0, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-One season's box-prior features: league-relative, padded box rates plus player and lineup context.
-
-Per-100 rates come from `~sportsdataverse.nba.nba_box_logs.box_features`. Each rate (and
-minutes per game) is taken relative to the season's on-court-possession-weighted league mean and
-padded toward it: `(x - league) * poss / (poss + pad_poss)`, `poss` the player's offensive
-on-court possessions. Context: age (centered at 27, and squared), height relative to the league mean,
-listed position (1-5, centered at 3), and the mean over his offensive possessions of his four
-teammates' and five opponents' padded points, assists and rebounds per 100.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `player_logs` | `DataFrame` |  | Per-player-game box lines (`leaguegamelog` `P`). |
-| `team_logs` | `DataFrame` |  | Per-team-game lines (`leaguegamelog` `T`). |
-| `possessions` | `DataFrame` |  | The season's possession+lineup rows. |
-| `bio` | `DataFrame` |  | `player_id` (Int64), `age`, `height_in`, `position_num` (Float64; nulls allowed). |
-| `game_ids` | `Sequence[str] \| None` | `None` | Restrict logs and possessions to these games (a fold's training games: the leakage guard of the held-out and chronological tests). |
-| `pad_poss` | `float` | `1000.0` | Padding possessions. |
-| `line` | `DataFrame \| None` | `None` | Already filtered league-relative rates (`~sportsdataverse.nba.nba_stat_memory.stat_line`) to use instead of the padded window rates; a player without a row is league average. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-One row per player on court in `possessions`: `player_id` (Int64), `poss` / `def_poss` (Float64, on-court possessions), and `BOX_PRIOR_FEATURES` (Float64, no nulls).
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `poss` | Float64 | Offensive on-court possessions in the games used. |
-| `def_poss` | Float64 | Defensive on-court possessions in the games used. |
-| `pts_rel` | Float64 | pts per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `fg3m_rel` | Float64 | fg3m per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `fga_rel` | Float64 | fga per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `fta_rel` | Float64 | fta per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `ast_rel` | Float64 | ast per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `oreb_rel` | Float64 | oreb per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `dreb_rel` | Float64 | dreb per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `stl_rel` | Float64 | stl per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `blk_rel` | Float64 | blk per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `tov_rel` | Float64 | tov per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `pf_rel` | Float64 | pf per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
-| `mpg_rel` | Float64 | Minutes per game minus the league mean, padded as the rates are. |
-| `age_c` | Float64 | (Age - 27) / 10, age from leaguedashplayerbiostats; 0 when unknown. |
-| `age_c2` | Float64 | Square of age_c: the quadratic term of the aging curve. |
-| `height_rel` | Float64 | Height in inches minus the season's possession-weighted league mean (a missing height takes the mean). |
-| `position_c` | Float64 | Listed position on the 1-5 scale minus 3 (unknown = 0). |
-| `tm_pts` | Float64 | Mean over the player's offensive possessions of their four teammates' padded points per 100 (pts_rel). |
-| `tm_ast` | Float64 | Mean over the player's offensive possessions of their four teammates' padded assists per 100. |
-| `tm_reb` | Float64 | Mean over the player's offensive possessions of their four teammates' padded rebounds per 100. |
-| `opp_pts` | Float64 | Mean over the player's offensive possessions of the five defenders' padded points per 100. |
-| `opp_ast` | Float64 | Mean over the player's offensive possessions of the five defenders' padded assists per 100. |
-| `opp_reb` | Float64 | Mean over the player's offensive possessions of the five defenders' padded rebounds per 100. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_box_prior import box_prior_features
-feats = box_prior_features(logs["player"], logs["team"], possessions, bio)
-```
-
-### box_prior_training_seasons {#box_prior_training_seasons}
-
-`box_prior_training_seasons(season: 'int', available: 'Iterable[int]') -> 'list[int]'`
-
-The seasons a prior for `season` may learn from: earlier ones, or every other one through 2005.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | The season (end year) the prior is for. |
-| `available` | `Iterable[int]` |  | Seasons with a complete career-target fit (complete regular seasons). |
-
-**Returns**
-
-Sorted season list, never containing `season`.
-
-### calibrate_pts_per_win {#calibrate_pts_per_win}
-
-`calibrate_pts_per_win(team_season: 'pl.DataFrame') -> 'float'`
-
-Regress team wins on season point margin; return points-per-marginal-win.
-
-Fits `wins ~ total_margin` via ordinary least squares over one (or more,
-pooled) season's team-level rows and returns `1 / slope` — the amount of
-full-season point differential associated with one additional win. This is
-`nba_war`'s `pts_per_win` input.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `team_season` | `DataFrame` |  | One row per team-season with `team_id` (any dtype), `wins` (numeric), and `total_margin` (numeric — the team's full-season point differential: points scored minus points allowed across all its games, NOT a per-game average). |
-
-**Returns**
-
-`float` points of season margin per marginal win.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `team_season` has fewer than 3 rows (a degenerate regression), if `total_margin` has zero variance, or if the fitted slope is exactly zero (undefined points-per-win). |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_war import calibrate_pts_per_win
-pts_per_win = calibrate_pts_per_win(team_standings)  # team_id/wins/total_margin
-print(pts_per_win)
-```
-
-### calibrate_replacement_level {#calibrate_replacement_level}
-
-`calibrate_replacement_level(ratings: 'pl.DataFrame', poss: 'pl.DataFrame', *, pts_per_win: 'float', target_total_war: 'float', rating_col: 'str' = 'rating', poss_col: 'str' = 'poss') -> 'float'`
-
-Solve for the `replacement_level` that makes summed league WAR hit a target.
-
-WAR is affine in `replacement_level`:
-`war_i = (rating_i - replacement) * poss_i / 100 / pts_per_win`. Summed
-over all players this is a single linear equation in `replacement_level`;
-this function solves it in closed form (not an iterative search) for the
-`replacement_level` that makes `sum(war_i) == target_total_war`.
-
-`target_total_war` is a value the CALLER computes from real standings
-(e.g. total league wins above a chosen replacement-team win percentage) —
-this function does not assume or invent any such win-percentage convention.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | Frame with `player_id` and `rating_col`. |
-| `poss` | `DataFrame` |  | Frame with `player_id` and `poss_col` (possessions played, each counted once: see `nba_war`). |
-| `pts_per_win` | `float` |  | Points of season margin per marginal win (`calibrate_pts_per_win`'s output). |
-| `target_total_war` | `float` |  | The desired sum of every player's WAR. |
-| `rating_col` | `str` | `'rating'` | Column in `ratings` holding the per-100-possession rating. |
-| `poss_col` | `str` | `'poss'` | Column in `poss` holding total possessions played. |
-
-**Returns**
-
-`float` replacement_level solving the equation exactly.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `ratings` and `poss` share no `player_id` (an inner join on two non-empty frames producing zero rows — a probable id-source/dtype mismatch), or if the resulting total possession weight sums to zero (the equation is then degenerate). |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_war import calibrate_replacement_level
-repl = calibrate_replacement_level(
-    ratings, poss, pts_per_win=250.0, target_total_war=300.0,
-)
 ```

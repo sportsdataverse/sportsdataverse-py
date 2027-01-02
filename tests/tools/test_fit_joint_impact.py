@@ -120,10 +120,28 @@ def test_the_saved_optional_result_matches_the_written_one() -> None:
     assert f"{m['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {m['seasons_better']} of {m['seasons']}" in ft.__doc__
 
 
+def test_the_saved_result_of_the_further_steps_matches_the_written_one() -> None:
+    saved = json.loads((Path(ft.__file__).parent / "result_nba_more_steps.json").read_text(encoding="utf-8"))
+    assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
+    assert set(saved["worth"]) == set(every_step.WORTH) - set(every_step.LEFT_OUT)
+    assert every_step.__doc__ is not None
+    text = " ".join(every_step.__doc__.split("With the seven steps")[1].split())
+    assert not set(every_step.LEFT_OUT) & (set(saved["box_amounts"]) | set(every_step.MORE))
+    for m in (saved["minus"]["before"], saved["minus"]["plain"], saved["worth"]["preseason_share"]):
+        assert m["as_played"]["interval"][1] < 0 and m["without_luck"]["delta_mse"] < 0
+        for part in (m["as_played"], m["without_luck"]):
+            low, high = part["interval"]
+            assert f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {part['seasons_better']}" in text
+    unclear = [p for n in every_step.MORE if n != "preseason_share" for p in saved["worth"][n].values()]
+    assert len(unclear) == 2 * 6 and all(p["interval"][0] < 0 < p["interval"][1] for p in unclear)
+    assert f"each within {max(abs(p['delta_mse']) for p in unclear):.2f} of zero" in text
+    assert saved["box_amounts"]["second_pass"] < 0
+
+
 def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
     saved = json.loads((Path(ft.__file__).parent / "result_nba_every_step.json").read_text(encoding="utf-8"))
     assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
-    assert set(saved["worth"]) == set(every_step.WORTH)
+    assert set(saved["worth"]) == set(every_step.WORTH) - {*every_step.MORE, *every_step.LEFT_OUT}
     assert every_step.__doc__ is not None
     text = " ".join(every_step.__doc__.split())
     for m in (saved["minus"]["plain"], saved["minus"]["optional"], saved["blend_minus_every_step"]):

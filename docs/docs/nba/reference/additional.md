@@ -190,6 +190,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [MeasureSpec](additional/models-and-calculators.md#MeasureSpec) | Per-model column map for a `leaguedashptstats` measure. |
 | [NbaBpmModel](additional/models-and-calculators.md#NbaBpmModel) | A `RatingsModel` scoring a fold via faithful BPM 2.0. |
 | [NbaSpmModel](additional/models-and-calculators.md#NbaSpmModel) | A `RatingsModel` that scores a fold via fitted SPM coefficients. |
+| [PaceInputs](additional/models-and-calculators.md#PaceInputs) | What a combiner reads, with a stat's speed, a player's absence and his coach. |
 | [RemlFit](additional/models-and-calculators.md#RemlFit) | A prior-informed ridge fit with separate offense / defense penalties. |
 | [RidgeRapmModel](additional/models-and-calculators.md#RidgeRapmModel) | 5179.47467923,  13894.95494373,  37275.93720315, 100000.        ])) -> 'None'` |
 | [RoleInputs](additional/models-and-calculators.md#RoleInputs) | What a combiner reads, with a player's role beside his own history. |
@@ -206,13 +207,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [apply_box_prior](additional/models-and-calculators.md#apply_box_prior) | Score box-prior features with each player's out-of-fold rule. |
 | [as_of_ratings_split](additional/models-and-calculators.md#as_of_ratings_split) | Filter a results frame to games strictly before a cutoff date (leakage boundary). |
 | [boosted_box_misses](additional/models-and-calculators.md#boosted_box_misses) | What boosted trees find in the box prior's misses on the long-run rating. |
-| [box_prior_features](additional/models-and-calculators.md#box_prior_features) | One season's box-prior features: league-relative, padded box rates plus player and lineup context. |
-| [box_prior_training_seasons](additional/models-and-calculators.md#box_prior_training_seasons) | The seasons a prior for `season` may learn from: earlier ones, or every other one through 2005. |
-| [calibrate_pts_per_win](additional/models-and-calculators.md#calibrate_pts_per_win) | Regress team wins on season point margin; return points-per-marginal-win. |
-| [calibrate_replacement_level](additional/models-and-calculators.md#calibrate_replacement_level) | Solve for the `replacement_level` that makes summed league WAR hit a target. |
+| [box_prior_features](additional/models-and-calculators-2.md#box_prior_features) | One season's box-prior features: league-relative, padded box rates plus player and lineup context. |
+| [box_prior_training_seasons](additional/models-and-calculators-2.md#box_prior_training_seasons) | The seasons a prior for `season` may learn from: earlier ones, or every other one through 2005. |
+| [calibrate_pts_per_win](additional/models-and-calculators-2.md#calibrate_pts_per_win) | Regress team wins on season point margin; return points-per-marginal-win. |
+| [calibrate_replacement_level](additional/models-and-calculators-2.md#calibrate_replacement_level) | Solve for the `replacement_level` that makes summed league WAR hit a target. |
 | [career_blend](additional/models-and-calculators-2.md#career_blend) | Move projections toward a blend of box score and plus-minus that trusts plus-minus more as a career grows. |
 | [career_rapm_target](additional/models-and-calculators-2.md#career_rapm_target) | Age-adjusted, time-weighted career RAPM over `seasons`: the box prior's training target. |
 | [center_current_impact](additional/models-and-calculators-2.md#center_current_impact) | Shift current impact so 0 is the league average on each date. |
+| [coached_seasons](additional/models-and-calculators-2.md#coached_seasons) | The seasons each player began under another coach of the team he ended the season before with. |
 | [combine_box_priors](additional/models-and-calculators-2.md#combine_box_priors) | One box prior from several: the base plus an amount of each change. |
 | [combined_stat_line](additional/models-and-calculators-2.md#combined_stat_line) | Every player's combined, league-relative box line as of a date. |
 | [current_impact_prior](additional/models-and-calculators-2.md#current_impact_prior) | The box prior v2 as of a date: features from the box lines of the `window_days` before it. |
@@ -227,6 +229,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fit_reml_prior_ridge](additional/models-and-calculators-2.md#fit_reml_prior_ridge) | Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML. |
 | [fit_stat_combiner](additional/models-and-calculators-2.md#fit_stat_combiner) | Fit a season's combiner on every earlier season. |
 | [free_throw_luck](additional/models-and-calculators-2.md#free_throw_luck) | Points of each possession that came from free throws going in more or less often than usual. |
+| [free_throw_trip_points](additional/models-and-calculators-2.md#free_throw_trip_points) | Points each possession's free throws are expected to add, or cost, because of their number in the trip. |
+| [game_decided](additional/models-and-calculators-2.md#game_decided) | How nearly over the game is before each possession: 0 when tied, near 1 for a big lead late. |
 | [game_excitement](additional/models-and-calculators-2.md#game_excitement) | How exciting one game was, with no direction: the game excitement index, lead changes and the biggest swing. |
 | [game_lines](additional/models-and-calculators-2.md#game_lines) | Per ESPN game: opening and closing spread, total and moneylines, the no-vig market WP, and the result. |
 | [game_minutes](additional/models-and-calculators-2.md#game_minutes) | Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime. |
@@ -234,12 +238,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [game_page_tables](additional/models-and-calculators-2.md#game_page_tables) | Every game-page table for one game, from its basketball pbp / team box / player box frames. |
 | [game_regulation_periods](additional/models-and-calculators-2.md#game_regulation_periods) | Regulation periods of one game: 2 (halves) or 4 (quarters). |
 | [get_constants](additional/models-and-calculators-2.md#get_constants) | Return the `LeagueConstants` for a `league_id`. |
-| [get_shrinkage_k](additional/models-and-calculators-2.md#get_shrinkage_k) | Shooter-talent shrinkage `k` for a league. |
-| [home_prior](additional/models-and-calculators-2.md#home_prior) | Pregame home win probability for the in-game model, and where it came from. |
-| [impact_wins](additional/models-and-calculators-2.md#impact_wins) | Wins above a replacement player that a rating is worth over the possessions played. |
-| [in_game_features](additional/models-and-calculators-2.md#in_game_features) | Per-play in-game win-probability features from a `load_nba_pbp` frame. |
-| [joint_impact_forecast](additional/models-and-calculators-2.md#joint_impact_forecast) | Next season's rating of anyone who may play in it, also of players who missed this one and of newcomers. |
-| [joint_impact_season](additional/models-and-calculators-2.md#joint_impact_season) | One season's ratings, and the belief to start the next season from. |
+| [get_shrinkage_k](additional/models-and-calculators-3.md#get_shrinkage_k) | Shooter-talent shrinkage `k` for a league. |
+| [goaltending_rates](additional/models-and-calculators-3.md#goaltending_rates) | Defensive and offensive goaltending calls on each player, per 100 possessions on that end. |
+| [home_prior](additional/models-and-calculators-3.md#home_prior) | Pregame home win probability for the in-game model, and where it came from. |
+| [impact_wins](additional/models-and-calculators-3.md#impact_wins) | Wins above a replacement player that a rating is worth over the possessions played. |
+| [in_game_features](additional/models-and-calculators-3.md#in_game_features) | Per-play in-game win-probability features from a `load_nba_pbp` frame. |
+| [joint_impact_forecast](additional/models-and-calculators-3.md#joint_impact_forecast) | Next season's rating of anyone who may play in it, also of players who missed this one and of newcomers. |
+| [joint_impact_season](additional/models-and-calculators-3.md#joint_impact_season) | One season's ratings, and the belief to start the next season from. |
+| [league_on_day](additional/models-and-calculators-3.md#league_on_day) | The games table with every total measured against the league of the last weeks. |
 | [league_pbp_functions](additional/models-and-calculators-3.md#league_pbp_functions) | The ESPN fetch and parse pair for one league: `(espn_<league>_pbp, helper_<league>_pbp)`. |
 | [lineup_context](additional/models-and-calculators-3.md#lineup_context) | What home court and the score explain of each possession, how recent it is, and whether it is a playoff one. |
 | [luck_adjusted_response](additional/models-and-calculators-3.md#luck_adjusted_response) | Attach a per-possession `la_points` expected-points response. |
@@ -253,20 +259,20 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_darko](additional/models-and-calculators-3.md#nba_darko) | Project each player's next-season rating via a per-player Kalman filter + aging curve. |
 | [nba_decay_rapm](additional/models-and-calculators-3.md#nba_decay_rapm) | Time-decay RAPM: ridge weighted by `0.5 ** (days_ago / half_life_days)`. |
 | [nba_draft_model](additional/models-and-calculators-3.md#nba_draft_model) | Project each draft pick's NBA career value from where he was picked. |
-| [nba_expected_turnovers](additional/models-and-calculators-3.md#nba_expected_turnovers) | Expected TOV + residual ball-security skill from Synergy play-type mix. |
-| [nba_four_factor_rapm](additional/models-and-calculators-3.md#nba_four_factor_rapm) | Four-factor RAPM: four independent ridge fits (efg/ftr/orbd/tov) on the SAME design. |
-| [nba_in_game_win_prob](additional/models-and-calculators-3.md#nba_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
-| [nba_joint_impact](additional/models-and-calculators-3.md#nba_joint_impact) | Season impact ratings for a whole history, each season read from the ones before it. |
-| [nba_la_rapm](additional/models-and-calculators-3.md#nba_la_rapm) | Luck-adjusted RAPM: ridge on an expected-points response (high-variance shooting regressed). |
-| [nba_matchup_drapm](additional/models-and-calculators-3.md#nba_matchup_drapm) | Matchup-based defensive RAPM (offense-quality-controlled). |
+| [nba_expected_turnovers](additional/models-and-calculators-4.md#nba_expected_turnovers) | Expected TOV + residual ball-security skill from Synergy play-type mix. |
+| [nba_four_factor_rapm](additional/models-and-calculators-4.md#nba_four_factor_rapm) | Four-factor RAPM: four independent ridge fits (efg/ftr/orbd/tov) on the SAME design. |
+| [nba_in_game_win_prob](additional/models-and-calculators-4.md#nba_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
+| [nba_joint_impact](additional/models-and-calculators-4.md#nba_joint_impact) | Season impact ratings for a whole history, each season read from the ones before it. |
+| [nba_la_rapm](additional/models-and-calculators-4.md#nba_la_rapm) | Luck-adjusted RAPM: ridge on an expected-points response (high-variance shooting regressed). |
+| [nba_matchup_drapm](additional/models-and-calculators-4.md#nba_matchup_drapm) | Matchup-based defensive RAPM (offense-quality-controlled). |
 | [nba_multiseason_rapm](additional/models-and-calculators-4.md#nba_multiseason_rapm) | Multi-season RAPM: one plain ridge fit over the possessions of several seasons pooled. |
 | [nba_player_impact_context](additional/models-and-calculators-4.md#nba_player_impact_context) | Append `<m>_n`, `<m>_rank` and `<m>_pct` to a `player_impact` table. |
 | [nba_player_impact_league_averages](additional/models-and-calculators-4.md#nba_player_impact_league_averages) | The league-average rows of a `player_impact` table, one block per season type. |
-| [nba_player_stats_advanced_context](additional/models-and-calculators-4.md#nba_player_stats_advanced_context) | Replace `player_stats_advanced`'s API ranks of the rated measures with gated producer ranks. |
-| [nba_predict_games](additional/models-and-calculators-4.md#nba_predict_games) | Vectorized pregame predictions for a schedule of games. |
-| [nba_reml_rapm](additional/models-and-calculators-4.md#nba_reml_rapm) | Season impact rating: RAPM shrunk toward a box prior, at a fixed league penalty or one chosen by REML. |
-| [nba_rookie_projection](additional/models-and-calculators-4.md#nba_rookie_projection) | Project each pick's rookie and second-season value and rookie minutes from his pick. |
-| [nba_spm](additional/models-and-calculators-4.md#nba_spm) | Apply fitted SPM coefficients to per-100 box features -> OSPM/DSPM/SPM. |
+| [nba_player_stats_advanced_context](additional/models-and-calculators-5.md#nba_player_stats_advanced_context) | Replace `player_stats_advanced`'s API ranks of the rated measures with gated producer ranks. |
+| [nba_predict_games](additional/models-and-calculators-5.md#nba_predict_games) | Vectorized pregame predictions for a schedule of games. |
+| [nba_reml_rapm](additional/models-and-calculators-5.md#nba_reml_rapm) | Season impact rating: RAPM shrunk toward a box prior, at a fixed league penalty or one chosen by REML. |
+| [nba_rookie_projection](additional/models-and-calculators-5.md#nba_rookie_projection) | Project each pick's rookie and second-season value and rookie minutes from his pick. |
+| [nba_spm](additional/models-and-calculators-5.md#nba_spm) | Apply fitted SPM coefficients to per-100 box features -> OSPM/DSPM/SPM. |
 | [nba_team_ratings](additional/models-and-calculators-5.md#nba_team_ratings) | Opponent-adjusted team ratings (AdjOffRtg/AdjDefRtg/AdjNet/AdjPace), as-of-date aware. |
 | [nba_war](additional/models-and-calculators-5.md#nba_war) | Points-above-replacement -> wins for each player. |
 | [ot_adjusted_seconds](additional/models-and-calculators-5.md#ot_adjusted_seconds) | Tag overtime rows and give them the overtime period clock as their seconds remaining. |
@@ -275,16 +281,17 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [player_second_chance_box](additional/models-and-calculators-5.md#player_second_chance_box) | Second-chance field goals, free throws and points per shooter, and assists per passer, per game. |
 | [player_second_chance_season](additional/models-and-calculators-5.md#player_second_chance_season) | Second-chance totals per player, team, season and season type, summed from `player_second_chance_box`. |
 | [player_stat_games](additional/models-and-calculators-5.md#player_stat_games) | One row per player-game: league-relative stat totals and exposures, sorted by player and date. |
-| [predict_margin](additional/models-and-calculators-5.md#predict_margin) | Expected home-minus-away margin from two adjusted net ratings. |
-| [predict_total](additional/models-and-calculators-5.md#predict_total) | Expected total points from adjusted ratings and paces. |
-| [raw_game_efficiency](additional/models-and-calculators-5.md#raw_game_efficiency) | Per-team, per-game possessions + raw offensive/defensive rating. |
-| [render_report](additional/models-and-calculators-5.md#render_report) | Render a `ValidationReport` as a human-readable markdown validation card. |
-| [run_current_impact](additional/models-and-calculators-5.md#run_current_impact) | One pass of the filter over `possessions`, snapshotting before each `as_of` date. |
-| [schedule_adjusted_games](additional/models-and-calculators-5.md#schedule_adjusted_games) | The games table with home court, both teams' rest and travel, and the opponent taken out of every total. |
-| [score_win_prob](additional/models-and-calculators-5.md#score_win_prob) | Per-play home win probability, its play-to-play delta, and the prior, for one game. |
-| [season_game_excitement](additional/models-and-calculators-5.md#season_game_excitement) | Every game's excitement index, lead changes and biggest swing, ranked within its season. |
-| [season_gram](additional/models-and-calculators-5.md#season_gram) | The `SeasonGram` of a possession frame (rows with a full lineup). |
-| [second_chance_plays](additional/models-and-calculators-5.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
+| [predict_margin](additional/models-and-calculators-6.md#predict_margin) | Expected home-minus-away margin from two adjusted net ratings. |
+| [predict_total](additional/models-and-calculators-6.md#predict_total) | Expected total points from adjusted ratings and paces. |
+| [preseason_forecast](additional/models-and-calculators-6.md#preseason_forecast) | Opening-night forecasts that have also read the preseason's lineups. |
+| [raw_game_efficiency](additional/models-and-calculators-6.md#raw_game_efficiency) | Per-team, per-game possessions + raw offensive/defensive rating. |
+| [render_report](additional/models-and-calculators-6.md#render_report) | Render a `ValidationReport` as a human-readable markdown validation card. |
+| [run_current_impact](additional/models-and-calculators-6.md#run_current_impact) | One pass of the filter over `possessions`, snapshotting before each `as_of` date. |
+| [schedule_adjusted_games](additional/models-and-calculators-6.md#schedule_adjusted_games) | The games table with home court, both teams' rest and travel, and the opponent taken out of every total. |
+| [score_win_prob](additional/models-and-calculators-6.md#score_win_prob) | Per-play home win probability, its play-to-play delta, and the prior, for one game. |
+| [season_game_excitement](additional/models-and-calculators-6.md#season_game_excitement) | Every game's excitement index, lead changes and biggest swing, ranked within its season. |
+| [season_gram](additional/models-and-calculators-6.md#season_gram) | The `SeasonGram` of a possession frame (rows with a full lineup). |
+| [second_chance_plays](additional/models-and-calculators-6.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
 | [shot_coordinates](additional/models-and-calculators-6.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
 | [shot_mix_features](additional/models-and-calculators-6.md#shot_mix_features) | Where each player's shots came from over a window, for the box prior. |
 | [shot_mix_games](additional/models-and-calculators-6.md#shot_mix_games) | Home court, rest, travel, opponent and shot places of every player-game. |
@@ -295,11 +302,11 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [three_point_luck](additional/models-and-calculators-6.md#three_point_luck) | Points of each possession that came from threes going in more or less often than usual. |
 | [tracking_box_prior](additional/models-and-calculators-6.md#tracking_box_prior) | A season's box priors with the defensive one corrected by hustle and tracking stats. |
 | [train_box_prior](additional/models-and-calculators-6.md#train_box_prior) | Possession-weighted ridge of the career target on the box-prior features, cross-fit by player. |
-| [train_spm](additional/models-and-calculators-6.md#train_spm) | Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions). |
-| [validate_model](additional/models-and-calculators-6.md#validate_model) | Run the selected oracles and assemble a `ValidationReport`. |
-| [walk_forward](additional/models-and-calculators-6.md#walk_forward) | Oracle 6: time-ordered "predict tomorrow" retrodiction. |
-| [win_prob_from_margin](additional/models-and-calculators-6.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
-| [wp_variants](additional/models-and-calculators-6.md#wp_variants) | Two extra per-play home WP columns for one game: naive (prior 0.5) and market-anchored. |
+| [train_spm](additional/models-and-calculators-7.md#train_spm) | Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions). |
+| [validate_model](additional/models-and-calculators-7.md#validate_model) | Run the selected oracles and assemble a `ValidationReport`. |
+| [walk_forward](additional/models-and-calculators-7.md#walk_forward) | Oracle 6: time-ordered "predict tomorrow" retrodiction. |
+| [win_prob_from_margin](additional/models-and-calculators-7.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
+| [wp_variants](additional/models-and-calculators-7.md#wp_variants) | Two extra per-play home WP columns for one game: naive (prior 0.5) and market-anchored. |
 
 ## Analytics
 

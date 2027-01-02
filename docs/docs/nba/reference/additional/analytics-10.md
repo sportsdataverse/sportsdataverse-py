@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_tracking–team_play"
 sidebar_label: "Analytics: nba_tracking–team_play"
-sidebar_position: 30
+sidebar_position: 31
 description: "NBA — additional Python functions — Analytics: nba_tracking–team_play — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_tracking–team_play

@@ -60,7 +60,9 @@ EVERY = replace(
     entry_height_def=0.4,
     projection_share=0.5,
 )
-OPTIONAL = [f.name for f in fields(JointImpactParams)][13:]
+OPTIONAL = [f.name for f in fields(JointImpactParams)][
+    13:
+]  # the last four before the spreads: test_nba_joint_impact_extras
 
 
 def _read(name: str) -> pl.DataFrame:
@@ -373,7 +375,7 @@ def test_a_hole_in_a_column_that_is_not_used(rows, box, ages, column) -> None:
 
 def test_settings_that_need_players_say_so(rows, two, box, ages, players) -> None:
     before = two[1]
-    assert len(OPTIONAL) == 16
+    assert len(OPTIONAL) == 20
     for p, gone in ((replace(P, move_speed=0.5), "moved_seasons"), (replace(P, entry_draft=1.0), "draft_pick")):
         with pytest.raises(ValueError, match=gone):
             joint_impact_season(rows, box, ages, 2024, state=before, params=p)
@@ -381,6 +383,8 @@ def test_settings_that_need_players_say_so(rows, two, box, ages, players) -> Non
         joint_impact_season(rows, box, ages, 2024, state=before, params=EVERY, players=pl.concat([players, players]))
     with pytest.raises(ValueError, match="spreads must be positive"):
         replace(P, ahead_spread=0.0)
+    with pytest.raises(ValueError, match="count below 0"):
+        replace(JOINT_IMPACT_PARAMS["00"], recency_share=0.6, blowout_share=0.5)
 
 
 def test_entry_profile(ages, players) -> None:

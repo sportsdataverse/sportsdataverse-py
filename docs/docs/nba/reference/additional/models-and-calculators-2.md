@@ -1,10 +1,173 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: career_blend–joint_impact"
-sidebar_label: "Models and calculators: career_blend–joint_impact"
+title: "NBA — additional Python functions — Models and calculators: box_prior–get_constants"
+sidebar_label: "Models and calculators: box_prior–get_constants"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: career_blend–joint_impact — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: box_prior–get_constants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: career_blend–joint_impact
+# NBA — additional Python functions — Models and calculators: box_prior–get_constants
+
+### box_prior_features {#box_prior_features}
+
+`box_prior_features(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', *, game_ids: 'Sequence[str] | None' = None, pad_poss: 'float' = 1000.0, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+One season's box-prior features: league-relative, padded box rates plus player and lineup context.
+
+Per-100 rates come from `~sportsdataverse.nba.nba_box_logs.box_features`. Each rate (and
+minutes per game) is taken relative to the season's on-court-possession-weighted league mean and
+padded toward it: `(x - league) * poss / (poss + pad_poss)`, `poss` the player's offensive
+on-court possessions. Context: age (centered at 27, and squared), height relative to the league mean,
+listed position (1-5, centered at 3), and the mean over his offensive possessions of his four
+teammates' and five opponents' padded points, assists and rebounds per 100.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_logs` | `DataFrame` |  | Per-player-game box lines (`leaguegamelog` `P`). |
+| `team_logs` | `DataFrame` |  | Per-team-game lines (`leaguegamelog` `T`). |
+| `possessions` | `DataFrame` |  | The season's possession+lineup rows. |
+| `bio` | `DataFrame` |  | `player_id` (Int64), `age`, `height_in`, `position_num` (Float64; nulls allowed). |
+| `game_ids` | `Sequence[str] \| None` | `None` | Restrict logs and possessions to these games (a fold's training games: the leakage guard of the held-out and chronological tests). |
+| `pad_poss` | `float` | `1000.0` | Padding possessions. |
+| `line` | `DataFrame \| None` | `None` | Already filtered league-relative rates (`~sportsdataverse.nba.nba_stat_memory.stat_line`) to use instead of the padded window rates; a player without a row is league average. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+One row per player on court in `possessions`: `player_id` (Int64), `poss` / `def_poss` (Float64, on-court possessions), and `BOX_PRIOR_FEATURES` (Float64, no nulls).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `poss` | Float64 | Offensive on-court possessions in the games used. |
+| `def_poss` | Float64 | Defensive on-court possessions in the games used. |
+| `pts_rel` | Float64 | pts per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `fg3m_rel` | Float64 | fg3m per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `fga_rel` | Float64 | fga per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `fta_rel` | Float64 | fta per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `ast_rel` | Float64 | ast per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `oreb_rel` | Float64 | oreb per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `dreb_rel` | Float64 | dreb per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `stl_rel` | Float64 | stl per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `blk_rel` | Float64 | blk per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `tov_rel` | Float64 | tov per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `pf_rel` | Float64 | pf per 100 possessions minus the season's on-court-possession-weighted league mean, padded toward it: (x - league) * poss / (poss + pad_poss), pad_poss 1,000 by default. |
+| `mpg_rel` | Float64 | Minutes per game minus the league mean, padded as the rates are. |
+| `age_c` | Float64 | (Age - 27) / 10, age from leaguedashplayerbiostats; 0 when unknown. |
+| `age_c2` | Float64 | Square of age_c: the quadratic term of the aging curve. |
+| `height_rel` | Float64 | Height in inches minus the season's possession-weighted league mean (a missing height takes the mean). |
+| `position_c` | Float64 | Listed position on the 1-5 scale minus 3 (unknown = 0). |
+| `tm_pts` | Float64 | Mean over the player's offensive possessions of their four teammates' padded points per 100 (pts_rel). |
+| `tm_ast` | Float64 | Mean over the player's offensive possessions of their four teammates' padded assists per 100. |
+| `tm_reb` | Float64 | Mean over the player's offensive possessions of their four teammates' padded rebounds per 100. |
+| `opp_pts` | Float64 | Mean over the player's offensive possessions of the five defenders' padded points per 100. |
+| `opp_ast` | Float64 | Mean over the player's offensive possessions of the five defenders' padded assists per 100. |
+| `opp_reb` | Float64 | Mean over the player's offensive possessions of the five defenders' padded rebounds per 100. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_box_prior import box_prior_features
+feats = box_prior_features(logs["player"], logs["team"], possessions, bio)
+```
+
+### box_prior_training_seasons {#box_prior_training_seasons}
+
+`box_prior_training_seasons(season: 'int', available: 'Iterable[int]') -> 'list[int]'`
+
+The seasons a prior for `season` may learn from: earlier ones, or every other one through 2005.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season (end year) the prior is for. |
+| `available` | `Iterable[int]` |  | Seasons with a complete career-target fit (complete regular seasons). |
+
+**Returns**
+
+Sorted season list, never containing `season`.
+
+### calibrate_pts_per_win {#calibrate_pts_per_win}
+
+`calibrate_pts_per_win(team_season: 'pl.DataFrame') -> 'float'`
+
+Regress team wins on season point margin; return points-per-marginal-win.
+
+Fits `wins ~ total_margin` via ordinary least squares over one (or more,
+pooled) season's team-level rows and returns `1 / slope` — the amount of
+full-season point differential associated with one additional win. This is
+`nba_war`'s `pts_per_win` input.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_season` | `DataFrame` |  | One row per team-season with `team_id` (any dtype), `wins` (numeric), and `total_margin` (numeric — the team's full-season point differential: points scored minus points allowed across all its games, NOT a per-game average). |
+
+**Returns**
+
+`float` points of season margin per marginal win.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `team_season` has fewer than 3 rows (a degenerate regression), if `total_margin` has zero variance, or if the fitted slope is exactly zero (undefined points-per-win). |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_war import calibrate_pts_per_win
+pts_per_win = calibrate_pts_per_win(team_standings)  # team_id/wins/total_margin
+print(pts_per_win)
+```
+
+### calibrate_replacement_level {#calibrate_replacement_level}
+
+`calibrate_replacement_level(ratings: 'pl.DataFrame', poss: 'pl.DataFrame', *, pts_per_win: 'float', target_total_war: 'float', rating_col: 'str' = 'rating', poss_col: 'str' = 'poss') -> 'float'`
+
+Solve for the `replacement_level` that makes summed league WAR hit a target.
+
+WAR is affine in `replacement_level`:
+`war_i = (rating_i - replacement) * poss_i / 100 / pts_per_win`. Summed
+over all players this is a single linear equation in `replacement_level`;
+this function solves it in closed form (not an iterative search) for the
+`replacement_level` that makes `sum(war_i) == target_total_war`.
+
+`target_total_war` is a value the CALLER computes from real standings
+(e.g. total league wins above a chosen replacement-team win percentage) —
+this function does not assume or invent any such win-percentage convention.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ratings` | `DataFrame` |  | Frame with `player_id` and `rating_col`. |
+| `poss` | `DataFrame` |  | Frame with `player_id` and `poss_col` (possessions played, each counted once: see `nba_war`). |
+| `pts_per_win` | `float` |  | Points of season margin per marginal win (`calibrate_pts_per_win`'s output). |
+| `target_total_war` | `float` |  | The desired sum of every player's WAR. |
+| `rating_col` | `str` | `'rating'` | Column in `ratings` holding the per-100-possession rating. |
+| `poss_col` | `str` | `'poss'` | Column in `poss` holding total possessions played. |
+
+**Returns**
+
+`float` replacement_level solving the equation exactly.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `ratings` and `poss` share no `player_id` (an inner join on two non-empty frames producing zero rows — a probable id-source/dtype mismatch), or if the resulting total possession weight sums to zero (the equation is then degenerate). |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_war import calibrate_replacement_level
+repl = calibrate_replacement_level(
+    ratings, poss, pts_per_win=250.0, target_total_war=300.0,
+)
+```
 
 ### career_blend {#career_blend}
 
@@ -50,7 +213,7 @@ rows = career_blend(ratings, fading_rapm(grams, 2026, decay=0.6), box_prior, wei
 
 ### career_rapm_target {#career_rapm_target}
 
-`career_rapm_target(grams: 'Mapping[int, SeasonGram]', ages: 'pl.DataFrame', *, seasons: 'Sequence[int]', center: 'int', half_life: 'float' = 4.0, penalty: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`career_rapm_target(grams: 'Mapping[int, SeasonGram]', ages: 'pl.DataFrame', *, seasons: 'Sequence[int]', center: 'int', half_life: 'float' = 4.0, penalty: 'float | None' = None, toward: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Age-adjusted, time-weighted career RAPM over `seasons`: the box prior's training target.
 
@@ -72,6 +235,7 @@ re-read) and solved by one Cholesky factorization.
 | `center` | `int` |  | The season the time weight is centered on (the season the prior is for). |
 | `half_life` | `float` | `4.0` | Half-life of the time weight, in seasons. |
 | `penalty` | `float \| None` | `None` | Ridge penalty on the career coefficients; default the NBA plain-RAPM penalty. |
+| `toward` | `DataFrame \| None` | `None` | What a career is shrunk to instead of 0: `player_id`, `o_toward` and `d_toward` in points per 100 possessions, such as the average of a first box prior fitted to this target. A player it lacks goes to 0. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -159,6 +323,35 @@ so `o_current_impact - o_prior` is still the filter's deviation.
 from sportsdataverse.nba import center_current_impact, nba_current_impact
 cur = center_current_impact(nba_current_impact(possessions, priors, "2025-03-01"), possessions)
 print(cur.sort("current_impact", descending=True).head())
+```
+
+### coached_seasons {#coached_seasons}
+
+`coached_seasons(games: 'pl.DataFrame', coaches: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+The seasons each player began under another coach of the team he ended the season before with.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | One row per player-game: `player_id`, `team_id`, `season` and `game_date`. |
+| `coaches` | `DataFrame` |  | One row per run of games of a head coach: `season`, `team_id`, `coach_id` and `first_date`. |
+
+**Returns**
+
+`player_id` and `coached_seasons`, a list of ending years, for every player of `games`. A player who changed teams isn't listed for it: `~sportsdataverse.nba.nba_joint_impact_steps.moved_seasons` has him.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `coached_seasons` | List | Ending years of the seasons the player began with the same team as he ended his last one, but under another coach. |
+
+**Example**
+
+```python
+players = bio.join(moved_seasons(games), on="player_id", how="left")
+players = players.join(coached_seasons(games, coaches), on="player_id", how="left")
 ```
 
 ### combine_box_priors {#combine_box_priors}
@@ -729,6 +922,78 @@ possessions = free_throw_luck(three_point_luck(possessions, plays, 2026), plays,
 print(possessions.select("three_point_luck", "free_throw_luck").describe())
 ```
 
+### free_throw_trip_points {#free_throw_trip_points}
+
+`free_throw_trip_points(possessions: 'pl.DataFrame', plays: 'Mapping[int, pl.DataFrame]', season: 'int') -> 'pl.DataFrame'`
+
+Points each possession's free throws are expected to add, or cost, because of their number in the trip.
+
+The second of two goes in about five points in a hundred more often than the first. Who is fouled how says nothing
+about the players on the floor, so `trip_share` can take this out. The effect of each number (first of one, second
+of two and so on) is the league's makes less the shooters' usual rates over the three seasons before.
+
+`free_throw_luck` is measured against the shooter's usual rate for any free throw, so it holds this effect too. With
+both in use `free_throw_share + trip_share` of it is taken out: to take it out once, their sum should be 1.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | The season's rows with `game_id`, `period` and `possession_number`. |
+| `plays` | `Mapping[int, DataFrame]` |  | Play-by-play rows by ending year, as for `~sportsdataverse.nba.nba_joint_impact_inputs.free_throw_luck`, with `ft_number`, `ft_attempts` and `is_technical` too. Without an earlier season the effect is the season's own. |
+| `season` | `int` |  | The season's ending year. |
+
+**Returns**
+
+`possessions` in its own order with `trip_points`, 0 without a free throw.
+
+| col_name | type | description |
+|---|---|---|
+| `trip_points` | Float64 | Points the possession's free throws are expected to add, or cost, because of their number in the trip; 0 without one. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `plays` has no rows for `season`. |
+
+**Example**
+
+```python
+rows = free_throw_trip_points(free_throw_luck(possessions, plays, 2026), plays, 2026)
+```
+
+### game_decided {#game_decided}
+
+`game_decided(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+How nearly over the game is before each possession: 0 when tied, near 1 for a big lead late.
+
+With `z` the lead over the standard deviation of what the rest of the game can still add, it is
+`1 - exp(-z**2 / 2)`. Ten points with a quarter to go is 0.69, the same ten after one quarter 0.33.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Rows with `game_id`, `period`, `possession_number`, `start_seconds_remaining` (in the period), `points` and `offense_team_id`. Give whole games, or the lead is wrong. |
+
+**Returns**
+
+`possessions` in its own order with `decided`. `blowout_share` reads it.
+
+| col_name | type | description |
+|---|---|---|
+| `decided` | Float64 | How nearly over the game is before the possession, from 0 (tied) to 1 (a lead the time left cannot undo). |
+
+**Example**
+
+```python
+rows = game_decided(possessions)
+p = replace(JOINT_IMPACT_PARAMS["00"], blowout_share=0.5)
+ratings, state = joint_impact_season(rows, box_prior, ages, 2026, params=p)
+```
+
 ### game_excitement {#game_excitement}
 
 `game_excitement(scored: 'pl.DataFrame', *, league_id: 'str | None' = None, league: 'str | None' = None, regulation_periods: 'int | None' = None, completed: 'bool | None' = None) -> 'dict[str, Any]'`
@@ -1065,253 +1330,4 @@ The league's `LeagueConstants`.
 ```python
 from sportsdataverse.nba.nba_prediction_constants import get_constants
 get_constants("00").hfa
-```
-
-### get_shrinkage_k {#get_shrinkage_k}
-
-`get_shrinkage_k(league_id: 'str') -> 'float'`
-
-Shooter-talent shrinkage `k` for a league.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `league_id` | `str` |  | `"00"` NBA, `"10"` WNBA, `"20"` G-League. |
-
-**Returns**
-
-The pseudo-attempt shrinkage constant. `"00"` / `"20"` are fitted split-half (`tools/fit_nba_shot_shrinkage_k.py`); `"10"` is a seeded placeholder, not a fit.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | Unknown `league_id`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_shot_value_constants import get_shrinkage_k
-get_shrinkage_k("00")
-```
-
-### home_prior {#home_prior}
-
-`home_prior(home_team_spread: 'float | None', game_spread_available: 'bool | None', *, league_id: 'str | None' = None, league: 'str | None' = None, neutral_site: 'bool | None' = False, rated_home_prob: 'float | None' = None) -> 'tuple[float, str]'`
-
-Pregame home win probability for the in-game model, and where it came from.
-
-`home_team_spread` is the signed expected home margin the basketball pbp frames carry
-(positive when the home side is favored). With no line, every basketball pickcenter helper leaves
-it `None` (older releases carry an invented `+2.5`), so the value is only trusted when
-`game_spread_available` is true. A line
-already prices the venue. Without one the prior is `rated_home_prob` when given (the NBA / WNBA
-as-of team-ratings prior, `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`, which prices
-the venue itself), else home-court advantage alone, and at a neutral site (common in college
-tournaments) there is none: the prior is 0.5. NBA and WNBA use
-`~sportsdataverse.nba.nba_game_predict.win_prob_from_margin` and their fitted `hfa`;
-MBB and WBB use `~sportsdataverse.mbb.mbb_game_predict.win_prob_from_margin` with
-`league="mens"` / `"womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `home_team_spread` | `float \| None` |  | Signed expected home margin, or `None`. |
-| `game_spread_available` | `bool \| None` |  | Whether a real line backed that spread. |
-| `league_id` | `str \| None` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `neutral_site` | `bool \| None` | `False` | ESPN `neutralSite` / the schedule's `neutral_site`; `None`, NaN or `pd.NA` counts as false. |
-| `rated_home_prob` | `float \| None` | `None` | The game's rated pregame home win probability, used when there is no line; `None`, NaN or a value outside [0, 1] falls through to home-court advantage. |
-
-**Returns**
-
-`(probability, source)` with `source` `"spread"`, `"rated"`, `"neutral"` or `"hfa"`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the league is unknown or `league` contradicts `league_id`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_page import home_prior
-home_prior(3.0, True)      # (0.58, 'spread')
-home_prior(2.5, False)     # (0.56, 'hfa')  the default line is ignored
-home_prior(None, False, rated_home_prob=0.71)  # (0.71, 'rated')
-
-# A lineless college tournament game
-
-home_prior(None, None, league="mbb", neutral_site=True)  # (0.5, 'neutral')
-```
-
-### impact_wins {#impact_wins}
-
-`impact_wins(ratings: 'pl.DataFrame', *, rating: 'str' = 'joint_impact', replacement_level: 'float' = -1.98, pts_per_win: 'float' = 31.56) -> 'pl.DataFrame'`
-
-Wins above a replacement player that a rating is worth over the possessions played.
-
-The level and the points of a win are those of `~sportsdataverse.nba.nba_player_war.nba_player_war`. Unlike
-it, this does not move ratings so that teammates add up to their team's margin.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | Rows with `off_poss`, `def_poss` and `rating`, in points per 100 possessions. |
-| `rating` | `str` | `'joint_impact'` | The column to turn into wins, `"joint_impact"` or `"estimated_impact"`. |
-| `replacement_level` | `float` | `-1.98` | Rating of a replacement player. |
-| `pts_per_win` | `float` | `31.56` | Points of margin in one win. |
-
-**Returns**
-
-`ratings` with `<rating>_wins` and, when `<rating>_sd` is there, `<rating>_wins_sd`, which leaves out how sure the replacement level is.
-
-| col_name | type | description |
-|---|---|---|
-| `joint_impact_wins` | Float64 | Wins above a replacement player over the possessions played; the column is named for the rating asked for. |
-| `joint_impact_wins_sd` | Float64 | Standard deviation of those wins from how unsure the rating is, when its own is there. |
-
-**Example**
-
-```python
-rows = impact_wins(impact_wins(estimated_impact(ratings, box_prior)), rating="estimated_impact")
-```
-
-### in_game_features {#in_game_features}
-
-`in_game_features(pbp: 'pl.DataFrame', pregame_home_prob: 'float') -> 'pl.DataFrame'`
-
-Per-play in-game win-probability features from a `load_nba_pbp` frame.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team) and `home_team_id` (the `load_nba_pbp` schema). |
-| `pregame_home_prob` | `float` |  | The pregame home win probability (e.g. from `win_prob_from_margin`), encoded as a constant logit column. Clipped to `[1e-6, 1 - 1e-6]` so a saturated CDF (exact 0/1) cannot crash the logit. |
-
-**Returns**
-
-One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`: the lead measured against the time left, so a fixed lead grows as the clock runs down) and `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`: the clock with the final minute folded into `margin_per_sqrt_sec`).
-
-| col_name | type | description |
-|---|---|---|
-| `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
-| `sec_left` | Float64 | Seconds left in the game at the start of the play, floored at 0, so overtime plays count as 0 seconds left. |
-| `sqrt_sec_left` | Float64 | Square root of `sec_left`, the seconds left in the game at the start of the play, with overtime plays at 0. |
-| `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
-| `home_has_ball` | Int64 | 1 when the team credited with the play's event is the home team, 0 otherwise, including dead-ball plays and plays with no known team. |
-| `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
-| `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_predict import in_game_features
-from sportsdataverse.nba.nba_loaders import load_nba_pbp
-pbp = load_nba_pbp([2024]).filter(pl.col("game_id") == 401585828)
-feats = in_game_features(pbp, 0.62)
-```
-
-### joint_impact_forecast {#joint_impact_forecast}
-
-`joint_impact_forecast(ratings: 'pl.DataFrame', state: 'pl.DataFrame', ages: 'pl.DataFrame', player_ids: 'Iterable[int]', *, params: 'JointImpactParams | None' = None, players: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
-
-Next season's rating of anyone who may play in it, also of players who missed this one and of newcomers.
-
-`projected_rating` covers only who played this season. A player who sat it out keeps the rating he had, aged by
-the seasons since. A newcomer gets what earlier newcomers were rated in their first season, by draft slot, age and
-height: a ridge line over every first season in `ratings`, each counting by its possessions. The belief a
-newcomer starts the filter with (`entry_level` and the rest) is not that number: it is set for reading his box
-score next, and is about three points too low by itself.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | The ratings of every season so far, from `nba_joint_impact` or `joint_impact_season`. |
-| `state` | `DataFrame` |  | The belief after the last of them. |
-| `ages` | `DataFrame` |  | `player_id`, `season`, `age`, with the newcomers' own if their age should count. |
-| `player_ids` | `Iterable[int]` |  | Who to forecast. |
-| `params` | `JointImpactParams \| None` | `None` | The settings the ratings were made with. Default the league's `JOINT_IMPACT_PARAMS`. |
-| `players` | `DataFrame \| None` | `None` | `player_id`, `draft_pick` and `height_in`. Without it every newcomer gets the same rating. |
-
-**Returns**
-
-One row per player asked for: `player_id`, `season` (the coming one), `forecast` in points per 100 possessions on the scale of `projected_rating`, and `source`: `"rated"`, `"returning"` or `"new"`. `forecast` is null for newcomers when `ratings` holds a single season.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `season` | Int64 | Ending year of the coming season. |
-| `forecast` | Float64 | The coming season's rating, points per 100 possessions on the scale of projected_rating. |
-| `source` | String | Where it comes from: rated (played this season), returning (missed it) or new. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the last season of `ratings` is not the season of `state`. |
-
-**Example**
-
-```python
-rated, state = [], None
-for season in (2025, 2026):
-    ratings, state = joint_impact_season(possessions[season], box_prior, ages, season, state=state)
-    rated.append(ratings)
-forecast = joint_impact_forecast(pl.concat(rated), state, ages, rosters["player_id"], players=bio)
-```
-
-### joint_impact_season {#joint_impact_season}
-
-`joint_impact_season(possessions: 'pl.DataFrame', box_prior: 'pl.DataFrame', ages: 'pl.DataFrame', season: 'int', *, state: 'pl.DataFrame | None' = None, league_id: 'str | None' = None, params: 'JointImpactParams | None' = None, players: 'pl.DataFrame | None' = None) -> 'tuple[pl.DataFrame, pl.DataFrame]'`
-
-One season's ratings, and the belief to start the next season from.
-
-Pass the returned belief back as `state` for the next season. Rating a season again (a season under way, every
-night) starts from the belief after the season before, never from its own.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | The season's possession rows: `points`, `off_player_1..5`, `def_player_1..5`, and `game_id` to tell the league. Regular season only, as the settings were fitted. Rows with an empty lineup slot are dropped. |
-| `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior`, the columns of `~sportsdataverse.nba.nba_loaders.load_nba_player_impact`'s regular-season rows. From `~sportsdataverse.nba.nba_box_prior.apply_box_prior`, rename `o_prior` and `d_prior` and add the season. Other seasons' rows are ignored. A player without a row is rated on the past and the lineups. |
-| `ages` | `DataFrame` |  | `player_id`, `season`, `age`. Only a player's first season is looked up: the listed age nearest to it, which then counts on by one a year. A player without any is given no growth or decline. |
-| `season` | `int` |  | The season's ending year. |
-| `state` | `DataFrame \| None` | `None` | The belief after an earlier season (`JOINT_IMPACT_STATE_SCHEMA`), or None to start here. Skipped seasons only age the players. |
-| `league_id` | `str \| None` | `None` | `"00"`, `"10"` or `"20"`; read from `game_id` when None, so give it for a season without rows. The G League ("20") has no fitted settings and needs `params`. |
-| `params` | `JointImpactParams \| None` | `None` | Settings to use instead of the league's `JOINT_IMPACT_PARAMS`. Settings other than 0 from `luck_share` on read more columns, named in `JointImpactParams`. |
-| `players` | `DataFrame \| None` | `None` | Read for the `entry_` and `move_speed` settings only: `player_id`, `draft_pick` (overall, null when undrafted) and `height_in`, one row per player, and for `move_speed` also `moved_seasons`, a list of the seasons he began with another team than he ended the one before with. |
-
-**Returns**
-
-`(ratings, state)`. **ratings** has one row per player of the season (`JOINT_IMPACT_SCHEMA`), in points per 100 possessions, best first. Both sides are centered, so the average over possessions is 0 and a positive defense is good. `projected_rating` is a year of aging later, centered on the same players. Next season's newcomers are usually below average, so those who stay end up about 0.2 above it. The standard deviations are the filter's own, given its settings, and leave out how sure the average itself is (less than 2% either way in the seasons 1997 to 2004). **state** holds everyone seen so far. Both are empty for a season without usable possessions, except that `state` then comes back aged to `season`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `state` is from `season` or later or from another league, `box_prior` lists a player twice, or the possessions name another league than `league_id`. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba import (
-    joint_impact_season, load_nba_player_impact, load_nba_stats_possessions, nba_player_ages
-)
-belief = None
-for season in (2025, 2026):
-    possessions = load_nba_stats_possessions([season - 1])  # this loader takes the starting year
-    possessions = possessions.filter(pl.col("game_id").str.starts_with("002"))
-    box_prior = load_nba_player_impact([season]).filter(pl.col("season_type") == "Regular Season")
-    ages = nba_player_ages(f"{season - 1}-{season % 100}").with_columns(season=pl.lit(season))
-    ratings, belief = joint_impact_season(possessions, box_prior, ages, season, state=belief)
-print(ratings.head())
 ```

@@ -166,6 +166,7 @@ from sportsdataverse.nba import LeagueConstants as LeagueConstants  # noqa: F401
 from sportsdataverse.nba import MeasureSpec as MeasureSpec  # noqa: F401
 from sportsdataverse.nba import NbaBpmModel as NbaBpmModel  # noqa: F401
 from sportsdataverse.nba import NbaSpmModel as NbaSpmModel  # noqa: F401
+from sportsdataverse.nba import PaceInputs as PaceInputs  # noqa: F401
 from sportsdataverse.nba import RemlFit as RemlFit  # noqa: F401
 from sportsdataverse.nba import RidgeRapmModel as RidgeRapmModel  # noqa: F401
 from sportsdataverse.nba import RoleInputs as RoleInputs  # noqa: F401
@@ -213,6 +214,7 @@ from sportsdataverse.nba import career_blend as career_blend  # noqa: F401
 from sportsdataverse.nba import career_rapm_target as career_rapm_target  # noqa: F401
 from sportsdataverse.nba import center_current_impact as center_current_impact  # noqa: F401
 from sportsdataverse.nba import clutch_delta as clutch_delta  # noqa: F401
+from sportsdataverse.nba import coached_seasons as coached_seasons  # noqa: F401
 from sportsdataverse.nba import combine_box_priors as combine_box_priors  # noqa: F401
 from sportsdataverse.nba import combined_stat_line as combined_stat_line  # noqa: F401
 from sportsdataverse.nba import compile_nba_season as compile_nba_season  # noqa: F401
@@ -257,6 +259,8 @@ from sportsdataverse.nba import fox_nba_scores_segment as fox_nba_scores_segment
 from sportsdataverse.nba import fox_nba_team_header as fox_nba_team_header  # noqa: F401
 from sportsdataverse.nba import fox_nba_teamnav as fox_nba_teamnav  # noqa: F401
 from sportsdataverse.nba import free_throw_luck as free_throw_luck  # noqa: F401
+from sportsdataverse.nba import free_throw_trip_points as free_throw_trip_points  # noqa: F401
+from sportsdataverse.nba import game_decided as game_decided  # noqa: F401
 from sportsdataverse.nba import game_excitement as game_excitement  # noqa: F401
 from sportsdataverse.nba import game_lines as game_lines  # noqa: F401
 from sportsdataverse.nba import game_minutes as game_minutes  # noqa: F401
@@ -265,6 +269,7 @@ from sportsdataverse.nba import game_page_tables as game_page_tables  # noqa: F4
 from sportsdataverse.nba import game_regulation_periods as game_regulation_periods  # noqa: F401
 from sportsdataverse.nba import get_constants as get_constants  # noqa: F401
 from sportsdataverse.nba import get_shrinkage_k as get_shrinkage_k  # noqa: F401
+from sportsdataverse.nba import goaltending_rates as goaltending_rates  # noqa: F401
 from sportsdataverse.nba import grade_projected_box as grade_projected_box  # noqa: F401
 from sportsdataverse.nba import helper_nba_athlete_items as helper_nba_athlete_items  # noqa: F401
 from sportsdataverse.nba import helper_nba_draft as helper_nba_draft  # noqa: F401
@@ -292,6 +297,7 @@ from sportsdataverse.nba import impact_wins as impact_wins  # noqa: F401
 from sportsdataverse.nba import in_game_features as in_game_features  # noqa: F401
 from sportsdataverse.nba import joint_impact_forecast as joint_impact_forecast  # noqa: F401
 from sportsdataverse.nba import joint_impact_season as joint_impact_season  # noqa: F401
+from sportsdataverse.nba import league_on_day as league_on_day  # noqa: F401
 from sportsdataverse.nba import league_pbp_functions as league_pbp_functions  # noqa: F401
 from sportsdataverse.nba import lineup_context as lineup_context  # noqa: F401
 from sportsdataverse.nba import lineup_play_context as lineup_play_context  # noqa: F401
@@ -568,6 +574,7 @@ from sportsdataverse.nba import players_on_court_from_quarter_boxscores as playe
 from sportsdataverse.nba import players_on_court_from_rotation as players_on_court_from_rotation  # noqa: F401
 from sportsdataverse.nba import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.nba import predict_total as predict_total  # noqa: F401
+from sportsdataverse.nba import preseason_forecast as preseason_forecast  # noqa: F401
 from sportsdataverse.nba import prob_over as prob_over  # noqa: F401
 from sportsdataverse.nba import project_box as project_box  # noqa: F401
 from sportsdataverse.nba import project_player_line as project_player_line  # noqa: F401
@@ -645,6 +652,7 @@ __all__ = [
     "MeasureSpec",
     "NbaBpmModel",
     "NbaSpmModel",
+    "PaceInputs",
     "RemlFit",
     "RidgeRapmModel",
     "RoleInputs",
@@ -692,6 +700,7 @@ __all__ = [
     "career_rapm_target",
     "center_current_impact",
     "clutch_delta",
+    "coached_seasons",
     "combine_box_priors",
     "combined_stat_line",
     "compile_nba_season",
@@ -864,6 +873,8 @@ __all__ = [
     "fox_nba_teamnav",
     "fox_nba_teams",
     "free_throw_luck",
+    "free_throw_trip_points",
+    "game_decided",
     "game_excitement",
     "game_lines",
     "game_minutes",
@@ -872,6 +883,7 @@ __all__ = [
     "game_regulation_periods",
     "get_constants",
     "get_shrinkage_k",
+    "goaltending_rates",
     "grade_projected_box",
     "helper_nba_athlete_items",
     "helper_nba_draft",
@@ -899,6 +911,7 @@ __all__ = [
     "in_game_features",
     "joint_impact_forecast",
     "joint_impact_season",
+    "league_on_day",
     "league_pbp_functions",
     "lineup_context",
     "lineup_play_context",
@@ -1174,6 +1187,7 @@ __all__ = [
     "players_on_court_from_rotation",
     "predict_margin",
     "predict_total",
+    "preseason_forecast",
     "prob_over",
     "project_box",
     "project_player_line",

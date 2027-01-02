@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: calculate_nba–nba_cup"
 sidebar_label: "Analytics: calculate_nba–nba_cup"
-sidebar_position: 22
+sidebar_position: 23
 description: "NBA — additional Python functions — Analytics: calculate_nba–nba_cup — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: calculate_nba–nba_cup

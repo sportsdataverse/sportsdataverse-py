@@ -1,0 +1,13 @@
+schema: goaltending_rates
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: def_goaltends
+  type: double
+  description: ''
+- name: off_goaltends
+  type: double
+  description: ''

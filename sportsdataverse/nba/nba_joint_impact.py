@@ -99,6 +99,23 @@ _STATE_PAIRS: tuple[tuple[str, str], ...] = (
 )
 
 
+#: Responses in points times 100: the points, then what each of these shares can take out of them.
+_RESPONSES: tuple[tuple[str, str], ...] = (
+    ("luck_share", "three_point_luck"),
+    ("free_throw_share", "free_throw_luck"),
+    ("context_share", "context_points"),
+    ("trip_share", "trip_points"),
+)
+
+#: Possession weights by setting and column.
+_WEIGHTS: tuple[tuple[str, str], ...] = (
+    ("recency_share", "recency"),
+    ("playoff_share", "playoffs"),
+    ("blowout_share", "decided"),
+    ("preseason_share", "preseason"),
+)
+
+
 @dataclass(frozen=True)
 class JointImpactParams:
     """Settings of the filter, each for one side of the ball, in points per 100 possessions.
@@ -118,7 +135,7 @@ class JointImpactParams:
         growth: Yearly gain per year under 27.
         decline: Yearly loss per year over 29.
         luck_share: Share of a possession's ``three_point_luck`` taken out of its points. This setting and every one
-            below, down to ``projection_share``, is 0 by default, which leaves its step out.
+            below, down to ``coach_speed``, is 0 by default, which leaves its step out.
         free_throw_share: Share of a possession's ``free_throw_luck`` taken out of its points.
         context_share: Share of a possession's ``context_points`` taken out of its points.
         recency_share: How far a possession's weight follows its ``recency``, from 0 (all count the same) to 1.
@@ -132,6 +149,13 @@ class JointImpactParams:
         entry_height_def: What they add to the defense.
         projection_share: Share of the change from ``o_box_prior`` to ``o_box_next`` (and ``d_``) that the projection
             takes over.
+        trip_share: Share of a possession's ``trip_points`` taken out of its points, on top of the
+            ``free_throw_share`` of the same effect that its free-throw luck already holds.
+        blowout_share: How far a possession's weight falls with its ``decided``, from 0 (all count the same) to 1 (none
+            in a game that is over).
+        preseason_share: Weight of a possession marked ``preseason``. Such rows never count as the season's possessions.
+        coach_speed: Log of how much faster a skill's variance grows into a season that starts under another coach of the
+            same team.
         belief_spread: How many times larger the variance of a belief is, once the box prior is read, than the filter
             says. This and the next two change standard deviations only, never a rating; at 1, the default, they do
             nothing.
@@ -140,7 +164,8 @@ class JointImpactParams:
 
     Raises:
         ValueError: If a setting is not finite, a variance, ``noise_scale`` or a spread is not positive, ``miss_carry``
-            is outside [0, 1), or one of the five shares of points and possessions is outside [0, 1].
+            is outside [0, 1), one of the shares of points and possessions is outside [0, 1], or
+            ``recency_share`` and ``blowout_share`` add up to more than 1.
 
     Example:
         The NBA's settings with a skill that moves twice as fast::
@@ -186,6 +211,10 @@ class JointImpactParams:
     entry_height_off: float = 0.0
     entry_height_def: float = 0.0
     projection_share: float = 0.0
+    trip_share: float = 0.0
+    blowout_share: float = 0.0
+    preseason_share: float = 0.0
+    coach_speed: float = 0.0
     belief_spread: float = 1.0
     noise_spread: float = 1.0
     ahead_spread: float = 1.0
@@ -197,9 +226,11 @@ class JointImpactParams:
             raise ValueError("the variances, noise_scale and the spreads must be positive")
         if not 0 <= self.miss_carry < 1:
             raise ValueError(f"miss_carry must be in [0, 1), got {self.miss_carry}")
-        for name in ("luck_share", "free_throw_share", "context_share", "recency_share", "playoff_share"):
+        for name in [share for share, _ in _RESPONSES + _WEIGHTS]:
             if not 0 <= getattr(self, name) <= 1:
                 raise ValueError(f"{name} must be in [0, 1], got {getattr(self, name)}")
+        if self.recency_share + self.blowout_share > 1:
+            raise ValueError("recency_share and blowout_share add up to more than 1: a possession could count below 0")
 
 
 #: Settings by league id, fitted by ``tools/models/joint_impact/fit.py`` on the margins of the NBA seasons 2003 to 2026
@@ -326,17 +357,6 @@ class _Moments:
         return _Moments(*(a + share * b for a, b in zip(vars(self).values(), vars(other).values(), strict=True)))
 
 
-#: Responses in points times 100: the points, then what each of these shares can take out of them.
-_RESPONSES: tuple[tuple[str, str], ...] = (
-    ("luck_share", "three_point_luck"),
-    ("free_throw_share", "free_throw_luck"),
-    ("context_share", "context_points"),
-)
-
-#: Possession weights by setting and column.
-_WEIGHTS: tuple[tuple[str, str], ...] = (("recency_share", "recency"), ("playoff_share", "playoffs"))
-
-
 @dataclass(frozen=True)
 class _Equations:
     """One season's possessions, reduced to what the fit needs.
@@ -345,7 +365,7 @@ class _Equations:
         pids: Player ids of the regular season, sorted.
         counts: Their offensive, then defensive possessions.
         every: Sums over its possessions, each counted once.
-        added: Sums that a share of ``recency_share`` or ``playoff_share`` adds; only for columns that were given.
+        added: Sums that each setting of :data:`_WEIGHTS` adds times its value; only for columns that were given.
         columns: The optional columns that were given.
     """
 
@@ -382,11 +402,11 @@ def _equations(possessions: pl.DataFrame) -> _Equations | None:
     extra = {c: full[c].cast(pl.Float64).fill_null(1.0 if c == "recency" else 0.0).to_numpy() for c in given}
     nothing = np.zeros(len(y))
     responses = np.column_stack([y, *(extra.get(c, nothing) for _, c in _RESPONSES)]) * 100.0
-    playoffs = extra.get("playoffs", nothing) > 0
-    regular = np.where(playoffs, 0.0, 1.0)
+    playoffs, preseason = (extra.get(c, nothing) > 0 for c in ("playoffs", "preseason"))
+    regular = np.where(playoffs | preseason, 0.0, 1.0)
     counts = np.asarray(X.T @ regular, dtype=np.float64).ravel()
     n = len(ids)
-    own = np.flatnonzero(counts[:n] + counts[n:] > 0)  # a player of the playoffs alone is not rated
+    own = np.flatnonzero(counts[:n] + counts[n:] > 0)  # a player of the playoffs or preseason alone isn't rated
     if not own.size:
         return None
     both = np.concatenate([own, own + n])
@@ -406,7 +426,11 @@ def _equations(possessions: pl.DataFrame) -> _Equations | None:
 
     added = {"recency_share": regular * (extra["recency"] - 1.0)} if "recency" in extra else {}
     if "playoffs" in extra:
-        added["playoff_share"] = 1.0 - regular
+        added["playoff_share"] = playoffs.astype(np.float64)
+    if "decided" in extra:
+        added["blowout_share"] = -regular * extra["decided"]
+    if "preseason" in extra:
+        added["preseason_share"] = preseason.astype(np.float64)
     return _Equations(
         pids=np.asarray(ids, dtype=np.int64)[own],
         counts=counts[both],
@@ -422,15 +446,17 @@ def _low(weight: np.ndarray) -> np.ndarray:
     return low
 
 
-def _speed(age: pl.Expr, p: JointImpactParams, moved: list[int] | None = None) -> pl.Expr:
-    """Factor on ``season_var``: above 1 for the young and for those who start the coming season with another team."""
+def _speed(age: pl.Expr, p: JointImpactParams, moved: Mapping[str, list[int]] | None = None) -> pl.Expr:
+    """Factor on ``season_var``: above 1 for the young and for who starts the season with another team or coach."""
     log = p.young_speed * ((25.0 - age) / 3.0).clip(-1.0, 2.0).fill_null(0.0)
-    if moved:
-        log = log + p.move_speed * pl.col("player_id").is_in(moved).cast(pl.Float64)
+    for setting, who in (moved or {}).items():
+        log = log + getattr(p, setting) * pl.col("player_id").is_in(who).cast(pl.Float64)
     return log.exp()
 
 
-def _roll(state: pl.DataFrame, season: int, p: JointImpactParams, moved: list[int] | None = None) -> pl.DataFrame:
+def _roll(
+    state: pl.DataFrame, season: int, p: JointImpactParams, moved: Mapping[str, list[int]] | None = None
+) -> pl.DataFrame:
     """The belief before ``season``: one year of aging and lost certainty for each season since the last fit."""
     last = int(state["season"][0])
     for year in range(last, season):
@@ -608,8 +634,9 @@ def joint_impact_season(
 
     Args:
         possessions: The season's possession rows: ``points``, ``off_player_1..5``, ``def_player_1..5``, and
-            ``game_id`` to tell the league. Regular season only, as the settings were fitted. Rows with an empty
-            lineup slot are dropped.
+            ``game_id`` to tell the league. Regular season only, as the settings were fitted, but for rows marked
+            ``playoffs`` or ``preseason``, which count as much as ``playoff_share`` and ``preseason_share`` say. Rows
+            with an empty lineup slot are dropped.
         box_prior: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior``, the columns of
             :func:`~sportsdataverse.nba.nba_loaders.load_nba_player_impact`'s regular-season rows. From
             :func:`~sportsdataverse.nba.nba_box_prior.apply_box_prior`, rename ``o_prior`` and ``d_prior`` and add the
@@ -623,9 +650,10 @@ def joint_impact_season(
             without rows. The G League ("20") has no fitted settings and needs ``params``.
         params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings other than 0
             from ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
-        players: Read for the ``entry_`` and ``move_speed`` settings only: ``player_id``, ``draft_pick`` (overall, null
-            when undrafted) and ``height_in``, one row per player, and for ``move_speed`` also ``moved_seasons``, a list
-            of the seasons he began with another team than he ended the one before with.
+        players: Read for the ``entry_``, ``move_speed`` and ``coach_speed`` settings only: ``player_id``,
+            ``draft_pick`` (overall, null when undrafted) and ``height_in``, one row per player, for ``move_speed`` also
+            ``moved_seasons``, a list of the seasons he began with another team than he ended the one before with, and
+            for ``coach_speed`` ``coached_seasons``, those he began under another coach of the same team.
 
     Returns:
         ``(ratings, state)``. **ratings** has one row per player of the season (:data:`JOINT_IMPACT_SCHEMA`), in points
@@ -791,14 +819,17 @@ def _newcomers(
     return asked.select("player_id").with_columns(first=pl.Series(design(coming) @ line))
 
 
-def _moved(players: pl.DataFrame | None, season: int, p: JointImpactParams) -> list[int] | None:
-    """Who starts ``season`` with another team; None when ``move_speed`` is 0."""
-    if p.move_speed == 0:
-        return None
-    if players is None or "moved_seasons" not in players.columns:
-        raise ValueError("move_speed needs players= with moved_seasons")
-    here = players.filter(pl.col("moved_seasons").list.contains(season).fill_null(False))
-    return [int(i) for i in here["player_id"].to_list()]
+def _moved(players: pl.DataFrame | None, season: int, p: JointImpactParams) -> dict[str, list[int]]:
+    """Who starts ``season`` with another team or coach, by the setting that reads it; only the settings in use."""
+    out = {}
+    for setting, column in (("move_speed", "moved_seasons"), ("coach_speed", "coached_seasons")):
+        if getattr(p, setting) == 0:
+            continue
+        if players is None or column not in players.columns:
+            raise ValueError(f"{setting} needs players= with {column}")
+        here = players.filter(pl.col(column).list.contains(season).fill_null(False))
+        out[setting] = [int(i) for i in here["player_id"].to_list()]
+    return out
 
 
 def _rate(
@@ -929,9 +960,10 @@ def nba_joint_impact(
             settings and needs ``params``.
         params: Settings to use instead of the league's :data:`JOINT_IMPACT_PARAMS`. Settings other than 0
             from ``luck_share`` on read more columns, named in :class:`JointImpactParams`.
-        players: Read for the ``entry_`` and ``move_speed`` settings only: ``player_id``, ``draft_pick`` (overall, null
-            when undrafted) and ``height_in``, one row per player, and for ``move_speed`` also ``moved_seasons``, a list
-            of the seasons he began with another team than he ended the one before with.
+        players: Read for the ``entry_``, ``move_speed`` and ``coach_speed`` settings only: ``player_id``,
+            ``draft_pick`` (overall, null when undrafted) and ``height_in``, one row per player, for ``move_speed`` also
+            ``moved_seasons``, a list of the seasons he began with another team than he ended the one before with, and
+            for ``coach_speed`` ``coached_seasons``, those he began under another coach of the same team.
         return_as_pandas: Return a pandas frame instead of a polars one.
 
     Returns:
