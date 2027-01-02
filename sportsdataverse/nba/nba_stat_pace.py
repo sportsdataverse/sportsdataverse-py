@@ -2,7 +2,7 @@
 
 :class:`PaceInputs` is :class:`~sportsdataverse.nba.nba_stat_role.RoleInputs` with memories in which a long absence
 counts for a limited number of days, and with five more columns. :func:`league_on_day` measures every game against the
-league of the weeks before it, not only against its whole season.
+league of the weeks before it, not only against its season so far.
 
 Off by default and read by no published file. What they did for next season's games is in
 ``tools/models/joint_impact/every_step.py``.
@@ -65,13 +65,14 @@ NBA_PACE_KALMAN: dict[str, StatMemory] = {
 def league_on_day(games: pl.DataFrame, *, days: int = LEAGUE_DAYS, pad_days: int = LEAGUE_PAD_DAYS) -> pl.DataFrame:
     """The games table with every total measured against the league of the last weeks.
 
-    The totals of the table are less the league's rate over the whole season. Within a season that rate drifts: in some,
-    fewer fouls are called late. What the league was above its season's rate over the last ``days`` days is taken out too.
+    The totals of the table are less the league's rate over the season so far. Within a season that rate drifts: in some,
+    fewer fouls are called late. What the league was above it over the last ``days`` days is taken out too. Only games up
+    to a row's own day are read, so later games never change it.
 
     Args:
         games: :func:`~sportsdataverse.nba.nba_stat_memory.player_stat_games` output, adjusted for schedule or not.
         days: Length of the window, the day itself included.
-        pad_days: Average days, at the season's rate, mixed into the window.
+        pad_days: Average days, at the rate of the season so far, mixed into the window.
 
     Returns:
         ``games`` with new ``{stat}_x``.
@@ -87,15 +88,17 @@ def league_on_day(games: pl.DataFrame, *, days: int = LEAGUE_DAYS, pad_days: int
     for y in np.unique(seasons):
         rows = np.flatnonzero(seasons == y)
         at = day[rows] - day[rows].min()
-        parts.append((rows, at, np.maximum(at - days + 1, 0), len(np.unique(at))))
+        played = np.cumsum(np.bincount(at) > 0)[at]  # days with games so far
+        parts.append((rows, at, np.maximum(at - days + 1, 0), played))
     new = {}
     for s in STAT_EXPOSURE:
-        x, n = (games[f"{s}_{k}"].to_numpy().astype(np.float64) for k in "xn")
-        clean = x.copy()
+        x, n, rate = (games[f"{s}_{k}"].to_numpy().astype(np.float64) for k in ("x", "n", "lg"))
+        total, clean = x + rate * n, x.copy()  # a day's rate is not the next day's, so the window adds up plain totals
         for rows, at, first, played in parts:
-            sums = [np.r_[0.0, np.cumsum(np.bincount(at, weights=v[rows]))] for v in (x, n)]
-            above, seen = (c[at + 1] - c[first] for c in sums)
-            clean[rows] -= n[rows] * above / np.maximum(seen + pad_days * n[rows].sum() / played, 1e-9)
+            sums = [np.r_[0.0, np.cumsum(np.bincount(at, weights=v[rows]))] for v in (total, n)]
+            made, seen = (c[at + 1] - c[first] for c in sums)
+            above = made - rate[rows] * seen
+            clean[rows] -= n[rows] * above / np.maximum(seen + pad_days * sums[1][at + 1] / played, 1e-9)
         new[f"{s}_x"] = clean
     return games.with_columns(pl.Series(c, v) for c, v in new.items())
 

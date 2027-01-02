@@ -64,8 +64,10 @@ def test_the_league_of_the_last_weeks_by_hand(games) -> None:
             near = year.filter(
                 (pl.col("game_date") <= r["game_date"]) & (pl.col("game_date") > r["game_date"] - dt.timedelta(days=20))
             )
-            pad = 5 * year[f"{s}_n"].sum() / year["game_date"].n_unique()
-            above = near[f"{s}_x"].sum() / (near[f"{s}_n"].sum() + pad)
+            so_far = year.filter(pl.col("game_date") <= r["game_date"])
+            pad = 5 * so_far[f"{s}_n"].sum() / so_far["game_date"].n_unique()
+            made = (near[f"{s}_x"] + near[f"{s}_lg"] * near[f"{s}_n"]).sum()
+            above = (made - r[f"{s}_lg"] * near[f"{s}_n"].sum()) / (near[f"{s}_n"].sum() + pad)
             assert got[f"{s}_x"][i] == pytest.approx(r[f"{s}_x"] - r[f"{s}_n"] * above, abs=1e-9)
     assert not got["pf_x"].equals(games["pf_x"])
 
@@ -106,15 +108,19 @@ def _coach(coaches: pl.DataFrame, team: int, season: int, day: dt.date) -> str:
 
 
 def test_pace_reads_nothing_from_the_day_on(games, bio, mix, coaches) -> None:
-    """The league of the day is in the games table, so it is part of what must not look ahead."""
-    whole = PaceInputs(league_on_day(games), bio, mix, coaches, season=2013, first=2012)
     before = games.filter(pl.col("game_date") < _MID)
-    past = PaceInputs(before, bio, mix, coaches, season=2013, first=2012)
-    same = PaceInputs(games, bio, mix, coaches, season=2013, first=2012)
-    a, b, c = (i.features(i.seq.last_before(_MID), _DAY, 2013) for i in (same, past, whole))
+    assert 0 < before.height < games.height
+
+    def read(table: pl.DataFrame) -> dict[str, np.ndarray]:
+        inputs = PaceInputs(table, bio, mix, coaches, season=2013, first=2012)
+        return inputs.features(inputs.seq.last_before(_MID), _DAY, 2013)
+
+    plain, past = read(games), read(before)
+    league, league_past = read(league_on_day(games)), read(league_on_day(before))
     for s in STAT_EXPOSURE:
-        np.testing.assert_allclose(a[s], b[s], rtol=0, atol=1e-9, err_msg=s)
-        assert a[s].shape == c[s].shape
+        np.testing.assert_allclose(plain[s], past[s], rtol=0, atol=1e-9, err_msg=s)
+        np.testing.assert_allclose(league[s], league_past[s], rtol=0, atol=1e-9, err_msg=s)
+    assert not np.array_equal(plain["pf"], league["pf"])
 
 
 def test_a_combiner_with_pace(pace) -> None:

@@ -250,7 +250,7 @@ night) starts from the belief after the season before, never from its own.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `possessions` | `DataFrame` |  | The season's possession rows: `points`, `off_player_1..5`, `def_player_1..5`, and `game_id` to tell the league. Regular season only, as the settings were fitted. Rows with an empty lineup slot are dropped. |
+| `possessions` | `DataFrame` |  | The season's possession rows: `points`, `off_player_1..5`, `def_player_1..5`, and `game_id` to tell the league. Regular season only, as the settings were fitted, but for rows marked `playoffs` or `preseason`, which count as much as `playoff_share` and `preseason_share` say. Rows with an empty lineup slot are dropped. |
 | `box_prior` | `DataFrame` |  | `player_id`, `season`, `o_box_prior`, `d_box_prior`, the columns of `~sportsdataverse.nba.nba_loaders.load_nba_player_impact`'s regular-season rows. From `~sportsdataverse.nba.nba_box_prior.apply_box_prior`, rename `o_prior` and `d_prior` and add the season. Other seasons' rows are ignored. A player without a row is rated on the past and the lineups. |
 | `ages` | `DataFrame` |  | `player_id`, `season`, `age`. Only a player's first season is looked up: the listed age nearest to it, which then counts on by one a year. A player without any is given no growth or decline. |
 | `season` | `int` |  | The season's ending year. |
@@ -292,8 +292,9 @@ print(ratings.head())
 
 The games table with every total measured against the league of the last weeks.
 
-The totals of the table are less the league's rate over the whole season. Within a season that rate drifts: in some,
-fewer fouls are called late. What the league was above its season's rate over the last `days` days is taken out too.
+The totals of the table are less the league's rate over the season so far. Within a season that rate drifts: in some,
+fewer fouls are called late. What the league was above it over the last `days` days is taken out too. Only games up
+to a row's own day are read, so later games never change it.
 
 **Parameters**
 
@@ -301,7 +302,7 @@ fewer fouls are called late. What the league was above its season's rate over th
 |---|---|---|---|
 | `games` | `DataFrame` |  | `~sportsdataverse.nba.nba_stat_memory.player_stat_games` output, adjusted for schedule or not. |
 | `days` | `int` | `30` | Length of the window, the day itself included. |
-| `pad_days` | `int` | `10` | Average days, at the season's rate, mixed into the window. |
+| `pad_days` | `int` | `10` | Average days, at the rate of the season so far, mixed into the window. |
 
 **Returns**
 

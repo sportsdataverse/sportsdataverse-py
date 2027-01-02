@@ -633,8 +633,9 @@ def joint_impact_season(
 
     Args:
         possessions: The season's possession rows: ``points``, ``off_player_1..5``, ``def_player_1..5``, and
-            ``game_id`` to tell the league. Regular season only, as the settings were fitted. Rows with an empty
-            lineup slot are dropped.
+            ``game_id`` to tell the league. Regular season only, as the settings were fitted, but for rows marked
+            ``playoffs`` or ``preseason``, which count as much as ``playoff_share`` and ``preseason_share`` say. Rows
+            with an empty lineup slot are dropped.
         box_prior: ``player_id``, ``season``, ``o_box_prior``, ``d_box_prior``, the columns of
             :func:`~sportsdataverse.nba.nba_loaders.load_nba_player_impact`'s regular-season rows. From
             :func:`~sportsdataverse.nba.nba_box_prior.apply_box_prior`, rename ``o_prior`` and ``d_prior`` and add the

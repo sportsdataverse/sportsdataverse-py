@@ -42,8 +42,7 @@ more  possessions of decided games count less; free throws expected by        ``
 more  per-stat forecasts that limit how long one absence counts and know      ``line_more``: ``nba_stat_pace``,
       the stat's speed, a new coach and the league's level on the day         ``StatMemoryParams.cap``
 more  goaltending and assisted threes in the box prior; the target shrunk     ``goaltends``, ``second_pass``:
-      toward a first box prior instead of zero; stars count extra in a        ``career_rapm_target(toward=)``,
-      lineup                                                                  ``star``
+      toward a first box prior instead of zero                                ``career_rapm_target(toward=)``
 ===== ======================================================================= =========================================
 
 As in ``fit.py``, the settings are refitted at each of :data:`~tools.models.joint_impact.fit.ANCHORS` on the games
@@ -66,16 +65,17 @@ second number of a pair is on margins without the shooters' three-point luck.
 * The blend on top of every step: -0.12 (-0.29 to 0.03), 12 of 19; -0.43 (-0.58 to -0.30), 18 of 19.
 * The box score alone (``estimated_impact``) in place of the rating: +5.00, 1 of 19. The lineups are needed.
 
-With the eight steps of :data:`MORE` in as well (``more``):
+With the seven steps of :data:`MORE` in as well (``more``):
 
-* Against every step before them: -1.25 (-2.00 to -0.55), 12 of 19 seasons; -0.71 (-1.22 to -0.27), 14. Against
-  ``JOINT_IMPACT_PARAMS``: -2.41 (-3.42 to -1.42), 16; -1.76 (-2.68 to -0.83), 15.
-* The preseason is most of it: -0.80 (-1.25 to -0.39), 18 of 19; -0.45 (-0.78 to -0.18), 14. Stars counting extra in a
-  lineup: -0.45 (-0.91 to -0.09), 15; -0.39 (-0.74 to -0.10), 13.
-* Goaltending, -0.07 and -0.02, and the second pass of the target, -0.10 and -0.03, are small and clear on the first
-  number only; the second pass comes out below zero, so it moves the target away from the first box prior.
-* Nothing to see in the other four, all within 0.05 of zero: the trip's free throws, decided games, a new coach and the
+* Against every step before them: -0.80 (-1.38 to -0.26), 12 of 19 seasons; -0.47 (-1.00 to 0.00), 13. Against
+  ``JOINT_IMPACT_PARAMS``: -1.96 (-2.85 to -1.07), 16; -1.51 (-2.35 to -0.65), 15.
+* The preseason is the one that matters: -0.89 (-1.40 to -0.44), 17 of 19; -0.55 (-0.93 to -0.23), 16.
+* The other six are not clear, each within 0.06 of zero with an interval on both sides of it: goaltending, the second
+  pass of the target (whose amount comes out below zero), the trip's free throws, decided games, a new coach and the
   longer per-stat forecasts.
+* An eighth was tried and is left out: stars counting extra, as the spread of ratings within a team. A very bad player
+  adds to that spread too, so the fit gained by rating barely used players at about -8. Counted over good players only,
+  its amount came out below zero. This fit is therefore a second look at the same seasons.
 
 This is development, not a test: these seasons were read many times before, and a dozen of the steps were tried on them
 one at a time first. A test needs games from 2027 on.
@@ -92,6 +92,7 @@ import os
 import pickle
 import sys
 import time
+import zlib
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
@@ -236,7 +237,7 @@ BOXES: dict[str, tuple[float, float]] = {
     "goaltends": (0.5, 0.5),
     "second_pass": (0.5, 0.5),
 }
-#: Read by neither: points per squared point that the more uneven of two teams gains.
+#: Read by neither: points per squared point that the more uneven of two teams gains. Tried and left out: see LEFT_OUT.
 OTHERS: dict[str, tuple[float, float]] = {"star": (0.0, 0.25)}
 SHARES = (
     "luck_share",
@@ -257,8 +258,10 @@ MORE = (
     "line_more",
     "goaltends",
     "second_pass",
-    "star",
 )
+#: Stays at 0 in both stages. The spread within a team also grows with a very bad player, so the fit answered by rating
+#: barely used players far too low; counted over good players only, the amount comes out below zero.
+LEFT_OUT = ("star",)
 ALL = (*NAMES, *STEPS, *BOXES, *OTHERS)
 AT = {name: i for i, name in enumerate(ALL)}
 FROM = np.array([*START["nba"], *(a for a, _ in (STEPS | BOXES | OTHERS).values())])
@@ -330,7 +333,7 @@ def team_travel(at: Paths, season: int, logs: pl.DataFrame) -> pl.DataFrame | No
 def one_season(job: tuple[Paths, int]) -> int:
     """The season's equations, the sums of each version of the target, its player-games and its shot mix."""
     at, s = job
-    if (at.out / f"mix_{s}.parquet").exists() and (at.out / f"equations_{s}.pkl").exists():
+    if all((at.out / name).exists() for name in (f"mix_{s}.parquet", f"equations_{s}.pkl", f"preseason_{s}.pkl")):
         return s
     every = _ids(at.file("nba_stats_possessions", f"nba_possessions_{s}.parquet"))
     rows = game_decided(every.filter(pl.col("game_id").str.slice(0, 3).is_in(["002", "004"])))
@@ -400,7 +403,9 @@ def _coaches(at: Paths) -> pl.DataFrame:
     """Every run of games of a head coach, downloaded once."""
     path = at.data / "nba" / "nba_head_coach_runs.csv"
     if not path.exists():
-        pl.read_csv(COACHES).write_csv(path)
+        part = path.with_suffix(f".{os.getpid()}.part")
+        pl.read_csv(COACHES).write_csv(part)
+        part.replace(path)
     return pl.read_csv(path)
 
 
@@ -993,14 +998,15 @@ def report(found: dict[str, dict[int, dict[str, np.ndarray]]]) -> dict[str, Any]
 
 def run_fit(at: Paths, workers: int, more: bool) -> None:
     """Fit, score and write the result file. ``more`` has the steps of :data:`MORE` in."""
-    t0, prefix, held = time.time(), "more_" if more else "", () if more else MORE
+    t0, prefix, held = time.time(), "more_" if more else "", LEFT_OUT if more else (*MORE, *LEFT_OUT)
     _open(at)
     assert _DATA is not None
     print("data", round(time.time() - t0), flush=True)
+    layout = f"{zlib.crc32(' '.join((*ALL, *held)).encode()):08x}"  # a fit of other settings is never picked up
     with mp.get_context("spawn").Pool(workers, _open, (at,)) as pool:
         solved, start = {}, FROM
         for target in (*ANCHORS, SEASONS[-1] + 0):
-            cache = at.out / f"{prefix}solved_{target}.pkl"
+            cache = at.out / f"{prefix}solved_{target}_{layout}.pkl"
             if not cache.exists():
                 _save(cache, fit(target, start, pool, held=held))
             solved[target] = _load(cache)

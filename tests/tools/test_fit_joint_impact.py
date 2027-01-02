@@ -123,35 +123,25 @@ def test_the_saved_optional_result_matches_the_written_one() -> None:
 def test_the_saved_result_of_the_further_steps_matches_the_written_one() -> None:
     saved = json.loads((Path(ft.__file__).parent / "result_nba_more_steps.json").read_text(encoding="utf-8"))
     assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
-    assert set(saved["worth"]) == set(every_step.WORTH)
+    assert set(saved["worth"]) == set(every_step.WORTH) - set(every_step.LEFT_OUT)
     assert every_step.__doc__ is not None
-    text = " ".join(every_step.__doc__.split("With the eight steps")[1].split())
-    clear = (
-        saved["minus"]["before"],
-        saved["minus"]["plain"],
-        saved["worth"]["preseason_share"],
-        saved["worth"]["star"],
-    )
-    for m in clear:
+    text = " ".join(every_step.__doc__.split("With the seven steps")[1].split())
+    assert not set(every_step.LEFT_OUT) & (set(saved["box_amounts"]) | set(every_step.MORE))
+    for m in (saved["minus"]["before"], saved["minus"]["plain"], saved["worth"]["preseason_share"]):
+        assert m["as_played"]["interval"][1] < 0 and m["without_luck"]["delta_mse"] < 0
         for part in (m["as_played"], m["without_luck"]):
             low, high = part["interval"]
-            assert high < 0
             assert f"{part['delta_mse']:.2f} ({low:.2f} to {high:.2f}), {part['seasons_better']}" in text
-    for name in ("goaltends", "second_pass"):
-        first, second = (saved["worth"][name][k] for k in ("as_played", "without_luck"))
-        assert first["interval"][1] < 0 < second["interval"][1]
-        assert f"{first['delta_mse']:.2f} and {second['delta_mse']:.2f}" in text
-    for name in ("trip_share", "blowout_share", "coach_speed", "line_more"):
-        for part in saved["worth"][name].values():
-            assert abs(part["delta_mse"]) < 0.05
-            assert part["interval"][0] < 0 < part["interval"][1]
+    unclear = [p for n in every_step.MORE if n != "preseason_share" for p in saved["worth"][n].values()]
+    assert len(unclear) == 2 * 6 and all(p["interval"][0] < 0 < p["interval"][1] for p in unclear)
+    assert f"each within {max(abs(p['delta_mse']) for p in unclear):.2f} of zero" in text
     assert saved["box_amounts"]["second_pass"] < 0
 
 
 def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
     saved = json.loads((Path(ft.__file__).parent / "result_nba_every_step.json").read_text(encoding="utf-8"))
     assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
-    assert set(saved["worth"]) == set(every_step.WORTH) - set(every_step.MORE)
+    assert set(saved["worth"]) == set(every_step.WORTH) - {*every_step.MORE, *every_step.LEFT_OUT}
     assert every_step.__doc__ is not None
     text = " ".join(every_step.__doc__.split())
     for m in (saved["minus"]["plain"], saved["minus"]["optional"], saved["blend_minus_every_step"]):
