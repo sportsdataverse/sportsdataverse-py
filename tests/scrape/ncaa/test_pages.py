@@ -654,13 +654,14 @@ def test_the_cli_captures_a_divisions_careers_from_its_roster_pages(cli, capsys,
 def test_a_page_another_process_stores_during_the_listing_still_leads_on(cli, capsys, monkeypatch):
     """Stored after it was read for links and before it was looked up, the history's coach must not be forgotten."""
     site, args = cli
-    site.pages = _teams()
-    history, coach = "teams/history/MBB/657", "people/44632?sport_code=MBB"
+    history, summary, coach = "teams/history/MBB/657", "teams/coaches_summary/MBB/657", "people/44632?sport_code=MBB"
+    site.pages = _teams() | {summary: _page(summary)}  # only the history leads to the coach
+    del site.pages["people/7?sport_code=MBB"]
     read, out = P.stored_page, args[args.index("--out") + 1]
 
     def racing(folder, path):
         page = read(folder, path)
-        if path == history and page is None and P.stored_page is racing:
+        if path == history and page is None:
             for stored in (p for p in site.pages if not p.startswith("people/")):
                 P._store(P.page_file(out, stored), site.pages[stored])
         return page
