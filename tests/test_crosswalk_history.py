@@ -424,3 +424,78 @@ def test_an_empty_cbs_page_is_marked_missing_only_once_the_season_is_closed(
     assert xh.Store(tmp_path, "cbs", "cfb").missing("scoreboard", 2024) == {}
     assert xh.cbs_listing(store, xh.Pacer("cbs"), "cfb", 2024, refresh=False) == []
     assert xh.Store(tmp_path, "cbs", "cfb").missing("scoreboard", 2024)["FBS_postseason_17"] == "no-cards"
+
+
+@pytest.mark.parametrize("season, count", [(2026, 6), (2025, 0)])
+def test_cbs_listing_filters_captured_cards_to_the_requested_season(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, season: int, count: int
+) -> None:
+    html = (Path(__file__).parent / "nfl/fixtures/nfl_cbs/scoreboard_2026_regular_16_cards.html").read_text()
+    monkeypatch.setattr(xh, "_cbs_page", lambda pacer, url: ("ok", html))
+    store = xh.Store(tmp_path, "cbs", "nfl")
+    games = xh.cbs_listing(store, xh.Pacer("cbs"), "nfl", season, refresh=True)
+    assert len(games) == count
+    pages = list((tmp_path / "cbs/nfl/scoreboard" / str(season)).glob("*.json"))
+    assert bool(pages) == bool(count)
+    for page in pages:
+        cards = json.loads(page.read_text())["cards"]
+        assert len(cards) == count
+        assert all(c["fetched_at"].endswith("+00:00") for c in cards)
+        assert all(c["date"].startswith("2026") for c in cards)
+
+
+@pytest.mark.parametrize("newest_first", [False, True])
+@pytest.mark.parametrize("old_timestamp", ["", "2027-01-01T10:00:00+00:00"])
+def test_cbs_listing_uses_the_newest_duplicate_card_date(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, newest_first: bool, old_timestamp: str
+) -> None:
+    from sportsdataverse.football.cbs_common import _parse_scoreboard
+    from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE
+
+    html = (Path(__file__).parent / "nfl/fixtures/nfl_cbs/scoreboard_2026_regular_16_cards.html").read_text()
+    card = _parse_scoreboard(html, _CARD_RE)[0]
+    current = {**card, "fetched_at": "2027-01-02T10:00:00+00:00"}
+    # Simulate the same captured card left at its stale scheduled date in a fallback week.
+    stale = {**card, "date": "20261226"}
+    if old_timestamp:
+        stale["fetched_at"] = old_timestamp
+    store = xh.Store(tmp_path, "cbs", "nfl")
+    for week, copy in enumerate(([current, stale] if newest_first else [stale, current]), start=1):
+        store.put("scoreboard", 2026, f"regular_{week}", {"cards": [copy]}, gz=False)
+    monkeypatch.setattr(xh, "_cbs_page", lambda pacer, url: ("ok", ""))
+    monkeypatch.setattr(xh, "_today", lambda: date(2026, 12, 25))
+    assert xh.cbs_listing(store, xh.Pacer("cbs"), "nfl", 2026, refresh=False) == [
+        {"id": "50029387", "date": "2026-12-24", "enhanced": None, "final": True}
+    ]
+
+
+@pytest.mark.parametrize("refresh", [False, True])
+def test_nfl_post_pages_ignore_legacy_missing_marks_and_keep_legacy_cards(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refresh: bool
+) -> None:
+    from sportsdataverse.football.cbs_common import _parse_scoreboard
+    from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE
+
+    html = (Path(__file__).parent / "nfl/fixtures/nfl_cbs/scoreboard_2026_regular_16_cards.html").read_text()
+    cards = _parse_scoreboard(html, _CARD_RE)
+    legacy = [cards[0], {**cards[1], "date": "20261224"}]
+    store = xh.Store(tmp_path, "cbs", "nfl")
+    store.put("scoreboard", 2026, "postseason_19", {"cards": legacy}, gz=False)
+    store.miss("scoreboard", 2026, "postseason_20", "no-cards")
+    # Replay the captured cards without the first game, now absent from CBS's page.
+    current_html = "\n".join(html.splitlines()[2:])
+    asked: List[str] = []
+
+    def page(pacer, url):
+        asked.append(url)
+        return "ok", current_html if "/post/20/" in url else ""
+
+    monkeypatch.setattr(xh, "_cbs_page", page)
+    games = xh.cbs_listing(store, xh.Pacer("cbs"), "nfl", 2026, refresh=refresh)
+    assert {g["id"] for g in games} == {c["cbs_game_id"] for c in cards}
+    assert next(g["date"] for g in games if g["id"] == cards[1]["cbs_game_id"]) == "2026-12-25"
+    assert any("/post/20/" in url for url in asked)
+    assert not any("/postseason/" in url for url in asked)
+    assert store.load("scoreboard", 2026, "postseason_19") == {"cards": legacy}
+    assert store.missing("scoreboard", 2026)["postseason_20"] == "no-cards"
+    assert store.load("scoreboard", 2026, "post_20")["cards"]

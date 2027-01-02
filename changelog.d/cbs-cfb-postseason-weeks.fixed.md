@@ -1,2 +1,3 @@
-- **CFB:** the CBS history harvester reads every week, not only those CBS's week menu links, so bowl and FCS playoff
-  games on unlinked weeks are captured. A week with no games yet is no longer marked missing. (#2418)
+- **CFB:** CBS history captures unlinked bowl and FCS playoff weeks and retries empty in-season pages.
+  Spring-2021 FCS games (season 2020, weeks 20-32) remain outside the season window.
+  Newly captured cards take precedence over stale duplicate pages. (#2418)

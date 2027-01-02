@@ -1,2 +1,3 @@
-- **NFL:** games read from CBS's new scoreboard page carry their CBS team ids again, so the CBS crosswalk can match
-  them to ESPN games, and CBS game ids resolve for preseason and playoff games at their new page addresses. (#2418)
+- **NFL:** CBS scoreboard team ids again match ESPN; preseason and playoffs use their new page addresses.
+  Corrected postseason pages bypass obsolete missing markers while preserving legacy cards.
+  Empty or unpublished pages retry after the cache timeout. (#2418)

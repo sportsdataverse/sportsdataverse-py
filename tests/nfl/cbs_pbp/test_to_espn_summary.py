@@ -456,6 +456,12 @@ def test_the_cbs_game_id_comes_from_the_week_scoreboard():
     assert transport.urls == ["https://www.cbssports.com/nfl/scoreboard/2026/regular/16/"]
 
 
+def test_preseason_uses_the_pre_segment_without_offsetting_the_week():
+    transport = _stub_transport("")
+    assert _resolve_cbs_game_id(2026, 1, 2, "21", "34", transport=transport)[0] is None
+    assert transport.urls == ["https://www.cbssports.com/nfl/scoreboard/2026/pre/2/"]
+
+
 def test_an_unresolvable_game_returns_none_rather_than_inventing_an_id():
     transport = _stub_transport("<html></html>")
     cbs_id, provenance = _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)
@@ -605,8 +611,9 @@ def test_a_failed_scoreboard_page_is_retried_after_a_while_not_remembered_as_no_
     assert resolve() == "50029387" and len(urls) == 3
 
 
-def test_a_404_scoreboard_page_is_remembered_for_the_process(monkeypatch):
-    """A 404 is an ANSWER (CBS has no such page), so unlike a failed read it never expires."""
+@pytest.mark.parametrize("missing", ["404", "empty"])
+def test_an_unpublished_scoreboard_page_is_retried_after_the_timeout(monkeypatch, missing):
+    """A playoff page can appear after a worker's first lookup; a miss must expire."""
     import types
 
     from sportsdataverse.errors import NoDataError
@@ -614,16 +621,25 @@ def test_a_404_scoreboard_page_is_remembered_for_the_process(monkeypatch):
 
     clock = [1000.0]
     monkeypatch.setattr(cbs_common, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
     urls = []
 
     def transport(url, **kwargs):
         urls.append(url)
-        raise NoDataError("404")
+        if len(urls) == 1:
+            if missing == "404":
+                raise NoDataError("404")
+            return types.SimpleNamespace(text="")
+        return types.SimpleNamespace(text=html)
 
-    for _ in range(3):
-        assert _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)[0] is None
-        clock[0] += 10 * cbs_common._FAILURE_TTL_SECONDS
-    assert len(urls) == 1
+    def resolve():
+        return _resolve_cbs_game_id(2026, 2, 16, "21", "34", transport=transport)[0]
+
+    assert resolve() is None
+    assert resolve() is None and len(urls) == 1
+    clock[0] += cbs_common._FAILURE_TTL_SECONDS
+    assert resolve() == "50029387" and len(urls) == 2
+    assert resolve() == "50029387" and len(urls) == 2
 
 
 def test_a_failed_optional_resource_raises_instead_of_reading_as_absent(monkeypatch):
@@ -644,21 +660,6 @@ def test_a_failed_optional_resource_raises_instead_of_reading_as_absent(monkeypa
     monkeypatch.setattr(napi, "cbs_game_scoring_drives", raiser(AssetFetchError("429")))
     with pytest.raises(AssetFetchError):
         _fetch_cbs_game("1", optional=("drives",))
-
-
-def test_a_200_page_with_no_cards_is_remembered_for_the_process(monkeypatch):
-    """A 200 without a card is an ANSWER too: it never expires like a failed read."""
-    import types
-
-    from sportsdataverse.football import cbs_common
-
-    clock = [1000.0]
-    monkeypatch.setattr(cbs_common, "time", types.SimpleNamespace(monotonic=lambda: clock[0]))
-    transport = _stub_transport("<html>no games this week</html>")
-    for _ in range(3):
-        assert _resolve_cbs_game_id(2019, 2, 1, "18", "34", transport=transport)[0] is None
-        clock[0] += 10 * cbs_common._FAILURE_TTL_SECONDS
-    assert len(transport.urls) == 1
 
 
 @pytest.mark.parametrize(

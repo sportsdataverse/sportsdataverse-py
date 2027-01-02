@@ -128,15 +128,15 @@ Release: [wbb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data
 | `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
 | `away_espn_team_id` | Int32 | ESPN away team id (NA for bart-only rows). |
 | `espn_game_id` | Int32 | ESPN game id (NA for bart-only rows). |
-| `bart_muid` | String | Torvik muid (NA for espn-only rows). |
+| `bart_muid` | String | Torvik game id (muid); null on espn_only rows, so on every row before 2021, Torvik's first women's season. |
 | `bart_team1` | String | Torvik team1 name (NA for espn-only rows). |
 | `bart_team2` | String | Torvik team2 name (NA for espn-only rows). |
 | `bart_winner` | String | Torvik winner name (NA for espn-only rows). |
-| `fox_game_id` | String | Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game. |
-| `yahoo_game_id` | String | Yahoo Sports game id, ncaaw.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 4 digits>, filled when built with yahoo=True and checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home; null otherwise and where Yahoo lists no such game (a non-Division-I home team). |
-| `ncaa_contest_id` | String | stats.ncaa.org contest id (string, the contest_id of the load_ncaa_wbb_* releases), matched on the game date and the two teams' ESPN ids through the NCAA team crosswalk, then on one team's only game that day; null when no stats.ncaa.org game matches uniquely (a non-Division-I opponent), and on every row of a season before 2010 (2009-10, the first stats.ncaa.org season; season is the ending year). |
-| `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |
-| `match_confidence` | Float64 | Jaro-Winkler score or 1 for exact (NA if none). |
+| `fox_game_id` | String | Fox Sports game id (string), matched on the US-Eastern date and the two teams in either home/away order. Null where no Fox game matches, which does not mean Fox lacks the game (the usual cause is a non-Division-I opponent with no Fox team match), and on every row before 2019, the first season with Fox ids. |
+| `yahoo_game_id` | String | Yahoo Sports game id, ncaaw.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 4 digits>, checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home. Null where no Yahoo game matches, which does not mean Yahoo lacks the game (the usual cause is a non-Division-I opponent with no Yahoo team match). |
+| `ncaa_contest_id` | String | stats.ncaa.org contest id (string, the contest_id of the load_ncaa_wbb_* releases), matched on the game date and the two teams' ESPN ids through the NCAA team crosswalk, then on one team's only game that day; null when no stats.ncaa.org game matches uniquely, and on every row of a season before 2010 (2009-10, the first stats.ncaa.org season; season is the ending year). |
+| `match_method` | String | How the row was matched - both (ESPN and Torvik joined), espn_only or bart_only. Unmatched records are retained as espn_only or bart_only rows when present in the builder's inputs; a team-name or date mismatch does not guarantee that both rows appear. Every row before 2021 is espn_only. |
+| `match_confidence` | Float64 | 1 on both rows; null on espn_only and bart_only rows, so on every row before 2021. |
 
 ```python
 load_wbb_schedule_crosswalk(seasons=2026)

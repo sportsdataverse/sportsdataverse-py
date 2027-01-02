@@ -53,7 +53,7 @@ import re
 import sys
 import time
 from collections.abc import Callable, Iterable
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
 from statistics import median
@@ -531,9 +531,10 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
     NFL reads the regular weeks and CBS's postseason weeks (numbered on from the regular season).
     CFB reads a fixed set of FBS and FCS weeks, because the week menu on CBS's pages leaves out
     weeks that list games. CBS can answer a week it does not have with its current page, whose
-    games are kept only when they fall in the season. A stored page of a closed season is not
-    fetched again, so games CBS added to it later need the file removed first, and a page with
-    no games yet is marked missing only once the season is closed.
+    games are kept only when they fall in the season. This excludes spring-2021 FCS games
+    (season 2020, weeks 20-32). A stored page of a closed season is not fetched again, so append
+    newly captured cards to it without deleting older cards. A page with no games yet is marked
+    missing only once the season is closed. Duplicate cards use their newest capture time.
     """
     from sportsdataverse.football.cbs_common import _parse_scoreboard
 
@@ -542,8 +543,10 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
         from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE, _regular_season_weeks, _scoreboard_url
 
         n = _regular_season_weeks(season)
-        pages = [(f"regular_{w}", _scoreboard_url(season, 2, w)) for w in range(1, n + 1)]
-        pages += [(f"postseason_{w}", _scoreboard_url(season, 3, w)) for w in range(n + 1, n + 6)]
+        pages: list[tuple[str, str | None]] = [(f"regular_{w}", _scoreboard_url(season, 2, w)) for w in range(1, n + 1)]
+        # Keep legacy cards without fetching obsolete URLs; their missing marks must not suppress /post/.
+        pages += [(f"postseason_{w}", None) for w in range(n + 1, n + 6)]
+        pages += [(f"post_{w}", _scoreboard_url(season, 3, w)) for w in range(n + 1, n + 6)]
     else:
         from sportsdataverse.cfb.cbs_pbp import game_id as cfb
 
@@ -555,28 +558,32 @@ def cbs_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
             for w in weeks
         ]
     games: dict[str, dict[str, Any]] = {}
+    newest: dict[str, str] = {}
     for key, url in pages:
-        stored = None if refresh else store.load("scoreboard", season, key)
-        if stored is None and (refresh or not store.has("scoreboard", season, key)):
+        stored = None if refresh and url is not None else store.load("scoreboard", season, key)
+        if url is not None and stored is None and (refresh or not store.has("scoreboard", season, key)):
             status, html = _cbs_page(pacer, url)
             if status == "fail":
                 continue
             parsed = _parse_scoreboard(html, _CARD_RE)
             cards = [c for c in parsed if _in_window(_et_date(c["date"]), window, 0)]
             if cards:
+                fetched_at = datetime.now(timezone.utc).isoformat()
+                for card in cards:
+                    card["fetched_at"] = fetched_at
                 stored = {"url": url, "season": season, "cards": cards}
                 store.put("scoreboard", season, key, stored, gz=False)
             elif not refresh:
                 store.miss("scoreboard", season, key, "season-mismatch" if parsed else "no-cards")
         for c in (stored or {}).get("cards") or []:
-            games.setdefault(
-                c["cbs_game_id"],
-                {
-                    "id": c["cbs_game_id"],
+            gid, fetched_at = c["cbs_game_id"], c.get("fetched_at", "")
+            if gid not in games or fetched_at > newest[gid]:
+                newest[gid] = fetched_at
+                games[gid] = {
+                    "id": gid,
                     "date": f"{c['date'][:4]}-{c['date'][4:6]}-{c['date'][6:]}",
                     "enhanced": c["enhanced"],
-                },
-            )
+                }
     for g in games.values():
         g["final"] = date.fromisoformat(g["date"]) < _today()
     return list(games.values())

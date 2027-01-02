@@ -44,6 +44,21 @@ _BP = _ROOT / "tests" / "fixtures" / "wnba_box_prior_v2"
 _FX = _ROOT / "tests" / "fixtures" / "wnba_current_impact"
 
 
+def test_the_fit_repairs_team_minutes_and_turnovers_as_the_publishing_build_does() -> None:
+    """Six captured games: 2000 and 2003 team logs carry zero minutes and turnovers in some games."""
+    teams = pl.read_parquet(_BP / "team_log_repair_teams.parquet")
+    players = pl.read_parquet(_BP / "team_log_repair_players.parquet")
+    fixed = d38._repair_team_logs(teams, players)
+    assert fixed.columns == teams.columns and fixed.height == teams.height == 12
+    bad = teams["min"] == 0
+    assert teams.filter(bad)["season"].to_list() == [2000, 2000, 2003, 2003]
+    assert (fixed.filter(bad)["min"] == 200).all()
+    assert fixed.filter(bad)["tov"].to_list() == [15, 17, 12, 12]
+    # a sane row keeps its turnovers (they include the team's own) and moves only by minute rounding
+    assert (fixed.filter(~bad)["tov"] == teams.filter(~bad)["tov"]).all()
+    assert (fixed.filter(~bad)["min"] - teams.filter(~bad)["min"]).abs().max() <= 2
+
+
 @pytest.fixture(scope="module")
 def bp_gate() -> pl.DataFrame:
     return pl.read_parquet(_BP / "gate.parquet")

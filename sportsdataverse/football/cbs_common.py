@@ -59,11 +59,9 @@ _FLIGHT_TEAM_RE = re.compile(r'\\"(away|home)\\":\{\\"id\\":\\"(\d+)\\"')
 #: is ~1-5 MB and one week is read once per worker.
 _PAGE_CACHE: Dict[str, List[Dict[str, Any]]] = {}
 
-#: URL -> ``time.monotonic()`` until which the page is not read again. A page that ANSWERED with
-#: no cards (a 404, or a 200 without a card) is remembered for the life of the process; a failed
-#: read (a 403 / 5xx after retries, a dead connection) only for :data:`_FAILURE_TTL_SECONDS`, so
-#: a burst of games does not re-bill a dead page and one bad minute does not switch CBS id
-#: lookup off for the life of a worker.
+#: URL -> ``time.monotonic()`` until which the page is not read again. Empty pages, 404s and
+#: failed reads expire after :data:`_FAILURE_TTL_SECONDS`, so bursts do not re-bill a dead page
+#: and a week published later becomes visible without restarting the worker.
 _PAGE_MISSES: Dict[str, float] = {}
 _FAILURE_TTL_SECONDS = 300.0
 
@@ -313,8 +311,8 @@ def _week_cards(
 ) -> List[Dict[str, Any]]:
     """Cards for one scoreboard page. Any failure is an empty week, never a raise.
 
-    An answer (cards, a 404, a 200 without a card) is kept for the life of the process; a failed
-    read is skipped for :data:`_FAILURE_TTL_SECONDS` and then tried again (see :data:`_PAGE_MISSES`).
+    Cards are kept for the life of the process; an empty page, a 404 or a failed read is skipped
+    for :data:`_FAILURE_TTL_SECONDS` and then tried again (see :data:`_PAGE_MISSES`).
     """
     if url in _PAGE_CACHE:
         return _PAGE_CACHE[url]
@@ -325,7 +323,7 @@ def _week_cards(
     try:
         response = transport(url=url, **kwargs)
     except NoDataError:
-        _PAGE_MISSES[url] = float("inf")
+        _PAGE_MISSES[url] = retry_at
         return []
     except Exception:  # noqa: BLE001 -- an unreachable page is a miss for a while, never a raise
         _PAGE_MISSES[url] = retry_at
@@ -338,7 +336,7 @@ def _week_cards(
     if cards:
         _PAGE_CACHE[url] = cards
     else:
-        _PAGE_MISSES[url] = float("inf")
+        _PAGE_MISSES[url] = retry_at
     return cards
 
 

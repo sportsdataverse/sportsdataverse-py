@@ -270,13 +270,16 @@ def _cbs_players(payload: Any, season: int, gid: str) -> list[dict[str, Any]]:
 
 
 def _cbs_games(raw_root: Path, league: str, season: int) -> list[dict[str, Any]]:
-    """Games from the stored scoreboard week pages (the box payload carries no date or sides)."""
+    """Games from stored week pages; the newest captured card wins over stale duplicate pages."""
     games: dict[str, dict[str, Any]] = {}
+    newest: dict[str, str] = {}
     for f in sorted((raw_root / "cbs" / league / "scoreboard" / str(season)).glob("*.json")):
         for card in (_read(f) or {}).get("cards") or []:
             gid = _text(card.get("cbs_game_id"))
-            if not gid or gid in games:
+            fetched_at = card.get("fetched_at", "")
+            if not gid or (gid in games and fetched_at <= newest[gid]):
                 continue
+            newest[gid] = fetched_at
             day = _text(card.get("date"))
             games[gid] = {
                 "season": season,
