@@ -14,7 +14,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.nba._joint_impact_build import stat_line_on
+from sportsdataverse.nba._joint_impact_build import SAME_HEIGHT, same_body, stat_line_on
 from sportsdataverse.nba.nba_stat_combine import (
     NBA_STAT_DECAY,
     NBA_STAT_KALMAN,
@@ -124,6 +124,28 @@ def test_a_biography_row_is_read_from_its_own_season_on(games, bio, inputs) -> N
     old, new = (i.features(rows, day, 2013)["pts"][:, -6:-4] for i in (inputs, moved))
     known = ~np.isnan(old)
     np.testing.assert_array_equal(new[known], old[known] + 5)
+
+
+def test_with_everyones_body_the_same_the_forecasts_read_no_height(games, bio, inputs) -> None:
+    """A height-free rating gives everyone one height: the height column is a constant, every other feature is as it
+    was, and a combiner fitted on it forecasts whole lines that no listed height can move."""
+    same = CombineInputs(games, same_body(bio))
+    other = CombineInputs(games, same_body(bio.with_columns(pl.col("height_in") + 5)))
+    day, rows = (_MID - dt.date(1970, 1, 1)).days, inputs.seq.last_before(_MID)
+    listed, flat = (i.features(rows, day, 2013) for i in (inputs, same))
+    for s in STAT_EXPOSURE:
+        assert np.ptp(listed[s][:, -5][~np.isnan(listed[s][:, -5])]) > 5  # the real heights differ
+        known = ~np.isnan(flat[s][:, -5])  # a player with no biography row yet gets the average: the same number
+        assert known.any() and set(flat[s][known, -5]) == {SAME_HEIGHT}
+        rest = [i for i in range(flat[s].shape[1]) if i != flat[s].shape[1] - 5]
+        np.testing.assert_array_equal(flat[s][:, rest], listed[s][:, rest])
+    fitted = [fit_stat_combiner(i, 2013, first=2012, min_seasons=1) for i in (same, other)]
+    lines = [combined_stat_line(i, c, _MID, 2013) for i, c in zip((same, other), fitted, strict=True)]
+    assert lines[0].null_count().sum_horizontal()[0] == 0
+    assert np.isfinite(lines[0].drop("player_id").to_numpy()).all()  # a constant column breaks no scaler or tree
+    assert lines[0].equals(lines[1])
+    read = combined_stat_line(inputs, fit_stat_combiner(inputs, 2013, first=2012, min_seasons=1), _MID, 2013)
+    assert not np.allclose(read["pts_rel"].to_numpy(), lines[0]["pts_rel"].to_numpy())  # with heights it differs
 
 
 def test_the_line(inputs, combiner) -> None:

@@ -196,6 +196,82 @@ def test_a_season_without_a_box_prior_makes_its_own(pack, season) -> None:
     assert (own.on()[0]["joint_impact"] - season.on()[0]["joint_impact"]).abs().max() > 0.01
 
 
+def _height_free(pack: SeasonPack) -> SeasonPack:
+    """The pack as a height-free one: its own model without its two body terms, its two height settings at 0."""
+    base = pack.models["base"]
+    keep = [i for i, n in enumerate(base.feature_names) if n not in build.BODY_FEATURES]
+    names = [base.feature_names[i] for i in keep]
+    model = replace(base, feature_names=names, o_coef=base.o_coef[:, keep], d_coef=base.d_coef[:, keep])
+    settings = pack.settings | dict.fromkeys(build.HEIGHT_SETTINGS, 0.0)
+    return replace(pack, height_free=True, models={"base": model}, settings=settings)
+
+
+def _other_bodies(files: SeasonFiles) -> SeasonFiles:
+    """The files with every listed height and position given to the player after."""
+    moved = (pl.col(c).shift(1).fill_null(pl.col(c).last()) for c in ("height_in", "position_num"))
+    files.static = files.static.with_columns(*moved)
+    return files
+
+
+def test_a_height_free_season_reads_nobodys_height_or_position(pack, season) -> None:
+    free = _height_free(pack)
+    assert len(pack.models["base"].feature_names) - len(free.models["base"].feature_names) == 2
+    listed = _files().static
+    assert listed["height_in"].n_unique() > 5 and listed["position_num"].n_unique() > 2
+    built = SeasonBuild(free, _files())
+    # the fixture's season has no per-stat forecasts; they read these two frames, so they are checked themselves
+    assert built.files.static["height_in"].unique().to_list() == [build.SAME_HEIGHT]
+    assert built.files.static["position_num"].unique().to_list() == [build.SAME_POSITION]
+    assert built.players["height_in"].unique().to_list() == [build.SAME_HEIGHT]
+    assert season.players["height_in"].n_unique() > 5
+    ratings, belief = built.on()
+    again, belief_again = SeasonBuild(free, _other_bodies(_files())).on()
+    _same(ratings, again)
+    _same(belief, belief_again)
+    _same(SeasonBuild(free, _files()).on(MIDWAY)[0], SeasonBuild(free, _other_bodies(_files())).on(MIDWAY)[0])
+    # it makes its own box prior: the published one reads height and position
+    _same(ratings, SeasonBuild(free, _files(box_prior=season.files.box_prior.clear())).on()[0])
+    # the same pack reading bodies does move with them: newcomers start by height, the box prior has both terms
+    bodies = replace(free, height_free=False, models=pack.models, settings=pack.settings)
+    own = _files(box_prior=season.files.box_prior.clear())
+    moved = SeasonBuild(bodies, _other_bodies(_files(box_prior=season.files.box_prior.clear()))).on()[0]
+    assert (SeasonBuild(bodies, own).on()[0]["joint_impact"] - moved["joint_impact"]).abs().max() > 0.01
+    assert (ratings["joint_impact"] - season.on()[0]["joint_impact"]).abs().max() > 0.01
+
+
+def test_everyone_gets_the_same_body(season) -> None:
+    static = _files().static
+    same = build.same_body(static)
+    assert same.columns == static.columns and same.height == static.height
+    assert same["height_in"].unique().to_list() == [build.SAME_HEIGHT]
+    assert same["position_num"].unique().to_list() == [build.SAME_POSITION]
+    assert same.drop("height_in", "position_num").equals(static.drop("height_in", "position_num"))
+    assert build.same_body(static.drop("position_num")).columns == static.drop("position_num").columns
+
+
+def test_a_height_free_pack_that_reads_height_is_refused(pack, season, tmp_path) -> None:
+    free = _height_free(pack)
+    with pytest.raises(ValueError, match=r"reads height or position: \['height_rel', 'position_c'\]"):
+        replace(free, models=pack.models)
+    with pytest.raises(ValueError, match=r"reads height or position: \['entry_height_def'\]"):
+        replace(free, settings=free.settings | {"entry_height_def": pack.settings["entry_height_def"]})
+    with pytest.raises(ValueError, match=r"reads height or position: \['per_inch d'\]"):
+        replace(free, per_inch={"o": 0.0, "d": 0.16})
+    with pytest.raises(ValueError, match="needs the earlier seasons' priors"):
+        replace(free, amounts={"tracking": 1.0})
+    priors = season.files.box_prior.select(pl.col("player_id", "season").cast(pl.Int64), *SIDES)
+    tracked = replace(free, amounts={"tracking": 1.0}, priors=priors)
+    tracked.save(tmp_path / "free.zip")
+    again = SeasonPack.load(tmp_path / "free.zip")
+    assert again.height_free is True and again.priors is not None and again.priors.equals(priors)
+    assert pack.height_free is False and pack.priors is None  # a pack written before there was one
+    pack.save(tmp_path / "plain.zip")
+    with zipfile.ZipFile(tmp_path / "plain.zip") as z:
+        assert "height_free" not in json.loads(z.read("pack.json"))  # so the packages before still read it
+    with zipfile.ZipFile(tmp_path / "free.zip") as z:
+        assert json.loads(z.read("pack.json"))["height_free"] is True
+
+
 def test_a_game_without_a_log_stops_the_build(pack) -> None:
     files = _files()
     first = files.logs["game_id"].min()

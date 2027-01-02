@@ -17,6 +17,10 @@ steps of :data:`MORE` in, and writes ``result_nba_more_steps.json``; it compares
 ``pack`` writes one file with all that rating the next season needs, once a year: see
 :mod:`sportsdataverse.nba._joint_impact_build`.
 
+With ``SDV_JOINT_IMPACT_HEIGHT_FREE=1`` in the environment, every stage from ``lines`` on reads nobody's height or listed
+position (:data:`HEIGHT_FREE`): run them into an ``OUT`` of their own, skip ``height.py``, and the result files end in
+``_height_free``. ``seasons`` reads neither, so its files can be shared.
+
 The steps, and where each one lives:
 
 ===== ======================================================================= =========================================
@@ -134,7 +138,9 @@ from sportsdataverse.nba._joint_impact_build import (  # noqa: E402
     BLEND_DECAY,
     BLEND_SEASONS,
     BLEND_WEIGHT,
+    BODY_FEATURES,
     FIRST_TRAVEL_SEASON,
+    HEIGHT_SETTINGS,
     SIDES,
     SeasonPack,
     box_with_steps,
@@ -144,6 +150,7 @@ from sportsdataverse.nba._joint_impact_build import (  # noqa: E402
     luck_gram,
     numbered_plays,
     packed_games,
+    same_body,
     season_rows,
     sides,
     stat_line_on,
@@ -219,6 +226,12 @@ from tools.models.joint_impact.fit import (  # noqa: E402
 )
 from tools.models.player_impact_next_season.score import team_games  # noqa: E402
 
+#: Set to 1, nothing reads a height or a listed position: everyone gets the same ones, the box priors are fitted without
+#: them and start from this tool's own ``base`` version, and the rookies' height settings and the points per inch stay
+#: at 0. The result files then end in ``_height_free``. An environment variable, so that a pool's workers have it too.
+HEIGHT_FREE = os.environ.get("SDV_JOINT_IMPACT_HEIGHT_FREE") == "1"
+#: The end of a result file's name.
+RESULT = "_height_free" if HEIGHT_FREE else ""
 #: First season with enough earlier ones to fit the per-stat forecasts on.
 LINE_ANCHORS = (2004, *ANCHORS)
 #: Opening night of the season after the last one; the WNBA's is a guess until its schedule is out.
@@ -404,10 +417,14 @@ def _stacked(at: Paths, name: str) -> pl.DataFrame:
     return pl.concat([pl.read_parquet(at.out / f"{name}_{s}.parquet") for s in SEASONS], how="vertical_relaxed")
 
 
+def _static(at: Paths) -> pl.DataFrame:
+    """Every player's height and listed position; the same for everyone where :data:`HEIGHT_FREE`."""
+    static = pl.read_parquet(at.panel / "static.parquet")
+    return same_body(static) if HEIGHT_FREE else static
+
+
 def _bio(at: Paths) -> pl.DataFrame:
-    return pl.read_parquet(at.panel / "ages.parquet").join(
-        pl.read_parquet(at.panel / "static.parquet"), on="player_id", how="left"
-    )
+    return pl.read_parquet(at.panel / "ages.parquet").join(_static(at), on="player_id", how="left")
 
 
 def adjusted_games(at: Paths) -> None:
@@ -469,10 +486,10 @@ def one_line(job: tuple[Paths, int]) -> int:
     player_logs, team_logs = panel_tool._logs(s, at.raw)
     rows = panel_tool._poss(s, str(at.data / at.league))
     ages = pl.read_parquet(at.panel / "ages.parquet").filter(pl.col("season") == s)
-    bio = ages.join(pl.read_parquet(at.panel / "static.parquet"), on="player_id", how="left")
+    static = _static(at)
+    bio = ages.join(static, on="player_id", how="left")
     games = _stacked(at, "games").sort("player_id", "game_date", "game_id").filter(pl.col("season") <= s)
     end: dt.date = games["game_date"].max()
-    static = pl.read_parquet(at.panel / "static.parquet")
     extras = extra_features(games, _stacked(at, "mix"), static, at.stats("pbp", s), s, end + dt.timedelta(days=1))
     for name, source in (("end", "line"), ("next", "line"), ("more_end", "more"), ("more_next", "more")):
         when = name.removeprefix("more_")
@@ -494,6 +511,14 @@ class BoxFits:
         "goaltends": ("", [*BOX_PRIOR_FEATURES, *SHOT_MIX_FEATURES, *GOALTENDING_FEATURES]),
     }
     KEYS = ["player_id", "season"]
+
+    @classmethod
+    def names(cls, name: str = "") -> list[str] | None:
+        """The features of a version, of one on the season's own rates by default: None for the box prior's own."""
+        names = cls.LINES[name][1] if name else list(BOX_PRIOR_FEATURES)
+        if HEIGHT_FREE:
+            return [n for n in names if n not in BODY_FEATURES]
+        return names if name else None
 
     def __init__(self, at: Paths, season: int) -> None:
         self.at, self.season = at, season
@@ -527,7 +552,7 @@ class BoxFits:
     def on_window(self, goal: pl.DataFrame) -> BoxPriorModel:
         """A version on the season's own rates."""
         rows = pl.concat([self.window[t] for t in self.train]).join(goal, on=self.KEYS, how="inner")
-        return train_box_prior(rows, season=self.season)
+        return train_box_prior(rows, season=self.season, features=self.names())
 
     def on_targets(self, names: Iterable[str]) -> dict[str, BoxPriorModel]:
         """The versions of another target."""
@@ -536,8 +561,7 @@ class BoxFits:
 
     def on_line(self, name: str) -> BoxPriorModel:
         """A version on the per-stat forecasts."""
-        kind, names = self.LINES[name]
-        return train_box_prior(self.rows(kind), season=self.season, features=names)
+        return train_box_prior(self.rows(self.LINES[name][0]), season=self.season, features=self.names(name))
 
     def second(self, first: BoxPriorModel) -> BoxPriorModel:
         """The version whose target is shrunk toward what the first one says instead of zero."""
@@ -571,7 +595,9 @@ def one_box(job: tuple[Paths, int]) -> int:
         .join(fitted, on=fits.KEYS)
         .with_columns(o_miss=pl.col("o_target") - pl.col("_o"), d_miss=pl.col("d_target") - pl.col("_d"))
     )
-    found = boosted_box_misses(missed, fits.features("end", s), fits.LINES["shot_mix"][1], season=s)
+    names = fits.names("shot_mix")
+    assert names is not None
+    found = boosted_box_misses(missed, fits.features("end", s), names, season=s)
     out["trees"] = found.rename({"o_boost": SIDES[0], "d_boost": SIDES[1]})
     _save(at.out / f"boxes_{s}.pkl", out)
     return s
@@ -607,6 +633,8 @@ class Steps(Data):
         boxes = [_load(at.out / f"boxes_{s}.pkl") | _load(at.out / f"more_boxes_{s}.pkl") for s in SEASONS]
         self.preseason = {s: _load(at.out / f"preseason_{s}.pkl") for s in SEASONS}
         self.boxes = {name: pl.concat([b[name] for b in boxes]) for name in boxes[0]}
+        #: The box priors the steps are added to: the published ones, which read height and position, or our own.
+        self.plain = (self.boxes["base"] if HEIGHT_FREE else self.impact).select("player_id", "season", *SIDES)
         grams = {s: panel_tool._gram(at.panel, s) for s in SEASONS}
         if "tracking" not in NO_DATA[at.league]:
             self.boxes["tracking"] = self._tracked(at, grams)
@@ -638,7 +666,8 @@ class Steps(Data):
         for s in range(HUSTLE_FIRST_SEASON + TRACKING_MIN_SEASONS, SEASONS[-1] + 1):
             past = range(TRACKING_TARGET_FROM, s)
             goal = career_rapm_target({t: grams[t] for t in past}, self.ages, seasons=past, center=s)
-            out.append(tracking_box_prior(self.impact, tracking, hustle, goal, s).select("player_id", "season", *SIDES))
+            known = self.plain if HEIGHT_FREE else self.impact
+            out.append(tracking_box_prior(known, tracking, hustle, goal, s).select("player_id", "season", *SIDES))
         return pl.concat(out, how="vertical_relaxed")
 
     def _players(self, at: Paths) -> pl.DataFrame:
@@ -648,7 +677,7 @@ class Steps(Data):
             pl.col("person_id").cast(pl.Int64).alias("player_id"),
             pl.col("draft_number").cast(pl.Float64, strict=False).alias("draft_pick"),
         ).unique("player_id", keep="first", maintain_order=True)
-        static = pl.read_parquet(at.panel / "static.parquet").select("player_id", "height_in")
+        static = _static(at).select("player_id", "height_in")
         games = _stacked(at, "games")
         return (
             static.join(picks.filter(pl.col("draft_pick") > 0), on="player_id", how="left")
@@ -672,8 +701,7 @@ class Steps(Data):
 
     def box(self, x: np.ndarray) -> pl.DataFrame:
         """The season's box priors and next season's, with the amounts of ``x``."""
-        plain = self.impact.select("player_id", "season", *SIDES)
-        box = box_with_steps(plain, self.boxes, {n: float(x[AT[n]]) for n in BOXES})
+        box = box_with_steps(self.plain, self.boxes, {n: float(x[AT[n]]) for n in BOXES})
         return lean_by_height(box, self.players, self.per_inch, LEAGUES[self.league])
 
     def rate(
@@ -1030,6 +1058,7 @@ def run_fit(at: Paths, workers: int, more: bool) -> None:
     """Fit, score and write the result file. ``more`` has the steps of :data:`MORE` in."""
     t0, prefix = time.time(), "more_" if more else ""
     held = (*LEFT_OUT, *(NO_USE[at.league] if more else MORE), *NO_DATA[at.league])
+    held += HEIGHT_SETTINGS if HEIGHT_FREE else ()
     _open(at)
     assert _DATA is not None
     print("data", round(time.time() - t0), flush=True)
@@ -1079,7 +1108,7 @@ def run_fit(at: Paths, workers: int, more: bool) -> None:
             str(a): short(dataclasses.asdict(to_params(solved[a][0])) | amounts(solved[a][0]), 4) for a in ANCHORS
         },
     }
-    path = HERE / f"result_{at.league}_{'more_steps' if more else 'every_step'}.json"
+    path = HERE / f"result_{at.league}_{'more_steps' if more else 'every_step'}{RESULT}.json"
     partial = path.with_suffix(f".{os.getpid()}.part")
     partial.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     partial.replace(path)
@@ -1093,12 +1122,12 @@ def _settled(league: str) -> tuple[JointImpactParams, dict[str, float], dict[str
     """
 
     def saved(stage: str) -> dict[str, Any]:
-        path = HERE / f"result_{league}_{stage}.json"
+        path = HERE / f"result_{league}_{stage}{RESULT}.json"
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     found = saved("margin_lineup")
     if not found.get("used"):
-        found = saved("more_steps") | {"per_inch": saved("height")["per_inch"]}
+        found = saved("more_steps") | {"per_inch": {} if HEIGHT_FREE else saved("height")["per_inch"]}
     amounts = {n: v for n, v in found["box_amounts"].items() if n in BOXES and v}
     return JointImpactParams(**found["settings"]), amounts, found["blend"], found["per_inch"]
 
@@ -1190,6 +1219,8 @@ def pack(at: Paths, season: int, learned: int, season_games: int = 0) -> None:
         goal=goal,
         per_inch=lean,
         season_games=season_games,
+        height_free=HEIGHT_FREE,
+        priors=data.plain.filter(pl.col("season") < season) if HEIGHT_FREE else None,
     ).save(at.out / f"pack_{season}.zip")
 
 
