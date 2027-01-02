@@ -159,12 +159,13 @@ def page_file(out: str | Path, path: str) -> Path:
     return cached_path(path, cache_dir=Path(out) / "pages").with_suffix(".html.gz")
 
 
-def in_season_dir(out: str | Path, season: int) -> Path:
+def in_season_dir(out: str | Path, year: int) -> Path:
     """Where a running season is stored: apart, as its pages are stored once and would hide the finished season's.
 
-    The sport's directory stays last: game bundles take their ``league`` from its name.
+    ``year`` is the academic year, also for a fall sport. The sport's directory stays last: game bundles take their
+    ``league`` from its name.
     """
-    return Path(out) / "in_season" / str(season) / Path(out).resolve().name
+    return Path(out) / "in_season" / str(year) / Path(out).resolve().name
 
 
 def stored_page(out: str | Path, path: str) -> str | None:

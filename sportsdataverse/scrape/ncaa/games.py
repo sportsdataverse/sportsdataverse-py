@@ -22,16 +22,15 @@ season starts from nothing and gets what was late. Run it again on a later day f
 from __future__ import annotations
 
 import logging
-import os
 import random
 import re
 import zlib
 from collections.abc import Callable, Iterable
-from contextlib import suppress
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from ._storage import page_lock
@@ -46,7 +45,7 @@ from .capture import (
     _parse_shard,
     _vendor_fetcher,
 )
-from .pages import _OUTAGE, capture_pages, in_season_dir, page_file, stored_page
+from .pages import _OUTAGE, _store, capture_pages, in_season_dir, page_file, stored_page
 from .scoreboard import _CONTEST_RE, _as_date, _scoreboard_path
 from .seasons import ncaa_academic_year, ncaa_season_division_id
 
@@ -363,7 +362,7 @@ def _main(argv: list[str] | None = None) -> None:
         "--in-season",
         action="store_true",
         help=f"Allow the running season: its games up to {_OFFICIALS_REFRESH_DAYS} days ago, stored under "
-        "<out>/in_season/<season>/<name of out>. No effect on a finished season.",
+        "<out>/in_season/<academic year>/<name of out>. No effect on a finished season.",
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -373,7 +372,7 @@ def _main(argv: list[str] | None = None) -> None:
         if not args.in_season:
             parser.error(f"--season: {args.season} is not finished")
         through = date.today() - timedelta(days=_OFFICIALS_REFRESH_DAYS)
-        args.out = str(in_season_dir(args.out, args.season))
+        args.out = str(in_season_dir(args.out, ncaa_academic_year(args.sport, args.season)))  # as .pages has it
     season_id = ncaa_season_division_id(args.sport, args.season, args.division, allow_fetch=False)
 
     def factory() -> Any:
@@ -392,6 +391,10 @@ def _main(argv: list[str] | None = None) -> None:
         boards_left = sum(stored_page(args.out, path) is None for path in boards)
         if len(boards) == 1 and through is None:  # no range on it; a running season may just not have begun
             boards_left = 1
+        if through and _from_earlier_day(page_file(args.out, boards[0])):  # it could not be renewed
+            known = scoreboard_paths(args.out, season_id)
+            if known == scoreboard_paths(args.out, season_id, through - timedelta(days=1)):  # ends before that day
+                boards_left += 1
         ids = season_contest_ids(args.out, season_id, through)  # after the count: another process may have stored a day
         bundles = _SeasonBundles(Path(args.out).resolve(), str(args.season))
         left = boards_left + sum(not bundles.file(contest_id).exists() for contest_id in ids)
@@ -399,21 +402,27 @@ def _main(argv: list[str] | None = None) -> None:
         print(f"season={args.season} games={len(ids)} boards_left={boards_left} {until}remaining={left}", flush=True)
 
 
+def _from_earlier_day(file: Path) -> bool:
+    try:
+        return date.fromtimestamp(file.stat().st_mtime) < date.today()
+    except FileNotFoundError:
+        return False
+
+
 def _renew_first_scoreboard(out: str, season_division_id: int, fetcher_factory: Callable[[], Any]) -> None:
     """Fetch the season's own page again if it is from an earlier day: its last day moves when the postseason is added.
 
-    The old one is kept unless a new one was stored, as no day and no game is known without it.
+    The stored one stays in place until a new one is here, as no day and no game is known without it.
     """
     page = scoreboard_paths(out, season_division_id)[0]
     file = page_file(out, page)
-    old = file.with_suffix(".old")
-    with suppress(FileNotFoundError):  # not captured yet, or another process is at it
-        if date.fromtimestamp(file.stat().st_mtime) < date.today():
-            os.replace(file, old)
-    _capture_scoreboards([page], out, fetcher_factory)
-    with suppress(FileNotFoundError, FileExistsError):  # a link never replaces a file, so never the new page
-        os.link(old, file)
-    old.unlink(missing_ok=True)
+    if not _from_earlier_day(file):
+        return
+    with TemporaryDirectory() as new:
+        _capture_scoreboards([page], new, fetcher_factory)
+        html = stored_page(new, page)
+    if html and _SEASON_RE.search(html):
+        _store(file, html)
 
 
 def _capture_scoreboards(paths: list[str], out: str, fetcher_factory: Callable[[], Any]) -> None:

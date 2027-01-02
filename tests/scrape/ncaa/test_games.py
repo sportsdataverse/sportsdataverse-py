@@ -226,7 +226,29 @@ def test_a_first_page_that_cannot_be_renewed_is_kept(tmp_path, monkeypatch, caps
     site.pages[_INDEX], asked = index, site.asked.count(_INDEX)
     _run(monkeypatch, site, tmp_path, "--in-season")
     assert site.asked.count(_INDEX) == asked + 1  # kept with its age, so the next run tries again
-    assert not list(tmp_path.rglob("*.old"))
+
+
+def test_an_old_last_day_does_not_pass_for_the_end_of_the_season(tmp_path, monkeypatch, capsys, running):
+    """Days may have been added since; the run is not finished until the page says so again."""
+    site = _season_site()
+    site.pages[_INDEX] = site.pages[_INDEX].replace("maxDate: '02/08/2025'", "maxDate: '02/07/2025'")
+    running(date(2025, 3, 1))
+    _run(monkeypatch, site, tmp_path, "--in-season")
+    assert "games=2 boards_left=0 through=2025-02-15 remaining=0" in capsys.readouterr().out
+    for answer in (AssetFetchError("denied"), _board("02/08/2025").replace("maxDate", "x")):
+        site.pages[_INDEX] = answer
+        running(date(2025, 3, 2))
+        _run(monkeypatch, site, tmp_path, "--in-season")
+        assert "games=2 boards_left=1 through=2025-02-16 remaining=1" in capsys.readouterr().out
+
+
+def test_a_fall_sport_is_stored_under_its_academic_year_like_its_pages(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(G, "ncaa_academic_year", lambda sport, season=None: 2026)
+    monkeypatch.setattr(G, "ncaa_season_division_id", lambda *a, **k: _ID)
+    monkeypatch.setattr(G, "capture_games", lambda ids, season, out, **k: seen.append(out) or {})
+    _run(monkeypatch, _season_site(), tmp_path, "--in-season")  # season 2025
+    assert seen == [str(tmp_path / "softball" / "in_season" / "2026" / "softball")]
 
 
 def test_a_running_season_without_a_settled_day_lists_no_games(tmp_path, monkeypatch, capsys, running):
