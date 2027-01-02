@@ -15391,7 +15391,8 @@ load_cfb_recruits:
   stars: "Stars of the recruit at signing, 2 to 5; null when unrated. See rating_source."
   position: Position the recruit is listed at.
   later_class: The next recruiting class that lists the same player, usually after junior college or a prep year; null when this is the
-    last one. Drop rows that have it to count each player once.
+    last one. To count each player once, drop a
+    row whose later_class is among the seasons you loaded.
   rating_source: 'Where stars and grade come from: "247" for the 247Sports class page, "cfbd" for CollegeFootballData''s copy
     from signing (players who changed schools or are in two classes), "247_moved" and "247_shared" for the class page where
     CollegeFootballData has no copy, so the rating can be from a later transfer or from the player''s other class; null when

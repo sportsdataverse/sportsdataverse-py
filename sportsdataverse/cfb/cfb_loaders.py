@@ -1132,7 +1132,7 @@ def load_cfb_recruits(seasons, return_as_pandas: bool = False):
         |rating_source |String  |
 
     Note:
-        Stars and grades are from when the player signed, not from a later transfer, except where rating_source is 247_moved or 247_shared. A player who signed twice (junior college or a prep year) has a row in each class: filter to rows where later_class is null to count each player once.
+        Stars and grades are from when the player signed, not from a later transfer, except where rating_source is 247_moved or 247_shared. A player who signed twice (junior college or a prep year) has a row in each class, both with the later school. To count each player once, drop a row whose later_class is among the seasons you loaded.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2002.
