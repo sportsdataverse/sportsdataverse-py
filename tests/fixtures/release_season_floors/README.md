@@ -27,6 +27,7 @@ The twelve transactions, injury and officials tags (`{nba,nbagl,wnba}_stats_tran
 `minor_hockey_transactions`, `pwhl_{transactions,injured_reserve}`, `nfl_{injuries,officials}`,
 `wnba_stats_{injury_report,referee_assignments}`, `nbagl_stats_referee_assignments`) were added on 2027-01-02, the day
 they were published.
+`wbb_crosswalk`'s schedule crosswalk was re-captured the same day, after its 2015 to 2020 seasons were published.
 
 Used by `tests/release/test_release_season_floors.py`. When a release gains an earlier season, change that
 loader's `min_season` in `tools/codegen/endpoints/releases.yaml` and re-capture that tag here.

@@ -2234,7 +2234,7 @@
  "wbb_crosswalk": [
   "wbb_player_crosswalk_2007.parquet",
   "wbb_player_crosswalk_2027.parquet",
-  "wbb_schedule_crosswalk_2021.parquet",
+  "wbb_schedule_crosswalk_2015.parquet",
   "wbb_schedule_crosswalk_2027.parquet",
   "wbb_team_crosswalk_2002.parquet",
   "wbb_team_crosswalk_2027.parquet"

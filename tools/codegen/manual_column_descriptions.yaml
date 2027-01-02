@@ -60846,11 +60846,14 @@ load_wbb_schedule:
 load_wbb_schedule_crosswalk:
   ncaa_contest_id: stats.ncaa.org contest id (string, the contest_id of the load_ncaa_wbb_* releases), matched on the
     game date and the two teams' ESPN ids through the NCAA team crosswalk, then on one team's only game that day; null
-    when no stats.ncaa.org game matches uniquely (a non-Division-I opponent), and on every row of a season before 2010 (2009-10, the
+    when no stats.ncaa.org game matches uniquely, and on every row of a season before 2010 (2009-10, the
     first stats.ncaa.org season; season is the ending year).
-  fox_game_id: Fox Sports game id (string), filled when the crosswalk is built with fox=True from Fox's per-date scoreboard, matched on the US-Eastern date and the two teams in either home/away order; null otherwise and where Fox lists no matching game.
-  yahoo_game_id: 'Yahoo Sports game id, ncaaw.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 4 digits>, filled when built with yahoo=True and checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home; null otherwise and where Yahoo lists no such game (a non-Division-I home team).'
+  fox_game_id: Fox Sports game id (string), matched on the US-Eastern date and the two teams in either home/away order. Null where no Fox game matches, which does not mean Fox lacks the game (the usual cause is a non-Division-I opponent with no Fox team match), and on every row before 2019, the first season with Fox ids.
+  yahoo_game_id: 'Yahoo Sports game id, ncaaw.g.<YYYYMMDD US-Eastern date><home Yahoo team id, 4 digits>, checked against the ids Yahoo lists, so a neutral-site game carries the side Yahoo calls home. Null where no Yahoo game matches, which does not mean Yahoo lacks the game (the usual cause is a non-Division-I opponent with no Yahoo team match).'
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26), the year in the asset name.
+  bart_muid: Torvik game id (muid); null on espn_only rows, so on every row before 2021, Torvik's first women's season.
+  match_method: How the row was matched - both (ESPN and Torvik joined), espn_only or bart_only. Unmatched records are retained as espn_only or bart_only rows when present in the builder's inputs; a team-name or date mismatch does not guarantee that both rows appear. Every row before 2021 is espn_only.
+  match_confidence: 1 on both rows; null on espn_only and bart_only rows, so on every row before 2021.
 load_wbb_shots:
   athlete_name_1: Display name of the shooter credited on the attempt in ESPN's play participants.
   athlete_name_2: Display name of the second athlete tied to the attempt (typically the assister), when present.
