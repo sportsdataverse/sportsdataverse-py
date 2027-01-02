@@ -159,6 +159,7 @@ def career_rapm_target(
     center: int,
     half_life: float = BOX_PRIOR_HALF_LIFE,
     penalty: float | None = None,
+    toward: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Age-adjusted, time-weighted career RAPM over ``seasons``: the box prior's training target.
@@ -179,6 +180,8 @@ def career_rapm_target(
         center: The season the time weight is centered on (the season the prior is for).
         half_life: Half-life of the time weight, in seasons.
         penalty: Ridge penalty on the career coefficients; default the NBA plain-RAPM penalty.
+        toward: What a career is shrunk to instead of 0: ``player_id``, ``o_toward`` and ``d_toward`` in points per 100
+            possessions, such as the average of a first box prior fitted to this target. A player it lacks goes to 0.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -234,6 +237,16 @@ def career_rapm_target(
     diag = np.full(q, 1e-6)
     diag[: 2 * N] = lam
     A[np.diag_indices_from(A)] += diag
+    if toward is not None:
+        to = pl.DataFrame({"player_id": all_p}).join(
+            toward.select(pl.col("player_id").cast(pl.Int64), "o_toward", "d_toward"),
+            on="player_id",
+            how="left",
+            maintain_order="left",
+            validate="1:1",
+        )
+        o, d = (to[c].fill_null(0.0).to_numpy() for c in ("o_toward", "d_toward"))
+        b[: 2 * N] += lam * np.concatenate([o, -d]) / 100.0
     coef = cho_solve(cho_factor(A), b)
     out = pl.concat([_target_rows(grams[t], t, all_p, coef, basis[t] @ coef[age_cols]) for t in seasons])
     return out.to_pandas() if return_as_pandas else out

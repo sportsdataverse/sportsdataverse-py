@@ -123,7 +123,7 @@ def test_the_saved_optional_result_matches_the_written_one() -> None:
 def test_the_saved_result_of_every_step_matches_the_written_one() -> None:
     saved = json.loads((Path(ft.__file__).parent / "result_nba_every_step.json").read_text(encoding="utf-8"))
     assert [int(a) for a in saved["walk_forward_settings"]] == list(ft.ANCHORS)
-    assert set(saved["worth"]) == set(every_step.WORTH)
+    assert set(saved["worth"]) == set(every_step.WORTH) - set(every_step.MORE)
     assert every_step.__doc__ is not None
     text = " ".join(every_step.__doc__.split())
     for m in (saved["minus"]["plain"], saved["minus"]["optional"], saved["blend_minus_every_step"]):

@@ -1,0 +1,7 @@
+schema: free_throw_trip_points
+kind: dataframe
+hand_authored: true
+columns:
+- name: trip_points
+  type: double
+  description: ''

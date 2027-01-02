@@ -69,6 +69,7 @@ class StatMemory:
         season: At a new season: the share of old weight kept (``decay``, 1 = all) or the variance added
             (``kalman``, 0 = none).
         team: The same at a team change.
+        cap: The most days that one gap between games counts for.
     """
 
     form: Literal["decay", "kalman"]
@@ -77,6 +78,7 @@ class StatMemory:
     drift: float = 0.0
     season: float = 1.0
     team: float = 1.0
+    cap: float = float("inf")
 
 
 #: The NBA settings ``tools/fit_stat_memory.py`` chose on 2006-07 to 2012-13 (seasons 2007-2013): each stat in the
@@ -241,14 +243,15 @@ def stat_state(seq: GameSequence, x: np.ndarray, n: np.ndarray, memory: StatMemo
         ``(sx, sn)``, aligned with the games. Under ``kalman`` they already hold the entry prior.
     """
     sx, sn = np.array(x, dtype=np.float64), np.array(n, dtype=np.float64)
+    gap = np.minimum(seq.gap, memory.cap)
     if memory.form == "decay":
-        keep = 0.5 ** (seq.gap / memory.half_life)
+        keep = 0.5 ** (gap / memory.half_life)
         keep = keep * np.where(seq.new_season, memory.season, 1.0) * np.where(seq.new_team, memory.team, 1.0)
         for rows in seq.steps[1:]:
             sx[rows] += keep[rows] * sx[rows - 1]
             sn[rows] += keep[rows] * sn[rows - 1]
         return sx, sn
-    add = memory.drift * seq.gap + memory.season * seq.new_season + memory.team * seq.new_team
+    add = memory.drift * gap + memory.season * seq.new_season + memory.team * seq.new_team
     if seq.steps:
         sn[seq.steps[0]] += memory.pad  # mean 0 at entry: league average
     for rows in seq.steps[1:]:
@@ -299,7 +302,7 @@ def stat_rate(
     if memory.form == "kalman":  # a random walk's mean does not move between games
         rates = sx / sn
     else:
-        keep = 0.5 ** ((day - seq.day[rows]) / memory.half_life)
+        keep = 0.5 ** (np.minimum(day - seq.day[rows], memory.cap) / memory.half_life)
         keep = keep * np.where(season > seq.season[rows], memory.season, 1.0)
         rates = sx * keep / (sn * keep + memory.pad)
     return rates

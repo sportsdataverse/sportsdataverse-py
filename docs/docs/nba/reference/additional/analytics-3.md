@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_draft–nba_l2m"
 sidebar_label: "Analytics: nba_draft–nba_l2m"
-sidebar_position: 23
+sidebar_position: 24
 description: "NBA — additional Python functions — Analytics: nba_draft–nba_l2m — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_draft–nba_l2m

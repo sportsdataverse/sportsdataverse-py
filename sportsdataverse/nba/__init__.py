@@ -100,6 +100,14 @@ from sportsdataverse.nba.nba_joint_impact_steps import (  # noqa: F401
     lineup_context,
     moved_seasons,
 )
+from sportsdataverse.nba.nba_joint_impact_extras import (  # noqa: F401
+    GOALTENDING_FEATURES,
+    coached_seasons,
+    free_throw_trip_points,
+    game_decided,
+    goaltending_rates,
+    preseason_forecast,
+)
 from sportsdataverse.nba.nba_current_impact import (  # noqa: F401
     CurrentImpactFilter,
     CurrentImpactParams,
@@ -129,6 +137,7 @@ from sportsdataverse.nba.nba_stat_role import (  # noqa: F401
     shot_mix_features,
     shot_mix_games,
 )
+from sportsdataverse.nba.nba_stat_pace import PaceInputs, league_on_day  # noqa: F401
 from sportsdataverse.nba.nba_player_ages import nba_player_ages  # noqa: F401
 from sportsdataverse.nba.nba_darko import (  # noqa: F401
     AgingCurve,

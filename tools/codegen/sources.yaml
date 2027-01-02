@@ -1334,10 +1334,12 @@ categories:
       - sportsdataverse.nba.nba_joint_impact
       - sportsdataverse.nba.nba_joint_impact_inputs
       - sportsdataverse.nba.nba_joint_impact_steps
+      - sportsdataverse.nba.nba_joint_impact_extras
       - sportsdataverse.nba.nba_current_impact
       - sportsdataverse.nba.nba_stat_memory
       - sportsdataverse.nba.nba_stat_combine
       - sportsdataverse.nba.nba_stat_role
+      - sportsdataverse.nba.nba_stat_pace
       - sportsdataverse.wnba.wnba_current_impact
       - sportsdataverse.nba.nba_player_impact
       - sportsdataverse.nba.nba_player_stats_ranks

@@ -93,6 +93,34 @@ def test_the_time_weight_reaches_the_fit(halves) -> None:
     ).abs().max() > 0.1
 
 
+def test_a_career_shrunk_toward_a_first_guess(poss) -> None:
+    """Shrinking to a guess is plain RAPM of what the guess leaves, plus the guess."""
+    gram = {2024: season_gram(poss)}
+    plain = career_rapm_target(gram, _NO_AGES, seasons=[2024], center=2024)
+    guess = plain.select("player_id", o_toward=pl.col("o_target") * 2 + 1, d_toward=pl.col("d_target") - 1).head(200)
+    got = career_rapm_target(gram, _NO_AGES, seasons=[2024], center=2024, toward=guess)
+    value = guess.rename({"o_toward": "o", "d_toward": "d"})
+    at = {r["player_id"]: (r["o"], r["d"]) for r in value.iter_rows(named=True)}
+    full = poss.drop_nulls([f"{s}_player_{i}" for s in ("off", "def") for i in range(1, 6)])
+    said = np.array(
+        [
+            sum(at.get(r[f"off_player_{i}"], (0, 0))[0] - at.get(r[f"def_player_{i}"], (0, 0))[1] for i in range(1, 6))
+            for r in full.iter_rows(named=True)
+        ]
+    )
+    rest = season_gram(full.with_columns(points=pl.col("points") - said / 100.0))
+    want = career_rapm_target({2024: rest}, _NO_AGES, seasons=[2024], center=2024)
+    j = got.join(want, on="player_id", suffix="_rest").join(value, on="player_id", how="left").fill_null(0.0)
+    assert j.height == got.height == want.height
+    for s in "od":
+        np.testing.assert_allclose(j[f"{s}_target"], j[f"{s}_target_rest"] + j[s], rtol=0, atol=1e-5)
+    assert (
+        got.join(plain, on="player_id")["o_target"] - got.join(plain, on="player_id")["o_target_right"]
+    ).abs().max() > 0.5
+    with pytest.raises(pl.exceptions.ComputeError):
+        career_rapm_target(gram, _NO_AGES, seasons=[2024], center=2024, toward=pl.concat([guess, guess]))
+
+
 def test_the_aging_curve_is_one_curve_for_every_player(halves) -> None:
     """A player's target moves between seasons only by the shared quadratic aging term."""
     bio = pl.read_parquet(_FX / "nba_bio_2023_2024.parquet")

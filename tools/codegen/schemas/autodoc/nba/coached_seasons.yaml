@@ -1,0 +1,10 @@
+schema: coached_seasons
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: coached_seasons
+  type: list
+  description: ''

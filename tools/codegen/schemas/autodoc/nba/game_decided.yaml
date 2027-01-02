@@ -1,0 +1,7 @@
+schema: game_decided
+kind: dataframe
+hand_authored: true
+columns:
+- name: decided
+  type: double
+  description: ''
