@@ -93,7 +93,7 @@ from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qual
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
 from .mbb_ncaa_html import _extract_tables, _unsupported_layout
-from .mbb_ncaa_pbp_names import _normalize_v2_name, _split_v1
+from .mbb_ncaa_pbp_names import _is_team_name, _normalize_v2_name, _split_v1
 from .mbb_ncaa_pbp_order import (
     _ORDER_COLUMNS,
     _arrange,
@@ -161,9 +161,6 @@ _MBB_PERIOD_MODEL: tuple[int, int, int] = (2, 1200, 300)
 
 #: all_functions.R:886 — empty sub-queue sentinel, kept verbatim.
 _SENTINEL = "HOPEFULLY THIS IS NOBODY'S NAME"
-
-#: all_functions.R:648-655 — Player_1 values excluded as team-event noise.
-_TEAM_PLAYER_SENTINELS = frozenset({"TEAM.TEAM", "TEAM.TEAM 30", " TEAM.TEAM", "TEAM", "TEAM.TEAM ", "TEAM.TEAM 20"})
 
 _SUB_TYPES = ("Enters Game", "Leaves Game")
 _TERMINAL_TYPES = frozenset(
@@ -349,9 +346,7 @@ def _starter_candidates(
     entering: list[str],
     true_nonstarters: list[str],
 ) -> list[str | None]:
-    split_rows = [
-        r for r in period_rows if r["event_team"] == side_team and r["player_1"] not in _TEAM_PLAYER_SENTINELS
-    ]
+    split_rows = [r for r in period_rows if r["event_team"] == side_team and not _is_team_name(r["player_1"])]
     # Self-subbed starters (:660-671) — ons that are also offs at the same
     # second, excluding the final 60 seconds of the period.
     error_catch: list[str] = []
@@ -383,7 +378,7 @@ def _starter_candidates(
                 for r in period_rows
                 if r["event_team"] == side_team
                 and r["event_type"] not in _SUB_TYPES
-                and r["player_1"] != "TEAM"
+                and not _is_team_name(r["player_1"])
                 and r["player_1"] not in all_starters
             ]
         )
@@ -409,13 +404,14 @@ def _backfill_starters(
         if period == 1:
             # Only membership matters; retain the R port's special OT window.
             eligible_periods = range(1, 3) if n_ot == 0 else range(2, n_ot + 2)
-        banned = {s for s in starters if s is not None} | set(entering) | set(leaving) | {"TEAM"}
+        banned = {s for s in starters if s is not None} | set(entering) | set(leaving)
         prior = [
             r
             for r in all_rows
             if r["period"] in eligible_periods
             and r["event_team"] == side_team
             and r["player_1"] not in banned
+            and not _is_team_name(r["player_1"])
             and r["event_type"] != "Enters Game"
         ]
         # R `unique(x, fromLast=T)` — dedup keeping the LAST occurrence,
@@ -944,7 +940,7 @@ def _lineup_deviations(rows: list[dict[str, Any]], event_lineups: bool) -> int:
             n_match == 0
             and r["event_type"] not in ("Leaves Game", "Enters Game", "Free Throw")
             and r["player_1"] is not None
-            and r["player_1"] != "TEAM"
+            and not _is_team_name(r["player_1"])
         ):
             n_mistakes += 1
     return n_mistakes
