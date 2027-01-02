@@ -145,3 +145,12 @@ columns:
 - name: net_estimate_n
   type: integer
   description: ''
+- name: net_method
+  type: character
+  description: ''
+- name: net_weight
+  type: double
+  description: ''
+- name: net_weight_source
+  type: character
+  description: ''

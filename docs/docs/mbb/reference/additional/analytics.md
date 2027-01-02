@@ -1258,7 +1258,7 @@ roles.filter(pl.col("archetype") == "rim protector").sort("dist_to_center").head
 
 ### mbb_bracketology {#mbb_bracketology}
 
-`mbb_bracketology(season: 'int', *, as_of_date: 'datetime.date | None' = None, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`mbb_bracketology(season: 'int', *, as_of_date: 'datetime.date | None' = None, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, net_method: 'NetMethod' = 'auto', net_weight: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The daily `bracketology` table: the projected field, seeds and bubble as of a date.
 
@@ -1275,11 +1275,13 @@ selects and seeds the season's field (68 teams, 76 from 2027) with `project_brac
 | `as_of_date` | `date \| None` | `None` | Only use games strictly before this date (Selection-Sunday style snapshots); `None` uses every completed game. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
 | `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (reclassifying programs, postseason bans): no at-large bid, and a barred conference champion passes the auto-bid to the final's runner-up. ESPN does not flag them. `None` (default) reads the bundled list (`~sportsdataverse.mbb.mbb_tournament_eligibility.mbb_tournament_ineligible`); `()` bars no one. |
+| `net_method` | `NetMethod` | `'auto'` | How the NET estimate (and so the quads) is made. `"auto"` (default) uses the early-season blend before December 1 of the season and the NCAA's formula from December 1 on; men's seasons before 2024 and women's before 2021 always use the blend. `"blend"` or `"formula"` forces one on any date and raises if it cannot run. `"blend"` gives the numbers this function returned before the formula existed. The result's `net_method` column says which was used. On the day `"auto"` switches, ranks move about 15 places on average. See `~sportsdataverse.mbb.mbb_college_season.net_estimate`. |
+| `net_weight` | `float \| None` | `None` | Your own weight for the formula, in place of the bundled one (`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an official ranking). Refused with `"blend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per Division I team, best `resume_score` first: record, NET-estimate and RPI ranks, WAB and Quad-1 record, `resume_score`, `auto_bid` / `conf_champion`, `at_large_rank`, `bid`, `projected_seed`, `at_large_prob` and the `bubble` label (`last_four_byes`, `last_four_in`, `first_four_out`, `next_four_out`).
+One row per Division I team, best `resume_score` first: record, NET-estimate and RPI ranks, WAB and Quad-1 record, `resume_score`, `auto_bid` / `conf_champion`, `at_large_rank`, `bid`, `projected_seed`, `at_large_prob` and the `bubble` label (`last_four_byes`, `last_four_in`, `first_four_out`, `next_four_out`). The last column, `net_method`, names the method behind the NET ranks and quads (`"blend"` or `"formula"`).
 
 | col_name | type | description |
 |---|---|---|
@@ -1304,6 +1306,7 @@ One row per Division I team, best `resume_score` first: record, NET-estimate and
 | `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
 | `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
 | `bubble` | String | last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out; null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32, 41-44, 45-48 and 49-52 (33-40 also play an opening game). |
+| `net_method` | String | How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021). |
 
 **Example**
 
@@ -1311,6 +1314,7 @@ One row per Division I team, best `resume_score` first: record, NET-estimate and
 import datetime
 from sportsdataverse.mbb import mbb_bracketology
 field = mbb_bracketology(2024, as_of_date=datetime.date(2024, 3, 18))
+old = mbb_bracketology(2024, as_of_date=datetime.date(2024, 3, 18), net_method="blend")  # as before
 
 # Pipeline next step (one line)
 

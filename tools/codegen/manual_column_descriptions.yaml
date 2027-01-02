@@ -49723,6 +49723,8 @@ mbb_bracketology:
     ban). It counts in every rating and résumé but gets no bid.
   losses: Losses in played games, against every opponent.
   net_estimate_rank: NET-estimate rank (strength_of_schedule).
+  net_method: 'How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its
+    default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021).'
   projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
     in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   quad1_l: Quad 1 losses to Division I opponents (strength_of_schedule).
@@ -49770,6 +49772,8 @@ mbb_season_projections:
   conference_id: ESPN conference id, read off the schedule (Utf8).
   losses: Losses as of the date.
   n_sims: Simulated seasons.
+  net_method: 'How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its
+    default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021).'
   proj_conf_losses: Projected regular-season conference losses.
   proj_conf_win_pct: proj_conf_wins / (proj_conf_wins + proj_conf_losses).
   proj_conf_win_pct_pct: Percentile of proj_conf_win_pct within the conference.
@@ -49823,14 +49827,22 @@ mbb_strength_of_schedule:
     ban). It counts in every rating and résumé but gets no bid.
   games: Games behind the ratings (every played game with a usable box score).
   losses: Losses in played games, against every opponent.
-  net_estimate: 'NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET''s efficiency and results halves;
-    weights fitted to the men''s 2024 NET). Both are rated without the preseason prior, as the real NET has none (a team
-    with no box score yet keeps its prior rating, which also enters the season z-scores), so with a prior they differ
-    from the adj_em / wab columns. Higher is better.'
+  net_estimate: 'NET score, standardized within the season; higher is better. With net_method formula (the default from
+    December 1 of a checked season): z(E + w * V), the NCAA formula as recovered from its published rankings, where E is
+    a ridge fit of game net efficiency, V a penalized logistic fit of wins and losses, and w the season''s weight
+    (net_weight). With net_method blend (earlier in a season, or by request): 0.8 * z(AdjEM) + 0.2 * z(WAB), both rated
+    without the preseason prior, as the real NET has none (a team with no box score yet keeps its prior rating).'
   net_estimate_n: 'Sample size of net_estimate: the team''s Division I games.'
   net_estimate_pct: 'Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1).'
   net_estimate_rank: 'Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams:
     1 is best, average ties.'
+  net_method: 'How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its
+    default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021).'
+  net_weight: 'The weight w on the results part in E + w * V when net_method is formula: the caller''s net_weight when
+    one was passed, else the one bundled per league and season, else the mean of the two latest bundled seasons for a
+    later one. Null when net_method is blend.'
+  net_weight_source: 'Where net_weight came from: explicit (the net_weight argument), bundled (fitted to that season''s
+    official rankings) or carried_forward (a season newer than the bundled ones). Null when net_method is blend.'
   quad1_l: Quad 1 losses to Division I opponents, by the same opponent rank and venue ranges.
   quad1_w: Quad 1 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and
     women's differ).
@@ -49894,6 +49906,8 @@ wbb_bracketology:
     ban). It counts in every rating and résumé but gets no bid.
   losses: Losses in played games, against every opponent.
   net_estimate_rank: NET-estimate rank (strength_of_schedule).
+  net_method: 'How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its
+    default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021).'
   projected_seed: Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each
     in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field.
   quad1_l: Quad 1 losses to Division I opponents (strength_of_schedule).
@@ -49941,6 +49955,8 @@ wbb_season_projections:
   conference_id: ESPN conference id, read off the schedule (Utf8).
   losses: Losses as of the date.
   n_sims: Simulated seasons.
+  net_method: 'How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its
+    default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021).'
   proj_conf_losses: Projected regular-season conference losses.
   proj_conf_win_pct: proj_conf_wins / (proj_conf_wins + proj_conf_losses).
   proj_conf_win_pct_pct: Percentile of proj_conf_win_pct within the conference.
@@ -49994,14 +50010,22 @@ wbb_strength_of_schedule:
     ban). It counts in every rating and résumé but gets no bid.
   games: Games behind the ratings (every played game with a usable box score).
   losses: Losses in played games, against every opponent.
-  net_estimate: 'NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET''s efficiency and results halves;
-    weights fitted to the men''s 2024 NET). Both are rated without the preseason prior, as the real NET has none (a team
-    with no box score yet keeps its prior rating, which also enters the season z-scores), so with a prior they differ
-    from the adj_em / wab columns. Higher is better.'
+  net_estimate: 'NET score, standardized within the season; higher is better. With net_method formula (the default from
+    December 1 of a checked season): z(E + w * V), the NCAA formula as recovered from its published rankings, where E is
+    a ridge fit of game net efficiency, V a penalized logistic fit of wins and losses, and w the season''s weight
+    (net_weight). With net_method blend (earlier in a season, or by request): 0.8 * z(AdjEM) + 0.2 * z(WAB), both rated
+    without the preseason prior, as the real NET has none (a team with no box score yet keeps its prior rating).'
   net_estimate_n: 'Sample size of net_estimate: the team''s Division I games.'
   net_estimate_pct: 'Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1).'
   net_estimate_rank: 'Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams:
     1 is best, average ties.'
+  net_method: 'How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its
+    default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021).'
+  net_weight: 'The weight w on the results part in E + w * V when net_method is formula: the caller''s net_weight when
+    one was passed, else the one bundled per league and season, else the mean of the two latest bundled seasons for a
+    later one. Null when net_method is blend.'
+  net_weight_source: 'Where net_weight came from: explicit (the net_weight argument), bundled (fitted to that season''s
+    official rankings) or carried_forward (a season newer than the bundled ones). Null when net_method is blend.'
   quad1_l: Quad 1 losses to Division I opponents, by the same opponent rank and venue ranges.
   quad1_w: Quad 1 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and
     women's differ).

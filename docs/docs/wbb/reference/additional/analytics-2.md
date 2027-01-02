@@ -609,7 +609,7 @@ using_roster_pos("G?", "C")
 
 ### wbb_bracketology {#wbb_bracketology}
 
-`wbb_bracketology(season: 'int', *, as_of_date: 'datetime.date | None' = None, ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`wbb_bracketology(season: 'int', *, as_of_date: 'datetime.date | None' = None, ineligible: 'Iterable[str] | None' = None, net_method: 'NetMethod' = 'auto', net_weight: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's daily `bracketology` table: the projected field, seeds and bubble.
 
@@ -622,11 +622,13 @@ Delegates to `sportsdataverse.mbb.mbb_bracketology.mbb_bracketology` with `leagu
 | `season` | `int` |  | Season to project (e.g. `2024`). |
 | `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game. |
 | `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (in 2024, Southern Indiana won the OVC final while reclassifying; UT Martin took the bid). `None` (default) reads the bundled list. |
+| `net_method` | `NetMethod` | `'auto'` | How the NET estimate (and so the quads) is made. `"auto"` (default) uses the early-season blend before December 1 of the season and the NCAA's formula from December 1 on; women's seasons before 2021 always use the blend. `"blend"` or `"formula"` forces one on any date and raises if it cannot run. `"blend"` gives the numbers this function returned before the formula existed. The result's `net_method` column says which was used. On the day `"auto"` switches, ranks move about 15 places on average. See `~sportsdataverse.mbb.mbb_college_season.net_estimate`. |
+| `net_weight` | `float \| None` | `None` | Your own weight for the formula, in place of the bundled one (`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an official ranking). Refused with `"blend"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per Division I team -- see the mbb core for the full contract.
+One row per Division I team -- see the mbb core for the full contract. The last column, `net_method`, names the method behind the NET ranks and quads.
 
 | col_name | type | description |
 |---|---|---|
@@ -651,6 +653,7 @@ One row per Division I team -- see the mbb core for the full contract.
 | `projected_seed` | Int64 | Projected seed line, 1-16. The lowest at-large teams and auto-bids play the opening games in pairs (four of each in a 68-team field, 12 of each in a 76-team field), so every line has four slots. Null outside the field. |
 | `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
 | `bubble` | String | last_four_byes (the last four at-large teams that skip the opening games), last_four_in, first_four_out, next_four_out; null otherwise. With 36 at-large slots of 68 those are at-large ranks 29-32, 33-36, 37-40 and 41-44; with 44 of 76, 29-32, 41-44, 45-48 and 49-52 (33-40 also play an opening game). |
+| `net_method` | String | How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021). |
 
 **Example**
 

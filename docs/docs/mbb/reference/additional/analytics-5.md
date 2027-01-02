@@ -1,10 +1,125 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: mbb_team"
-sidebar_label: "Analytics: mbb_team"
+title: "Men's college basketball — additional Python functions — Analytics: mbb_strength–mbb_team"
+sidebar_label: "Analytics: mbb_strength–mbb_team"
 sidebar_position: 22
-description: "Men's college basketball — additional Python functions — Analytics: mbb_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: mbb_strength–mbb_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: mbb_team
+# Men's college basketball — additional Python functions — Analytics: mbb_strength–mbb_team
+
+### mbb_strength_of_schedule {#mbb_strength_of_schedule}
+
+`mbb_strength_of_schedule(seasons: 'list[int]', *, as_of_date: 'datetime.date | None' = None, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, net_method: 'NetMethod' = 'auto', net_weight: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate.
+
+Loads the released ESPN schedule and team box per season and builds
+`~sportsdataverse.mbb.mbb_college_season.season_resume` from the games strictly
+before `as_of_date`: opponent-adjusted ratings, SoS (mean opponent AdjEM), WAB, the
+NCAA Quad 1-4 record (opponents ranked by the NET estimate), the NCAA RPI
+(25% WP / 50% OWP / 25% OOWP, location-weighted WP) and the NET estimate. From December 1
+of a season the estimate is the NCAA's own two-part formula rebuilt from results and box
+scores (`sportsdataverse.mbb.mbb_net_formula`), which lands within two places of the
+official rank for nearly every team. Before December 1, and always for men's seasons before
+2024 and women's before 2021, it is the early-season blend `0.8 * z(AdjEM) + 0.2 * z(WAB)`,
+both rated without the preseason prior as the real NET has none (so with a prior they differ
+from `adj_em` / `wab`; a team with no box score yet keeps its prior rating, z-scores
+included). `net_method` chooses between them, and the `net_method` column says which one
+made each row. Division I teams only; RPI, SoS, WAB and the quads count Division I games only.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `list[int]` |  | Seasons to compute (e.g. `[2024]`). |
+| `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game. Applies to every season in `seasons`. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (sets `eligible`); `None` (default) reads the bundled list for each season. |
+| `net_method` | `NetMethod` | `'auto'` | How the NET estimate (and so the quads) is made. `"auto"` (default) uses the early-season blend before December 1 of the season and the NCAA's formula from December 1 on; men's seasons before 2024 and women's before 2021 always use the blend. `"blend"` or `"formula"` forces one on any date and raises if it cannot run. `"blend"` gives the numbers this function returned before the formula existed. The result's `net_method` column says which was used. On the day `"auto"` switches, ranks move about 15 places on average. See `~sportsdataverse.mbb.mbb_college_season.net_estimate`. |
+| `net_weight` | `float \| None` | `None` | Your own weight for the formula, in place of the bundled one (`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an official ranking); one season at a time. Refused with `"blend"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per Division I (season, team_id), best `net_estimate_rank` first. The `_rank` / `_pct` columns (1 is best, average ties, within the season) and `_n` (the Division I games behind each number; all games for `adj_em`) follow BB-D2's league-context grammar. The last three columns are `net_method` (`"blend"` or `"formula"`, the method behind `net_estimate` and the quads), `net_weight` (the formula's weight) and `net_weight_source` (`"bundled"`, `"carried_forward"` for a season not yet checked against an official ranking, or `"explicit"`).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
+| `as_of_date` | Date | The as-of date: only games strictly before it count as played. Null when every completed game is used. |
+| `team_id` | String | ESPN team id (Utf8). |
+| `team` | String | Team (ESPN location name). |
+| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
+| `conference` | String | Conference short name. Null for independents, which get no auto-bid. |
+| `eligible` | Boolean | False for a team the caller listed as barred from the NCAA tournament (reclassifying to Division I, a postseason ban). It counts in every rating and résumé but gets no bid. |
+| `wins` | Int64 | Wins in played games, against every opponent (non-Division I included). |
+| `losses` | Int64 | Losses in played games, against every opponent. |
+| `conf_wins` | Int64 | Regular-season conference wins (conference tournaments and multi-team events excluded). |
+| `conf_losses` | Int64 | Regular-season conference losses. |
+| `games` | Int64 | Games behind the ratings (every played game with a usable box score). |
+| `adj_o` | Float64 | Opponent-adjusted offensive efficiency: points per 100 possessions (mbb_team_ratings). |
+| `adj_d` | Float64 | Opponent-adjusted defensive efficiency: points allowed per 100 possessions. |
+| `adj_em` | Float64 | Adjusted efficiency margin, adj_o - adj_d. |
+| `adj_em_z` | Float64 | adj_em z-scored over Division I within the season. |
+| `sos` | Float64 | Strength of schedule: mean opponent adj_em over Division I games. |
+| `wab` | Float64 | Wins above bubble: Division I wins minus a bubble-quality team's expected wins against the same schedule and venues. |
+| `quad1_w` | Int64 | Quad 1 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
+| `quad1_l` | Int64 | Quad 1 losses to Division I opponents, by the same opponent rank and venue ranges. |
+| `quad2_w` | Int64 | Quad 2 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
+| `quad2_l` | Int64 | Quad 2 losses to Division I opponents, by the same opponent rank and venue ranges. |
+| `quad3_w` | Int64 | Quad 3 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
+| `quad3_l` | Int64 | Quad 3 losses to Division I opponents, by the same opponent rank and venue ranges. |
+| `quad4_w` | Int64 | Quad 4 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
+| `quad4_l` | Int64 | Quad 4 losses to Division I opponents, by the same opponent rank and venue ranges. |
+| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins. |
+| `rpi_games` | Int64 | Division I games behind the RPI. |
+| `rpi_wp` | Float64 | RPI winning percentage over Division I games, location weighted: a home win 0.6, a road win 1.4, a home loss 1.4, a road loss 0.6, neutral 1.0 (men's from 2004-05, women's from 2011-12). |
+| `rpi_owp` | Float64 | Opponents' winning percentage: each opponent's unweighted Division I record without its games against this team, averaged over this team's games. |
+| `rpi_oowp` | Float64 | Opponents' opponents' winning percentage: the opponents' rpi_owp averaged over this team's games. |
+| `rpi` | Float64 | NCAA Rating Percentage Index: 0.25 * rpi_wp + 0.50 * rpi_owp + 0.25 * rpi_oowp. |
+| `net_estimate` | Float64 | NET score, standardized within the season; higher is better. With net_method formula (the default from December 1 of a checked season): z(E + w * V), the NCAA formula as recovered from its published rankings, where E is a ridge fit of game net efficiency, V a penalized logistic fit of wins and losses, and w the season's weight (net_weight). With net_method blend (earlier in a season, or by request): 0.8 * z(AdjEM) + 0.2 * z(WAB), both rated without the preseason prior, as the real NET has none (a team with no box score yet keeps its prior rating). |
+| `adj_em_rank` | Float64 | Rank of adj_em within the season among Division I teams: 1 is best, average ties. |
+| `adj_em_pct` | Float64 | Percentile of adj_em within the season: 100 * (n + 1 - rank) / (n + 1). |
+| `adj_em_n` | Int64 | Sample size of adj_em: the games behind the ratings. |
+| `sos_rank` | Float64 | Rank of sos (1 = hardest schedule) within the season among Division I teams: 1 is best, average ties. |
+| `sos_pct` | Float64 | Percentile of sos within the season: 100 * (n + 1 - rank) / (n + 1). |
+| `sos_n` | Int64 | Sample size of sos: the team's Division I games. |
+| `wab_rank` | Float64 | Rank of wab within the season among Division I teams: 1 is best, average ties. |
+| `wab_pct` | Float64 | Percentile of wab within the season: 100 * (n + 1 - rank) / (n + 1). |
+| `wab_n` | Int64 | Sample size of wab: the team's Division I games. |
+| `rpi_rank` | Float64 | Rank of rpi within the season among Division I teams: 1 is best, average ties. |
+| `rpi_pct` | Float64 | Percentile of rpi within the season: 100 * (n + 1 - rank) / (n + 1). |
+| `rpi_n` | Int64 | Sample size of rpi: the team's Division I games. |
+| `net_estimate_rank` | Float64 | Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams: 1 is best, average ties. |
+| `net_estimate_pct` | Float64 | Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1). |
+| `net_estimate_n` | Int64 | Sample size of net_estimate: the team's Division I games. |
+| `net_method` | String | How net_estimate was computed for this season: formula or blend. Set by the net_method argument; under its default, auto, the blend until December 1 of the season and the formula from then on (men from 2024, women from 2021). |
+| `net_weight` | Float64 | The weight w on the results part in E + w * V when net_method is formula: the caller's net_weight when one was passed, else the one bundled per league and season, else the mean of the two latest bundled seasons for a later one. Null when net_method is blend. |
+| `net_weight_source` | String | Where net_weight came from: explicit (the net_weight argument), bundled (fitted to that season's official rankings) or carried_forward (a season newer than the bundled ones). Null when net_method is blend. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | For an unknown `net_method`, a `net_weight` with `"blend"` or with more than one season. |
+| `InsufficientInputError` | If the formula is asked for, or picked by `"auto"`, and cannot run (too few box scores). `"auto"` does not fall back to the blend. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_strength_of_schedule
+resume = mbb_strength_of_schedule([2024])
+
+# Choosing the NET method
+
+sos = mbb_strength_of_schedule([2027])                        # default: "auto"
+sos = mbb_strength_of_schedule([2027], net_method="blend")    # the early-season method, on any date
+sos = mbb_strength_of_schedule([2027], net_method="formula")  # the NCAA's formula, on any date
+sos.select("season", "net_method", "net_weight").unique()     # which method, and the formula's weight
+
+# Pipeline next step (one line)
+
+resume.sort("rpi_rank").head(25)
+```
 
 ### mbb_team_game_four_factors {#mbb_team_game_four_factors}
 
