@@ -482,9 +482,18 @@ def summarise(
     for league, source in sorted({(r["league"], r["source"]) for r in rows}):
         mine = [r for r in rows if r["league"] == league and r["source"] == source]
         cfg = source_config(floors, league, source)
-        unavailable = sum(1 for r in mine if r.get("unavailable"))
-        errored = sum(1 for r in mine if r.get("error") and not r.get("unavailable"))
-        ok = [r for r in mine if not r.get("error")]
+        sig = cfg.get("unavailable_error")  # if set, only an error carrying it is the source being unavailable
+        ok, unavailable, errored = [], 0, 0
+        for r in mine:
+            err = r.get("error")
+            if not err:
+                ok.append(r)
+            elif err.startswith("espn:"):  # the reference failed; not this source's doing
+                continue
+            elif r.get("unavailable") and (sig is None or sig in err):
+                unavailable += 1
+            else:
+                errored += 1
         n_espn = sum(int(r.get("n_espn") or 0) for r in ok)
         n_paired = sum(int(r.get("n_paired") or 0) for r in ok)
         stats = pooled(pools.get((league, source), []))
@@ -528,17 +537,18 @@ def alerts_for(summary: Mapping[str, Any], cfg: Mapping[str, Any]) -> list[dict[
                 "detail": f"{summary['games_unavailable']}/{summary['games']} games unavailable",
             }
         )
-    # an errored game is not unavailable and has no plays to score, so without this a day on
-    # which every comparison (or most of them) failed would raise nothing and exit 0
+    # an errored game is not unavailable and has no plays to score, so without this a day on which
+    # every comparison the source ran (or most of them) failed would raise nothing and exit 0
     errored = summary.get("games_errored", 0)
-    if errored and (not summary["games_ok"] or errored > summary["games"] / 2):
+    answered = summary.get("games_ok", 0) + errored
+    if errored and (not summary["games_ok"] or errored > answered / 2):
         out.append(
             {
                 "rule": "source_errored",
                 "source": key,
                 "observed": errored,
-                "threshold": 0,
-                "detail": f"{errored}/{summary['games']} games errored, {summary['games_ok']} compared",
+                "threshold": answered // 2,
+                "detail": f"{errored}/{answered} games errored, {summary['games_ok']} compared",
             }
         )
     if summary["games_ok"] and summary["join_rate"] < float(cfg.get("join_rate", 0.9)):

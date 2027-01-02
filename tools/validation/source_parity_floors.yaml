@@ -28,7 +28,7 @@ sources:
     join: id
     accepted: {EPA: 0.99}          # LEDGER: "Shield EPA ~= .99" (PR #540)
     floors: {EPA: 0.97, EP_start: 0.99, wp_before: 0.99}
-    join_rate: 0.97                # .993-1.0 over 14 finals of 2026
+    join_rate: 0.97                # .981-1.0 by game, >=.998 by day, over 2026 finals
 
   nfl.cbs:
     join: id
@@ -36,11 +36,13 @@ sources:
     # .81 vs ESPN is NOT an adapter defect: the nflfastR oracle puts CBS closer to truth than
     # ESPN (MAE 0.191 vs 0.252) -- the gap is ESPN's own end.distance incoherence.
     floors: {EPA: 0.78, EP_start: 0.97, wp_before: 0.99}
-    # The .85 of PR #542's G1 counted ESPN's timeouts, which CBS does not send. Without them CBS pairs
-    # as many plays as Shield (27,108 against 27,144 over 173 games); its worst game had .949 of them.
+    # The .85 of PR #542's G1 counted ESPN's timeouts, which CBS does not send. Without them CBS pairs as many
+    # real plays as Shield (27,108 against ESPN's 27,121 over 173 games); its worst game is .993, worst day .998.
     join_rate: 0.90
-    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10). Still measured:
-                             # once it answers, the floors above apply and an adapter crash alerts.
+    unavailable_share: 1.0        # see unavailable_error
+    unavailable_error: "HTTP 401" # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10): a game
+                                  # answered 401 is excused, but any OTHER failure (a changed payload, a 5xx, a crash)
+                                  # still counts and alerts, so a reopened-but-broken CBS is not silent.
 
   nfl.yahoo:
     join: state
@@ -61,8 +63,8 @@ sources:
     accepted: {EPA: 0.9522, EP_start: 0.9981, wp_before: 0.9992}  # PR #545 G1, 4,812 paired
     floors: {EPA: 0.92, EP_start: 0.99, wp_before: 0.99}
     join_rate: 0.75                # PR #545 paired 80.6% of ESPN rows on a clock-free key
-    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10). Still measured:
-                             # once it answers, the floors above apply and an adapter crash alerts.
+    unavailable_share: 1.0        # see unavailable_error
+    unavailable_error: "HTTP 401" # as nfl.cbs: only a 401 is excused; any other CBS failure still alerts.
 
   cfb.ncaa:
     join: state

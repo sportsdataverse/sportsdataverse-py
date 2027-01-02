@@ -113,7 +113,17 @@ def test_timeouts_numbered_differently_do_not_lower_an_id_join(nfl_summary, no_n
     """Shield gives timeouts ids of its own; with every play paired that read as 85-89% joined, an alert each night."""
     renumbered = copy.deepcopy(nfl_summary)
     plays = [play for drive in renumbered["drives"]["previous"] for play in drive["plays"]]
-    timeouts = [play for play in plays if play["type"]["text"] in sp.ADMIN_TYPES]
+    # written out, not read from sp.ADMIN_TYPES, so adding a real play type to that list fails here
+    admin = {
+        "Timeout",
+        "Official Timeout",
+        "Two-minute warning",
+        "End Period",
+        "End of Half",
+        "End of Game",
+        "End of Regulation",
+    }
+    timeouts = [play for play in plays if play["type"]["text"] in admin]
     assert timeouts
     for play in timeouts:
         play["id"] = f"{play['id']}9"
@@ -122,7 +132,7 @@ def test_timeouts_numbered_differently_do_not_lower_an_id_join(nfl_summary, no_n
     )
     row, _ = sp.compare_game("nfl", NFL_GAME_ID, "shield", join="id", payloads={"espn": nfl_summary})
     assert row["join_rate"] == 1.0
-    assert row["n_espn"] == len(plays) - len(timeouts)  # and no play was left out with them
+    assert row["n_espn"] == len(plays) - len(timeouts) > 100  # every non-admin play kept, nothing else dropped
 
 
 def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_network, monkeypatch):
