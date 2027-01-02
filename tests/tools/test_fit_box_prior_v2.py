@@ -201,3 +201,85 @@ def test_the_prior_for_a_season_never_reads_that_season() -> None:
         tr_g[other] = grams[s]
         tr_f[other] = feats[s].with_columns(pl.lit(other, pl.Int64).alias("season"))
         assert np.abs(coefs(s, tr_g, tr_f) - base).max() > 1e-3
+
+
+# --- ``--height-free``: the prior without listed height and position, on the same real slice ---
+
+
+def _halves() -> tuple[dict, pl.DataFrame, dict]:
+    """Two real half-seasons as training seasons 2005 and 2006 (as the walk-forward test above builds them)."""
+    poss, logs, team, bio = _slice()
+    g = poss["game_id"].unique().sort()
+    halves = {2005: g.head(50).to_list(), 2006: g.tail(50).to_list()}
+    b = bio.filter(pl.col("season") == 2024)
+    ages = pl.concat([b.select("player_id", pl.lit(s, pl.Int64).alias("season"), "age") for s in halves])
+    grams, feats = {}, {}
+    for s, games in halves.items():
+        p = poss.filter(pl.col("game_id").is_in(games))
+        grams[s] = fit.season_gram(p)
+        feats[s] = fit.box_prior_features(logs, team, p, b, game_ids=games).with_columns(
+            pl.lit(s, pl.Int64).alias("season")
+        )
+    return grams, ages, feats
+
+
+def _rule(m) -> np.ndarray:
+    return np.concatenate([m.o_coef.ravel(), m.d_coef.ravel(), m.o_intercept, m.d_intercept])
+
+
+def test_the_height_free_prior_reads_no_height_or_position(monkeypatch) -> None:
+    """Rewrite every training player's height and position: the height-free rule and priors don't move.
+
+    The same rewrite moves the default prior (observed: largest coefficient change 0.061), so the check can fail.
+    """
+    grams, ages, feats = _halves()
+    other = {
+        s: f.with_columns(pl.col("height_rel") * -2.0 + 1.5, pl.col("position_c").reverse()) for s, f in feats.items()
+    }
+
+    with_height, _ = fit._prior_for(2006, grams, ages, feats)
+    assert list(with_height.feature_names) == list(fit.BOX_PRIOR_FEATURES)
+    moved, _ = fit._prior_for(2006, grams, ages, other)
+    assert np.abs(_rule(moved) - _rule(with_height)).max() > 1e-3
+
+    monkeypatch.setattr(fit, "HEIGHT_FREE", True)
+    free, train = fit._prior_for(2006, grams, ages, feats)
+    assert train == [2005] and free.season == 2006
+    assert not set(free.feature_names) & set(fit.BODY_FEATURES)
+    assert list(free.feature_names) == [f for f in fit.BOX_PRIOR_FEATURES if f not in fit.BODY_FEATURES]
+    same, _ = fit._prior_for(2006, grams, ages, other)
+    assert np.abs(_rule(same) - _rule(free)).max() < 1e-12
+    a, b = fit.apply_box_prior(feats[2006], free), fit.apply_box_prior(other[2006], free)
+    assert a.height == feats[2006].height and a.equals(b)
+    # with height the same players get different priors from the rewritten inputs
+    assert not fit.apply_box_prior(feats[2006], with_height).equals(fit.apply_box_prior(other[2006], with_height))
+
+
+def test_a_folder_holds_one_kind_of_prior(monkeypatch, tmp_path) -> None:
+    grams, ages, feats = _halves()
+    with_height, _ = fit._prior_for(2006, grams, ages, feats)
+    f = tmp_path / "model_2006.npz"
+    fit._save_model(with_height, f)
+    assert fit._same_kind(fit._load_model(f), f).feature_names == with_height.feature_names
+    assert "height_free" not in fit.league_record()
+    monkeypatch.setattr(fit, "HEIGHT_FREE", True)
+    assert fit.league_record()["height_free"] is True
+    with pytest.raises(SystemExit, match="use another OUT"):
+        fit._same_kind(fit._load_model(f), f)
+    free, _ = fit._prior_for(2006, grams, ages, feats)
+    fit._save_model(free, f)
+    assert fit._same_kind(fit._load_model(f), f).feature_names == free.feature_names
+    monkeypatch.setattr(fit, "HEIGHT_FREE", False)
+    with pytest.raises(SystemExit, match="use another OUT"):
+        fit._same_kind(fit._load_model(f), f)
+    # Every stage checks the whole folder before it reads or writes anything else: a model without its prior
+    # file, or with its gate files already written, is still found, and nothing is overwritten.
+    before = f.read_bytes()
+    for stage in (
+        lambda: fit.prior(tmp_path),
+        lambda: fit.gate(tmp_path, None, "unused", None),
+        lambda: fit.report(tmp_path, None, None),
+    ):
+        with pytest.raises(SystemExit, match="use another OUT"):
+            stage()
+    assert f.read_bytes() == before and sorted(p.name for p in tmp_path.iterdir()) == [f.name]
