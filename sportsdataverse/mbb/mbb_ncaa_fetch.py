@@ -704,9 +704,7 @@ _SESSION_ID_RE = re.compile(
 def _fresh_session(proxy: str) -> str:
     """*proxy* (a URL) with a new session id, for vendors that pin the exit IP to that id.
 
-    Decodo takes it in the username (``-session-<id>``), Evomi in the password (``_session-<id>``, 6 to 15 letters
-    or digits).
-
+    Decodo takes ``-session-<id>`` in the username, Evomi ``_session-<id>`` (6 to 15 characters) in the password.
     Called at every browser launch, so a relaunch never lands on an IP this or any other worker was denied on.
     A URL without the field is returned as is: its exit IP is the port's, and only another port changes it.
     """
