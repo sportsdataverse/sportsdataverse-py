@@ -93,7 +93,12 @@ from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qual
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
 from .mbb_ncaa_html import _extract_tables, _unsupported_layout
-from .mbb_ncaa_pbp_names import _is_team_name, _normalize_v2_name, _split_v1
+from .mbb_ncaa_pbp_names import (
+    _TEAM_PLAYER_SENTINELS,  # noqa: F401 - tools/_feed_replay.py reads it off this module, at any revision
+    _is_team_name,
+    _normalize_v2_name,
+    _split_v1,
+)
 from .mbb_ncaa_pbp_order import (
     _ORDER_COLUMNS,
     _arrange,
