@@ -105,15 +105,19 @@ def lineup_sums(season: int, **shares: float) -> tuple[np.ndarray, np.ndarray, f
     return found
 
 
-def predict(job: tuple[np.ndarray, int, int]) -> Forecasts:
+def forecasts(x: np.ndarray, first: int, last: int, **more: float) -> Forecasts:
     """By predicted season: everyone's forecast, offense then defense in the order of its equations, and the margins' misses.
 
-    The job is the search vector and the first and last season to forecast from.
+    Args:
+        x: The search vector.
+        first: The first season to forecast from.
+        last: The last one.
+        **more: Settings of the filter that the search vector does not hold, as ``aging.py`` fits one.
     """
     data = es._DATA
     assert data is not None
-    x, first, last = job
-    p, own = es.to_params(x[: len(es.ALL)]), {side: float(x[AT[f"height_{side}"]]) for side in "od"}
+    p = dataclasses.replace(es.to_params(x[: len(es.ALL)]), **more)
+    own = {side: float(x[AT[f"height_{side}"]]) for side in "od"}
     box = lean_by_height(data.box(x[: len(es.ALL)]), data.players, own, es.LEAGUES[LEAGUE])
     rated, out = data.rate(x[: len(es.ALL)], last, box, p), {}
     for s in range(first, last + 1):
@@ -123,6 +127,11 @@ def predict(job: tuple[np.ndarray, int, int]) -> Forecasts:
         both = np.concatenate([j[side].fill_null(0.0).to_numpy() for side in "od"])
         out[s + 1] = both, data.misses(s, f)
     return out
+
+
+def predict(job: tuple[np.ndarray, int, int]) -> Forecasts:
+    """:func:`forecasts` for a pool: the job is the search vector and the first and last season to forecast from."""
+    return forecasts(*job)
 
 
 def parts(x: np.ndarray, found: Forecasts) -> np.ndarray:
@@ -181,18 +190,22 @@ def fit(anchor: int, x: np.ndarray, pool: Any, steps: int = 6) -> tuple[np.ndarr
     return x, [[round(float(v), 2) for v in part] for part in losses]
 
 
-def _score(job: tuple[str, np.ndarray, int]) -> tuple[str, dict[int, dict[str, np.ndarray]]]:
+def scored(x: np.ndarray, anchor: int, **more: float) -> dict[int, dict[str, np.ndarray]]:
     """Squared misses of the seasons after an anchor, by kind."""
-    name, x, anchor = job
     last, out = min(anchor + 2, es.SEASONS[-2]), {}
-    for s, (b, e) in predict((x, anchor, last)).items():
+    for s, (b, e) in forecasts(x, anchor, last, **more).items():
         assert es._DATA is not None
         out[s] = {"margin": e**2, "luck_free": (e - es._DATA.luck[s - 1]) ** 2}
         total = es._DATA.equations[s].every.total
         for kind, shares in (("lineups", {}), ("lineups_undecided", {"blowout_share": 1.0})):
             gram, rhs, _ = lineup_sums(s, **shares)
             out[s][kind] = np.array([float(b @ gram @ b - 2 * b @ rhs) / total])  # one number a season
-    return name, out
+    return out
+
+
+def _score(job: tuple[str, np.ndarray, int]) -> tuple[str, dict[int, dict[str, np.ndarray]]]:
+    name, x, anchor = job
+    return name, scored(x, anchor)
 
 
 def _side(job: tuple[str, np.ndarray, int]) -> tuple[str, dict[int, np.ndarray]]:

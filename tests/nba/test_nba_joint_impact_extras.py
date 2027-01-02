@@ -228,6 +228,23 @@ def test_a_new_coach_widens_the_belief(rows, belief, box, ages) -> None:
         joint_impact_season(rows, box, ages, 2024, state=before, params=p, players=players.drop("coached_seasons"))
 
 
+def test_offense_ages_faster_past_thirty(belief) -> None:
+    """``offense_decline`` takes its amount off the offense for each year over 30, and touches nothing else."""
+    before = belief[1].drop("league_id")
+    p = replace(P, offense_decline=0.2)
+    plain, late = (_roll(before, 2024, q).sort("player_id") for q in (P, p))
+    age = (2023 - plain["birth_season"]).fill_null(27.0).to_numpy()  # no listed age: no growth or decline
+    over = np.clip(age - 30, 0, None)
+    assert (over > 0).sum() >= 10 and (over == 0).sum() >= 10
+    np.testing.assert_allclose((plain["o_skill"] - late["o_skill"]).to_numpy(), 0.2 * over, rtol=0, atol=1e-12)
+    assert late.drop("o_skill").equals(plain.drop("o_skill"))
+    assert _roll(before, 2024, replace(P, offense_decline=0.0)).sort("player_id").equals(plain)
+    # a season skipped: a year older in the second
+    plain, late = (_roll(before, 2025, q).sort("player_id") for q in (P, p))
+    both = 0.2 * (over + np.clip(age - 29, 0, None))
+    np.testing.assert_allclose((plain["o_skill"] - late["o_skill"]).to_numpy(), both, rtol=0, atol=1e-12)
+
+
 def test_goaltending_rates_by_hand(plays) -> None:
     calls = plays[2024]
     regular = calls.filter(pl.col("game_id").str.starts_with("002"))

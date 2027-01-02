@@ -366,13 +366,13 @@ def fit(league: str, target: int, pool: Any, steps: int = 4, optional: bool = Fa
     return x
 
 
-def compare(new: dict[int, np.ndarray], old: dict[int, np.ndarray]) -> dict[str, Any]:
-    """Mean squared error of ``new`` less ``old``, with a 95% interval over resampled seasons."""
+def compare(new: dict[int, np.ndarray], old: dict[int, np.ndarray], level: float = 95.0) -> dict[str, Any]:
+    """Mean squared error of ``new`` less ``old``, with a 95% interval (or another ``level``) over resampled seasons."""
     seasons = sorted(new)
     d = np.array([(new[s] - old[s]).sum() for s in seasons])
     n = np.array([len(new[s]) for s in seasons], dtype=float)
     w = np.random.default_rng(0).multinomial(len(d), np.full(len(d), 1 / len(d)), size=DRAWS)
-    lo, hi = np.percentile((w @ d) / (w @ n), [2.5, 97.5])
+    lo, hi = np.percentile((w @ d) / (w @ n), [(100 - level) / 2, (100 + level) / 2])
     better = {"seasons_better": int((d < 0).sum()), "seasons": len(d)}
     return {"delta_mse": float(d.sum() / n.sum()), "interval": [float(lo), float(hi)], **better}
 
