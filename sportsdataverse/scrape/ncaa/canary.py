@@ -256,13 +256,12 @@ class _PatchrightTransport:
             "no_viewport": True,
         }
         if proxy:
-            parts = urlsplit(proxy)
             # A relaunch after a failed solve needs a fresh IP: an aged session (~70min ceiling)
             # stops clearing bm-verify, and retrying it on the same IP fails forever.
-            username = _fresh_session(parts.username)
+            parts = urlsplit(_fresh_session(proxy))
             launch["proxy"] = {
                 "server": f"{parts.scheme}://{parts.hostname}:{parts.port}",
-                **({"username": username} if username else {}),
+                **({"username": parts.username} if parts.username else {}),
                 **({"password": parts.password} if parts.password else {}),
             }
         _block_noise(launch)

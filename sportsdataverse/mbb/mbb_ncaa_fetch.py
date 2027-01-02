@@ -127,6 +127,7 @@ from sportsdataverse.mbb._ncaa_browser_profiles import (
 )
 from sportsdataverse.mbb._ncaa_transport import (
     _DROPPED_FETCH,
+    _LOST_BODY,
     _ServerErrorAnswer,
     _SessionDeniedError,
     _TermsAcceptError,
@@ -263,7 +264,7 @@ def _redact_proxy_url(url: str | None) -> str:
     """Mask ``login:password`` in a ``http://login:password@host:port`` URL."""
     if not url:
         return "None"
-    m = re.match(r"^(https?://)[^:@/]+:[^@/]+@(.+)$", url)
+    m = re.match(r"^(https?://)[^:/]+:[^/]+@([^@]+)$", url)
     if m:
         return f"{m.group(1)}<redacted>:<redacted>@{m.group(2)}"
     return "<redacted>"
@@ -695,16 +696,19 @@ class _TermsRefusedError(_TermsGateError):
     (refusals come in windows), which ``fetch_html`` backs off and retries."""
 
 
-_SESSION_ID_RE = re.compile(r"(-session-)[A-Za-z0-9]+")
+_SESSION_ID_RE = re.compile(
+    r"(//[^:/]*-session-|//[^:/]*:[^/]*_session-(?=[A-Za-z0-9]{6,15}[_@]))[A-Za-z0-9]+(?=[^/]*@)"
+)
 
 
-def _fresh_session(username: str | None) -> str | None:
-    """*username* with a new ``-session-<id>``, for vendors (Decodo) that pin the exit IP to that id.
+def _fresh_session(proxy: str) -> str:
+    """*proxy* (a URL) with a new session id, for vendors that pin the exit IP to that id.
 
+    Decodo takes ``-session-<id>`` in the username, Evomi ``_session-<id>`` (6 to 15 characters) in the password.
     Called at every browser launch, so a relaunch never lands on an IP this or any other worker was denied on.
-    A username without the field is returned as is: its exit IP is the port's, and only another port changes it.
+    A URL without the field is returned as is: its exit IP is the port's, and only another port changes it.
     """
-    return _SESSION_ID_RE.sub(lambda m: m[1] + uuid.uuid4().hex[:12], username) if username else username
+    return _SESSION_ID_RE.sub(lambda m: m[1] + uuid.uuid4().hex[:12], proxy, count=1)
 
 
 # Failures that, on this many proxies in one fetch, are the page's and not the proxy's: raise the
@@ -764,7 +768,13 @@ def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> tuple[int, str]:
             raise
         raise _TermsAcceptError(f"stats.ncaa.org terms acceptance failed: {url}: {exc}") from exc
     if landed is not None and landed.url == url:
-        status, text = _response(landed.status, landed.text(), url)
+        try:
+            status, text = _response(landed.status, landed.text(), url)
+        except Exception as exc:
+            if not _browser_error(exc) or _LOST_BODY not in str(exc):
+                raise
+            logger.debug("the browser dropped the accepted page's body, asking again")  # one more of the 3 views
+            status, text = _fetch_in_page(page, url)
     else:
         status, text = _fetch_in_page(page, url)
     if _is_terms_gate(text):
@@ -904,11 +914,10 @@ class _PlaywrightTransport:
         )
         proxy = proxies.get("http") or proxies.get("https")
         if proxy:  # honor a configured RESIDENTIAL proxy; datacenter IPs get an edge 403
-            parts = urlsplit(proxy)
-            username = _fresh_session(parts.username)
+            parts = urlsplit(_fresh_session(proxy))
             launch_kwargs["proxy"] = {
                 "server": f"{parts.scheme}://{parts.hostname}:{parts.port}",
-                **({"username": username} if username else {}),
+                **({"username": parts.username} if parts.username else {}),
                 **({"password": parts.password} if parts.password else {}),
             }
         _block_noise(launch_kwargs)
@@ -1288,10 +1297,10 @@ class NcaaFetcher:
 
     def _after_ban(self, proxy: str, pool: list[str], why: str) -> None:
         """Make sure a banned exit IP is never asked again: a new session id is a new IP; a fixed one is retired."""
-        username = urlsplit(proxy).username or ""
-        if "-session-" in username:
+        fresh = _fresh_session(proxy)
+        if fresh != proxy:
             # Changing the entry itself also makes a browser relaunch when it is the only one in the pool.
-            pool[self._proxy_idx % len(pool)] = proxy.replace(username, _fresh_session(username) or "", 1)
+            pool[self._proxy_idx % len(pool)] = fresh
             logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), why)
             return
         self._dead.add(proxy)

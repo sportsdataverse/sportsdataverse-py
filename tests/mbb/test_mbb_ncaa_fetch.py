@@ -744,17 +744,24 @@ def test_a_dead_port_is_tried_once_per_round_not_on_every_page(tmp_path: Path, s
 
 
 @pytest.mark.parametrize("size", [1, 2])
-def test_a_banned_session_entry_comes_back_with_a_new_ip(tmp_path: Path, size: int) -> None:
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [  # Decodo: the id is in the username. Evomi: in the password.
+        ("http://user-u-session-", "-sessionduration-30:x-session-y@gate:7000"),
+        ("http://user:pw_country-US_session-", "_lifetime-60@gate:1000"),
+    ],
+)
+def test_a_banned_session_entry_comes_back_with_a_new_ip(tmp_path: Path, before: str, after: str, size: int) -> None:
     """The banned IP is never asked again, even by a one-entry pool, whose unchanged entry would not relaunch the
     browser. Retiring the entry instead would drain the pool for nothing."""
-    pool = [f"http://user-u-session-{i}-sessionduration-30:x-session-y@gate:7000" for i in "ab"[:size]]
+    pool = [f"{before}{i}{after}" for i in ("aaaaaa", "bbbbbb")[:size]]
     transport = FakeTransport([(403, "Access Denied")] * size + [(200, _CLEAN)])
     cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0)
     fetcher = NcaaFetcher(cfg, proxy_pool=pool)
     assert fetcher.fetch_html("contests/1/play_by_play") == _CLEAN
     used = _proxies_used(transport)
     assert used[:size] == pool and used[size] not in pool and fetcher._dead == set()
-    assert used[size].endswith("-sessionduration-30:x-session-y@gate:7000")  # only the id changes
+    assert used[size].startswith(before) and used[size].endswith(after)  # only the id changes
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -952,6 +959,19 @@ def test_terms_gate_is_accepted_and_the_redirect_body_is_returned() -> None:
 def test_redirect_elsewhere_falls_back_to_an_in_page_fetch() -> None:
     page = _GatedPage([_GATE, _CLEAN], _Landing("https://stats.ncaa.org/", _CLEAN))
     assert _transport_with(page)(_URL, {"http": _POOL[0]}, {})[1] == _CLEAN
+
+
+class _BodyGone(_Landing):
+    def text(self) -> str:
+        raise RuntimeError(
+            "Response.text: Protocol error (Network.getResponseBody): No resource with given identifier found"
+        )
+
+
+def test_an_accepted_page_whose_body_is_gone_is_asked_for_in_the_page() -> None:
+    """It ended a capture worker on 2027-01-01. The acceptance is paid for and covers this view, so no new browser."""
+    page = _GatedPage([_GATE, _CLEAN], _BodyGone(_URL, ""))
+    assert _transport_with(page)(_URL, {"http": _POOL[0]}, {}) == (200, _CLEAN)
 
 
 def test_terms_gate_surviving_acceptance_raises() -> None:
