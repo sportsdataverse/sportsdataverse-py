@@ -5,6 +5,7 @@ Too little data to say anything about the ratings. Dense solves and plain loops 
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -386,15 +387,12 @@ def test_the_final_look_is_guarded(tmp_path):
 
 def test_the_result_names_every_file_a_rating_comes_from():
     found = run.digests("womens")
-    assert set(found) == {
-        "cbb_joint_impact/settings_womens.json",
-        "cbb_joint_impact/model.py",
-        "cbb_joint_impact/inputs.py",
-        "cbb_joint_impact/fit.py",
-        "cbb_joint_impact/run.py",
-        "cbb_rating_remodel/settings_womens.json",
-    }
-    assert all(len(v) == 64 for v in found.values())
+    mine = {f"cbb_joint_impact/{name}" for name in ("settings_womens.json", "run.py", *run.FROZEN)}
+    theirs = {f"cbb_rating_remodel/{name}" for name in ("settings_womens.json", "walk.py", "model.py", "rivals.py")}
+    assert mine | theirs <= set(found) and not any("mens.json" in k and "womens" not in k for k in found)
+    folder = Path(run.__file__).parent
+    for key, value in found.items():
+        assert value == hashlib.sha256((folder.parent / key).read_bytes()).hexdigest()
 
 
 def test_the_one_look_is_at_the_remodeled_ratings_own_season():

@@ -169,7 +169,8 @@ def against_rivals(
     linked = {y: s for y, s in b.data.seasons.items() if y > FIRST_SEASON}
     old["published_blend"] = rivals.published_blend(linked, arrays, remodel.published_constants(league), scored)
     theirs = {name: misses(b, {y: Walked(w[y].feb, w[y - 1].end) for y in scored}) for name, w in old.items()}
-    return {name: remodel.verdict(misses(b, mine), m) for name, m in theirs.items()}
+    own = misses(b, mine)
+    return {name: remodel.verdict(own, m) for name, m in theirs.items()}
 
 
 def scores(b: Built, league: str, versions: dict[str, Settings], held: dict[str, float], workers: int) -> Any:
@@ -221,10 +222,11 @@ def refuse_final(league: str, out: Path, after: Path | None, today: date, folder
 
 
 def digests(league: str, folder: Path | None = None) -> dict[str, str]:
-    """sha256 of every file the look's ratings come from, to go into its result."""
+    """sha256 of the settings and code the look's ratings come from, here and in the remodeled ratings' folder."""
     folder = folder or Path(__file__).resolve().parent
-    files = [folder / name for name in (f"settings_{league}.json", *FROZEN, "run.py")]
-    files.append(folder.parent / "cbb_rating_remodel" / f"settings_{league}.json")
+    files: list[Path] = []
+    for tool in (folder, folder.parent / "cbb_rating_remodel"):
+        files += [tool / f"settings_{league}.json", *sorted(tool.glob("*.py"))]
     return {f"{f.parent.name}/{f.name}": hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
 
