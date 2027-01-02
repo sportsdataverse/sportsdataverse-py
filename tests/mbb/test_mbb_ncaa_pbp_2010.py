@@ -12,6 +12,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_stats_agg import ncaa_mbb_player_stats
 
 FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
 
@@ -105,3 +106,8 @@ def test_a_nameless_team_rebound_is_not_a_player_on_the_floor() -> None:
     assert set(minutes) == set(_MINUTES_1120072)
     off = [abs(minutes[p] - m) for p, m in _MINUTES_1120072.items()]
     assert sum(off) / len(off) < 2  # observed: 1.64 (2.96 with "." on the floor)
+
+
+def test_a_nameless_team_rebound_is_not_a_player_box_row() -> None:
+    box = ncaa_mbb_player_stats(_parse("1120072"))
+    assert set(box["player"]) == set(_MINUTES_1120072)

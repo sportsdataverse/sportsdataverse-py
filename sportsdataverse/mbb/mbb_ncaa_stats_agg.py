@@ -547,8 +547,9 @@ def _player_counts(pbp: pl.DataFrame, rim_types: Sequence[str], simple: bool) ->
     return (
         work.group_by(list(_G6))
         .agg(_count_aggs(rim_types, simple))
-        # all_functions.R:2844/:2942 — `Player_1 != "TEAM"` also drops NA.
-        .filter(pl.col("player_1") != "TEAM")
+        # all_functions.R:2844/:2942 — `Player_1 != "TEAM"` also drops NA. A name without a letter is
+        # nobody's: "." on a 2009-10 team rebound, or what is left of a media timeout's clock.
+        .filter((pl.col("player_1") != "TEAM") & pl.col("player_1").str.contains(r"\p{L}"))
         .rename({"event_team": "team", "player_1": "player"})
     )
 
