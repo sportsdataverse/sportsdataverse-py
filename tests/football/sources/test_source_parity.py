@@ -9,6 +9,7 @@ are not visible in a happy-path integration run.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 
@@ -106,6 +107,21 @@ def test_identity_parity_is_perfect(nfl_summary, no_network, monkeypatch):
     assert row["exact_EPA"] == pytest.approx(1.0)
     assert row["divergence"] == "{}"
     assert pairs is not None and pairs.height == row["n_paired"]
+
+
+def test_timeouts_numbered_differently_do_not_lower_an_id_join(nfl_summary, no_network, monkeypatch):
+    """Shield gives timeouts ids of its own; with every play paired that read as 85-89% joined, an alert each night."""
+    renumbered = copy.deepcopy(nfl_summary)
+    plays = [play for drive in renumbered["drives"]["previous"] for play in drive["plays"]]
+    timeouts = [play for play in plays if play["type"]["text"] in sp.ADMIN_TYPES]
+    assert timeouts
+    for play in timeouts:
+        play["id"] = f"{play['id']}9"
+    monkeypatch.setitem(
+        dispatch._ADAPTERS, ("nfl", "shield"), lambda *a: AdaptedGame(summary=renumbered, native_ids={"stub": "1"})
+    )
+    row, _ = sp.compare_game("nfl", NFL_GAME_ID, "shield", join="id", payloads={"espn": nfl_summary})
+    assert row["join_rate"] == 1.0 and row["n_paired"] > 100
 
 
 def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_network, monkeypatch):
@@ -239,6 +255,16 @@ def test_join_rate_and_unavailable_alerts():
     assert [a["rule"] for a in sp.alerts_for(_summary(join_rate=0.5, n_paired_plays=500), cfg)] == ["join_rate"]
     fired = sp.alerts_for(_summary(games_unavailable=6, unavailable_share=0.6, games_ok=4), cfg)
     assert "source_unavailable" in [a["rule"] for a in fired]
+
+
+@pytest.mark.parametrize("league", ["nfl", "cfb"])
+def test_cbs_being_closed_is_not_drift_but_a_bad_cbs_game_still_is(league):
+    """CBS answers HTTP 401 to everyone else since December 2026, which reddened every run and hid real alerts."""
+    cfg = sp.source_config(sp.load_floors(), league, "cbs")
+    closed = {"games": 4, "games_ok": 0, "games_unavailable": 4, "unavailable_share": 1.0, "join_rate": 0.0}
+    assert sp.alerts_for(_summary(league=league, source="cbs", **closed, pooled={}), cfg) == []
+    fired = sp.alerts_for(_summary(league=league, source="cbs", join_rate=0.5, n_paired_plays=500), cfg)
+    assert "join_rate" in [a["rule"] for a in fired]
 
 
 def test_a_day_on_which_every_game_errored_alerts():

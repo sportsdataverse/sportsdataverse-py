@@ -108,8 +108,9 @@ STATE_KEYS: dict[str, tuple[str, ...]] = dict.fromkeys(
 assert set(STATE_KEY) - {"clock.displayValue"} <= set(STATE_KEYS["nfl"])
 
 #: Clock-stoppage rows carry the PRECEDING snap's state on both feeds, so on a clock-free key
-#: they collide with that snap and pair a Timeout against a Pass Reception. Dropped from both
-#: sides of a state join (never from an id join, where they pair correctly).
+#: they collide with that snap and pair a Timeout against a Pass Reception. ESPN and Shield give
+#: them different ids, so they do not pair on those either: 25 of the 195 rows of NFL 401873156,
+#: when all 170 plays did. Dropped from both sides of every join.
 ADMIN_TYPES: tuple[str, ...] = (
     "Timeout",
     "End Period",
@@ -286,6 +287,11 @@ def espn_odds(summary: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
     return dict(DEFAULT_ODDS), "processor_default"
 
 
+def _without_admin_rows(frame: pl.DataFrame) -> pl.DataFrame:
+    """Drop timeouts, two-minute warnings and the like: no play, and each feed numbers its own."""
+    return frame.filter(~pl.col("type.text").is_in(ADMIN_TYPES)) if "type.text" in frame.columns else frame
+
+
 def _snaps(frame: pl.DataFrame, key: Sequence[str]) -> pl.DataFrame:
     """Scrimmage rows whose state key is unique in this game.
 
@@ -296,8 +302,7 @@ def _snaps(frame: pl.DataFrame, key: Sequence[str]) -> pl.DataFrame:
     keys = [k for k in key if k in frame.columns]
     if not keys:
         return frame
-    if "type.text" in frame.columns:
-        frame = frame.filter(~pl.col("type.text").is_in(ADMIN_TYPES))
+    frame = _without_admin_rows(frame)
     return frame.filter(pl.struct(keys).count().over(keys) == 1)
 
 
@@ -375,7 +380,7 @@ def compare_game(
         return row, None
 
     key: Sequence[str] = ["id"] if join == "id" else list(STATE_KEYS[league])
-    ref_frame, cand_frame = reference.plays_frame, candidate.plays_frame
+    ref_frame, cand_frame = map(_without_admin_rows, (reference.plays_frame, candidate.plays_frame))
     if join != "id":
         ref_frame, cand_frame = _snaps(ref_frame, key), _snaps(cand_frame, key)
     try:

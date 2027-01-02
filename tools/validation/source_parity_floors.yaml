@@ -38,6 +38,8 @@ sources:
     # CBS drops rows ESPN keeps (admin/aborted), so an ESPN-id join pairs ~.85 of ESPN's
     # plays: PR #542's G1 paired 4,117 over 26 finals against ~185 ESPN rows a game.
     join_rate: 0.80
+    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10), with no public
+                             # key. Still measured: if it opens again, the floors above apply again.
 
   nfl.yahoo:
     join: state
@@ -58,6 +60,8 @@ sources:
     accepted: {EPA: 0.9522, EP_start: 0.9981, wp_before: 0.9992}  # PR #545 G1, 4,812 paired
     floors: {EPA: 0.92, EP_start: 0.99, wp_before: 0.99}
     join_rate: 0.75                # PR #545 paired 80.6% of ESPN rows on a clock-free key
+    unavailable_share: 1.0   # CBS closed its API to all but its own apps (HTTP 401, 2026-12-07 to 10), with no public
+                             # key. Still measured: if it opens again, the floors above apply again.
 
   cfb.ncaa:
     join: state
