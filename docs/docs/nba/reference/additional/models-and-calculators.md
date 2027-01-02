@@ -332,7 +332,7 @@ Forecast-accuracy metrics: predicted-vs-actual next-season rating over held-out 
 
 ### JointImpactParams {#JointImpactParams}
 
-`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0, trip_share: 'float' = 0.0, blowout_share: 'float' = 0.0, preseason_share: 'float' = 0.0, coach_speed: 'float' = 0.0) -> None`
+`JointImpactParams(season_var: 'float', noise_scale: 'float', miss_var: 'float', box_var: 'float', box_poss_var: 'float', entry_var: 'float', miss_carry: 'float', entry_level: 'float', entry_low: 'float', box_low: 'float', drift: 'float', growth: 'float', decline: 'float', luck_share: 'float' = 0.0, free_throw_share: 'float' = 0.0, context_share: 'float' = 0.0, recency_share: 'float' = 0.0, playoff_share: 'float' = 0.0, box_trust: 'float' = 0.0, young_speed: 'float' = 0.0, move_speed: 'float' = 0.0, entry_draft: 'float' = 0.0, entry_age: 'float' = 0.0, entry_height_off: 'float' = 0.0, entry_height_def: 'float' = 0.0, projection_share: 'float' = 0.0, belief_spread: 'float' = 1.0, noise_spread: 'float' = 1.0, ahead_spread: 'float' = 1.0, trip_share: 'float' = 0.0, blowout_share: 'float' = 0.0, preseason_share: 'float' = 0.0, coach_speed: 'float' = 0.0, offense_decline: 'float' = 0.0) -> None`
 
 Settings of the filter, each for one side of the ball, in points per 100 possessions.
 
@@ -353,7 +353,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `drift` | `float` |  | Yearly change at every age. |
 | `growth` | `float` |  | Yearly gain per year under 27. |
 | `decline` | `float` |  | Yearly loss per year over 29. |
-| `luck_share` | `float` | `0.0` | Share of a possession's `three_point_luck` taken out of its points. This setting and every one below, down to `coach_speed`, is 0 by default, which leaves its step out. |
+| `luck_share` | `float` | `0.0` | Share of a possession's `three_point_luck` taken out of its points. This setting and every one below, down to `offense_decline`, is 0 by default, which leaves its step out. |
 | `free_throw_share` | `float` | `0.0` | Share of a possession's `free_throw_luck` taken out of its points. |
 | `context_share` | `float` | `0.0` | Share of a possession's `context_points` taken out of its points. |
 | `recency_share` | `float` | `0.0` | How far a possession's weight follows its `recency`, from 0 (all count the same) to 1. |
@@ -373,6 +373,7 @@ Settings of the filter, each for one side of the ball, in points per 100 possess
 | `blowout_share` | `float` | `0.0` | How far a possession's weight falls with its `decided`, from 0 (all count the same) to 1 (none in a game that is over). |
 | `preseason_share` | `float` | `0.0` | Weight of a possession marked `preseason`. Such rows never count as the season's possessions. |
 | `coach_speed` | `float` | `0.0` | Log of how much faster a skill's variance grows into a season that starts under another coach of the same team. |
+| `offense_decline` | `float` | `0.0` | Further yearly loss on offense alone for each year of age over 30, on top of `decline`. |
 
 **Raises**
 

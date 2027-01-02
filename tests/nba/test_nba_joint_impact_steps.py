@@ -59,6 +59,7 @@ EVERY = replace(
     entry_height_off=-0.2,
     entry_height_def=0.4,
     projection_share=0.5,
+    offense_decline=0.15,
 )
 OPTIONAL = [f.name for f in fields(JointImpactParams)][13:]  # the last four: test_nba_joint_impact_extras
 
@@ -213,11 +214,12 @@ def _belief(before: pl.DataFrame, pids, weight, box, ages, players, p) -> tuple[
             born = s["birth_season"]
             age = 27 if born is None else 2023 - born
             change = p.drift + p.growth * max(27 - age, 0) - p.decline * max(age - 29, 0)
+            late = p.offense_decline * max(age - 30, 0)
             faster = 0.0 if born is None else p.young_speed * min(max((25 - age) / 3, -1), 2)
             faster += p.move_speed * (pid in who and 2024 in who[pid]["moved_seasons"])
             c = p.miss_carry
             for e, side in enumerate("od"):
-                mean[e, :, i] = s[f"{side}_skill"] + change, c * s[f"{side}_miss"]
+                mean[e, :, i] = s[f"{side}_skill"] + change - late * (side == "o"), c * s[f"{side}_miss"]
                 cov[e, 0, 0, i] = s[f"{side}_skill_var"] + p.season_var * np.exp(faster)
                 cov[e, 0, 1, i] = cov[e, 1, 0, i] = c * s[f"{side}_cov"]
                 cov[e, 1, 1, i] = c**2 * s[f"{side}_miss_var"] + (1 - c**2) * p.miss_var
@@ -373,7 +375,7 @@ def test_a_hole_in_a_column_that_is_not_used(rows, box, ages, column) -> None:
 
 def test_settings_that_need_players_say_so(rows, two, box, ages, players) -> None:
     before = two[1]
-    assert len(OPTIONAL) == 20 and OPTIONAL[13:16] == ["belief_spread", "noise_spread", "ahead_spread"]  # new ones last
+    assert len(OPTIONAL) == 21 and OPTIONAL[13:16] == ["belief_spread", "noise_spread", "ahead_spread"]  # new ones last
     for p, gone in ((replace(P, move_speed=0.5), "moved_seasons"), (replace(P, entry_draft=1.0), "draft_pick")):
         with pytest.raises(ValueError, match=gone):
             joint_impact_season(rows, box, ages, 2024, state=before, params=p)
@@ -414,7 +416,7 @@ def test_a_forecast_for_everyone_on_a_roster(two, ages, players) -> None:
         born = saved[pid]["birth_season"]
         age = 27 if born is None else 2024 - born
         change = EVERY.drift + EVERY.growth * max(27 - age, 0) - EVERY.decline * max(age - 29, 0)
-        return saved[pid]["o_skill"] + saved[pid]["d_skill"] + 2 * change
+        return saved[pid]["o_skill"] + saved[pid]["d_skill"] + 2 * change - EVERY.offense_decline * max(age - 30, 0)
 
     w = (second["off_poss"] + second["def_poss"]).to_numpy()
     level = np.average([carried(i) for i in second["player_id"]], weights=w)

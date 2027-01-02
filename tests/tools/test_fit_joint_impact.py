@@ -11,7 +11,7 @@ import polars as pl
 import pytest
 from scipy.sparse import csr_matrix
 
-from sportsdataverse.nba.nba_joint_impact import _Equations, _Moments
+from sportsdataverse.nba.nba_joint_impact import JOINT_IMPACT_PARAMS, _Equations, _Moments
 from tools.models.joint_impact import every_step
 from tools.models.joint_impact import fit as ft
 from tools.models.player_impact_next_season import score as sc
@@ -244,3 +244,25 @@ def test_the_saved_result_matches_the_written_one(league: str) -> None:
         m = saved["minus"][name]
         low, high = m["interval"]
         assert f"{m['delta_mse']:.1f} ({low:.1f} to {high:.1f}), {m['seasons_better']}" in table
+
+
+def test_the_faster_fall_on_offense_is_tested_and_not_used() -> None:
+    """The saved verdict is the rule written in ``aging.py`` read on the saved scores, and no rating uses it."""
+    saved = json.loads((Path(ft.__file__).parent / "result_nba_offense_decline.json").read_text(encoding="utf-8"))
+    scores = saved["minus_margin_lineup"]
+
+    def better(kind: str) -> bool:
+        return bool(scores[kind]["interval_99_5"][1] < 0 and scores[kind]["seasons_better"] >= 13)
+
+    pairs = (("margin", "lineups"), ("lineups", "margin"))
+    rule = any(better(one) and scores[other]["interval"][0] <= 0 for one, other in pairs)
+    assert saved["clears_the_bar"] is rule
+    assert saved["used"] is False
+    assert [int(a) for a in saved["walk_forward"]] == list(ft.ANCHORS)
+    assert all(0 < v < saved["prior_sd"] for v in saved["walk_forward"].values())
+    for kind in ("margin", "luck_free", "lineups", "lineups_undecided"):
+        low, high = scores[kind]["interval"]
+        wide_low, wide_high = scores[kind]["interval_99_5"]
+        assert wide_low <= low <= scores[kind]["delta_mse"] <= high <= wide_high
+    settled = [every_step._settled(league)[0] for league in ("nba", "wnba")]
+    assert all(getattr(p, saved["setting"]) == 0.0 for p in (*JOINT_IMPACT_PARAMS.values(), *settled))
