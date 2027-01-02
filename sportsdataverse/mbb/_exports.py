@@ -476,6 +476,7 @@ HANDWRITTEN = (
     "mbb_ncaa_team_parsers",
     "mbb_ncaa_tournament",
     "mbb_ncaa_two_for_one",
+    "mbb_net_formula",
     "mbb_official_seasons",
     "mbb_pbp",
     "mbb_pbp_disk",

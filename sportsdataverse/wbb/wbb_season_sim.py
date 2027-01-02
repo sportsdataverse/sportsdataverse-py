@@ -23,6 +23,8 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse.mbb.mbb_net_formula import NetMethod
+
 from sportsdataverse.mbb.mbb_preseason import mbb_preseason_outlook
 from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim, mbb_season_projections, mbb_season_sim
 
@@ -138,6 +140,8 @@ def wbb_season_projections(
     n_sims: int = 10000,
     seed: int = 0,
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Women's daily ``season_sim`` table: projected W-L, conference standings, title and bid odds.
@@ -151,6 +155,16 @@ def wbb_season_projections(
         n_sims: Simulated seasons.
         seed: RNG seed (deterministic output).
         ineligible: Team ids barred from the NCAA tournament; ``None`` (default) reads the bundled list.
+        net_method: How the NET estimate (and so the quads) is made. ``"auto"`` (default) uses
+            the early-season blend before December 1 of the season and the NCAA's formula from
+            December 1 on; women's seasons before 2021 always use the blend. ``"blend"`` or
+            ``"formula"`` forces one on any date and raises if it cannot run. ``"blend"`` gives
+            the numbers this function returned before the formula existed. The result's ``net_method`` column
+            says which was used. On the day ``"auto"`` switches, ranks move about 15 places on
+            average. See :func:`~sportsdataverse.mbb.mbb_college_season.net_estimate`.
+        net_weight: Your own weight for the formula, in place of the bundled one
+            (:func:`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an
+            official ranking). Refused with ``"blend"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -170,10 +184,19 @@ def wbb_season_projections(
             seed=seed,
             league="womens",
             ineligible=ineligible,
+            net_method=net_method,
+            net_weight=net_weight,
             return_as_pandas=True,
         )
     return mbb_season_projections(
-        season, as_of_date=as_of_date, n_sims=n_sims, seed=seed, league="womens", ineligible=ineligible
+        season,
+        as_of_date=as_of_date,
+        n_sims=n_sims,
+        seed=seed,
+        league="womens",
+        ineligible=ineligible,
+        net_method=net_method,
+        net_weight=net_weight,
     )
 
 

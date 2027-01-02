@@ -17,6 +17,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._common.ratings import align_team_ids
+from sportsdataverse.mbb.mbb_net_formula import NetMethod
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
@@ -184,6 +185,8 @@ def mbb_strength_of_schedule(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 
@@ -195,6 +198,8 @@ def mbb_strength_of_schedule(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -205,6 +210,8 @@ def mbb_strength_of_schedule(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The daily ``strength_of_schedule`` table: records, SoS, quad résumé, WAB, RPI and a NET estimate.
@@ -213,11 +220,15 @@ def mbb_strength_of_schedule(
     :func:`~sportsdataverse.mbb.mbb_college_season.season_resume` from the games strictly
     before ``as_of_date``: opponent-adjusted ratings, SoS (mean opponent AdjEM), WAB, the
     NCAA Quad 1-4 record (opponents ranked by the NET estimate), the NCAA RPI
-    (25% WP / 50% OWP / 25% OOWP, location-weighted WP) and the NET-style estimate
-    (``0.8 * z(AdjEM) + 0.2 * z(WAB)``, both rated without the preseason prior as the real NET has
-    none, so with a prior they differ from ``adj_em`` / ``wab``; a team with no box score yet keeps
-    its prior rating, z-scores included). Division I teams only; RPI, SoS, WAB
-    and the quads count Division I games only.
+    (25% WP / 50% OWP / 25% OOWP, location-weighted WP) and the NET estimate. From December 1
+    of a season the estimate is the NCAA's own two-part formula rebuilt from results and box
+    scores (:mod:`sportsdataverse.mbb.mbb_net_formula`), which lands within two places of the
+    official rank for nearly every team. Before December 1, and always for men's seasons before
+    2024 and women's before 2021, it is the early-season blend ``0.8 * z(AdjEM) + 0.2 * z(WAB)``,
+    both rated without the preseason prior as the real NET has none (so with a prior they differ
+    from ``adj_em`` / ``wab``; a team with no box score yet keeps its prior rating, z-scores
+    included). ``net_method`` chooses between them, and the ``net_method`` column says which one
+    made each row. Division I teams only; RPI, SoS, WAB and the quads count Division I games only.
 
     Args:
         seasons: Seasons to compute (e.g. ``[2024]``).
@@ -226,19 +237,45 @@ def mbb_strength_of_schedule(
         league: ``"mens"`` or ``"womens"``.
         ineligible: Team ids barred from the NCAA tournament (sets ``eligible``); ``None``
             (default) reads the bundled list for each season.
+        net_method: How the NET estimate (and so the quads) is made. ``"auto"`` (default) uses
+            the early-season blend before December 1 of the season and the NCAA's formula from
+            December 1 on; men's seasons before 2024 and women's before 2021 always use the blend. ``"blend"`` or ``"formula"`` forces one
+            on any date and raises if it cannot run. ``"blend"`` gives the numbers this
+            function returned before the formula existed. The result's ``net_method`` column
+            says which was used. On the day ``"auto"`` switches, ranks move about 15 places on
+            average. See :func:`~sportsdataverse.mbb.mbb_college_season.net_estimate`.
+        net_weight: Your own weight for the formula, in place of the bundled one
+            (:func:`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an
+            official ranking); one season at a time. Refused with ``"blend"``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         One row per Division I (season, team_id), best ``net_estimate_rank`` first. The
         ``_rank`` / ``_pct`` columns (1 is best, average ties, within the season) and
         ``_n`` (the Division I games behind each number; all games for ``adj_em``) follow
-        BB-D2's league-context grammar.
+        BB-D2's league-context grammar. The last three columns are ``net_method`` (``"blend"``
+        or ``"formula"``, the method behind ``net_estimate`` and the quads), ``net_weight`` (the
+        formula's weight) and ``net_weight_source`` (``"bundled"``, ``"carried_forward"`` for a
+        season not yet checked against an official ranking, or ``"explicit"``).
+
+    Raises:
+        ValueError: For an unknown ``net_method``, a ``net_weight`` with ``"blend"`` or with
+            more than one season.
+        InsufficientInputError: If the formula is asked for, or picked by ``"auto"``, and
+            cannot run (too few box scores). ``"auto"`` does not fall back to the blend.
 
     Example:
         Quick start::
 
             from sportsdataverse.mbb import mbb_strength_of_schedule
             resume = mbb_strength_of_schedule([2024])
+
+        Choosing the NET method::
+
+            sos = mbb_strength_of_schedule([2027])                        # default: "auto"
+            sos = mbb_strength_of_schedule([2027], net_method="blend")    # the early-season method, on any date
+            sos = mbb_strength_of_schedule([2027], net_method="formula")  # the NCAA's formula, on any date
+            sos.select("season", "net_method", "net_weight").unique()     # which method, and the formula's weight
 
         Pipeline next step (one line)::
 
@@ -248,9 +285,22 @@ def mbb_strength_of_schedule(
         * `hoopR <https://hoopR.sportsdataverse.org>`_ -- men's basketball (R)
         * `wehoop <https://wehoop.sportsdataverse.org>`_ -- women's basketball (R)
     """
-    from sportsdataverse.mbb.mbb_college_season import load_season_inputs
+    from sportsdataverse.mbb.mbb_college_season import _check_net_options, load_season_inputs
 
+    _check_net_options(net_method, net_weight)  # before the first download, whatever the first season is
+    if net_weight is not None and len(set(seasons)) > 1:
+        raise ValueError("net_weight belongs to one season: pass one season at a time with it")
     out = pl.concat(
-        [load_season_inputs(s, as_of_date=as_of_date, league=league, ineligible=ineligible).resume for s in seasons]
+        [
+            load_season_inputs(
+                s,
+                as_of_date=as_of_date,
+                league=league,
+                ineligible=ineligible,
+                net_method=net_method,
+                net_weight=net_weight,
+            ).resume
+            for s in seasons
+        ]
     )
     return out.to_pandas() if return_as_pandas else out

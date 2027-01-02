@@ -56,14 +56,18 @@ Fitted numbers (``tools/fit_preseason_prior.py``, in
 from __future__ import annotations
 
 import datetime
+import math
+import numbers
 from collections.abc import Iterable
-from typing import NamedTuple
+from typing import Any, Literal, NamedTuple, overload
 
 import numpy as np
 import polars as pl
 from scipy.stats import norm
 
 from sportsdataverse._common.league_context import MIN_COHORT_TEAMS, attach_ranks, attach_sample_sizes
+from sportsdataverse._common.ratings import id_text
+from sportsdataverse.errors import InsufficientInputError
 from sportsdataverse.mbb.mbb_ncaa_tournament import (
     _OPENING_TEAMS,
     _SEED_LINES,
@@ -76,10 +80,20 @@ from sportsdataverse.mbb.mbb_ncaa_tournament import (
     _tournament_rounds,
     tournament_field_size,
 )
+from sportsdataverse.mbb.mbb_net_formula import (
+    NET_METHODS,
+    NET_FORMULA_FIRST_SEASON,
+    NetMethod,
+    as_calendar_date,
+    net_auto_method,
+    net_formula_components,
+    net_formula_weight,
+)
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
     "NET_ESTIMATE_WEIGHTS",
+    "NET_METHODS",
     "RPI_LOCATION_WEIGHTS",
     "RPI_WEIGHTS",
     "SeasonInputs",
@@ -505,26 +519,327 @@ def _z(c: str) -> pl.Expr:
     return (pl.col(c) - pl.col(c).mean().over("season")) / pl.col(c).std().over("season")
 
 
-def net_estimate() -> pl.Expr:
-    """The NET-style score: ``0.8 * z(adj_em) + 0.2 * z(wab)`` within the season.
+_NET_SCHEMA: dict[str, pl.DataType] = {
+    "season": pl.Int64(),
+    "team_id": pl.Utf8(),
+    "net_estimate": pl.Float64(),
+    "net_method": pl.Utf8(),
+    "net_weight": pl.Float64(),
+    "net_weight_source": pl.Utf8(),  # "bundled", "carried_forward" or "explicit"; null for the blend
+    "net_efficiency": pl.Float64(),
+    "net_value": pl.Float64(),
+    "net_games": pl.Int64(),
+    "net_box_games": pl.Int64(),
+}
 
-    The NCAA's NET blends a results score (the Team Value Index) with adjusted net
-    efficiency and does not publish the blend; WAB stands in for the results half and the
-    ratings engine's AdjEM for the efficiency half, weighted as :data:`NET_ESTIMATE_WEIGHTS`
-    (fitted to the men's 2024 NET, see there). Apply it to a Division I frame with ``adj_em`` and
-    ``wab``; :func:`season_resume` rates both without the preseason prior, since the real NET has
-    none (a team with no box score yet keeps its prior rating, and so enters the z-scores with it).
+
+def _blend_expr() -> pl.Expr:
+    return sum(wt * _z(c) for c, wt in NET_ESTIMATE_WEIGHTS.items()).cast(pl.Float64).alias("net_estimate")
+
+
+def _check_net_options(net_method: str, net_weight: float | None) -> None:
+    """Refuse an unknown method or a weight the method would ignore, before anything is read or fitted."""
+    if net_method not in NET_METHODS:
+        raise ValueError(f"net_method must be one of {list(NET_METHODS)}, got {net_method!r}")
+    if net_weight is None:
+        return
+    if net_method == "blend":
+        raise ValueError(
+            "net_weight is the formula's weight and the blend has none: drop it, or pass net_method='formula' "
+            "(or 'auto', which uses it from the day it switches to the formula)"
+        )
+    if (
+        isinstance(net_weight, bool)
+        or not isinstance(net_weight, numbers.Real)
+        or not math.isfinite(net_weight)
+        or net_weight <= 0
+    ):
+        raise ValueError(f"net_weight must be a positive number, got {net_weight!r}")
+
+
+@overload
+def net_estimate(*, net_method: Literal["auto", "blend"] = ...) -> pl.Expr: ...
+@overload
+def net_estimate(
+    results: pl.DataFrame,
+    team_box: pl.DataFrame,
+    teams: pl.DataFrame,
+    *,
+    league: str = ...,
+    net_method: NetMethod = ...,
+    net_weight: float | None = ...,
+    as_of_date: datetime.date | None = ...,
+    prior: pl.DataFrame | None = ...,
+) -> pl.DataFrame: ...
+def net_estimate(
+    results: pl.DataFrame | None = None,
+    team_box: pl.DataFrame | None = None,
+    teams: pl.DataFrame | None = None,
+    *,
+    league: str = "mens",
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
+    as_of_date: datetime.date | None = None,
+    prior: pl.DataFrame | None = None,
+) -> pl.Expr | pl.DataFrame:
+    """The estimate of the NCAA's NET ranking, by either of two methods.
+
+    Called with the three frames it returns the estimate for every Division I team::
+
+        net = net_estimate(played, team_box, teams)                          # net_method="auto"
+        net = net_estimate(played, team_box, teams, net_method="formula")    # the NCAA's own arithmetic
+        net = net_estimate(played, team_box, teams, net_method="blend")      # the early-season estimate
+
+    * ``"formula"`` rebuilds the NET's two parts from results and box scores, adjusted net
+      efficiency and the Team Value Index, and adds them with the season's weight
+      (:mod:`sportsdataverse.mbb.mbb_net_formula`). On the released ESPN data it puts between a
+      half and two thirds of the teams on their exact official rank (a third in the week of the
+      season's first ranking) and 87 to 99 in 100 within two places; the average miss is 0.2 to
+      1.3 places.
+    * ``"blend"`` is ``0.8 * z(adj_em) + 0.2 * z(wab)`` (:data:`NET_ESTIMATE_WEIGHTS`), both rated
+      without the preseason prior. It is what this function returned before the formula
+      existed. It misses the official rank by five to seven places on average at the end of a
+      season and by 12 to 20 in early December.
+    * ``"auto"`` (default) is the blend before December 1 of the season and the formula from
+      December 1 on, once teams average four Division I results
+      (:func:`~sportsdataverse.mbb.mbb_net_formula.net_auto_method` is the whole rule). Men's
+      seasons before 2024 and women's before 2021, which the formula was not checked on, are
+      always the blend. The NCAA publishes no ranking before December, so there is nothing to
+      check either method against until then.
+
+    An explicit method is always honored on any date, and one that cannot run raises. ``"auto"``
+    does not fall back either: once it has switched to the formula, a day the formula cannot
+    run raises instead of returning the blend, so a daily table never flips back and forth.
+
+    The switch is a visible step, not a blend of the two: the day ``"auto"`` changes method a
+    team moves 15 places on average (2026-27 men: median 11, and 112 of 365 teams by 20 or
+    more), against two or three places between ordinary days. ``net_method`` on every row says
+    which method made it, and the two methods' ``net_estimate`` values are on different scales:
+    compare ranks across the switch, not values.
+
+    Called with no frames it returns the blend as an expression, as it always has, for a
+    frame that already has ``adj_em`` and ``wab``. The expression carries no ``net_method``.
+
+    Args:
+        results: Played games (:func:`split_season`).
+        team_box: The ESPN team box for the season.
+        teams: The Division I teams (:func:`college_teams`).
+        league: ``"mens"`` or ``"womens"``. It picks the weight and the first checked season;
+            it is not checked against the frames.
+        net_method: ``"auto"``, ``"blend"`` or ``"formula"``.
+        net_weight: Your own weight on the Team Value Index, in place of the bundled one
+            (:func:`~sportsdataverse.mbb.mbb_net_formula.fit_net_formula_weight` fits one from an
+            official ranking). One season at a time. With ``"auto"`` it is used from the day the
+            formula is; with ``"blend"`` it is refused.
+        as_of_date: The date of the table, which ``"auto"`` compares with December 1. ``None``
+            uses the day after the last played game. It does not filter ``results``.
+        prior: A preseason prior (:func:`season_prior`). The blend rates a team with no box
+            score yet by it; the formula never uses one.
 
     Returns:
-        A Float64 expression named ``net_estimate`` (higher is better).
+        With frames: one row per team in ``teams``, best first, with ``season``, ``team_id``,
+        ``net_estimate`` (higher is better; the formula's is z-scored within the season),
+        ``net_method`` (the method used: ``"blend"`` or ``"formula"``, never ``"auto"``) and,
+        for the formula, ``net_weight``, ``net_weight_source`` (``"bundled"``,
+        ``"carried_forward"`` or ``"explicit"``), ``net_efficiency``, ``net_value``, ``net_games``
+        and ``net_box_games``. ``net_estimate`` is null for a team the method cannot rate: no
+        Division I result, or (formula) results but no usable box score. With no frames: a
+        Float64 expression named ``net_estimate``.
+
+    Raises:
+        TypeError: If options other than ``net_method`` ``"auto"`` or ``"blend"`` are passed
+            without the three frames.
+        ValueError: For an unknown ``net_method``, a ``net_weight`` with ``"blend"`` or with
+            several seasons, or the formula asked for a season with no weight to use.
+        InsufficientInputError: If the formula is asked for (or picked by ``"auto"``) and
+            cannot run: no decided Division I game, a box score column missing, or fewer than
+            90% of the Division I results with a usable box score.
 
     Example:
         Quick start::
 
             from sportsdataverse.mbb.mbb_college_season import net_estimate
-            frame.with_columns(net_estimate())  # season_resume's own column is rated without the prior
+            net = net_estimate(played, team_box, teams)
+            net.select("net_method", "net_weight").unique()   # which method, and the formula's weight
+            frame.with_columns(net_estimate())                # the blend expression, unchanged
     """
-    return sum(wt * _z(c) for c, wt in NET_ESTIMATE_WEIGHTS.items()).cast(pl.Float64).alias("net_estimate")
+    if results is None and team_box is None and teams is None:
+        if net_method == "formula":
+            raise TypeError(
+                "net_estimate() without frames is the blend expression: the formula needs results, team_box and teams"
+            )
+        _check_net_options(net_method, None)
+        if league != "mens" or net_weight is not None or as_of_date is not None or prior is not None:
+            raise TypeError(
+                "net_estimate() without frames returns the blend expression and takes no other option: "
+                "pass results, team_box and teams to choose a method"
+            )
+        return _blend_expr()
+    if results is None or team_box is None or teams is None:
+        raise TypeError("net_estimate needs results, team_box and teams together")
+    _check_net_options(net_method, net_weight)
+    from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+
+    results = results.filter(_has_result(results))
+    d1 = _d1_games(results, teams)
+
+    def rate(p: pl.DataFrame | None) -> pl.DataFrame:
+        return _rated_teams(raw_game_efficiency(results, team_box), teams, league, p)
+
+    net, stamp = _net_frame(
+        results,
+        team_box,
+        teams,
+        d1,
+        league=league,
+        net_method=net_method,
+        net_weight=net_weight,
+        as_of_date=as_of_date,
+        blend_ratings=lambda: (rate(prior) if prior is not None else None, rate(None)),
+    )
+    keys = ["season", "team_id"]
+    said = stamp.columns[1:]  # the method and weight of the season, on every row: also a team with no estimate
+    return (
+        teams.select(pl.col("season").cast(pl.Int64), id_text(teams, "team_id"))
+        .unique(keys)
+        .join(net.drop(said), on=keys, how="left", validate="1:1")
+        .join(stamp, on="season", how="left", validate="m:1")
+        .select(list(_NET_SCHEMA))
+        .sort("season", "net_estimate", "team_id", descending=[False, True, False], nulls_last=True)
+    )
+
+
+def _with_net_method(resume: pl.DataFrame) -> pl.DataFrame:
+    """``resume`` with a ``net_method`` column: null (not recorded) for one built before the column existed."""
+    if "net_method" in resume.columns:
+        return resume
+    return resume.with_columns(pl.lit(None, dtype=pl.Utf8).alias("net_method"))
+
+
+def _rated_teams(eff: pl.DataFrame, teams: pl.DataFrame, league: str, prior: pl.DataFrame | None) -> pl.DataFrame:
+    """Opponent-adjusted ratings of the Division I teams, with the preseason prior at its fitted weight or without one."""
+    from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR
+    from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency
+
+    return adjust_efficiency(eff, league=league, prior=prior, prior_weight=PRESEASON_PRIOR[league].weight).join(
+        teams.select("season", "team_id"), on=["season", "team_id"], how="semi"
+    )
+
+
+def _net_frame(
+    results: pl.DataFrame,
+    team_box: pl.DataFrame,
+    teams: pl.DataFrame,
+    d1: pl.DataFrame,
+    *,
+    league: str,
+    net_method: str,
+    net_weight: float | None,
+    as_of_date: datetime.date | None,
+    blend_ratings: Any,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The NET estimate per team (:data:`_NET_SCHEMA`) and the method and weight used per season.
+
+    ``blend_ratings()`` returns ``(ratings with the prior or None, ratings without it)`` and is
+    only called when a season uses the blend, which needs that second rating pass.
+    """
+    from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
+
+    _check_net_options(net_method, net_weight)
+    keys = ["season", "team_id"]
+    seasons = sorted(teams.get_column("season").unique().to_list())
+    if net_weight is not None and len(seasons) > 1:
+        raise ValueError("net_weight belongs to one season: pass one season at a time with it")
+    if net_method == "formula" and not seasons:
+        raise InsufficientInputError("the NET formula needs at least one decided Division I game")
+    stamp_day = None if as_of_date is None else as_calendar_date(as_of_date)
+    n_teams = dict(teams.group_by("season").len().iter_rows())
+    per = d1.group_by("season").agg(pl.len().alias("n"), pl.col("date").max().alias("last")) if d1.height else None
+    n_games = {} if per is None else dict(per.select("season", "n").iter_rows())
+    last = {} if per is None else dict(per.select("season", "last").iter_rows())
+    chosen: dict[int, str] = {}
+    for s in seasons:
+        if net_method != "auto":
+            chosen[s] = net_method
+            continue
+        # without a date the table is dated the day after its last game, as split_season counts games
+        day = stamp_day if stamp_day is not None else (last[s] + datetime.timedelta(days=1) if last.get(s) else None)
+        chosen[s] = (
+            "blend"  # nothing played: there is nothing for the formula to read
+            if day is None or not n_games.get(s)
+            else net_auto_method(s, day, league=league, games_per_team=2.0 * n_games[s] / n_teams[s])
+        )
+    weights: dict[int, tuple[float, str]] = {}
+    for s in seasons:  # before any fit: a season without a weight fails here, not after the work
+        if chosen[s] == "formula":
+            weights[s] = (
+                (float(net_weight), "explicit") if net_weight is not None else net_formula_weight(s, league=league)
+            )
+    frames = []
+    blend_seasons = [s for s in seasons if chosen[s] == "blend"]
+    if blend_seasons or not seasons:
+        ratings, net_ratings = blend_ratings()
+        if ratings is not None:  # a team with no box score yet is rated by the prior alone: the blend keeps it
+            net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=keys, how="anti")])
+        pre = strength_of_schedule(
+            d1,
+            net_ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
+            league=league,
+        )
+        blend = (
+            net_ratings.select("season", "team_id", "adj_em")
+            .join(pre.select("season", "team_id", "wab"), on=keys, how="inner", validate="1:1")
+            .with_columns(_blend_expr())
+        )
+        if len(blend_seasons) != len(seasons):
+            blend = blend.filter(pl.col("season").is_in(blend_seasons))
+        frames.append(blend.select(*keys, "net_estimate", pl.lit("blend").alias("net_method")))
+    formula_seasons = [s for s in seasons if chosen[s] == "formula"]
+    if formula_seasons:
+        one = len(formula_seasons) == len(seasons)
+        try:
+            parts = net_formula_components(
+                results if one else results.filter(pl.col("season").is_in(formula_seasons)),
+                team_box,
+                teams if one else teams.filter(pl.col("season").is_in(formula_seasons)),
+            )
+        except InsufficientInputError as err:
+            if net_method != "auto":
+                raise
+            # say who chose: the caller asked for "auto", and a bare "the formula needs ..." would read as a bug
+            raise InsufficientInputError(
+                f"net_method='auto' uses the NET formula for season(s) {formula_seasons} on this date, and it cannot "
+                f"run: {err} 'auto' does not fall back to the blend once a season has switched, so a daily table "
+                "never flips between the two; pass net_method='blend' to ask for the blend."
+            ) from err
+        used = pl.DataFrame(
+            {
+                "season": formula_seasons,
+                "net_weight": [weights[s][0] for s in formula_seasons],
+                "net_weight_source": [weights[s][1] for s in formula_seasons],
+            },
+            schema={"season": pl.Int64, "net_weight": pl.Float64, "net_weight_source": pl.Utf8},
+        )
+        frames.append(
+            parts.join(used, on="season", how="left", validate="m:1")
+            .with_columns((pl.col("net_efficiency") + pl.col("net_weight") * pl.col("net_value")).alias("_raw"))
+            .with_columns(_z("_raw").cast(pl.Float64).alias("net_estimate"), pl.lit("formula").alias("net_method"))
+            .drop("_raw")
+        )
+    net = pl.concat(frames, how="diagonal")
+    net = net.select(
+        [(pl.col(c) if c in net.columns else pl.lit(None)).cast(t).alias(c) for c, t in _NET_SCHEMA.items()]
+    )
+    stamp = pl.DataFrame(
+        {
+            "season": seasons,
+            "net_method": [chosen[s] for s in seasons],
+            "net_weight": [weights[s][0] if s in weights else None for s in seasons],
+            "net_weight_source": [weights[s][1] if s in weights else None for s in seasons],
+        },
+        schema={"season": pl.Int64, "net_method": pl.Utf8, "net_weight": pl.Float64, "net_weight_source": pl.Utf8},
+    )
+    return net, stamp
 
 
 def _records(results: pl.DataFrame, teams: pl.DataFrame) -> pl.DataFrame:
@@ -551,12 +866,16 @@ def season_resume(
     league: str = "mens",
     as_of_date: datetime.date | None = None,
     prior: pl.DataFrame | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
 ) -> pl.DataFrame:
     """The ``strength_of_schedule`` table: records, ratings, SoS, quads, WAB, RPI and the NET estimate.
 
     The ratings come from :mod:`sportsdataverse.mbb.mbb_team_ratings` (every played game),
-    shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate's AdjEM and WAB
-    are rated without it (a team with no box score yet keeps its prior), so with a prior they differ from ``adj_em``.
+    shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate never uses
+    the prior, as the real NET has none: the formula reads this season's games alone, and the blend's
+    AdjEM and WAB are rated without it (a team with no box score yet keeps its prior), so with a
+    prior they differ from ``adj_em``. ``net_method`` picks the estimate (:func:`net_estimate`).
     SoS, WAB and the quads come from
     :func:`~sportsdataverse.mbb.mbb_strength_of_schedule.strength_of_schedule` over Division I
     games, with the opponent ranked by :func:`net_estimate` as the NCAA ranks by NET.
@@ -566,14 +885,28 @@ def season_resume(
         team_box: The ESPN team box (``load_mbb_team_boxscore``) for the season.
         teams: The Division I teams (:func:`college_teams`).
         league: ``"mens"`` or ``"womens"``.
-        as_of_date: Stamped on every row (null when ``None``).
+        as_of_date: Stamped on every row (null when ``None``), and the date ``net_method="auto"``
+            compares with December 1 (``None``: the day after the last played game). It does not
+            filter ``results``: a full season stamped with a November date is a blend table.
         prior: A preseason prior (:func:`season_prior`); ``None`` rates on this season's games
             alone.
+        net_method: How the NET estimate (and so the quads) is made. ``"auto"`` (default) uses
+            the early-season blend before December 1 of the season and the NCAA's formula from
+            December 1 on; men's seasons before 2024 and women's before 2021 always use the
+            blend. ``"blend"`` or ``"formula"`` forces one on any date and raises if it cannot
+            run. ``"blend"`` gives the numbers this function returned before the formula
+            existed. See :func:`net_estimate`.
+        net_weight: Your own weight for the formula, in place of the bundled one
+            (:func:`net_estimate`); one season at a time, refused with ``"blend"``.
 
     Returns:
         One row per Division I team, ordered by ``net_estimate_rank``. The ``_rank`` /
         ``_pct`` columns follow BB-D2's grammar (1 is best, average ties, within the season);
         ``_n`` is the Division I games behind the number (all games for ``adj_em``).
+        ``net_method`` names the method behind ``net_estimate`` on every row (``"blend"`` or
+        ``"formula"``, never ``"auto"``), ``net_weight`` the formula's weight and
+        ``net_weight_source`` where it came from (``"bundled"``, ``"carried_forward"`` for a season
+        not yet checked against an official ranking, or ``"explicit"``); both are null for the blend.
 
     Example:
         Quick start::
@@ -581,28 +914,29 @@ def season_resume(
             from sportsdataverse.mbb.mbb_college_season import season_resume
             resume = season_resume(played, team_box, teams)
     """
-    from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR
     from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
-    from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_efficiency
+    from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
 
+    _check_net_options(net_method, net_weight)
     results = results.filter(_has_result(results))
     eff, d1 = raw_game_efficiency(results, team_box), _d1_games(results, teams)
-    ratings, net_ratings = (  # the NET has no preseason prior: its half is rated on this season alone
-        adjust_efficiency(eff, league=league, prior=p, prior_weight=PRESEASON_PRIOR[league].weight)
-        .join(teams.select("season", "team_id"), on=["season", "team_id"], how="semi")
-        .with_columns(_z("adj_em").alias("adj_em_z"))
-        for p in (prior, None)
-    )  # a team with no box score yet is rated by the prior alone, so the NET keeps that rating for it
-    net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=["season", "team_id"], how="anti")])
-    pre = strength_of_schedule(
+
+    def rate(p: pl.DataFrame | None) -> pl.DataFrame:
+        return _rated_teams(eff, teams, league, p).with_columns(_z("adj_em").alias("adj_em_z"))
+
+    ratings = rate(prior)
+    # the NET has no preseason prior: the blend's half is rated on this season alone, and only when
+    # a season uses the blend (the formula needs no second rating pass)
+    net, stamp = _net_frame(
+        results,
+        team_box,
+        teams,
         d1,
-        net_ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
         league=league,
-    )
-    net = (
-        net_ratings.select("season", "team_id", "adj_em")
-        .join(pre.select("season", "team_id", "wab"), on=["season", "team_id"], how="inner", validate="1:1")
-        .with_columns(net_estimate())
+        net_method=net_method,
+        net_weight=net_weight,
+        as_of_date=as_of_date,
+        blend_ratings=lambda: (ratings, rate(None)),
     )
     net = attach_ranks(net, ["net_estimate"], min_cohort=MIN_COHORT_TEAMS)
     sos = strength_of_schedule(
@@ -622,6 +956,7 @@ def season_resume(
         .join(sos, on=keys, how="left", validate="1:1")
         .join(rpi, on=keys, how="left", validate="1:1")
         .join(net.select(*keys, "net_estimate"), on=keys, how="left", validate="1:1")
+        .join(stamp, on="season", how="left", validate="m:1")
         .with_columns(pl.col("wins", "losses", "conf_wins", "conf_losses", "rpi_games").fill_null(0))
     )
     out = attach_ranks(out, list(RESUME_RANKED), min_cohort=MIN_COHORT_TEAMS)
@@ -670,6 +1005,9 @@ RESUME_SCHEMA: dict[str, pl.DataType] = {
     "rpi": pl.Float64(),
     "net_estimate": pl.Float64(),
     **{f"{m}_{s}": (pl.Int64() if s == "n" else pl.Float64()) for m in RESUME_RANKED for s in ("rank", "pct", "n")},
+    "net_method": pl.Utf8(),  # appended 2027-01: which method made net_estimate ("blend" or "formula")
+    "net_weight": pl.Float64(),  # the formula's weight on the Team Value Index; null for the blend
+    "net_weight_source": pl.Utf8(),  # "bundled", "carried_forward" (unchecked) or "explicit"; null for the blend
 }
 
 
@@ -844,6 +1182,7 @@ BRACKETOLOGY_SCHEMA: dict[str, pl.DataType] = {
     "projected_seed": pl.Int64(),
     "at_large_prob": pl.Float64(),
     "bubble": pl.Utf8(),
+    "net_method": pl.Utf8(),  # the method behind net_estimate_rank and the quads (appended 2027-01)
 }
 
 
@@ -874,6 +1213,7 @@ def season_bracketology(
 
     if field_size is None:
         field_size = tournament_field_size(int(resume.get_column("season")[0]), league) if resume.height else 68
+    resume = _with_net_method(resume)
     auto_ids = set(auto_bids.get_column("team_id").to_list())
     champs = set(auto_bids.filter(pl.col("champion") == True).get_column("team_id").to_list())  # noqa: E712
     proj = project_bracket(
@@ -927,6 +1267,7 @@ SEASON_SIM_SCHEMA: dict[str, pl.DataType] = {
     **{f"seed_{k}_prob": pl.Float64() for k in range(1, _SEED_LINES + 1)},
     **dict.fromkeys(TOURNAMENT_ROUNDS, pl.Float64()),
     "n_sims": pl.Int64(),
+    "net_method": pl.Utf8(),  # the method behind the résumé the simulation starts from (appended 2027-01)
 }
 
 
@@ -1221,7 +1562,7 @@ def _sim_table(res: pl.DataFrame, acc: dict[str, np.ndarray], seed_counts: np.nd
     has_conf = res.get_column("conference").is_not_null().to_numpy()
     keep = ["season", "as_of_date", "team_id", "team", "conference_id", "conference"]
     out = (
-        res.select(*keep, "wins", "losses", "conf_wins", "conf_losses")
+        res.select(*keep, "wins", "losses", "conf_wins", "conf_losses", "net_method")
         .with_columns(
             pl.Series("proj_wins", proj_w),
             pl.Series("proj_losses", losses0 + acc["games_left"] - (proj_w - wins0)),
@@ -1307,7 +1648,7 @@ def simulate_season(
             from sportsdataverse.mbb.mbb_college_season import simulate_season
             sim = simulate_season(played, remaining, teams, resume, n_sims=2000, seed=7)
     """
-    res = resume.sort("team_id")
+    res = _with_net_method(resume).sort("team_id")
     n = res.height
     size = tournament_field_size(int(res.get_column("season")[0]), league)
     idx = {t: i for i, t in enumerate(res.get_column("team_id").to_list())}
@@ -1371,6 +1712,8 @@ def season_inputs(
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
     prior_season: tuple[pl.DataFrame, pl.DataFrame] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
 ) -> SeasonInputs:
     """Split, rate and résumé one season from a normalized schedule and its team box.
 
@@ -1385,13 +1728,19 @@ def season_inputs(
         prior_season: The previous season's ``(schedule, team_box)``, normalized the same way;
             its final ratings become the preseason prior (:func:`season_prior`). ``None`` rates
             on this season's games alone.
+        net_method: How ``net_estimate`` is made: ``"auto"`` (default: the blend before
+            December 1 of the season, the formula from December 1 on), ``"blend"`` (the numbers
+            from before the formula existed) or ``"formula"`` (:func:`net_estimate`).
+        net_weight: Your own weight for the formula, in place of the bundled one; refused with
+            ``"blend"``.
 
     Returns:
         A :class:`SeasonInputs`: the schedule, the Division I teams, the played and remaining
         games, the :func:`season_resume` table and the :func:`conference_auto_bids`.
 
     Raises:
-        ValueError: If ``schedule`` holds more than one season.
+        ValueError: If ``schedule`` holds more than one season, or for a ``net_method`` /
+            ``net_weight`` that :func:`net_estimate` refuses.
 
     Example:
         Quick start::
@@ -1399,6 +1748,7 @@ def season_inputs(
             from sportsdataverse.mbb.mbb_college_season import season_inputs
             inp = season_inputs(sched, team_box)
     """
+    _check_net_options(net_method, net_weight)
     if schedule.get_column("season").n_unique() > 1:
         raise ValueError("season_inputs takes one season at a time")
     if ineligible is None and schedule.height:
@@ -1408,7 +1758,16 @@ def season_inputs(
     teams = college_teams(schedule, () if ineligible is None else ineligible)
     played, remaining = split_season(schedule, as_of_date)
     prior = None if prior_season is None else season_prior(*prior_season, teams, league=league)
-    resume = season_resume(played, team_box, teams, league=league, as_of_date=as_of_date, prior=prior)
+    resume = season_resume(
+        played,
+        team_box,
+        teams,
+        league=league,
+        as_of_date=as_of_date,
+        prior=prior,
+        net_method=net_method,
+        net_weight=net_weight,
+    )
     return SeasonInputs(schedule, teams, played, remaining, resume, conference_auto_bids(played, teams, resume))
 
 
@@ -1418,6 +1777,8 @@ def load_season_inputs(
     as_of_date: datetime.date | None = None,
     league: str = "mens",
     ineligible: Iterable[str] | None = None,
+    net_method: NetMethod = "auto",
+    net_weight: float | None = None,
 ) -> SeasonInputs:
     """:func:`season_inputs` from the released ESPN schedule and team box.
 
@@ -1430,6 +1791,12 @@ def load_season_inputs(
         league: ``"mens"`` or ``"womens"``.
         ineligible: Team ids barred from the tournament (:func:`college_teams`); ``None``
             (default) reads the bundled list for the season.
+        net_method: How ``net_estimate`` is made: ``"auto"`` (default: the blend before
+            December 1 of the season, the formula from December 1 on), ``"blend"`` (the numbers
+            from before the formula existed) or ``"formula"`` (:func:`net_estimate`). Checked
+            before anything is downloaded.
+        net_weight: Your own weight for the formula, in place of the bundled one; refused with
+            ``"blend"``.
 
     Returns:
         A :class:`SeasonInputs`.
@@ -1443,6 +1810,9 @@ def load_season_inputs(
     from sportsdataverse.errors import SeasonNotFoundError
     from sportsdataverse.mbb.mbb_team_ratings import _league_loaders
 
+    _check_net_options(net_method, net_weight)
+    if net_method == "formula" and net_weight is None and int(season) < NET_FORMULA_FIRST_SEASON.get(league, 0):
+        net_formula_weight(int(season), league=league)  # raises: no weight to use, before anything is downloaded
     load_schedule, load_team_box = _league_loaders(league)
     sched = normalize_college_schedule(load_schedule([season]))
     try:
@@ -1457,6 +1827,8 @@ def load_season_inputs(
         league=league,
         ineligible=ineligible,
         prior_season=prior_season,
+        net_method=net_method,
+        net_weight=net_weight,
     )
 
 
