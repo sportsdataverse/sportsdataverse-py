@@ -20,8 +20,9 @@ from sportsdataverse.football.sources.contract import _validate_summary
 from sportsdataverse.football.sources.dispatch import SourceUnavailable, _adapter_for, _process_game
 from sportsdataverse.football.sources.parity import _compare_plays
 from sportsdataverse.football.cbs_common import _parse_scoreboard
-from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE, _resolve_cbs_game_id
+from sportsdataverse.nfl.cbs_pbp.game_id import _CARD_RE, CBS_SCOREBOARD_ABBRS, _resolve_cbs_game_id
 from sportsdataverse.nfl.cbs_pbp.to_espn_summary import (
+    CBS_TEAMS,
     _TEXT_ABBR_FIXES,
     _cbs_nfl_to_espn_summary,
     _norm_text,
@@ -500,17 +501,31 @@ def test_a_green_but_empty_napi_body_hands_over():
         adapter("nfl", CLE_JAX_ESPN_ID, _Ctx())
 
 
-def test_the_new_markup_cards_carry_no_logos_and_enhanced_is_unknown():
-    """The NFL scoreboard's Next.js shell has no per-card ``team-logos/alt/<id>.svg`` logos and
-    no ``data-enhanced`` flag, so a card's CBS team ids come back None and ``enhanced`` is None.
-    (The away-first logo order ``_parse_scoreboard`` still applies to CFB's old markup is covered
-    by ``tests/cfb/cbs_pbp/test_to_espn_summary.py``.)"""
+def test_the_new_markup_cards_carry_their_team_ids_and_enhanced_is_unknown():
+    """The Next.js card names each side's CBS team id in its ``away`` / ``home`` object. The alternate-data
+    crosswalk pairs teams on these ids, so losing them unmatches every game of the season."""
     html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
     cards = _parse_scoreboard(html, _CARD_RE)
     assert len(cards) == 6
     assert all(c["enhanced"] is None for c in cards)
+    for card in cards:
+        for side in ("away", "home"):
+            assert CBS_TEAMS[card[f"{side}_cbs_team_id"]][0] in _espn_ids(card[side])
+    assert (cards[0]["away"], cards[0]["away_cbs_team_id"]) == ("HOU", "247415")
+    assert (cards[0]["home"], cards[0]["home_cbs_team_id"]) == ("PHI", "425")
+
+
+def test_a_card_without_its_team_objects_gets_no_id_from_the_rest_of_the_page():
+    html = (CBS_FIX / "scoreboard_2026_regular_16_cards.html").read_text(encoding="utf-8")
+    html = html.replace('\\"away\\":{', '\\"visitor\\":{').replace('\\"home\\":{', '\\"host\\":{')
+    html += '<img src="team-logos/alt/429.svg"><img src="team-logos/alt/413.svg">'
+    cards = _parse_scoreboard(html, _CARD_RE)
+    assert len(cards) == 6
     assert all(c["away_cbs_team_id"] is None and c["home_cbs_team_id"] is None for c in cards)
-    assert cards[0]["away"] == "HOU" and cards[0]["home"] == "PHI"
+
+
+def _espn_ids(club: str) -> list:
+    return [espn_id for espn_id, codes in CBS_SCOREBOARD_ABBRS.items() if club in codes]
 
 
 def _flight_card(cbs_id: str, away: str, home: str, date: str = "20260913") -> str:

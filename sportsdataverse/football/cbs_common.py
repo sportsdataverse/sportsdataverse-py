@@ -4,9 +4,10 @@ CBS serves college and pro football from the same two surfaces, and everything t
 the *surface* rather than about the football is owned once here:
 
 * **Id resolution.** Neither league has an offline CBS id map -- NAPI's ``vendorMappings`` is
-  empty in both -- so the id is scraped from the **week scoreboard page**, which has the same
-  card markup, the same ``data-enhanced`` pre-kickoff signal and the same logo-URL team ids in
-  both. The page cache, its miss set and its retry budget (:data:`_SCOREBOARD_RETRIES`) live
+  empty in both -- so the id is scraped from the **week scoreboard page**, one card per
+  game with a CBS team id per side: CFB as HTML with a ``data-enhanced`` pre-kickoff signal, the
+  NFL (since 2026-12) as React-flight JSON. The page cache, its miss set and its retry budget
+  (:data:`_SCOREBOARD_RETRIES`) live
   here too: a miss must be remembered, because ``dl_utils.download`` retries a 403 or a 5xx 15
   times and a lookup tries three weeks, so one unreachable page re-billed per game is ~45
   requests and minutes of wall clock **per game** on Game on Paper's request path.
@@ -50,6 +51,8 @@ _ORDINAL = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
 
 #: The CBS team id, from the logo URL inside a scoreboard card. Away row first, home second.
 _LOGO_RE = re.compile(r"team-logos/alt/(\d+)\.svg")
+#: The same id on the NFL's Next.js page, from the card's own ``away`` / ``home`` object.
+_FLIGHT_TEAM_RE = re.compile(r'\\"(away|home)\\":\{\\"id\\":\\"(\d+)\\"')
 
 #: Parsed scoreboard pages, keyed by the page URL -- which already encodes the league, the
 #: season, the segment or division and the week. Cached for the life of the process: the page
@@ -269,18 +272,24 @@ def _parse_scoreboard(html: str, card_re: "re.Pattern[str]") -> List[Dict[str, A
     """Every game card on a week scoreboard page, in page order.
 
     ``card_re`` is the league's own card header (the ``data-abbrev`` prefix and the club-code
-    alphabet differ). A card's two logo URLs are read out of the slice that runs to the next
-    card, so a page whose markup grows around them still parses; a card missing one of them
-    keeps a ``None`` team id, which simply never matches.
+    alphabet differ). A card's two team ids are read out of the slice that runs to the next
+    card (the NFL page's ``away`` / ``home`` objects, CFB's two logo URLs), so a page whose
+    markup grows around them still parses; a card missing one keeps a ``None`` team id, which
+    never matches.
     """
     out: List[Dict[str, Any]] = []
     hits = list(card_re.finditer(html or ""))
     for index, match in enumerate(hits):
         end = hits[index + 1].start() if index + 1 < len(hits) else len(html)
-        teams = _LOGO_RE.findall(html[match.end() : end])[:2]
+        card = html[match.end() : end]
         # The NFL's new Next.js card regex carries no ``enhanced`` group; absent means unknown (None),
-        # not False -- CFB's old-markup regex still sets it.
+        # not False -- CFB's old-markup regex still sets it. Only that markup has a card's own logos:
+        # the last NFL card's slice runs on into unrelated ones.
         enhanced = match.groupdict().get("enhanced")
+        found = _FLIGHT_TEAM_RE.findall(card) if enhanced is None else zip(("away", "home"), _LOGO_RE.findall(card))
+        sides: Dict[str, str] = {}
+        for side, team in found:
+            sides.setdefault(side, team)
         out.append(
             {
                 "cbs_game_id": match.group("id"),
@@ -288,8 +297,8 @@ def _parse_scoreboard(html: str, card_re: "re.Pattern[str]") -> List[Dict[str, A
                 "date": match.group("date"),
                 "away": match.group("away"),
                 "home": match.group("home"),
-                "away_cbs_team_id": teams[0] if len(teams) > 0 else None,
-                "home_cbs_team_id": teams[1] if len(teams) > 1 else None,
+                "away_cbs_team_id": sides.get("away"),
+                "home_cbs_team_id": sides.get("home"),
             }
         )
     return out

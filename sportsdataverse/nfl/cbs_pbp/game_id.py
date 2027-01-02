@@ -44,8 +44,9 @@ _CARD_RE = re.compile(
     r'\\"id\\":\\"(?P<id>\d+)\\",\\"abbrev\\":\\"NFL_(?P<date>\d{8})_(?P<away>[A-Z0-9]+)@(?P<home>[A-Z0-9]+)\\"'
 )
 
-#: ESPN season type -> the CBS scoreboard path segment.
-_SEGMENT = {1: "preseason", 2: "regular", 3: "postseason"}
+#: ESPN season type -> the CBS scoreboard path segment. The Next.js site lists no games under the
+#: old ``preseason`` / ``postseason`` segments (HTTP 200, no cards).
+_SEGMENT = {1: "pre", 2: "regular", 3: "post"}
 
 #: ESPN franchise id -> every club code that franchise has appeared under on a CBS
 #: scoreboard page. First entry is the current one. ``JAC``/``WAS`` are CBS's spellings of
