@@ -65,6 +65,95 @@ def _clock_seconds(clock: str = "clock_display_value") -> pl.Expr:
     return minutes.cast(pl.Float64, strict=False) * 60 + parts.list.last().cast(pl.Float64, strict=False)
 
 
+def _with_periods(plays: pl.DataFrame, league: str, schedule: pl.DataFrame | None) -> pl.DataFrame:
+    """One row per game with ``_periods``, the regulation periods it was played in."""
+    games = plays.select(_G, "season").unique(_G, keep="first", maintain_order=True)
+    own = pl.lit(None, dtype=pl.Float64).alias("_format")
+    if schedule is not None and "format_regulation_periods" in schedule.columns:
+        formats = schedule.select(
+            pl.col(_G).cast(pl.Int64), pl.col("format_regulation_periods").cast(pl.Float64).alias("_format")
+        ).unique(_G, keep="first")
+        games = games.join(formats, on=_G, how="left")
+    else:
+        games = games.with_columns(own)
+    return games.with_columns(
+        pl.Series(
+            "_periods",
+            [
+                game_regulation_periods(league, season=season, format_regulation_periods=fmt)
+                for season, fmt in games.select("season", "_format").iter_rows()
+            ],
+            dtype=pl.Int64,
+        )
+    ).drop("season", "_format")
+
+
+def _timed_scores(plays: pl.DataFrame, games: pl.DataFrame, regulation: int) -> pl.DataFrame:
+    """Every play with a score: seconds since the tip (``_t``), home margin (``_m``) and the game's ``minutes``."""
+    period, periods = pl.col("period_number").cast(pl.Int64), pl.col("_periods")
+    length = pl.lit(regulation * 60) / periods
+    left = _clock_seconds()
+    points = pl.col("home_score") + pl.col("away_score")
+    return (
+        plays.join(games, on=_G, how="left")
+        .with_columns(pl.col("home_score", "away_score").cast(pl.Int64))
+        # a 0-0 after points were scored is a row without a score, not a score
+        .with_columns(
+            pl.when((pl.col("home_score") + pl.col("away_score") == 0) & (points.cum_max().over(_G) > 0))
+            .then(None)
+            .otherwise(pl.col("home_score", "away_score"))
+            .name.keep()
+        )
+        .with_columns(pl.col("home_score", "away_score").forward_fill().over(_G))
+        .with_columns(
+            pl.when(period <= periods)
+            .then(period * length - left)
+            .otherwise(regulation * 60 + (period - periods) * _OVERTIME_SECONDS - left)
+            .clip(lower_bound=0)
+            .alias("_t"),
+        )
+        .drop_nulls(["_t", "home_score", "away_score"])
+        # a clock that runs back must not put a later score before an earlier one
+        .with_columns(pl.col("_t").cum_max().over(_G), (pl.col("home_score") - pl.col("away_score")).alias("_m"))
+        # an overtime counts once its clock has run: some old games carry the start of one nobody played
+        .with_columns(
+            (regulation + 5 * ((pl.col("_t").max().over(_G) - regulation * 60) / _OVERTIME_SECONDS).ceil().clip(0))
+            .cast(pl.Int64)
+            .alias("minutes")
+        )
+    )
+
+
+def _margin_lists(rows: pl.DataFrame, totals: pl.DataFrame) -> pl.DataFrame:
+    """Each game's margin at the end of every minute, joined by commas."""
+    grid = (
+        totals.select(_G, "_end", pl.int_ranges(1, pl.col("minutes") + 1).alias("_minute"))
+        .explode("_minute")
+        .with_columns((pl.col("_minute") * 60).cast(pl.Float64).alias("_t"))
+        .sort("_t", maintain_order=True)
+    )
+    return (
+        # the last of the plays that share a clock reading is the one that counts: sort is stable, backward takes it
+        grid.join_asof(
+            rows.select(_G, "_t", "_m").sort("_t", maintain_order=True),
+            on="_t",
+            by=_G,
+            strategy="backward",
+            check_sortedness=False,
+        )
+        .sort(_G, "_minute")
+        .group_by(_G, maintain_order=True)
+        .agg(
+            # no score is claimed for a minute the play-by-play never reached
+            pl.when((pl.col("_minute") - 1) * 60 < pl.col("_end"))
+            .then(pl.col("_m").fill_null(0).cast(pl.Utf8))
+            .otherwise(pl.lit(""))
+            .str.join(",")
+            .alias("margins")
+        )
+    )
+
+
 def margin_minutes(pbp: pl.DataFrame, *, league: str, schedule: pl.DataFrame | None = None) -> pl.DataFrame:
     """The home margin at the end of every minute of every game in a play-by-play frame.
 
@@ -100,59 +189,8 @@ def margin_minutes(pbp: pl.DataFrame, *, league: str, schedule: pl.DataFrame | N
         raise KeyError(f"pbp missing columns: {missing}")
 
     plays = _sort_in_play_order(pbp).select(_PLAY_COLUMNS).with_columns(pl.col(_G).cast(pl.Int64))
-    games = plays.select(_G, "season").unique(_G, keep="first", maintain_order=True)
-    own = pl.lit(None, dtype=pl.Float64).alias("_format")
-    if schedule is not None and "format_regulation_periods" in schedule.columns:
-        formats = schedule.select(
-            pl.col(_G).cast(pl.Int64), pl.col("format_regulation_periods").cast(pl.Float64).alias("_format")
-        ).unique(_G, keep="first")
-        games = games.join(formats, on=_G, how="left")
-    else:
-        games = games.with_columns(own)
     regulation = _REGULATION_MINUTES[league]
-    games = games.with_columns(
-        pl.Series(
-            "_periods",
-            [
-                game_regulation_periods(league, season=season, format_regulation_periods=fmt)
-                for season, fmt in games.select("season", "_format").iter_rows()
-            ],
-            dtype=pl.Int64,
-        )
-    ).drop("season", "_format")
-
-    period, periods = pl.col("period_number").cast(pl.Int64), pl.col("_periods")
-    length = pl.lit(regulation * 60) / periods
-    left = _clock_seconds()
-    points = (pl.col("home_score") + pl.col("away_score")).forward_fill()
-    rows = (
-        plays.join(games, on=_G, how="left")
-        .with_columns(pl.col("home_score", "away_score").cast(pl.Int64))
-        # a 0-0 after points were scored is a row without a score, not a score
-        .with_columns(
-            pl.when((pl.col("home_score") + pl.col("away_score") == 0) & (points.cum_max().over(_G) > 0))
-            .then(None)
-            .otherwise(pl.col("home_score", "away_score"))
-            .name.keep()
-        )
-        .with_columns(pl.col("home_score", "away_score").forward_fill().over(_G))
-        .with_columns(
-            pl.when(period <= periods)
-            .then(period * length - left)
-            .otherwise(regulation * 60 + (period - periods) * _OVERTIME_SECONDS - left)
-            .clip(lower_bound=0)
-            .alias("_t"),
-        )
-        .drop_nulls(["_t", "home_score", "away_score"])
-        # a clock that runs back must not put a later score before an earlier one
-        .with_columns(pl.col("_t").cum_max().over(_G), (pl.col("home_score") - pl.col("away_score")).alias("_m"))
-        # an overtime counts once its clock has run: some old games carry the start of one nobody played
-        .with_columns(
-            (regulation + 5 * ((pl.col("_t").max().over(_G) - regulation * 60) / _OVERTIME_SECONDS).ceil().clip(0))
-            .cast(pl.Int64)
-            .alias("minutes")
-        )
-    )
+    rows = _timed_scores(plays, _with_periods(plays, league, schedule), regulation)
     if rows.height == 0:
         return pl.DataFrame(schema=MARGIN_MINUTES_SCHEMA)
 
@@ -168,34 +206,8 @@ def margin_minutes(pbp: pl.DataFrame, *, league: str, schedule: pl.DataFrame | N
             pl.col("_held").filter(pl.col("_m") < 0).sum().alias("away_lead_seconds"),
         )
     )
-    grid = (
-        totals.select(_G, "_end", pl.int_ranges(1, pl.col("minutes") + 1).alias("_minute"))
-        .explode("_minute")
-        .with_columns((pl.col("_minute") * 60).cast(pl.Float64).alias("_t"))
-        .sort("_t", maintain_order=True)
-    )
-    margins = (
-        # the last of the plays that share a clock reading is the one that counts: sort is stable, backward takes it
-        grid.join_asof(
-            rows.select(_G, "_t", "_m").sort("_t", maintain_order=True),
-            on="_t",
-            by=_G,
-            strategy="backward",
-            check_sortedness=False,
-        )
-        .sort(_G, "_minute")
-        .group_by(_G, maintain_order=True)
-        .agg(
-            # no score is claimed for a minute the play-by-play never reached
-            pl.when((pl.col("_minute") - 1) * 60 < pl.col("_end"))
-            .then(pl.col("_m").fill_null(0).cast(pl.Utf8))
-            .otherwise(pl.lit(""))
-            .str.join(",")
-            .alias("margins")
-        )
-    )
     return (
-        totals.join(margins, on=_G, how="left")
+        totals.join(_margin_lists(rows, totals), on=_G, how="left")
         .with_columns(pl.lit(regulation).alias("regulation_minutes"))
         .sort(_G)
         .select(list(MARGIN_MINUTES_SCHEMA))
