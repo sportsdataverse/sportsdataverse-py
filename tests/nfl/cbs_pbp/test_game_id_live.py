@@ -14,8 +14,11 @@ skip, not a red main.
 
 from __future__ import annotations
 
+import json
+
 from sportsdataverse.nfl.cbs_pbp.game_id import _resolve_cbs_game_id
 from sportsdataverse.providers.cbs import cbs_game_scoring_plays
+from sportsdataverse.providers.cbs.cbs_napi_runtime import _ACCESS_TOKEN
 from tests.conftest import skip_if_no_live
 
 
@@ -35,3 +38,9 @@ def test_the_scraped_nfl_game_id_is_the_napi_id_and_fetches_plays():
 
     plays = cbs_game_scoring_plays(int(cbs_id))
     assert plays.height > 0, "the scraped NAPI id returned an empty scoring-plays body"
+
+    # The harvester persists the raw body to disk, so confirm NAPI does not echo the access_token
+    # query param back into a meta/request block -- the one token-leak vector the offline redaction
+    # guards (logs, exceptions, cache keys) cannot cover, checked here on the nightly cron.
+    raw = cbs_game_scoring_plays(int(cbs_id), return_parsed=False)
+    assert _ACCESS_TOKEN not in json.dumps(raw), "NAPI echoed the access_token into the stored body"

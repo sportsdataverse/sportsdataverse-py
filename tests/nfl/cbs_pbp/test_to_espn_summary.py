@@ -513,6 +513,44 @@ def test_the_new_markup_cards_carry_no_logos_and_enhanced_is_unknown():
     assert cards[0]["away"] == "HOU" and cards[0]["home"] == "PHI"
 
 
+def _flight_card(cbs_id: str, away: str, home: str, date: str = "20260913") -> str:
+    r"""One React-flight ``\"id\":\"…\",\"abbrev\":\"NFL_…@…\"`` window the card regex reads."""
+    return f'\\"id\\":\\"{cbs_id}\\",\\"abbrev\\":\\"NFL_{date}_{away}@{home}\\"'
+
+
+def test_an_id_abbrev_pair_for_other_teams_on_the_page_is_ignored():
+    """Specificity: the committed fixture was trimmed to the game windows, so it cannot prove the
+    regex rejects a non-game pair. Build a page that also carries an id+abbrev-shaped pair for a
+    DIFFERENT matchup (a related-games rail / other card) and confirm CLE@JAX still resolves to its
+    own id -- an extra pair for other clubs never displaces the real one."""
+    html = f"<div>{_flight_card('50029300', 'BUF', 'NYJ')}</div><div>{_flight_card('50029216', 'CLE', 'JAC')}</div>"
+    transport = _stub_transport(html)
+    # JAX (30) at home vs CLE (5); CBS spells Jacksonville JAC. No kickoff -> club-only match.
+    cbs_id, _ = _resolve_cbs_game_id(2026, 2, 1, "30", "5", transport=transport)
+    assert cbs_id == "50029216"
+
+
+def test_two_different_ids_for_one_matchup_hand_over_rather_than_bind_a_wrong_id():
+    """The load-bearing safety net for the trimmed fixture: if the full page ever carried a second
+    id+abbrev pair for the SAME clubs with a DIFFERENT id (a widget / article id the regex also
+    matches), ``_match_card`` sees two distinct ids and returns None, so the adapter hands over --
+    it never silently binds the wrong game's id. Mutation check: drop the distinct-id guard in
+    ``cbs_common._match_card`` and this goes green on a wrong id."""
+    html = f"<div>{_flight_card('50029216', 'CLE', 'JAC')}</div><div>{_flight_card('98765432', 'CLE', 'JAC')}</div>"
+    transport = _stub_transport(html)
+    cbs_id, provenance = _resolve_cbs_game_id(2026, 2, 1, "30", "5", transport=transport)
+    assert cbs_id is None and provenance["how"] == "unresolved"
+
+
+def test_one_matchup_rendered_twice_with_the_same_id_still_resolves():
+    """The flip side: a page that renders the same game twice (grid card + game-of-week module),
+    both carrying the same id, is one game -- the distinct-id count is 1, so it resolves normally."""
+    html = f"<div>{_flight_card('50029216', 'CLE', 'JAC')}</div><section>{_flight_card('50029216', 'CLE', 'JAC')}</section>"
+    transport = _stub_transport(html)
+    cbs_id, _ = _resolve_cbs_game_id(2026, 2, 1, "30", "5", transport=transport)
+    assert cbs_id == "50029216"
+
+
 # ------------------------------------------------- failure provenance (task 3.5: B-L53, B-L56)
 def test_a_failed_scoreboard_page_is_retried_after_a_while_not_remembered_as_no_cards(monkeypatch):
     """A dead connection or a 503 after retries (download() hands back the last response) is
