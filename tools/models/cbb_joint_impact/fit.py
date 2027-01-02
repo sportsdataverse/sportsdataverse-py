@@ -183,8 +183,8 @@ def parts(problem: Problem, found: Forecasts, x: Array, start: Array) -> Array:
         t = problem.target(key)
         margins += float(f.miss @ f.miss) / (2.0 * GAME_VARIANCE)
         lineups += float(f.z @ (t.gram @ f.z) - 2.0 * f.z @ t.points) / (2.0 * t.variance)
-    parts: Array = np.array([margins, WEIGHT * lineups, 0.5 * float((((x - start) / WIDE) ** 2).sum())])
-    return parts
+    out: Array = np.array([margins, WEIGHT * lineups, 0.5 * float((((x - start) / WIDE) ** 2).sum())])
+    return out
 
 
 _PROBLEM: Problem | None = None
